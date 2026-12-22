@@ -149,8 +149,8 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 
 - Missing information counts as a failed check.
 - **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
-- **Cut the loss** at -30%, after 24 hours, or if half the money leaves the pool.
-- **Take the win:** once a coin is up 40%, it sells after a 25% fall from its high, or at +400% at the latest.
+- **Moving sell line:** it starts 30% below the buy price. Each new high lifts it, and it never moves down. It stays 30% below the high until the coin is up 40%, then 25% below, which puts it above the buy price.
+- **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for 3 checks in a row is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.

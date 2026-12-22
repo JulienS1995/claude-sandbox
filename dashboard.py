@@ -40,7 +40,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     T = [{"ts": ts(r["ts"]), "who": "BTC and SOL", "what": ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"], "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("trades.csv"))[-40:]]
     T += [{"ts": ts(r["closed"]), "who": "Swing test", "what": f"Closed {r['side'].lower()} {r['coin']}", "why": r["why"], "pct": float(r["move_pct"])} for r in rows(P("swing_trades.csv"))[-40:]]
     T += [{"ts": ts(r["time"]), "who": "Meme coins", "what": ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"], "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("meme_trades.csv"))[-40:]]
-    P_ = d["positions"] = [{"coin": p["name"], "kind": "Meme coin", "mint": k, "entry": p["entry"], "now": p["last"], "sell": meme.exit_price(p, meme_cfg), "spent": p["spent"], "profit": meme.profit(p, meme_cfg),
+    P_ = d["positions"] = [{"coin": p["name"], "kind": "Meme coin", "mint": k, "entry": p["entry"], "now": p["last"], "sell": meme.exit_price(p, meme_cfg), "line": meme.sell_line(p, meme_cfg), "spent": p["spent"], "profit": meme.profit(p, meme_cfg),
                             "ts": p["ts"], "chart": p.get("chart", [])} for k, p in (m or {"open": {}})["open"].items()]
     st = js(P("state.json")) or {"qty": {}}; eq = rows(P("equity.csv")); buys = {r["coin"]: ts(r["ts"]) for r in rows(P("trades.csv")) if r["side"] == "BUY"}
     for c in (main or {}).get("coins", []):

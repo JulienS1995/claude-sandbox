@@ -11,7 +11,7 @@ DEFAULTS = {
     "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72, "min_volume_1h": 10000,
     "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
-    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "trail": 0.25,   # once up by trail_after, sell on a fall of trail from the best price seen
+    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "trail": 0.25,   # sell line follows the best price: `stop` below it, then `trail` below once up by trail_after
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     "safety_lookups": 20, "retry_hours": 0.5, "control_hours": 24,
 }
@@ -117,9 +117,8 @@ def step(s, c, now, get, kill=False):
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
-            elif r <= -c["stop"]: why = "stop"
+            elif q["price"] <= exit_price(p, c): why = "stop" if r <= -c["stop"] else "fell back from its high"
             elif r >= c["target"]: why = "target"
-            elif c["trail_after"] and p["peak"] >= p["entry"] * (1 + c["trail_after"]) and q["price"] <= p["peak"] * (1 - c["trail"]): why = "fell back from its high"
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
         else:
@@ -168,7 +167,7 @@ def step(s, c, now, get, kill=False):
 
 
 def add_charts(s, get, now):
-    """Price history for each open coin, for the dashboard only. Never affects trading."""
+    """Price history for each open coin. A new high between checks also lifts the sell line for the next check."""
     for m, p in s["open"].items():
         try:
             u = f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{p['pool']}/ohlcv/minute?aggregate=5&limit=300&currency=usd&token={m}"
@@ -176,12 +175,22 @@ def add_charts(s, get, now):
             if len(c) > 1 and 1 / 3 < c[-1][1] / p["last"] < 3: p["chart"] = c[::max(1, len(c) // 150)]
         except Exception as e: print("no chart for", p["name"], e)
         c = [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now]; p["chart"] = c + [[now, p["last"]]]
+        p["peak"] = max([p.get("peak", p["entry"])] + [v for t, v in c if t >= p["ts"]])
 
 
-def exit_price(p, c):
-    """Where the bot would sell on a fall, right now."""
-    stop = p["entry"] * (1 - c["stop"]); peak = p.get("peak", p["entry"])
-    return max(stop, peak * (1 - c["trail"])) if c["trail_after"] and peak >= p["entry"] * (1 + c["trail_after"]) else stop
+def exit_price(p, c, peak=None):
+    """The moving sell line. It starts `stop` below the buy price, rises with the best price, and never goes down."""
+    line = p["entry"] * (1 - c["stop"]); peak = peak or p.get("peak", p["entry"])
+    if not c["trail_after"]: return line
+    return max(line, peak * (1 - (c["trail"] if peak >= p["entry"] * (1 + c["trail_after"]) else c["stop"])))
+
+
+def sell_line(p, c):
+    """History of the sell line since the buy, for the chart."""
+    out = [[p["ts"], exit_price(p, c, p["entry"])]]; peak = p["entry"]
+    for t, v in p.get("chart", []):
+        if t >= p["ts"]: peak = max(peak, v); out.append([t, exit_price(p, c, peak)])
+    out[-1][1] = exit_price(p, c); return out
 
 
 def profit(p, c): return p["qty"] * fill(p["last"], p["qty"] * p["last"], p["liq"], c, False) - p["spent"]

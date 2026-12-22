@@ -117,6 +117,15 @@ class M(unittest.TestCase):
         c = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["closed"][0]; self.assertEqual(c["coin"], "BTC"); self.assertAlmostEqual(c["spent"], 50.1); self.assertAlmostEqual(c["entry"], 100.2)
         x = [t for t in dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["trades"] if t["what"] == "Sold coin"][0]; self.assertGreater(x["prices"][0], x["prices"][1])
 
+    def test_sell_line_moves_up_from_the_start(self):
+        F = dict(meme.DEFAULTS); s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); p = s["open"][A]
+        go = lambda v, n: meme.step(s, F, T + n * 900, Feed([pair(A, v)], {}, []))[0]
+        self.assertAlmostEqual(meme.exit_price(p, F), .70); go(1.2, 1); self.assertAlmostEqual(meme.exit_price(p, F), .84); self.assertEqual(go(.9, 2), []); self.assertAlmostEqual(meme.exit_price(p, F), .84)
+        go(1.4, 3); self.assertAlmostEqual(meme.exit_price(p, F), 1.05); p["chart"] = [[T + 60, 1.2], [T + 900, 1.1], [T + 2700, 1.4]]
+        line = [v for _, v in meme.sell_line(p, F)]; self.assertEqual(line, sorted(line)); self.assertAlmostEqual(line[-1], 1.05)
+        self.assertEqual(go(1.04, 4)[0]["why"], "fell back from its high")
+        s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); self.assertEqual(go(.69, 5)[0]["why"], "stop")
+
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
