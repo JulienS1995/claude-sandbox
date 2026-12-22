@@ -17,7 +17,6 @@
     "enabled": true
   },
   "meme": {
-    "enabled": true
-  },
-  "meme_aggressive": {}
+    "share": 0.2
+  }
 }

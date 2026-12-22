@@ -85,11 +85,11 @@ def check_swing(cfg, now=None, fetch=candles_4h):
 def path(n): return os.path.join(RUN, n)
 
 
-def load(cfg):
+def load(cfg, share=0.0):
     try:
         with open(path("state.json")) as f: return json.load(f)
     except FileNotFoundError:
-        s = engine.new_state(cfg); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
+        s = engine.new_state(dict(cfg, start_cash=cfg["start_cash"] * (1 - share))); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
 
 
 def save(s):
@@ -114,20 +114,50 @@ def alert(msg):
 def when(ts): return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 
 
-def status(s, cfg, px, now, notes=(), daily=None):
-    eq = engine.equity(s, px); b = sum(s["bench"][c] * px[c] for c in px); a = cfg["start_cash"]
+def meme_state():
+    try:
+        with open(path("meme.json")) as f: return json.load(f)
+    except FileNotFoundError: return None
+
+
+def save_meme(m):
+    os.makedirs(RUN, exist_ok=True); tmp = path("meme.tmp")
+    with open(tmp, "w") as f: json.dump(m, f)
+    os.replace(tmp, path("meme.json"))
+
+
+def rebalance(s, m, cfg, share, px, now):
+    """Once a month, move money so meme coins are `share` of the portfolio again. In between, losses are not topped up."""
+    month = when(now)[:7]; log = []
+    if s.get("month") == month: return log
+    if s.get("month") is None: s["month"] = month; return log
+    if s["kill"] or s["halted_until"]: return log
+    s["month"] = month; side = meme.equity(m); d = share * (engine.equity(s, px) + side) - side
+    if d > s["cash"]:
+        short = d - s["cash"]; coins = sum(s["qty"][c] * px[c] for c in px)
+        for c in px:
+            if s["qty"][c]: engine.trade(s, cfg, now, c, -short * s["qty"][c] * px[c] / coins, px[c], "monthly rebalance", log)
+    d = min(d, s["cash"]) if d > 0 else -min(-d, m["cash"]); eq = engine.equity(s, px)
+    if eq > 0: s["peak"] *= (eq - d) / eq
+    s["cash"] -= d; m["cash"] += d; m["day_start"] += d
+    for x in log: x["equity"] = engine.equity(s, px)
+    return log
+
+
+def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
+    eq = engine.equity(s, px) + side; b = sum(s["bench"][c] * px[c] for c in px); a = cfg["start_cash"]
     st = "KILLED (cash)" if s["kill"] else f"PAUSED until {when(s['halted_until'])}" if s["halted_until"] > 0 else "HALTED, needs resume" if s["halted_until"] else "running"
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
-         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Drop from peak: {eq/s['peak']-1:.1%} (pause at -{cfg['max_drawdown']:.0%})",
-         f"- Cash: ${s['cash']:.2f}"]
+         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- BTC and SOL part, drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
+         f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
     why = {c: ", votes: levels {} / volume {} / trend {}".format(*("yes" if v else "no" for v in signals.votes(r, cfg))) for c, r in (daily or {}).items()}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px]
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
     return "\n".join(L) + "\n"
 
 
-def check(cfg, now=None, mk=market):
-    now = int(now or time.time()); s = load(cfg)
+def check(cfg, now=None, mk=market, share=0.0):
+    now = int(now or time.time()); s = load(cfg, share)
     try: px, daily, notes = mk(now)
     except Exception as e:
         s["fails"] += 1; save(s)
@@ -137,41 +167,39 @@ def check(cfg, now=None, mk=market):
     s["fails"] = 0
     if s["bench"] is None:
         s["bench"] = {c: cfg["start_cash"] / len(px) / px[c] for c in px}; s["started"] = now
-    was = s["halted_until"]; log = engine.step(s, cfg, now, px, daily); s["ntrades"] += len(log)
+    was = s["halted_until"]; m = meme_state()
+    log = rebalance(s, m, cfg, share, px, now) if m else []
+    if m: save_meme(m)
+    log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
     save(s)                                        # state first: a crash can lose a log line, never repeat a trade
     for r in log:
         append("trades.csv", {k: when(v) if k == "ts" else round(v, 8) if isinstance(v, float) else v for k, v in r.items()})
-        alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f} at ${r['price']:,.2f} ({r['why']}). Account ${r['equity']:.2f}")
+        alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f} at ${r['price']:,.2f} ({r['why']}). Portfolio ${r['equity'] + side:.2f}")
     if s["halted_until"] and not was: alert("Paper bot hit its drawdown limit and is paused in cash.")
     if s.get("hour") != now // 3600:
         s["hour"] = now // 3600; save(s)
-        append("equity.csv", {"time": when(now), "equity": round(engine.equity(s, px), 4),
+        append("equity.csv", {"time": when(now), "equity": round(total, 4),
                               "hold": round(sum(s["bench"][c] * px[c] for c in px), 4), **px})
-    with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily))
-    s["view"] = {"value": engine.equity(s, px), "hold": sum(s["bench"][c] * px[c] for c in px), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
-                 "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": engine.equity(s, px) / s["peak"] - 1,
+    with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
+    s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(s["bench"][c] * px[c] for c in px), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
+                 "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
                  "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": [bool(v) for v in signals.votes(daily[c], cfg)]} for c in px]}
     save(s)
     return s, log
 
 
-def check_meme(cfg, kill=False, now=None, fetch=None, tag=""):
-    """Meme coin accounts (tag "" is careful, "_fast" is aggressive). Its problems never stop the others."""
-    now = int(now or time.time())
-    try:
-        with open(path(f"meme{tag}.json")) as f: s = json.load(f)
-    except FileNotFoundError: s = meme.new_state(cfg)
+def check_meme(cfg, stop=False, now=None, fetch=None):
+    """The meme coin part of the portfolio. Its problems never stop the rest."""
+    now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
     before = json.dumps(s)
-    try: log, notes = meme.step(s, cfg, now, fetch or get, kill)
+    try: log, notes = meme.step(s, cfg, now, fetch or get, stop)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
-    os.makedirs(RUN, exist_ok=True); tmp = path(f"meme{tag}.tmp")
-    with open(tmp, "w") as f: json.dump(s, f)
-    os.replace(tmp, path(f"meme{tag}.json"))
+    save_meme(s)
     for r in log:
-        append(f"meme{tag}_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
-        alert(f"Meme{' aggressive' if tag else ''} (paper) {r['side']} {r['coin']} ${r['value']:.2f} ({r['why']})")
-    append(f"meme{tag}_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
-    text = f"\n## Meme coins, {'aggressive' if tag else 'careful'} (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- Note: {n}\n" for n in notes[:3])
+        append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
+        alert(f"Paper {r['side']} meme coin {r['coin']} ${r['value']:.2f} ({r['why']})")
+    append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
+    text = f"\n## Meme coin part (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- {p['name']}: {p['last']/p['entry']-1:+.0%}\n" for p in s["open"].values()) + "".join(f"- Note: {n}\n" for n in notes[:3])
     return s, log, notes, text
 
 
@@ -179,18 +207,13 @@ def main():
     conf = json.load(open(os.path.join(HERE, "config.json"))); cfg = dict(engine.DEFAULTS, **conf["strategy"])
     sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
-    fast = dict(meme.DEFAULTS, **meme.AGGRESSIVE) | conf.get("meme_aggressive", {})
+    share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
     def cycle():
-        s, _ = check(cfg); text, notes = "", []
-        if s["fails"]: notes.append("Main bot could not get trustworthy prices this time, so it did not trade")
+        text, notes = "", []; old = load(cfg, share)
+        if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]
+        s, _ = check(cfg, share=share)
+        if s["fails"]: notes.insert(0, "The bot could not get trustworthy BTC and SOL prices this time, so it did not trade them")
         if sw["enabled"]: text += check_swing(sw)[2]
-        if mm["enabled"]:
-            seen = {}
-            def once(u):                       # both accounts share one download of each page
-                if u not in seen: seen[u] = get(u)
-                return seen[u]
-            for c, tag in ((mm, ""), (fast, "_fast")):
-                x = check_meme(c, s["kill"], fetch=once, tag=tag); text += x[3]; notes += [n for n in x[2][:3] if n not in notes]
         if not s["fails"]:
             with open(path("STATUS.md"), "a") as f: f.write(text)
         try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))
@@ -206,9 +229,9 @@ def main():
         while True:
             print(f"{when(time.time())}: ${cycle().get('view', {}).get('value', 0):.2f}"); time.sleep(900)
     elif cmd == "status": print(open(path("STATUS.md")).read())
-    elif cmd == "kill": s = load(cfg); s["kill"] = True; save(s); cycle()
+    elif cmd == "kill": s = load(cfg, share); s["kill"] = True; save(s); cycle()
     elif cmd == "resume":
-        s = load(cfg); s["kill"] = False; s["halted_until"] = 0; s["peak"] = 0; s["last_day"] = 0; save(s); cycle()
+        s = load(cfg, share); s["kill"] = False; s["halted_until"] = 0; s["peak"] = 0; s["last_day"] = 0; save(s); cycle()
     else: print(__doc__)
 
 

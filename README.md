@@ -22,18 +22,22 @@ Version 4, December 2026. **Simulated money only.** There is no exchange login, 
 
 ## 1. What it does
 
-Three paper strategies run side by side. The meme coin one has two accounts, careful and aggressive, so there are four accounts of $100.
+One bot runs one $100 paper portfolio, split in two parts:
 
-| | Main bot | Swing experiment | Meme coin experiment |
-|---|---|---|---|
-| Trades | BTC and SOL | 10 large coins | New Solana coins |
-| Direction | Up only, or cash | Up and down | Up only |
-| How often | About 4 trades a month | About 2 trades a day | Unknown until it runs |
-| Holds for | Days to weeks | Hours to 8 days | Up to 12 hours (careful) or 24 (aggressive) |
-| Tested on past prices? | Yes | Yes | No, that data does not exist for free |
-| Expectation | Best candidate | Costs eat the edge | Likely to lose money |
+| | BTC and SOL | Meme coins |
+|---|---|---|
+| Share of the portfolio | 80% | 20% |
+| Trades | BTC, SOL or cash | New Solana coins or cash |
+| How often | About 4 trades a month | Unknown until it runs |
+| Holds for | Days to weeks | Up to 24 hours |
+| Tested on past prices? | Yes | No, that data does not exist for free |
+| Expectation | Best candidate | Likely to lose money |
 
-A problem in one experiment never stops the main bot. The main bot compares Kraken with Coinbase and does not trade if they disagree by over 2% or the data looks wrong.
+**How the 20% works.** Once a month, money moves between the two parts so meme coins are 20% again. Meme profits are moved to the safer part, and meme losses are topped up. In between there is no top-up, so meme coins can lose at most the money in their part that month. That still adds up: losing all of it every month would cost about 20% of the portfolio each time.
+
+A separate **swing test** (10 large coins, up and down) runs on the side with its own pretend $100. It is not part of the portfolio.
+
+A problem with meme coins or the swing test never stops the rest. The BTC and SOL part compares Kraken with Coinbase and does not trade if they disagree by over 2% or the data looks wrong.
 
 ## 2. How it runs in the cloud
 
@@ -68,9 +72,9 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 ## 4. Read the results
 
 **Dashboard page**, if you turned it on:
-- **Top:** the main bot against simply holding, with the chart.
-- **Main bot:** which chart signals agree right now.
-- **Swing trades:** the same trades at three cost levels.
+- **Top:** the whole portfolio against simply holding BTC and SOL, with the chart.
+- **What it holds:** BTC, SOL, cash and meme coins, and which chart signals agree right now.
+- **Swing test:** the same trades at three cost levels.
 - **Meme coins:** how many coins were checked, why each was blocked, and whether the checks help.
 - **Trades:** the latest from all three.
 
@@ -78,17 +82,17 @@ It refreshes every 5 minutes, but new results arrive about every 15 minutes.
 
 **Without the page:** open `run/STATUS.md` in the GitHub app.
 
-- **First line:** the main bot's value against simply holding half BTC and half SOL. Beating that number is the whole point.
+- **First line:** the whole portfolio's value against simply holding half BTC and half SOL. Beating that number is the whole point.
 - **State:** running, paused after a big drop, or stopped by you.
 - **Votes:** how each chart signal sees BTC and SOL right now.
 - **Swing experiment:** the same trades booked at three cost levels. The gap between them is what trading costs take. Only closed trades are counted.
 
-Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv`, `run/meme_fast_trades.csv` (aggressive) and `run/equity.csv` (hourly value). They open in Google Sheets.
+Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv` and `run/equity.csv` (hourly value). They open in Google Sheets.
 
 ## 5. Stop, restart, change settings
 
 **From GitHub:** Actions > paper-bot > Run workflow, then choose:
-- `kill`: the main bot and the meme experiment sell everything and stay in cash.
+- `kill`: the bot sells everything, meme coins included, and stays in cash. The swing test keeps running.
 - `resume`: starts again after a kill or a pause.
 - `once`: one normal check.
 
@@ -108,20 +112,20 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `max_drawdown` | 0.35 | Sell and pause after a 35% fall from the peak |
 | `cooldown_days` | 30 | Length of the pause |
 | `swing.enabled` | true | Turns the swing experiment on or off |
-| `meme.enabled` | true | Turns both meme coin accounts on or off |
+| `meme.share` | 0.20 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next monthly reset. |
 
-The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` (careful) or `"meme_aggressive"` in `config.json`.
+The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` in `config.json`.
 
 To start over from $100, delete the `run` folder. Avoid tuning settings until the past looks perfect. That usually makes the future worse.
 
 ## 6. How each strategy decides
 
-**Main bot, once a day.** It holds a coin when at least 2 of 3 agree:
+**BTC and SOL part, once a day.** It holds a coin when at least 2 of 3 agree:
 - **Levels:** price closed above the last swing high (resistance) and has not closed below the last swing low (support).
 - **Volume cluster:** price is above the level where the most volume traded in the last 120 days.
 - **Trend:** ADX is above 20 with buyers in control.
 
-Both coins qualify: money is split. One qualifies: all of it goes there. None: cash. If the account falls 35% from its peak, it sells and waits 30 days. Several losing runs can still add up to more than 35%.
+Both coins qualify: money is split. One qualifies: all of it goes there. None: cash. If this part falls 35% from its peak, the whole bot sells, meme coins included, and waits 30 days. Several losing runs can still add up to more than 35%.
 
 **Swing experiment, every 4 hours.**
 - **Enter** when price breaks out of its last 20 candles, on at least 1.5 times normal volume, in the direction of the bigger trend. Up-breaks are bought, down-breaks are shorted.
@@ -130,52 +134,32 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin experiment, every 15 minutes.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass. These are the careful account's limits:
+**Meme coin part, every 15 minutes.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
-| At least $30,000 in the pool | Creator cannot print more coins |
-| Between 30 minutes and 3 days old | Creator cannot freeze wallets |
-| At least $20,000 traded in the last hour | At least 95% of the pool is locked |
-| At least 50 trades, 55% of them buys | Top 10 wallets hold 25% or less |
-| Up 5% to 150% in an hour and not falling now | No wallet holds over 8% |
-| | No insiders found |
-| | Risk score 40 or lower, and no serious warning |
+| At least $15,000 in the pool | Creator cannot print more coins |
+| Between 9 minutes and 3 days old | Creator cannot freeze wallets |
+| At least $10,000 traded in the last hour | At least 90% of the pool is locked |
+| At least 50 trades, half of them buys | Top 10 wallets hold 35% or less |
+| Up 3% to 400% in an hour and not falling now | No wallet holds over 12% |
+| | At most 10 insiders |
+| | Risk score 50 or lower, and no serious warning |
 
 - Missing information counts as a failed check.
-- **Size:** 10% of the account per coin, at most 5 coins.
-- **Sell** at +50%, at -20%, after 12 hours, or if half the money leaves the pool.
+- **Size:** a fifth of the meme money per coin (about 4% of the portfolio), at most 5 coins.
+- **Cut the loss** at -30%, after 24 hours, or if half the money leaves the pool.
+- **Take the win:** once a coin is up 40%, it sells after a 25% fall from its high, or at +400% at the latest.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for 3 checks in a row is booked as a total loss.
-- After losing 20% in a day (UTC), it buys nothing until the next day.
-- **The gap between checks matters.** A coin can fall far past the -20% stop between checks. The bot books the price it actually finds, so losses can be much larger than 20%.
-
-**Careful and aggressive accounts.** Both see the same coins at the same time. Only the limits differ:
-
-| | Careful | Aggressive |
-|---|---|---|
-| Bet per coin (at most 5 coins) | 10% | 20% |
-| Money in the pool | $30,000 or more | $15,000 or more |
-| Age | From 30 minutes | From 9 minutes |
-| Traded in the last hour | $20,000 or more | $10,000 or more |
-| Buys as a share of trades | 55% or more | 50% or more |
-| Rise in the last hour | 5% to 150% | 3% to 400% |
-| Pool locked | 95% or more | 90% or more |
-| Top 10 wallets / biggest wallet | 25% / 8% or less | 35% / 12% or less |
-| Insiders | None | Up to 10 |
-| Risk score | 40 or lower | 50 or lower |
-| Cut the loss | -20% | -30% |
-| Take the win | +50% | Once up 40%, sells after a 25% fall from its high. Sells at +400% at the latest. |
-| Longest hold | 12 hours | 24 hours |
-| Stops buying for the day | After losing 20% | After losing 40% |
-
-Both always refuse a coin if the creator can print more or freeze wallets, if it is marked as rugged, or if RugCheck gives a serious warning.
+- After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
+- **The gap between checks matters.** A coin can fall far past -30% in between. The bot books the price it actually finds, so losses can be much larger.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 
 ## 7. What the tests showed
 
-The meme coin experiment has no past test. Its only evidence is what it records from now on.
+The numbers below are for the BTC and SOL rules alone, at 100% of the money. The meme coin part has no past test, so the combined portfolio has none either. Its only evidence is what it records from now on.
 
 All start with $100. Past results, not a forecast.
 
@@ -249,7 +233,7 @@ Then, for a live version:
 | `engine.py` | Main bot's buying, selling, fees and safety limits |
 | `signals.py` | Levels, volume cluster and trend calculations |
 | `swing.py` | The swing experiment |
-| `meme.py` | The meme coin experiment and its 12 checks |
+| `meme.py` | The meme coin part and its 12 checks |
 | `dashboard.py` | Collects the results for the page |
 | `docs/index.html` | The dashboard page |
 | `backtest.py` | Replays the main bot on past prices |

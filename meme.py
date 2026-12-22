@@ -1,24 +1,19 @@
-"""Meme coin experiment (paper only). New Solana coins, bought only when every check passes.
+"""Meme coin part of the portfolio (paper only). New Solana coins, bought only when every check passes.
 
 Prices and trading activity: DexScreener. Contract and holder safety: RugCheck. Both are public, no key.
 Missing safety data counts as a failed check. There is no wallet and no order code here.
 """
 import re, statistics
 DEFAULTS = {
-    "enabled": True, "start_cash": 100.0, "size": 0.10, "max_open": 5,
+    "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
+    "start_cash": 20.0, "size": 0.20, "max_open": 5,
     "cost_per_side": 0.02,        # fees and slippage, before price impact
-    "min_liquidity": 30000, "min_age_hours": 0.5, "max_age_hours": 72, "min_volume_1h": 20000,
-    "min_buy_share": 0.55, "min_move_1h": 5, "max_move_1h": 150,
-    "min_lp_locked": 95, "max_top10": 25, "max_one_wallet": 8, "max_risk": 40,
-    "stop": 0.20, "target": 0.50, "max_hours": 12, "liquidity_exit": 0.5, "daily_loss": 0.20,
-    "safety_lookups": 12, "retry_hours": 1.0, "control_hours": 24, "max_insiders": 0,
-    "trail_after": None, "trail": 0.25,   # once up by trail_after, sell on a fall of trail from the best price seen
-}
-# Second account: bigger bets, earlier entries, looser limits, winners run. Mint, freeze, rugged and serious-warning checks stay strict.
-AGGRESSIVE = {
-    "size": 0.20, "min_liquidity": 15000, "min_age_hours": 0.15, "min_volume_1h": 10000, "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
+    "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72, "min_volume_1h": 10000,
+    "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
-    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "max_hours": 24, "daily_loss": 0.40, "safety_lookups": 20, "retry_hours": 0.5,
+    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "trail": 0.25,   # once up by trail_after, sell on a fall of trail from the best price seen
+    "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
+    "safety_lookups": 20, "retry_hours": 0.5, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
@@ -120,7 +115,7 @@ def step(s, c, now, get, kill=False):
         q = held.get(m); why = None
         if q:
             p.update(last=q["price"], liq=q["liq"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
-            if kill: why = "kill switch"
+            if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif r <= -c["stop"]: why = "stop"
             elif r >= c["target"]: why = "target"

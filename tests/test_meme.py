@@ -1,7 +1,8 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-import bot, dashboard, meme, swing
-C = dict(meme.DEFAULTS); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
+import bot, dashboard, engine, meme, swing
+C = dict(meme.DEFAULTS, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
+         max_one_wallet=8, max_risk=40, max_insiders=0, stop=.2, target=.5, trail_after=None, max_hours=12, daily_loss=.2, retry_hours=1.0); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
 
 def pair(m, price=1.0, liq=80000, **k):
@@ -50,7 +51,7 @@ class M(unittest.TestCase):
     def test_exits(self):
         for p, l, dt, why in ((.7, 8e4, 900, "stop"), (1.6, 8e4, 900, "target"), (1.1, 8e4, 13 * 3600, "time limit"), (1.0, 3e4, 900, "money pulled from pool")):
             s, log = self.sell(p, l, dt); self.assertEqual(log[0]["why"], why); self.assertEqual(s["open"], {}); self.assertAlmostEqual(s["cash"], 100 + log[0]["pnl"], 9)
-        self.assertEqual(self.sell(1.1)[1], []); self.assertEqual(self.sell(1.1, kill=True)[1][0]["why"], "kill switch")
+        self.assertEqual(self.sell(1.1)[1], []); self.assertEqual(self.sell(1.1, kill=True)[1][0]["why"], "bot stopped or paused")
         s, log = self.sell(.4, 20, 900); self.assertLess(log[0]["value"], 3.0)      # a drained pool pays almost nothing
 
     def test_vanished_coin_is_a_total_loss(self):
@@ -78,17 +79,30 @@ class M(unittest.TestCase):
         s, log, notes, _ = bot.check_meme(cfg, False, T + 1800, down); self.assertEqual(log, []); self.assertEqual(len(s["open"]), 1); self.assertIn("skipped", notes[0])
 
     def test_aggressive_account(self):
-        F = dict(C, **meme.AGGRESSIVE); loose = report(graphInsidersDetected=4, topHolders=[{"address": f"h{i}", "owner": f"o{i}", "pct": 3.0} for i in range(12)])
+        F = dict(meme.DEFAULTS); loose = report(graphInsidersDetected=4, topHolders=[{"address": f"h{i}", "owner": f"o{i}", "pct": 3.0} for i in range(12)])
         f = Feed([pair(A, liq=20000)], {A: loose}, []); f.trend = [A]                     # found only through the trending feed
         s = meme.new_state(C); self.assertEqual(meme.step(s, C, T, f)[0], [])
-        s = meme.new_state(F); log = meme.step(s, F, T, f)[0]; self.assertEqual(log[0]["side"], "BUY"); self.assertAlmostEqual(log[0]["value"], 20)
+        s = meme.new_state(F); log = meme.step(s, F, T, f)[0]; self.assertEqual(log[0]["side"], "BUY"); self.assertAlmostEqual(log[0]["value"], 4)
         for bad in (report(rugged=True), report(token={"mintAuthority": "x", "freezeAuthority": None}), report(risks=[{"name": "x", "level": "danger"}]), {}):
             self.assertEqual(meme.step(meme.new_state(F), F, T, Feed([pair(A)], {A: bad}))[0], [])
         go = lambda p, n: meme.step(s, F, T + n * 900, Feed([pair(A, p, 20000)], {}, []))[0]
         self.assertEqual(go(.75, 1), []); self.assertEqual(go(2.0, 2), []); self.assertEqual(go(1.6, 3), [])
         log = go(1.45, 4); self.assertEqual(log[0]["why"], "fell back from its high"); self.assertGreater(log[0]["pnl"], 0)
-        bot.RUN = tempfile.mkdtemp(); bot.check_meme(dict(C), False, T, Feed([pair(A)], {A: report()})); bot.check_meme(F, False, T, Feed([pair(A)], {A: report()}), "_fast")
-        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, C); self.assertAlmostEqual(d["meme"]["cash"], 90); self.assertAlmostEqual(d["meme_fast"]["cash"], 80); self.assertEqual({t["who"] for t in d["trades"]}, {"Careful meme", "Aggressive meme"})
+
+    def test_one_portfolio(self):
+        bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS); px = {"BTC": 100.0, "SOL": 10.0}
+        mk = lambda now: (dict(px), {c: [(now // 86400 - 1 - i, px[c], 1.0, px[c], px[c]) for i in range(150)][::-1] for c in px}, [])
+        t0 = 1796083200; go = lambda t, f, stop=False: (bot.check_meme(F, stop, t, f), bot.check(cfg, t, mk, .2))[1][0]     # 2026-12-01
+        s = go(t0, Feed([], {}, [])); self.assertEqual((s["cash"], bot.meme_state()["cash"], s["view"]["value"], s["view"]["hold"]), (80, 20, 100, 100))
+        fresh = pair(A); fresh["pairCreatedAt"] = (t0 - 3600) * 1000; s = go(t0 + 900, Feed([fresh], {A: report()})); self.assertAlmostEqual(bot.meme_state()["cash"], 16); self.assertAlmostEqual(s["view"]["value"], 80 + s["view"]["meme"])
+        m = bot.meme_state(); m["open"] = {}; m["cash"] = 5.0; bot.save_meme(m)
+        self.assertEqual(go(t0 + 86400, Feed([], {}, []))["cash"], 80)                                    # no top-up inside the month
+        s = go(t0 + 32 * 86400, Feed([], {}, [])); self.assertAlmostEqual(s["cash"], 68); self.assertAlmostEqual(bot.meme_state()["cash"], 17); self.assertAlmostEqual(s["peak"], 68); self.assertAlmostEqual(s["view"]["drop"], -.15, 2)
+        m = bot.meme_state(); m["cash"] = 60.0; bot.save_meme(m); s = go(t0 + 63 * 86400, Feed([], {}, [])); self.assertAlmostEqual(bot.meme_state()["cash"], 25.6); self.assertAlmostEqual(s["cash"], 102.4)
+        s = bot.load(cfg); s["qty"]["BTC"] = 1.0; s["cash"] = 0.0; s["cost"]["BTC"] = 100.0; s["peak"] = 100.0; m = bot.meme_state(); m["cash"] = 5.0; log = bot.rebalance(s, m, cfg, .2, px, t0 + 95 * 86400)
+        self.assertEqual(log[0]["why"], "monthly rebalance"); self.assertAlmostEqual(m["cash"], 21, 0); self.assertGreaterEqual(s["cash"], 0); self.assertAlmostEqual(bot.engine.equity(s, px) / s["peak"], .9995, 2)
+        s["kill"] = True; c = m["cash"]; self.assertEqual(bot.rebalance(s, m, cfg, .2, px, t0 + 130 * 86400), []); self.assertEqual(m["cash"], c)
+        d = dashboard.build(bot.RUN, T, s.get("view"), swing.DEFAULTS, F); self.assertEqual(d["trades"][-1]["who"], "Meme coins")
 
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
