@@ -127,16 +127,16 @@ def save_meme(m):
 
 
 def rebalance(s, m, cfg, share, px, now):
-    """Once a month, move money so meme coins are `share` of the portfolio again. In between, losses are not topped up."""
+    """Once a month, or when `share` is changed, move money so meme coins are `share` of the portfolio. In between, losses are not topped up."""
     month = when(now)[:7]; log = []
-    if s.get("month") == month: return log
-    if s.get("month") is None: s["month"] = month; return log
+    if s.get("month") == month and s.get("share", share) == share: s["share"] = share; return log
+    if s.get("month") is None: s["month"] = month; s["share"] = share; return log
     if s["kill"] or s["halted_until"]: return log
-    s["month"] = month; side = meme.equity(m); d = share * (engine.equity(s, px) + side) - side
+    s["month"] = month; s["share"] = share; side = meme.equity(m); d = share * (engine.equity(s, px) + side) - side
     if d > s["cash"]:
         short = d - s["cash"]; coins = sum(s["qty"][c] * px[c] for c in px)
         for c in px:
-            if s["qty"][c]: engine.trade(s, cfg, now, c, -short * s["qty"][c] * px[c] / coins, px[c], "monthly rebalance", log)
+            if s["qty"][c]: engine.trade(s, cfg, now, c, -short * s["qty"][c] * px[c] / coins, px[c], "moving money to meme coins", log)
     d = min(d, s["cash"]) if d > 0 else -min(-d, m["cash"]); eq = engine.equity(s, px)
     if eq > 0: s["peak"] *= (eq - d) / eq
     s["cash"] -= d; m["cash"] += d; m["day_start"] += d

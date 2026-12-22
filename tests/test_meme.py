@@ -100,7 +100,8 @@ class M(unittest.TestCase):
         s = go(t0 + 32 * 86400, Feed([], {}, [])); self.assertAlmostEqual(s["cash"], 68); self.assertAlmostEqual(bot.meme_state()["cash"], 17); self.assertAlmostEqual(s["peak"], 68); self.assertAlmostEqual(s["view"]["drop"], -.15, 2)
         m = bot.meme_state(); m["cash"] = 60.0; bot.save_meme(m); s = go(t0 + 63 * 86400, Feed([], {}, [])); self.assertAlmostEqual(bot.meme_state()["cash"], 25.6); self.assertAlmostEqual(s["cash"], 102.4)
         s = bot.load(cfg); s["qty"]["BTC"] = 1.0; s["cash"] = 0.0; s["cost"]["BTC"] = 100.0; s["peak"] = 100.0; m = bot.meme_state(); m["cash"] = 5.0; log = bot.rebalance(s, m, cfg, .2, px, t0 + 95 * 86400)
-        self.assertEqual(log[0]["why"], "monthly rebalance"); self.assertAlmostEqual(m["cash"], 21, 0); self.assertGreaterEqual(s["cash"], 0); self.assertAlmostEqual(bot.engine.equity(s, px) / s["peak"], .9995, 2)
+        self.assertEqual(log[0]["why"], "moving money to meme coins"); self.assertAlmostEqual(m["cash"], 21, 0); self.assertGreaterEqual(s["cash"], 0); self.assertAlmostEqual(bot.engine.equity(s, px) / s["peak"], .9995, 2)
+        s["kill"] = False; tot = bot.engine.equity(s, px) + meme.equity(m); bot.rebalance(s, m, cfg, .5, px, t0 + 95 * 86400); self.assertAlmostEqual(meme.equity(m), tot / 2, 0); c = m["cash"]; bot.rebalance(s, m, cfg, .5, px, t0 + 95 * 86400); self.assertEqual(m["cash"], c)
         s["kill"] = True; c = m["cash"]; self.assertEqual(bot.rebalance(s, m, cfg, .2, px, t0 + 130 * 86400), []); self.assertEqual(m["cash"], c)
         d = dashboard.build(bot.RUN, T, s.get("view"), swing.DEFAULTS, F); self.assertEqual(d["trades"][-1]["who"], "Meme coins")
 

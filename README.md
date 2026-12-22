@@ -26,14 +26,14 @@ One bot runs one $100 paper portfolio, split in two parts:
 
 | | BTC and SOL | Meme coins |
 |---|---|---|
-| Share of the portfolio | 80% | 20% |
+| Share of the portfolio | 50% | 50% |
 | Trades | BTC, SOL or cash | New Solana coins or cash |
 | How often | About 4 trades a month | Unknown until it runs |
 | Holds for | Days to weeks | Up to 24 hours |
 | Tested on past prices? | Yes | No, that data does not exist for free |
 | Expectation | Best candidate | Likely to lose money |
 
-**How the 20% works.** Once a month, money moves between the two parts so meme coins are 20% again. Meme profits are moved to the safer part, and meme losses are topped up. In between there is no top-up, so meme coins can lose at most the money in their part that month. That still adds up: losing all of it every month would cost about 20% of the portfolio each time.
+**How the 50% works.** Once a month, money moves between the two parts so meme coins are 50% again. Meme profits are moved to the safer part, and meme losses are topped up. In between there is no top-up, so meme coins can lose at most the money in their part that month. That still adds up: losing all of it every month would halve the portfolio each time.
 
 A separate **swing test** (10 large coins, up and down) runs on the side with its own pretend $100. It is not part of the portfolio.
 
@@ -113,7 +113,7 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `max_drawdown` | 0.35 | Sell and pause after a 35% fall from the peak |
 | `cooldown_days` | 30 | Length of the pause |
 | `swing.enabled` | true | Turns the swing experiment on or off |
-| `meme.share` | 0.20 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next monthly reset. |
+| `meme.share` | 0.50 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next check. |
 
 The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` in `config.json`.
 
@@ -148,7 +148,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 | | Risk score 50 or lower, and no serious warning |
 
 - Missing information counts as a failed check.
-- **Size:** a fifth of the meme money per coin (about 4% of the portfolio), at most 5 coins.
+- **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
 - **Cut the loss** at -30%, after 24 hours, or if half the money leaves the pool.
 - **Take the win:** once a coin is up 40%, it sells after a 25% fall from its high, or at +400% at the latest.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
