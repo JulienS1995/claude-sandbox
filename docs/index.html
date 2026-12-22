@@ -13,7 +13,7 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6.4vw,52px);line-hei
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style></head><body>
 <style>
-.top{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding-block:16px;font-size:14px}.top b{font-size:16px}
+.top{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding-block:16px;font-size:14px}.top{align-items:center}.top b{font-size:16px}.act{display:flex;gap:10px;align-items:center}.act button,.act a{min-height:44px;padding:0 16px;border-radius:6px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none}.act button{border:0;background:var(--lift);font-weight:700}.act a{text-decoration:underline;padding:0 6px}
 .say{background:var(--bot);color:#1d1a10;font-weight:700;padding-block:10px}.say:has(#say:empty){display:none}
 .hero{padding-block:22px 0}.hero p{margin-top:12px;max-width:62ch}
 .keys{display:flex;flex-wrap:wrap;gap:10px 34px;margin:20px 0 6px}.keys>div:not(.rng){display:grid;align-content:start}.keys b{font-size:26px;font-weight:800;line-height:1.15}.keys span{font-size:14px;color:var(--dim)}.keys i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle;background:var(--bot)}.keys i.h{background:repeating-linear-gradient(90deg,var(--hold) 0 5px,transparent 5px 8px)}
@@ -21,7 +21,7 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6.4vw,52px);line-hei
 #chart{display:block;width:100%;height:clamp(230px,36vw,360px);touch-action:pan-y}#tip{min-height:24px;font-size:14px}
 </style>
 <div class="say"><div class="w" id="say"></div></div>
-<header class="w"><div class="top"><b>Paper desk</b><span class="dim">Simulated money. <span id="age">Loading results</span></span></div>
+<header class="w"><div class="top"><b>Paper desk</b><span class="dim">Simulated money. <span id="age">Loading results</span></span><span class="act"><button id="re">Refresh</button><a href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check now</a></span></div>
 <div class="hero"><h1 id="head">Loading your results</h1><p class="dim" id="sub"></p>
 <div class="keys"><div><b id="kb">–</b><span><i></i>Bot</span></div><div><b id="kh">–</b><span><i class="h"></i>Just holding BTC and SOL</span></div><div class="rng" role="group" aria-label="Chart period"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0" aria-pressed="true">All</button></div></div></div></header>
 <div class="w" id="cw"><svg id="chart" role="img" aria-label="Bot value compared with holding"></svg><p id="tip" class="dim">Touch the chart to read a day.</p></div>
@@ -101,4 +101,6 @@ async function load(){
   catch{if(d)say("Could not refresh. Showing the last results.");else{$("head").textContent="No results yet";$("sub").textContent="Run the bot once from the Actions tab on GitHub, wait a minute, then reload this page.";$("age").textContent=""}}
 }
 new ResizeObserver(()=>d&&chart()).observe($("chart"));load();if(!EMBED)setInterval(load,3e5);
+$("re").onclick=async()=>{const b=$("re");b.disabled=true;b.textContent="Loading";await load();b.textContent=$("say").textContent.startsWith("Could not")?"Try again":"Loaded";setTimeout(()=>{b.textContent="Refresh";b.disabled=false},1500)};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});setInterval(()=>{if(d)$("age").textContent="Updated "+ago(d.updated)+"."},6e4);
 }</script></body></html>
