@@ -155,23 +155,23 @@ def check(cfg, now=None, mk=market):
     return s, log
 
 
-def check_meme(cfg, kill=False, now=None, fetch=None):
-    """Third paper strategy. Its problems never stop the others."""
+def check_meme(cfg, kill=False, now=None, fetch=None, tag=""):
+    """Meme coin accounts (tag "" is careful, "_fast" is aggressive). Its problems never stop the others."""
     now = int(now or time.time())
     try:
-        with open(path("meme.json")) as f: s = json.load(f)
+        with open(path(f"meme{tag}.json")) as f: s = json.load(f)
     except FileNotFoundError: s = meme.new_state(cfg)
     before = json.dumps(s)
     try: log, notes = meme.step(s, cfg, now, fetch or get, kill)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
-    os.makedirs(RUN, exist_ok=True); tmp = path("meme.tmp")
+    os.makedirs(RUN, exist_ok=True); tmp = path(f"meme{tag}.tmp")
     with open(tmp, "w") as f: json.dump(s, f)
-    os.replace(tmp, path("meme.json"))
+    os.replace(tmp, path(f"meme{tag}.json"))
     for r in log:
-        append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
-        alert(f"Meme (paper) {r['side']} {r['coin']} ${r['value']:.2f} ({r['why']})")
-    append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
-    text = f"\n## Meme coin experiment (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- Note: {n}\n" for n in notes[:3])
+        append(f"meme{tag}_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
+        alert(f"Meme{' aggressive' if tag else ''} (paper) {r['side']} {r['coin']} ${r['value']:.2f} ({r['why']})")
+    append(f"meme{tag}_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
+    text = f"\n## Meme coins, {'aggressive' if tag else 'careful'} (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- Note: {n}\n" for n in notes[:3])
     return s, log, notes, text
 
 
@@ -179,11 +179,18 @@ def main():
     conf = json.load(open(os.path.join(HERE, "config.json"))); cfg = dict(engine.DEFAULTS, **conf["strategy"])
     sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
+    fast = dict(meme.DEFAULTS, **meme.AGGRESSIVE) | conf.get("meme_aggressive", {})
     def cycle():
         s, _ = check(cfg); text, notes = "", []
         if s["fails"]: notes.append("Main bot could not get trustworthy prices this time, so it did not trade")
         if sw["enabled"]: text += check_swing(sw)[2]
-        if mm["enabled"]: x = check_meme(mm, s["kill"]); text += x[3]; notes += x[2][:3]
+        if mm["enabled"]:
+            seen = {}
+            def once(u):                       # both accounts share one download of each page
+                if u not in seen: seen[u] = get(u)
+                return seen[u]
+            for c, tag in ((mm, ""), (fast, "_fast")):
+                x = check_meme(c, s["kill"], fetch=once, tag=tag); text += x[3]; notes += [n for n in x[2][:3] if n not in notes]
         if not s["fails"]:
             with open(path("STATUS.md"), "a") as f: f.write(text)
         try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))

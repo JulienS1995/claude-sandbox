@@ -25,6 +25,7 @@ class Feed:
             r = s.r[url.split("/")[-2]]
             if isinstance(r, Exception): raise r
             return r
+        if "geckoterminal" in url: return {"data": [{"relationships": {"base_token": {"data": {"id": "solana_" + m}}}} for m in getattr(s, "trend", [])] + [{"relationships": {"base_token": {"data": {"id": "solana_bad!"}}}}]}
         return [{"chainId": "solana", "tokenAddress": m} for m in (s.f if s.f is not None else [p["baseToken"]["address"] for p in s.p])] + [{"chainId": "base", "tokenAddress": "0x1"}]
 
 
@@ -75,6 +76,19 @@ class M(unittest.TestCase):
         self.assertEqual(x.count("</script>"), 1); self.assertNotIn("<img", x); self.assertEqual(d["trades"][0]["what"], "Bought cmd"); self.assertNotIn("/*DATA*/null", x)
         def down(u): raise RuntimeError("down")
         s, log, notes, _ = bot.check_meme(cfg, False, T + 1800, down); self.assertEqual(log, []); self.assertEqual(len(s["open"]), 1); self.assertIn("skipped", notes[0])
+
+    def test_aggressive_account(self):
+        F = dict(C, **meme.AGGRESSIVE); loose = report(graphInsidersDetected=4, topHolders=[{"address": f"h{i}", "owner": f"o{i}", "pct": 3.0} for i in range(12)])
+        f = Feed([pair(A, liq=20000)], {A: loose}, []); f.trend = [A]                     # found only through the trending feed
+        s = meme.new_state(C); self.assertEqual(meme.step(s, C, T, f)[0], [])
+        s = meme.new_state(F); log = meme.step(s, F, T, f)[0]; self.assertEqual(log[0]["side"], "BUY"); self.assertAlmostEqual(log[0]["value"], 20)
+        for bad in (report(rugged=True), report(token={"mintAuthority": "x", "freezeAuthority": None}), report(risks=[{"name": "x", "level": "danger"}]), {}):
+            self.assertEqual(meme.step(meme.new_state(F), F, T, Feed([pair(A)], {A: bad}))[0], [])
+        go = lambda p, n: meme.step(s, F, T + n * 900, Feed([pair(A, p, 20000)], {}, []))[0]
+        self.assertEqual(go(.75, 1), []); self.assertEqual(go(2.0, 2), []); self.assertEqual(go(1.6, 3), [])
+        log = go(1.45, 4); self.assertEqual(log[0]["why"], "fell back from its high"); self.assertGreater(log[0]["pnl"], 0)
+        bot.RUN = tempfile.mkdtemp(); bot.check_meme(dict(C), False, T, Feed([pair(A)], {A: report()})); bot.check_meme(F, False, T, Feed([pair(A)], {A: report()}), "_fast")
+        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, C); self.assertAlmostEqual(d["meme"]["cash"], 90); self.assertAlmostEqual(d["meme_fast"]["cash"], 80); self.assertEqual({t["who"] for t in d["trades"]}, {"Careful meme", "Aggressive meme"})
 
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):

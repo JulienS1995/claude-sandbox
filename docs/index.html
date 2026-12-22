@@ -38,12 +38,12 @@ section{padding-block:38px}section>.w>p{max-width:64ch;margin-top:8px}.deep{back
 </style>
 <section id="swing"><div class="w"><h2>Swing trades</h2><p class="dim" id="sws"></p><div class="bars" id="bars"></div><p class="dim" id="mark"></p><ul class="list" id="swo"></ul></div></section>
 <style>
-.fun{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:22px}.fun div{background:var(--lift);padding:14px 12px}.fun b{display:block;font-size:clamp(22px,5vw,34px);font-weight:800;line-height:1.1}.fun span{font-size:14px;color:var(--dim)}
+.pick{margin:20px 0 12px}.pick button{flex:1;max-width:240px;background:var(--bg);display:grid;text-align:left;padding:10px 14px}.pick b{font-size:24px;line-height:1.15;color:var(--ink)}.fun{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:22px}.fun div{background:var(--lift);padding:14px 12px}.fun b{display:block;font-size:clamp(22px,5vw,34px);font-weight:800;line-height:1.1}.fun span{font-size:14px;color:var(--dim)}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:34px 48px;margin-top:30px}.two h3,h3.t{font-size:19px}
 #ex{margin-top:10px}.ex{width:100%;background:none;border:0;border-top:1px solid var(--rule);padding:11px 0;text-align:left;display:grid;grid-template-columns:1fr auto;gap:6px 12px}.ex b{font-size:17px}.dots{grid-column:1/-1;display:flex;gap:5px}.dots i{flex:1;max-width:44px;height:8px;border-radius:2px;background:var(--bot)}.dots i.f{background:repeating-linear-gradient(135deg,var(--bad) 0 3px,transparent 3px 6px)}.dots i.s{background:var(--lift)}
 .det{padding:4px 0 14px;display:grid;gap:7px}.det[hidden]{display:none}.det div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;font-size:15px}
 </style>
-<section class="deep" id="meme"><div class="w"><h2>Meme coins</h2><p class="dim" id="ms"></p><div class="fun" id="fun"></div>
+<section class="deep" id="meme"><div class="w"><h2>Meme coins</h2><p class="dim">New Solana coins, bought only when all 12 checks pass. Two separate accounts, each started with $100.</p><div class="rng pick" role="group" aria-label="Meme coin account"><button data-m="meme" aria-pressed="true"><span>Careful</span><b id="mv"></b></button><button data-m="meme_fast" aria-pressed="false"><span>Aggressive</span><b id="mvf"></b></button></div><p class="dim" id="mr"></p><div class="fun" id="fun"></div>
 <div class="two"><div><h3>Latest coins checked</h3><p class="dim">Tap a coin to see all its checks.</p><div id="ex"></div></div><div><h3>Do the safety checks help?</h3><p class="dim" id="ctl"></p><div class="bars" id="cb"></div><h3 class="t" style="margin-top:30px">Holding now</h3><ul class="list" id="mo" style="margin-top:8px"></ul></div></div></div></section>
 <style>.log li{display:grid;grid-template-columns:1fr auto;gap:0 14px}.log small{grid-column:1/-1;font-size:14px;color:var(--dim)}footer{padding-block:24px 48px;font-size:14px}</style>
 <section id="log"><div class="w"><h2>Trades</h2><ul class="list log" id="tr"></ul></div></section>
@@ -54,7 +54,7 @@ const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>(
 const M=v=>(v<0?"-$":"$")+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,","),P=v=>(v>0?"+":"")+v.toFixed(1)+"%",D=t=>new Date(t*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});
 const ago=t=>{const m=Math.max(0,Math.round((Date.now()/1e3-t)/60));return m<2?"just now":m<90?m+" minutes ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
 const mk=v=>v?'<span class="ok" aria-label="yes">✓</span>':'<span class="no" aria-label="no">×</span>',cls=v=>v<0?' class="bad"':"";
-let d,days=0,open=new Set();
+let d,days=0,mm="meme",open=new Set();
 const say=t=>$("say").textContent=t;
 function chart(){
   const s=$("chart"),W=s.clientWidth,H=s.clientHeight,end=(d.main_curve.at(-1)||[0])[0],c=d.main_curve.filter(r=>!days||r[0]>=end-days*86400);
@@ -72,7 +72,7 @@ function chart(){
 const bar=(n,v,max,txt,m)=>`<div class="bar"><div><span>${E(n)}</span><b>${txt}</b></div><u><i style="width:${Math.max(0,Math.min(100,v/max*100))}%"></i>${m?`<s style="left:${m/max*100}%"></s>`:""}</u></div>`;
 function draw(){
   document.querySelector('.keys').hidden=$('cw').hidden=$('main').hidden=!d.main;$('swing').hidden=!d.swing;$('meme').hidden=!d.meme;
-  const m=d.main,s=d.swing,q=d.meme;$("age").textContent="Updated "+ago(d.updated)+".";
+  const m=d.main,s=d.swing,q=d[mm]||d.meme;$("age").textContent="Updated "+ago(d.updated)+".";
   say(d.preview||(Date.now()/1e3-d.updated>10800?"No update for over 3 hours. Open the Actions tab on GitHub to see why.":d.notes?.[0]?d.notes[0]+".":""));
   if(m){const g=m.value-m.hold;$("head").textContent=Math.abs(g)<.5?"The main bot is level with holding":`The main bot is ${M(Math.abs(g))} ${g>0?"ahead of":"behind"} holding`;
     $("sub").textContent=`It started with ${M(m.start)} on ${new Date(m.started*1e3).toLocaleDateString([],{month:"long",day:"numeric"})} and is ${m.state}. It is ${Math.abs(m.drop*100).toFixed(1)}% below its highest value.`;
@@ -82,7 +82,7 @@ function draw(){
   if(s){const mx=Math.max(...s.accounts.map(a=>a.value),s.start)*1.05;$("sws").textContent=`Longs and shorts on 10 coins, held for hours to days. ${s.closed} closed so far, ${s.wins} of them winners. The same trades, at three trading costs:`;
     $("bars").innerHTML=s.accounts.map(a=>bar(a.name[0].toUpperCase()+a.name.slice(1)+`, ${a.cost}% per round trip`,a.value,mx,M(a.value),s.start)).join("");$("mark").textContent=`The white line marks the ${M(s.start)} start.`;
     $("swo").innerHTML=s.open.length?s.open.map(o=>`<li><span>${E(o.side)} ${E(o.coin)}</span><span class="dim">since ${D(o.ts)}</span></li>`).join(""):'<li class="dim">No open swing trades.</li>'}
-  if(q){$("ms").textContent=`New Solana coins, bought only when all 12 checks pass. Worth ${M(q.value)} from a ${M(q.start)} start, with ${q.wins} winners in ${q.closed} closed trades.`;
+  if(q){$("mv").textContent=M(d.meme.value);$("mvf").textContent=d.meme_fast?M(d.meme_fast.value):"Starting";$("mr").textContent=(mm=="meme"?"Bets 10% per coin. Sells at +50% or -20%.":"Bets 20% per coin with looser limits. Sells at -30%, and lets winners run until they fall 25% from their high.")+` ${q.closed} closed trades, ${q.wins} winners.`;
     const f=q.funnel;$("fun").innerHTML=[["looked at","Looked at"],["market ok","Busy enough"],["safety ok","Passed safety"],["bought","Bought"]].map(([k,t])=>`<div><b>${f[k].toLocaleString()}</b><span>${t}</span></div>`).join("");
     $("ex").innerHTML=q.recent.slice(0,8).map((r,i)=>{const k=r.mint+r.ts,o=open.has(k),dots=[...r.checks,...Array(12-r.checks.length).fill(null)];return`<button class="ex" data-k="${E(k)}" aria-expanded="${o}"><b>${E(r.name)}</b><span${r.verdict=="blocked"?' class="dim"':""}>${E(r.verdict[0].toUpperCase()+r.verdict.slice(1))}</span><span class="dots" aria-hidden="true">${dots.map(c=>`<i class="${c?c[1]?"":"f":"s"}"></i>`).join("")}</span></button><div class="det"${o?"":" hidden"}>${r.checks.map(c=>`<div>${mk(c[1])}<span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}${r.checks.length<12?'<span class="dim">Failed on activity, so safety was not looked up.</span>':""}</div>`}).join("")||'<p class="dim">No coins checked yet.</p>';
     const c=q.control,n=(c.passed?.n||0)+(c.blocked?.n||0);$("ctl").textContent=n?"Share of busy coins that lost 90% or more, or vanished, within about a day:":`Each busy coin is checked again a day later. ${q.waiting} are being tracked, and the first answers appear tomorrow.`;
@@ -92,7 +92,8 @@ function draw(){
   chart();
 }
 $("ex").onclick=e=>{const b=e.target.closest(".ex");if(!b)return;const k=b.dataset.k,o=!open.has(k);o?open.add(k):open.delete(k);b.setAttribute("aria-expanded",o);b.nextElementSibling.hidden=!o};
-document.querySelectorAll(".rng button").forEach(b=>b.onclick=()=>{days=+b.dataset.d;document.querySelectorAll(".rng button").forEach(x=>x.setAttribute("aria-pressed",x==b));if(d)chart()});
+const pick=(s,f)=>{const a=document.querySelectorAll(s);a.forEach(b=>b.onclick=()=>{a.forEach(x=>x.setAttribute("aria-pressed",x==b));f(b)})};
+pick("[data-d]",b=>{days=+b.dataset.d;if(d)chart()});pick("[data-m]",b=>{mm=b.dataset.m;if(d)draw()});
 async function load(){
   if(EMBED){d=EMBED;return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];

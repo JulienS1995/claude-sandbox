@@ -11,10 +11,18 @@ DEFAULTS = {
     "min_buy_share": 0.55, "min_move_1h": 5, "max_move_1h": 150,
     "min_lp_locked": 95, "max_top10": 25, "max_one_wallet": 8, "max_risk": 40,
     "stop": 0.20, "target": 0.50, "max_hours": 12, "liquidity_exit": 0.5, "daily_loss": 0.20,
-    "safety_lookups": 12, "retry_hours": 1.0, "control_hours": 24,
+    "safety_lookups": 12, "retry_hours": 1.0, "control_hours": 24, "max_insiders": 0,
+    "trail_after": None, "trail": 0.25,   # once up by trail_after, sell on a fall of trail from the best price seen
+}
+# Second account: bigger bets, earlier entries, looser limits, winners run. Mint, freeze, rugged and serious-warning checks stay strict.
+AGGRESSIVE = {
+    "size": 0.20, "min_liquidity": 15000, "min_age_hours": 0.15, "min_volume_1h": 10000, "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
+    "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
+    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "max_hours": 24, "daily_loss": 0.40, "safety_lookups": 20, "retry_hours": 0.5,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
+TREND = tuple(f"https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?duration=1h&page={i}" for i in (1, 2))
 FEEDS = ("/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1")
 MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
 
@@ -32,7 +40,10 @@ def discover(get):
     for f in FEEDS:
         try: out += [r["tokenAddress"] for r in get(DEX + f) if r.get("chainId") == "solana" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("tokenAddress")))]
         except Exception as e: errs.append(str(e))
-    if len(errs) == len(FEEDS): raise RuntimeError("no coin feed: " + errs[0])
+    for u in TREND:
+        try: out += [m.group(1) for m in (re.fullmatch(r"solana_([1-9A-HJ-NP-Za-km-z]{32,44})", str(r["relationships"]["base_token"]["data"]["id"])) for r in get(u)["data"]) if m]
+        except Exception as e: errs.append(str(e))
+    if len(errs) == len(FEEDS) + len(TREND): raise RuntimeError("no coin feed: " + errs[0])
     return list(dict.fromkeys(out))
 
 
@@ -78,7 +89,7 @@ def safety_checks(r, c):
             ("Pool locked", lock is not None and lock >= c["min_lp_locked"], "unknown" if lock is None else f"{lock:.0f}%"),
             ("Top 10", top is not None and top <= c["max_top10"], "unknown" if top is None else f"hold {top:.0f}%"),
             ("Biggest wallet", one is not None and one <= c["max_one_wallet"], "unknown" if one is None else f"holds {one:.1f}%"),
-            ("Insiders", ins == 0, "unknown" if ins is None else f"{ins:.0f} found"),
+            ("Insiders", ins is not None and ins <= c["max_insiders"], "unknown" if ins is None else f"{ins:.0f} found"),
             ("Risk score", risk is not None and risk <= c["max_risk"] and not r.get("rugged") and not bad,
              "marked as rugged" if r.get("rugged") else clean_text(bad[0]) if bad else "unknown" if risk is None else f"{risk:.0f} of 100")]
 
@@ -108,11 +119,12 @@ def step(s, c, now, get, kill=False):
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
-            p.update(last=q["price"], liq=q["liq"], miss=0); r = q["price"] / p["entry"] - 1
+            p.update(last=q["price"], liq=q["liq"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "kill switch"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif r <= -c["stop"]: why = "stop"
             elif r >= c["target"]: why = "target"
+            elif c["trail_after"] and p["peak"] >= p["entry"] * (1 + c["trail_after"]) and q["price"] <= p["peak"] * (1 - c["trail"]): why = "fell back from its high"
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
         else:
@@ -132,7 +144,7 @@ def step(s, c, now, get, kill=False):
     if kill: return log, notes
     new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"]]; Q = quotes(get, new) if new else {}; looked = 0
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
-    if halted: notes.append("Down 20% today, so no new coins until tomorrow")
+    if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
         q = Q[m]; mk = market_checks(q, now, c); good = all(x[1] for x in mk)

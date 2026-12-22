@@ -22,14 +22,14 @@ Version 4, December 2026. **Simulated money only.** There is no exchange login, 
 
 ## 1. What it does
 
-Three paper strategies run side by side, each starting with $100.
+Three paper strategies run side by side. The meme coin one has two accounts, careful and aggressive, so there are four accounts of $100.
 
 | | Main bot | Swing experiment | Meme coin experiment |
 |---|---|---|---|
 | Trades | BTC and SOL | 10 large coins | New Solana coins |
 | Direction | Up only, or cash | Up and down | Up only |
 | How often | About 4 trades a month | About 2 trades a day | Unknown until it runs |
-| Holds for | Days to weeks | Hours to 8 days | Up to 12 hours |
+| Holds for | Days to weeks | Hours to 8 days | Up to 12 hours (careful) or 24 (aggressive) |
 | Tested on past prices? | Yes | Yes | No, that data does not exist for free |
 | Expectation | Best candidate | Costs eat the edge | Likely to lose money |
 
@@ -83,7 +83,7 @@ It refreshes every 5 minutes, but new results arrive about every 15 minutes.
 - **Votes:** how each chart signal sees BTC and SOL right now.
 - **Swing experiment:** the same trades booked at three cost levels. The gap between them is what trading costs take. Only closed trades are counted.
 
-Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv` and `run/equity.csv` (hourly value). They open in Google Sheets.
+Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv`, `run/meme_fast_trades.csv` (aggressive) and `run/equity.csv` (hourly value). They open in Google Sheets.
 
 ## 5. Stop, restart, change settings
 
@@ -108,9 +108,9 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `max_drawdown` | 0.35 | Sell and pause after a 35% fall from the peak |
 | `cooldown_days` | 30 | Length of the pause |
 | `swing.enabled` | true | Turns the swing experiment on or off |
-| `meme.enabled` | true | Turns the meme coin experiment on or off |
+| `meme.enabled` | true | Turns both meme coin accounts on or off |
 
-The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` in `config.json`.
+The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` (careful) or `"meme_aggressive"` in `config.json`.
 
 To start over from $100, delete the `run` folder. Avoid tuning settings until the past looks perfect. That usually makes the future worse.
 
@@ -130,7 +130,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin experiment, every 15 minutes.** It looks at coins newly promoted on DexScreener and buys only if all 12 checks pass:
+**Meme coin experiment, every 15 minutes.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass. These are the careful account's limits:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
@@ -149,6 +149,27 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - A coin that disappears for 3 checks in a row is booked as a total loss.
 - After losing 20% in a day (UTC), it buys nothing until the next day.
 - **The gap between checks matters.** A coin can fall far past the -20% stop between checks. The bot books the price it actually finds, so losses can be much larger than 20%.
+
+**Careful and aggressive accounts.** Both see the same coins at the same time. Only the limits differ:
+
+| | Careful | Aggressive |
+|---|---|---|
+| Bet per coin (at most 5 coins) | 10% | 20% |
+| Money in the pool | $30,000 or more | $15,000 or more |
+| Age | From 30 minutes | From 9 minutes |
+| Traded in the last hour | $20,000 or more | $10,000 or more |
+| Buys as a share of trades | 55% or more | 50% or more |
+| Rise in the last hour | 5% to 150% | 3% to 400% |
+| Pool locked | 95% or more | 90% or more |
+| Top 10 wallets / biggest wallet | 25% / 8% or less | 35% / 12% or less |
+| Insiders | None | Up to 10 |
+| Risk score | 40 or lower | 50 or lower |
+| Cut the loss | -20% | -30% |
+| Take the win | +50% | Once up 40%, sells after a 25% fall from its high. Sells at +400% at the latest. |
+| Longest hold | 12 hours | 24 hours |
+| Stops buying for the day | After losing 20% | After losing 40% |
+
+Both always refuse a coin if the creator can print more or freeze wallets, if it is marked as rugged, or if RugCheck gives a serious warning.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 

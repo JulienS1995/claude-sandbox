@@ -18,5 +18,6 @@
   },
   "meme": {
     "enabled": true
-  }
+  },
+  "meme_aggressive": {}
 }
