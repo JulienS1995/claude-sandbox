@@ -37,11 +37,11 @@ A problem in one experiment never stops the main bot. The main bot compares Krak
 
 ## 2. How it runs in the cloud
 
-GitHub starts the bot every hour, saves the results in the `run` folder, and shuts it down again. It can start late or skip an hour when GitHub is busy.
+GitHub starts the bot every 15 minutes, saves the results in the `run` folder, and shuts it down again. It can start late or skip a check when GitHub is busy.
 
 **Check that it works:** open the **Actions** tab and look for a green tick next to the latest **paper-bot** run. To run it now, choose **paper-bot > Run workflow**.
 
-**Free minutes:** a private repository gets 2,000 free minutes a month. Hourly runs use roughly 750 to 1,500. Public repositories run free.
+**Free minutes:** public repositories run free. If you make this one private again, first change the schedule to hourly (`17 * * * *` in `.github/workflows/paper-bot.yml`), because a private repository only gets 2,000 free minutes a month.
 
 **Turn on the live dashboard page.** GitHub hosts web pages for free only from a public repository. Public means anyone can see the code and the paper results. There are no keys or personal finances in it, but it is under your GitHub name.
 1. **Settings > General > Danger Zone > Change visibility > Public**.
@@ -74,7 +74,7 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 - **Meme coins:** how many coins were checked, why each was blocked, and whether the checks help.
 - **Trades:** the latest from all three.
 
-It refreshes every 5 minutes, but new results arrive about once an hour.
+It refreshes every 5 minutes, but new results arrive about every 15 minutes.
 
 **Without the page:** open `run/STATUS.md` in the GitHub app.
 
@@ -130,7 +130,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin experiment, every hour.** It looks at coins newly promoted on DexScreener and buys only if all 12 checks pass:
+**Meme coin experiment, every 15 minutes.** It looks at coins newly promoted on DexScreener and buys only if all 12 checks pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
@@ -148,7 +148,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for 3 checks in a row is booked as a total loss.
 - After losing 20% in a day (UTC), it buys nothing until the next day.
-- **The hourly gap matters.** A coin can fall far past the -20% stop between checks. The bot books the price it actually finds, so losses can be much larger than 20%.
+- **The gap between checks matters.** A coin can fall far past the -20% stop between checks. The bot books the price it actually finds, so losses can be much larger than 20%.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 
@@ -212,9 +212,9 @@ Then, for a live version:
 |---|---|
 | Red cross, "permission denied" or "403" on push | **Settings > Actions > General > Workflow permissions**, choose **Read and write permissions** |
 | Dashboard says "No results yet" | Run the bot once, wait a minute, reload. The repository must be public. |
-| "Meme coins skipped this check" | DexScreener did not answer. It retries next hour. |
+| "Meme coins skipped this check" | DexScreener did not answer. It retries at the next check. |
 | Every meme coin is blocked | Normal. Very few pass. |
-| "check failed, not trading" | Prices were missing or looked wrong. It retries next hour. Look closer if it lasts a day. |
+| "check failed, not trading" | Prices were missing or looked wrong. It retries at the next check. Look closer if it lasts a day. |
 | Bot holds only cash | Normal. It means fewer than 2 signals agree. |
 | Swing shows 0 trades | Normal at first. It never invents past trades. |
 | "history does not reach back" | It was off for over 4 months. Delete `run/swing.json` to restart the experiment. |
@@ -235,7 +235,7 @@ Then, for a live version:
 | `config.json` | Settings |
 | `data/` | Past prices for testing |
 | `tests/` | Automatic checks |
-| `.github/workflows/paper-bot.yml` | The hourly schedule |
+| `.github/workflows/paper-bot.yml` | The 15-minute schedule |
 
 Price history: BTC from ff137/bitstamp-btcusd-minute-data, other coins from parshant231234-eng on GitHub. Live volume comes from Kraken, so live signals can differ slightly from the tests.
 
