@@ -14,7 +14,7 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6.4vw,52px);line-hei
 </style></head><body>
 <style>
 .top{display:flex;flex-wrap:wrap;gap:4px 20px;justify-content:space-between;padding-block:16px;font-size:14px}.top b{font-size:16px}
-.say{background:var(--bot);color:#1d1a10;font-weight:700;padding-block:10px}.say:empty{display:none}
+.say{background:var(--bot);color:#1d1a10;font-weight:700;padding-block:10px}.say:has(#say:empty){display:none}
 .hero{padding-block:22px 0}.hero p{margin-top:12px;max-width:62ch}
 .keys{display:flex;flex-wrap:wrap;gap:10px 34px;margin:20px 0 6px}.keys>div:not(.rng){display:grid;align-content:start}.keys b{font-size:26px;font-weight:800;line-height:1.15}.keys span{font-size:14px;color:var(--dim)}.keys i{display:inline-block;width:18px;height:3px;margin-right:7px;vertical-align:middle;background:var(--bot)}.keys i.h{background:repeating-linear-gradient(90deg,var(--hold) 0 5px,transparent 5px 8px)}
 .rng{display:flex;gap:4px;margin-left:auto;align-self:end}.rng button{background:none;border:0;min-height:44px;padding:0 12px;color:var(--dim);border-radius:6px}.rng button[aria-pressed=true]{background:var(--lift);color:var(--ink);font-weight:700}
