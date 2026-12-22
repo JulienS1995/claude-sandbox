@@ -24,7 +24,7 @@
  "hour": 499438,
  "view": {
   "value": 100.0,
-  "hold": 100.0,
+  "hold": 100.64543932825572,
   "start": 100.0,
   "cash": 100.0,
   "started": 1797976824,
@@ -33,7 +33,7 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 47983.8,
+    "price": 48281.7,
     "value": 0.0,
     "votes": [
      false,
@@ -43,7 +43,7 @@
    },
    {
     "coin": "SOL",
-    "price": 61.19,
+    "price": 61.6,
     "value": 0.0,
     "votes": [
      false,
