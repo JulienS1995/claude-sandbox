@@ -194,6 +194,7 @@ def check_meme(cfg, stop=False, now=None, fetch=None):
     before = json.dumps(s)
     try: log, notes = meme.step(s, cfg, now, fetch or get, stop)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
+    meme.add_charts(s, fetch or get, now)
     save_meme(s)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})

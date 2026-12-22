@@ -73,10 +73,11 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 
 **Dashboard page**, if you turned it on:
 - **Top:** the whole portfolio against simply holding BTC and SOL, with the chart.
+- **Trades:** each one is marked Open or Closed. Open trades show profit or loss if sold now, and a chart of the buy price, the current price and where it would sell. Tap a closed trade for its final result. Meme coin prices refresh about every 30 seconds while the page is open, but the bot itself only acts at its checks.
 - **What it holds:** BTC, SOL, cash and meme coins, and which chart signals agree right now.
 - **Swing test:** the same trades at three cost levels.
 - **Meme coins:** how many coins were checked, why each was blocked, and whether the checks help.
-- **Trades:** the latest from all three.
+- **Every buy and sale:** the full list.
 
 It refreshes every 5 minutes, but new results arrive about every 15 minutes.
 

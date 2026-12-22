@@ -51,7 +51,7 @@ def quotes(get, mints):
             if (p.get("quoteToken") or {}).get("address") not in (SOL, USDC) or not price or liq is None: continue
             if m not in out or liq > out[m]["liq"]:
                 t = (p.get("txns") or {}).get("h1") or {}
-                out[m] = {"name": clean(p["baseToken"].get("symbol")), "price": price, "liq": liq, "born": num(p.get("pairCreatedAt")),
+                out[m] = {"pool": p.get("pairAddress"), "name": clean(p["baseToken"].get("symbol")), "price": price, "liq": liq, "born": num(p.get("pairCreatedAt")),
                           "vol": num((p.get("volume") or {}).get("h1")) or 0, "buys": num(t.get("buys")) or 0, "sells": num(t.get("sells")) or 0,
                           "h1": num((p.get("priceChange") or {}).get("h1")), "m5": num((p.get("priceChange") or {}).get("m5")) or 0}
     return out
@@ -114,7 +114,7 @@ def step(s, c, now, get, kill=False):
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
-            p.update(last=q["price"], liq=q["liq"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
+            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif r <= -c["stop"]: why = "stop"
@@ -127,6 +127,9 @@ def step(s, c, now, get, kill=False):
             if p["miss"] >= 3: why, px = "coin disappeared", 0.0
         if why:
             got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]
+            end = q["price"] if q else 0.0
+            s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
+                           "chart": [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now] + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
@@ -156,12 +159,32 @@ def step(s, c, now, get, kill=False):
             s["funnel"]["safety ok"] += 1; eq = equity(s); spend = min(eq * c["size"], s["cash"]); verdict = "passed, no room"
             if not halted and len(s["open"]) < c["max_open"] and spend >= 1:
                 px = fill(q["price"], spend, q["liq"], c, True); s["cash"] -= spend; s["funnel"]["bought"] += 1; verdict = "bought"
-                s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "ts": now, "miss": 0}
+                s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0}
                 ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why="all 12 checks passed")
         s["recent"] = ([{"ts": now, "name": q["name"], "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in mk + sf]}] + s["recent"])[:60]
     # keep the interesting ones: coins that reached the safety checks stay visible longest
     s["recent"].sort(key=lambda r: (len(r["checks"]) > 5, r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
     return log, notes
+
+
+def add_charts(s, get, now):
+    """Price history for each open coin, for the dashboard only. Never affects trading."""
+    for m, p in s["open"].items():
+        try:
+            u = f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{p['pool']}/ohlcv/minute?aggregate=5&limit=300&currency=usd&token={m}"
+            c = sorted([int(r[0]), float(r[4])] for r in get(u)["data"]["attributes"]["ohlcv_list"] if int(r[0]) >= p["ts"] - 7200)
+            if len(c) > 1 and 1 / 3 < c[-1][1] / p["last"] < 3: p["chart"] = c[::max(1, len(c) // 150)]
+        except Exception as e: print("no chart for", p["name"], e)
+        c = [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now]; p["chart"] = c + [[now, p["last"]]]
+
+
+def exit_price(p, c):
+    """Where the bot would sell on a fall, right now."""
+    stop = p["entry"] * (1 - c["stop"]); peak = p.get("peak", p["entry"])
+    return max(stop, peak * (1 - c["trail"])) if c["trail_after"] and peak >= p["entry"] * (1 + c["trail_after"]) else stop
+
+
+def profit(p, c): return p["qty"] * fill(p["last"], p["qty"] * p["last"], p["liq"], c, False) - p["spent"]
 
 
 def summary(x):

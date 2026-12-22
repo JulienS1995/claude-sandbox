@@ -40,6 +40,28 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     T = [{"ts": ts(r["ts"]), "who": "BTC and SOL", "what": ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"], "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("trades.csv"))[-40:]]
     T += [{"ts": ts(r["closed"]), "who": "Swing test", "what": f"Closed {r['side'].lower()} {r['coin']}", "why": r["why"], "pct": float(r["move_pct"])} for r in rows(P("swing_trades.csv"))[-40:]]
     T += [{"ts": ts(r["time"]), "who": "Meme coins", "what": ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"], "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("meme_trades.csv"))[-40:]]
+    P_ = d["positions"] = [{"coin": p["name"], "kind": "Meme coin", "mint": k, "entry": p["entry"], "now": p["last"], "sell": meme.exit_price(p, meme_cfg), "spent": p["spent"], "profit": meme.profit(p, meme_cfg),
+                            "ts": p["ts"], "chart": p.get("chart", [])} for k, p in (m or {"open": {}})["open"].items()]
+    st = js(P("state.json")) or {"qty": {}}; eq = rows(P("equity.csv")); buys = {r["coin"]: ts(r["ts"]) for r in rows(P("trades.csv")) if r["side"] == "BUY"}
+    for c in (main or {}).get("coins", []):
+        q = st["qty"].get(c["coin"], 0)
+        if q > 0:
+            t0 = buys.get(c["coin"], 0); P_.append({"coin": c["coin"], "kind": "BTC and SOL part", "mint": None, "entry": st["cost"][c["coin"]] / q, "now": c["price"], "sell": None, "spent": st["cost"][c["coin"]],
+                "profit": c["value"] * 0.997 - st["cost"][c["coin"]], "ts": t0, "chart": thin([[ts(r["time"]), float(r[c["coin"]])] for r in eq if ts(r["time"]) >= t0 - 172800], 150) + [[now, c["price"]]]})
+    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": p["why"], "ts": p["ts"], "closed": p["closed"], "chart": p["chart"]} for p in (m or {}).get("done", [])]
+    bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]
+    for r in rows(P("trades.csv")):
+        if r["side"] == "BUY": bought.setdefault(r["coin"], ts(r["ts"])); continue
+        g = float(r["pnl"]); basis = float(r["value"]) - float(r["fee"]) - g; t1 = ts(r["ts"]); t0 = bought.pop(r["coin"], t1); real.append(g)
+        C_.append({"coin": r["coin"], "kind": "BTC and SOL part", "mint": None, "entry": basis / float(r["qty"]), "exit": float(r["price"]), "spent": basis, "profit": g, "why": r["why"], "ts": t0, "closed": t1,
+                   "chart": thin([[ts(e["time"]), float(e[r["coin"]])] for e in eq if t0 - 172800 <= ts(e["time"]) <= t1], 150)})
+    d["closed"] = sorted(C_, key=lambda x: -x["closed"])[:15]; d["realized"] = {"n": len(real), "wins": sum(x > 0 for x in real), "profit": sum(real)}
+    last = {}
+    for r in rows(P("meme_trades.csv")):                          # pair each sale with its buy
+        if r["side"] == "BUY": last[r["mint"]] = float(r["price"])
+        else:
+            for x in T:
+                if x["ts"] == ts(r["time"]) and x["what"] == "Sold " + r["coin"]: x["prices"] = [last.get(r["mint"]), float(r["price"])]
     d["trades"] = sorted(T, key=lambda r: -r["ts"])[:40]
     return d
 

@@ -26,6 +26,10 @@ h1,h2,h3,p{margin:0}h1{font-weight:800;font-size:clamp(32px,6.4vw,52px);line-hei
 <div class="keys"><div><b id="kb">–</b><span><i></i>Bot</span></div><div><b id="kh">–</b><span><i class="h"></i>Just holding BTC and SOL</span></div><div class="rng" role="group" aria-label="Chart period"><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="0" aria-pressed="true">All</button></div></div></div></header>
 <div class="w" id="cw"><svg id="chart" role="img" aria-label="Bot value compared with holding"></svg><p id="tip" class="dim">Touch the chart to read a day.</p></div>
 <style>
+#pos>.w{display:grid;gap:18px}.pos{display:grid;gap:4px}.pos+.pos{margin-top:22px}.pos h3{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:19px;line-height:1.2}.pos h3>span:last-child,summary>span:last-child{flex:none;white-space:nowrap}.pos svg{width:100%;height:190px;display:block;margin-top:8px}.sum{display:grid;grid-template-columns:1fr 1fr;gap:2px}.sum div{background:var(--lift);padding:14px}.sum b{display:block;font-size:26px;font-weight:800;line-height:1.15}.pill{display:inline-block;font-size:14px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;margin-left:10px;vertical-align:middle;letter-spacing:0}.pill.o{background:var(--bot);color:#1d1a10}.pill.c{box-shadow:inset 0 0 0 1.5px var(--dim);color:var(--dim)}details{border-top:1px solid var(--rule)}details:last-child{border-bottom:1px solid var(--rule)}summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:56px;cursor:pointer;list-style:none;font-weight:700;font-size:18px}summary::-webkit-details-marker{display:none}details .pos{padding-bottom:18px}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 18px;margin-top:8px}@media(min-width:760px){.facts{grid-template-columns:repeat(4,1fr)}}.facts b{display:block;font-size:18px;line-height:1.25;overflow-wrap:anywhere}.facts span{font-size:14px;color:var(--dim)}.pos a{color:var(--ink);min-height:44px;display:inline-flex;align-items:center}
+</style>
+<section class="deep" id="pos"><div class="w"><h2>Trades</h2><div class="sum" id="ps"></div><div id="pl"></div><div id="pc"></div></div></section>
+<style>
 section{padding-block:38px}section>.w>p{max-width:64ch;margin-top:8px}.deep{background:var(--deep)}.lift{background:var(--lift)}
 .coins{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:26px 44px;margin-top:22px}.coins h3{display:flex;justify-content:space-between;font-size:20px}
 .vote{display:grid;grid-template-columns:28px 1fr auto;gap:8px;padding-block:9px;border-top:1px solid var(--rule)}.vote:first-of-type{margin-top:8px}
@@ -44,9 +48,9 @@ section{padding-block:38px}section>.w>p{max-width:64ch;margin-top:8px}.deep{back
 .det{padding:4px 0 14px;display:grid;gap:7px}.det[hidden]{display:none}.det div{display:grid;grid-template-columns:28px 1fr auto;gap:8px;font-size:15px}
 </style>
 <section class="deep" id="meme"><div class="w"><h2>Meme coins</h2><p class="dim">New Solana coins, bought only when all 12 checks pass.</p><p class="dim" id="mr"></p><div class="fun" id="fun"></div>
-<div class="two"><div><h3>Latest coins checked</h3><p class="dim">Tap a coin to see all its checks.</p><div id="ex"></div></div><div><h3>Do the safety checks help?</h3><p class="dim" id="ctl"></p><div class="bars" id="cb"></div><h3 class="t" style="margin-top:30px">Holding now</h3><ul class="list" id="mo" style="margin-top:8px"></ul></div></div></div></section>
+<div class="two"><div><h3>Latest coins checked</h3><p class="dim">Tap a coin to see all its checks.</p><div id="ex"></div></div><div><h3>Do the safety checks help?</h3><p class="dim" id="ctl"></p><div class="bars" id="cb"></div></div></div></div></section>
 <style>.log li{display:grid;grid-template-columns:1fr auto;gap:0 14px}.log small{grid-column:1/-1;font-size:14px;color:var(--dim)}footer{padding-block:24px 48px;font-size:14px}</style>
-<section id="log"><div class="w"><h2>Trades</h2><ul class="list log" id="tr"></ul></div></section>
+<section id="log"><div class="w"><h2>Every buy and sale</h2><ul class="list log" id="tr"></ul></div></section>
 <footer class="w dim">Every number here is simulated. No real orders are placed, and past results do not predict future ones.</footer>
 <script>{
 const EMBED=/*DATA*/null;
@@ -70,7 +74,35 @@ function chart(){
   s.onpointerleave=()=>{$("cur").innerHTML="";$("tip").textContent="Touch the chart to read a day."};
 }
 const bar=(n,v,max,txt,m)=>`<div class="bar"><div><span>${E(n)}</span><b>${txt}</b></div><u><i style="width:${Math.max(0,Math.min(100,v/max*100))}%"></i>${m?`<s style="left:${m/max*100}%"></s>`:""}</u></div>`;
+const px=v=>"$"+v.toLocaleString("en-US",v>=1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumSignificantDigits:4,maximumFractionDigits:20});
+const live={};
+function posChart(p,W){
+  const H=190,R=78,c=p.chart.slice();if(!p.closed&&live[p.mint])c.push([live[p.mint].t,live[p.mint].v]);
+  if(c.length<2||c.at(-1)[0]<=c[0][0])return"";
+  const v=[...c.map(r=>r[1]),p.entry];let lo=Math.min(...v),hi=Math.max(...v);if(p.sell&&p.sell>lo-(hi-lo||hi)*.6)lo=Math.min(lo,p.sell);const pd=(hi-lo||hi*.1)*.1;lo-=pd;hi+=pd;
+  const x=t=>(t-c[0][0])/(c.at(-1)[0]-c[0][0])*(W-R),y=n=>8+(hi-n)/(hi-lo)*(H-16),now=c.at(-1)[1],bx=Math.max(4,x(Math.max(p.ts,c[0][0])));
+  const lab=[["Buy",p.entry,"#eef5f0"],[p.closed?"Sold":"Now",now,"#f4c763"]];if(p.sell&&p.sell>=lo)lab.push(["Sell",p.sell,"#ff8a70"]);
+  const ys=lab.map(l=>[y(l[1]),l]).sort((a,b)=>a[0]-b[0]);for(let i=1;i<ys.length;i++)if(ys[i][0]-ys[i-1][0]<17)ys[i][0]=ys[i-1][0]+17;const over=ys.at(-1)[0]-(H-6);if(over>0)for(let i=ys.length-1,m=H-6;i>=0;i--,m-=17)ys[i][0]=Math.min(ys[i][0],m);
+  return`<svg role="img" aria-label="Price of ${E(p.coin)}: bought at ${px(p.entry)}, ${p.closed?"sold at":"now"} ${px(now)}"><path d="M0 ${y(p.entry)}H${W-R}" stroke="#eef5f0" stroke-dasharray="5 4" opacity=".8"/>${p.sell&&p.sell>=lo?`<path d="M0 ${y(p.sell)}H${W-R}" stroke="#ff8a70" stroke-dasharray="2 4"/>`:""}<path d="${c.map((r,i)=>(i?"L":"M")+x(r[0]).toFixed(1)+" "+y(r[1]).toFixed(1)).join("")}" fill="none" stroke="#f4c763" stroke-width="2.5" stroke-linejoin="round"/><circle cx="${bx}" cy="${y(p.entry)}" r="6" fill="#eef5f0" stroke="#071f23" stroke-width="2"/><circle cx="${W-R}" cy="${y(now)}" r="6" fill="#f4c763" stroke="#071f23" stroke-width="2"/>${ys.map(([q,l])=>`<text x="${W-R+14}" y="${q+5}" font-size="14" font-weight="700" fill="${l[0]=="Sell"?"#ff8a70":"#eef5f0"}">${l[0]}</text>`).join("")}</svg>`;
+}
+const money=(v,s)=>`<span${cls(v)}>${v>0?"+":""}${M(v)} (${P(v/s*100)})</span>`,fact=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`,shown=new Set();
+function positions(){
+  const a=d.positions||[],c=d.closed||[],z=d.realized||{n:0,wins:0,profit:0},W=$("pl").clientWidth,link=p=>p.mint?`<a href="https://dexscreener.com/solana/${encodeURIComponent(p.mint)}" target="_blank" rel="noopener">See the full live chart</a>`:"";let sum=0;
+  $("pl").innerHTML=a.map(p=>{const l=live[p.mint],now=l?l.v:p.now,ch=(now/p.entry-1)*100,pr=p.profit+(l?(now/p.now-1)*(p.profit+p.spent):0);sum+=pr;
+    return`<div class="pos"><h3><span>${E(p.coin)}<span class="pill o">Open</span></span>${money(pr,p.spent)}</h3><p class="dim">${E(p.kind)}, bought ${D(p.ts)}. Profit or loss if sold now, after costs.</p>${posChart(p,W)}<div class="facts">${fact(px(p.entry),"Buy price")+fact(px(now),l?"Price now, live":"Price at last check")+fact(P(ch),"Price change")+fact(p.sell?px(p.sell):"Signals turn",p.sell?"Sells if it falls to":"Sells when")}</div>${link(p)}</div>`}).join("")||'<p class="dim">No trade is open right now.</p>';
+  $("ps").innerHTML=`<div><b${cls(sum)}>${sum>0?"+":""}${M(sum)}</b><span class="dim">${a.length} open, so far</span></div><div><b${cls(z.profit)}>${z.profit>0?"+":""}${M(z.profit)}</b><span class="dim">${z.n} closed, ${z.wins} won</span></div>`;
+  $("pc").innerHTML=c.map(p=>{const k=p.coin+p.closed,h=(p.closed-p.ts)/3600;return`<details data-k="${E(k)}"${shown.has(k)?" open":""}><summary><span>${E(p.coin)}<span class="pill c">Closed</span></span>${money(p.profit,p.spent)}</summary><div class="pos"><p class="dim">Sold ${D(p.closed)} after ${h<48?h.toFixed(1)+" hours":(h/24).toFixed(0)+" days"}: ${E(p.why)}.</p>${posChart(p,W)}<div class="facts">${fact(px(p.entry),"Buy price")+fact(p.exit?px(p.exit):"$0","Sell price")+fact(M(p.spent),"Paid")+fact(M(p.spent+p.profit),"Got back, after costs")}</div>${link(p)}</div></details>`}).join("");
+  $("pc").querySelectorAll("details").forEach(e=>e.ontoggle=()=>e.open?shown.add(e.dataset.k):shown.delete(e.dataset.k));
+}
+async function livePrices(){
+  const m=(d?.positions||[]).filter(p=>p.mint).map(p=>p.mint);if(!m.length||EMBED||document.hidden)return;
+  try{const r=await fetch("https://api.dexscreener.com/tokens/v1/solana/"+m.join(","));if(!r.ok)throw 0;const best={};
+    for(const q of await r.json()){const k=q.baseToken?.address,v=+q.priceUsd,l=q.liquidity?.usd||0;if(v>0&&(!best[k]||l>best[k].l))best[k]={v,l,t:Date.now()/1e3}}
+    for(const k of m)if(best[k])live[k]=best[k];else delete live[k]}catch{for(const k of m)delete live[k]}
+  positions();
+}
 function draw(){
+  $("pos").hidden=!d.main;positions();
   document.querySelector('.keys').hidden=$('cw').hidden=$('main').hidden=!d.main;$('swing').hidden=!d.swing;$('meme').hidden=!d.meme;
   const m=d.main,s=d.swing,q=d.meme;$("age").textContent="Updated "+ago(d.updated)+".";
   say(d.preview||(Date.now()/1e3-d.updated>10800?"No update for over 3 hours. Open the Actions tab on GitHub to see why.":d.notes?.[0]?d.notes[0]+".":""));
@@ -87,8 +119,8 @@ function draw(){
     $("ex").innerHTML=q.recent.slice(0,8).map((r,i)=>{const k=r.mint+r.ts,o=open.has(k),dots=[...r.checks,...Array(12-r.checks.length).fill(null)];return`<button class="ex" data-k="${E(k)}" aria-expanded="${o}"><b>${E(r.name)}</b><span${r.verdict=="blocked"?' class="dim"':""}>${E(r.verdict[0].toUpperCase()+r.verdict.slice(1))}</span><span class="dots" aria-hidden="true">${dots.map(c=>`<i class="${c?c[1]?"":"f":"s"}"></i>`).join("")}</span></button><div class="det"${o?"":" hidden"}>${r.checks.map(c=>`<div>${mk(c[1])}<span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}${r.checks.length<12?'<span class="dim">Failed on activity, so safety was not looked up.</span>':""}</div>`}).join("")||'<p class="dim">No coins checked yet.</p>';
     const c=q.control,n=(c.passed?.n||0)+(c.blocked?.n||0);$("ctl").textContent=n?"Share of busy coins that lost 90% or more, or vanished, within about a day:":`Each busy coin is checked again a day later. ${q.waiting} are being tracked, and the first answers appear tomorrow.`;
     $("cb").innerHTML=[["passed","Passed safety"],["blocked","Failed safety"]].filter(([k])=>c[k]).map(([k,t])=>bar(`${t} (${c[k].n} coins, typical change ${P(c[k].median)})`,c[k].dead,100,c[k].dead+"%")).join("");
-    $("mo").innerHTML=q.open.length?q.open.map(o=>`<li><span>${E(o.coin)}</span><span${cls(o.change)}>${P(o.change)}</span></li>`).join(""):'<li class="dim">No meme coins held.</li>'}
-  $("tr").innerHTML=d.trades.slice(0,20).map(t=>`<li><span>${E(t.what)}</span>${t.pct!=null?`<b${cls(t.pct)}>${P(t.pct)}</b>`:t.pnl!=null?`<b${cls(t.pnl)}>${t.pnl>0?"+":""}${M(t.pnl)}</b>`:`<b>${M(t.amount)}</b>`}<small>${E(t.who)}, ${D(t.ts)}, ${E(t.why)}</small></li>`).join("")||'<li class="dim">No trades yet.</li>';
+  }
+  $("tr").innerHTML=d.trades.slice(0,20).map(t=>`<li><span>${E(t.what)}</span>${t.pct!=null?`<b${cls(t.pct)}>${P(t.pct)}</b>`:t.pnl!=null?`<b${cls(t.pnl)}>${t.pnl>0?"+":""}${M(t.pnl)}</b>`:`<b>${M(t.amount)}</b>`}<small>${E(t.who)}, ${D(t.ts)}, ${E(t.why)}${t.prices&&t.prices[0]?`. Bought at ${px(t.prices[0])}, sold at ${px(t.prices[1])}, costs included`:""}</small></li>`).join("")||'<li class="dim">No trades yet.</li>';
   chart();
 }
 $("ex").onclick=e=>{const b=e.target.closest(".ex");if(!b)return;const k=b.dataset.k,o=!open.has(k);o?open.add(k):open.delete(k);b.setAttribute("aria-expanded",o);b.nextElementSibling.hidden=!o};
@@ -97,10 +129,10 @@ pick("[data-d]",b=>{days=+b.dataset.d;if(d)chart()});
 async function load(){
   if(EMBED){d=EMBED;return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});if(!x.ok)throw 0;d=await x.json();draw()}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/6e4),{cache:"no-store"});if(!x.ok)throw 0;d=await x.json();draw();livePrices()}
   catch{if(d)say("Could not refresh. Showing the last results.");else{$("head").textContent="No results yet";$("sub").textContent="Run the bot once from the Actions tab on GitHub, wait a minute, then reload this page.";$("age").textContent=""}}
 }
-new ResizeObserver(()=>d&&chart()).observe($("chart"));load();if(!EMBED)setInterval(load,3e5);
+new ResizeObserver(()=>{if(d){chart();positions()}}).observe($("chart"));load();if(!EMBED){setInterval(load,3e5);setInterval(livePrices,3e4)}
 $("re").onclick=async()=>{const b=$("re");b.disabled=true;b.textContent="Loading";await load();b.textContent=$("say").textContent.startsWith("Could not")?"Try again":"Loaded";setTimeout(()=>{b.textContent="Refresh";b.disabled=false},1500)};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});setInterval(()=>{if(d)$("age").textContent="Updated "+ago(d.updated)+"."},6e4);
 }</script></body></html>

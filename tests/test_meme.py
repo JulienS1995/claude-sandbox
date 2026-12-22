@@ -104,6 +104,18 @@ class M(unittest.TestCase):
         s["kill"] = True; c = m["cash"]; self.assertEqual(bot.rebalance(s, m, cfg, .2, px, t0 + 130 * 86400), []); self.assertEqual(m["cash"], c)
         d = dashboard.build(bot.RUN, T, s.get("view"), swing.DEFAULTS, F); self.assertEqual(d["trades"][-1]["who"], "Meme coins")
 
+    def test_trade_charts(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); base = Feed([pair(A, pairAddress="POOL")], {A: report()})
+        def f(u, price=[1.0]): return {"data": {"attributes": {"ohlcv_list": [[T - 300 * i, 1, 1, 1, 1 + i / 100, 5] for i in range(40)]}}} if "/pools/POOL/ohlcv" in u else base(u)
+        s = bot.check_meme(F, False, T, f)[0]; p = s["open"][A]; self.assertEqual(p["chart"][-1], [T, 1.0]); self.assertEqual(p["chart"], sorted(p["chart"])); self.assertGreaterEqual(p["chart"][0][0], T - 7200)
+        x = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["positions"][0]; self.assertEqual((x["entry"], x["now"]), (1.0, 1.0)); self.assertAlmostEqual(x["sell"], .7); self.assertLess(x["profit"], 0)
+        p["peak"] = 2.0; self.assertAlmostEqual(meme.exit_price(p, F), 1.5)
+        base.p = [pair(A, .5, pairAddress="POOL")]; s = bot.check_meme(F, False, T + 900, f)[0]; self.assertEqual(s["open"], {})
+        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F); c = d["closed"][0]; self.assertEqual(d["positions"], []); self.assertEqual((c["entry"], c["exit"], c["why"], d["realized"]["n"], d["realized"]["wins"]), (1.0, .5, "stop", 1, 0)); self.assertAlmostEqual(c["profit"], d["realized"]["profit"], 3); self.assertLess(c["profit"], -2); self.assertEqual(c["chart"][-1], [T + 900, .5])
+        bot.append("trades.csv", {"ts": bot.when(T), "side": "BUY", "coin": "BTC", "qty": .5, "price": 100, "value": 50, "fee": .1, "pnl": 0, "why": "x", "equity": 1}); bot.append("trades.csv", {"ts": bot.when(T + 7200), "side": "SELL", "coin": "BTC", "qty": .5, "price": 120, "value": 60, "fee": .12, "pnl": 9.78, "why": "x", "equity": 1})
+        c = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["closed"][0]; self.assertEqual(c["coin"], "BTC"); self.assertAlmostEqual(c["spent"], 50.1); self.assertAlmostEqual(c["entry"], 100.2)
+        x = [t for t in dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["trades"] if t["what"] == "Sold coin"][0]; self.assertGreater(x["prices"][0], x["prices"][1])
+
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
