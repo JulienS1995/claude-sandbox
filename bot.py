@@ -1,0 +1,208 @@
+"""Paper-trading bot. No exchange account, no keys, no wallet, no real orders: this file contains no order code.
+
+python bot.py once      one check, then exit (GitHub runs this on a schedule)
+python bot.py loop      optional phone mode: check every 15 minutes while the app stays open
+python bot.py status    print the current status
+python bot.py kill      sell everything and stay in cash
+python bot.py resume    clear the kill switch or a drawdown halt
+"""
+import csv, json, os, sys, time, urllib.request
+from datetime import datetime, timezone
+import dashboard, engine, meme, signals, swing
+HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
+KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}
+
+
+def get(url):
+    for i in range(3):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "paper-bot"})
+            with urllib.request.urlopen(req, timeout=20) as r: return json.load(r)
+        except Exception as e:
+            err = e; time.sleep(2 * i)
+    raise RuntimeError(f"{url.split('/')[2]}: {err}")
+
+
+def kraken(c):
+    j = get(f"https://api.kraken.com/0/public/OHLC?pair={KRAKEN[c]}&interval=1440")
+    if j["error"]: raise RuntimeError(str(j["error"]))
+    rows = next(v for k, v in j["result"].items() if k != "last")
+    return float(rows[-1][4]), [(int(r[0]) // DAY, float(r[4]), float(r[6]), float(r[2]), float(r[3])) for r in rows]
+
+
+def coinbase(c):
+    rows = sorted(get(f"https://api.exchange.coinbase.com/products/{c}-USD/candles?granularity=86400"))
+    return float(rows[-1][4]), [(int(r[0]) // DAY, float(r[4]), float(r[5]), float(r[2]), float(r[1])) for r in rows]
+
+
+def market(now, sources=None):
+    """Price and completed daily candles per coin. Raises rather than guess."""
+    px, daily, notes = {}, {}, []
+    for c in KRAKEN:
+        got = []
+        for f in sources or (kraken, coinbase):
+            try: got.append(f(c))
+            except Exception as e: notes.append(f"{c} {e}")
+        if not got: raise RuntimeError("no price source for " + c + ": " + "; ".join(notes))
+        if len(got) > 1 and abs(got[0][0] / got[1][0] - 1) > 0.02:
+            raise RuntimeError(f"{c} prices disagree by over 2%: {got[0][0]} vs {got[1][0]}")
+        p, rows = got[0]; done = [r for r in rows if r[0] < now // DAY]
+        if not done or not p > 0 or abs(p / done[-1][1] - 1) > 0.5: raise RuntimeError(f"{c} price {p} failed the sanity check")
+        px[c], daily[c] = p, done[-engine.HISTORY:]
+        if any(b[0] - a[0] != 1 for a, b in zip(daily[c], daily[c][1:])): raise RuntimeError(f"{c} daily history has a gap")
+    return px, daily, notes
+
+
+def candles_4h(coin, now):
+    pair = KRAKEN.get(coin, coin + "USD"); j = get(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=240")
+    if j["error"]: raise RuntimeError(str(j["error"]))
+    rows = next(v for k, v in j["result"].items() if k != "last")
+    return [(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[6])) for r in rows if int(r[0]) + swing.BAR <= now]
+
+
+def check_swing(cfg, now=None, fetch=candles_4h):
+    """Second paper strategy. Its problems never stop the main bot."""
+    now = int(now or time.time())
+    try:
+        with open(path("swing.json")) as f: s = json.load(f)
+    except FileNotFoundError: s = swing.new_state(cfg)
+    log, bad = [], []
+    for c in swing.COINS:
+        try: log += swing.advance(s, cfg, c, fetch(c, now))
+        except Exception as e: bad.append(f"{c}: {e}")
+    os.makedirs(RUN, exist_ok=True); tmp = path("swing.tmp")
+    with open(tmp, "w") as f: json.dump(s, f, indent=1)
+    os.replace(tmp, path("swing.json"))
+    for r in log:
+        append("swing_trades.csv", {**r, "opened": when(r["opened"]), "closed": when(r["closed"]), "move_pct": round(r["move_pct"], 3)})
+        alert(f"Swing (paper) closed {r['side']} {r['coin']} {r['move_pct']:+.1f}% ({r['why']})")
+    L = ["", "## Swing experiment (paper)", ""] + [f"- {k}: ${v:.2f} after {s['trades'][k]} closed trades" for k, v in s["cash"].items()]
+    L += [f"- Winners: {s['wins']} of {s['closed']}", "- Open now: " + (", ".join(f"{'LONG' if p['side'] > 0 else 'SHORT'} {c} from {p['entry']:g}" for c, p in s["open"].items()) or "none")]
+    if bad: L.append(f"- Skipped this check: {len(bad)} coin(s), first: {bad[0]}")
+    return s, log, "\n".join(L) + "\n"
+
+
+def path(n): return os.path.join(RUN, n)
+
+
+def load(cfg):
+    try:
+        with open(path("state.json")) as f: return json.load(f)
+    except FileNotFoundError:
+        s = engine.new_state(cfg); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
+
+
+def save(s):
+    os.makedirs(RUN, exist_ok=True); tmp = path("state.tmp")
+    with open(tmp, "w") as f: json.dump(s, f, indent=1); f.flush(); os.fsync(f.fileno())
+    os.replace(tmp, path("state.json"))
+
+
+def append(name, row):
+    os.makedirs(RUN, exist_ok=True); new = not os.path.exists(path(name))
+    with open(path(name), "a", newline="") as f:
+        w = csv.DictWriter(f, row); (w.writeheader() if new else None); w.writerow(row)
+
+
+def alert(msg):
+    print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    if topic:
+        try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
+        except Exception as e: print("alert not sent:", e)
+
+
+def when(ts): return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+
+
+def status(s, cfg, px, now, notes=(), daily=None):
+    eq = engine.equity(s, px); b = sum(s["bench"][c] * px[c] for c in px); a = cfg["start_cash"]
+    st = "KILLED (cash)" if s["kill"] else f"PAUSED until {when(s['halted_until'])}" if s["halted_until"] > 0 else "HALTED, needs resume" if s["halted_until"] else "running"
+    L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
+         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Drop from peak: {eq/s['peak']-1:.1%} (pause at -{cfg['max_drawdown']:.0%})",
+         f"- Cash: ${s['cash']:.2f}"]
+    why = {c: ", votes: levels {} / volume {} / trend {}".format(*("yes" if v else "no" for v in signals.votes(r, cfg))) for c, r in (daily or {}).items()}
+    L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px]
+    L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
+    return "\n".join(L) + "\n"
+
+
+def check(cfg, now=None, mk=market):
+    now = int(now or time.time()); s = load(cfg)
+    try: px, daily, notes = mk(now)
+    except Exception as e:
+        s["fails"] += 1; save(s)
+        if s["fails"] in (3, 24): alert(f"Paper bot: {s['fails']} failed checks in a row, not trading. {e}")
+        else: print("check failed, not trading:", e)
+        return s, []
+    s["fails"] = 0
+    if s["bench"] is None:
+        s["bench"] = {c: cfg["start_cash"] / len(px) / px[c] for c in px}; s["started"] = now
+    was = s["halted_until"]; log = engine.step(s, cfg, now, px, daily); s["ntrades"] += len(log)
+    save(s)                                        # state first: a crash can lose a log line, never repeat a trade
+    for r in log:
+        append("trades.csv", {k: when(v) if k == "ts" else round(v, 8) if isinstance(v, float) else v for k, v in r.items()})
+        alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f} at ${r['price']:,.2f} ({r['why']}). Account ${r['equity']:.2f}")
+    if s["halted_until"] and not was: alert("Paper bot hit its drawdown limit and is paused in cash.")
+    if s.get("hour") != now // 3600:
+        s["hour"] = now // 3600; save(s)
+        append("equity.csv", {"time": when(now), "equity": round(engine.equity(s, px), 4),
+                              "hold": round(sum(s["bench"][c] * px[c] for c in px), 4), **px})
+    with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily))
+    s["view"] = {"value": engine.equity(s, px), "hold": sum(s["bench"][c] * px[c] for c in px), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
+                 "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": engine.equity(s, px) / s["peak"] - 1,
+                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": [bool(v) for v in signals.votes(daily[c], cfg)]} for c in px]}
+    save(s)
+    return s, log
+
+
+def check_meme(cfg, kill=False, now=None, fetch=None):
+    """Third paper strategy. Its problems never stop the others."""
+    now = int(now or time.time())
+    try:
+        with open(path("meme.json")) as f: s = json.load(f)
+    except FileNotFoundError: s = meme.new_state(cfg)
+    before = json.dumps(s)
+    try: log, notes = meme.step(s, cfg, now, fetch or get, kill)
+    except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
+    os.makedirs(RUN, exist_ok=True); tmp = path("meme.tmp")
+    with open(tmp, "w") as f: json.dump(s, f)
+    os.replace(tmp, path("meme.json"))
+    for r in log:
+        append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
+        alert(f"Meme (paper) {r['side']} {r['coin']} ${r['value']:.2f} ({r['why']})")
+    append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
+    text = f"\n## Meme coin experiment (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- Note: {n}\n" for n in notes[:3])
+    return s, log, notes, text
+
+
+def main():
+    conf = json.load(open(os.path.join(HERE, "config.json"))); cfg = dict(engine.DEFAULTS, **conf["strategy"])
+    sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
+    mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
+    def cycle():
+        s, _ = check(cfg); text, notes = "", []
+        if s["fails"]: notes.append("Main bot could not get trustworthy prices this time, so it did not trade")
+        if sw["enabled"]: text += check_swing(sw)[2]
+        if mm["enabled"]: x = check_meme(mm, s["kill"]); text += x[3]; notes += x[2][:3]
+        if not s["fails"]:
+            with open(path("STATUS.md"), "a") as f: f.write(text)
+        try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))
+        except Exception as e: print("dashboard not written:", e)
+        return s
+    if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
+    cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
+    if cmd == "once":
+        s = cycle(); print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
+        sys.exit(1 if s["fails"] else 0)
+    elif cmd == "loop":
+        print("Checking every 15 minutes while this app stays open. Close it to stop.")
+        while True:
+            print(f"{when(time.time())}: ${cycle().get('view', {}).get('value', 0):.2f}"); time.sleep(900)
+    elif cmd == "status": print(open(path("STATUS.md")).read())
+    elif cmd == "kill": s = load(cfg); s["kill"] = True; save(s); cycle()
+    elif cmd == "resume":
+        s = load(cfg); s["kill"] = False; s["halted_until"] = 0; s["peak"] = 0; s["last_day"] = 0; save(s); cycle()
+    else: print(__doc__)
+
+
+if __name__ == "__main__": main()

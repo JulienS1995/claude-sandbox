@@ -1,0 +1,85 @@
+import copy, json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import bot, dashboard, meme, swing
+C = dict(meme.DEFAULTS); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
+
+
+def pair(m, price=1.0, liq=80000, **k):
+    p = {"chainId": "solana", "baseToken": {"address": m, "symbol": k.get("sym", "coin")}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(price), "liquidity": {"usd": liq},
+         "pairCreatedAt": (T - 5 * 3600) * 1000, "volume": {"h1": 90000}, "txns": {"h1": {"buys": 300, "sells": 150}}, "priceChange": {"h1": 40, "m5": 2}}
+    p.update({x: y for x, y in k.items() if x != "sym"}); return p
+
+
+def report(**k):
+    r = {"token": {"mintAuthority": None, "freezeAuthority": None}, "rugged": False, "score_normalised": 5, "risks": [], "graphInsidersDetected": 0,
+         "knownAccounts": {"poolowner": {"type": "AMM"}}, "markets": [{"pubkey": "x", "lp": {"lpLockedPct": 100, "quoteUSD": 40000}}],
+         "topHolders": [{"address": "v", "owner": "poolowner", "pct": 30, "insider": False}] + [{"address": f"h{i}", "owner": f"o{i}", "pct": 1.5, "insider": False} for i in range(12)]}
+    r.update(k); return r
+
+
+class Feed:
+    def __init__(s, pairs, reports=None, feed=None): s.p, s.r, s.f = pairs, reports or {}, feed
+    def __call__(s, url):
+        if "/tokens/v1/" in url: ids = url.rsplit("/", 1)[1].split(","); return [p for p in s.p if p["baseToken"]["address"] in ids]
+        if "/report" in url:
+            r = s.r[url.split("/")[-2]]
+            if isinstance(r, Exception): raise r
+            return r
+        return [{"chainId": "solana", "tokenAddress": m} for m in (s.f if s.f is not None else [p["baseToken"]["address"] for p in s.p])] + [{"chainId": "base", "tokenAddress": "0x1"}]
+
+
+class M(unittest.TestCase):
+    def buy(self): s = meme.new_state(C); log, _ = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual([r["side"] for r in log], ["BUY"]); return s
+
+    def test_buys_only_when_all_pass(self):
+        s = self.buy(); self.assertAlmostEqual(s["cash"], 90); self.assertLess(meme.equity(s), 100); self.assertGreater(meme.equity(s), 99.5)
+        bad = [dict(token={"mintAuthority": "x", "freezeAuthority": None}), dict(token={"mintAuthority": None, "freezeAuthority": "x"}), dict(token={}), dict(markets=[]), dict(topHolders=None),
+               dict(markets=[{"lp": {"lpLockedPct": 100, "quoteUSD": 5}}, {"lp": {"lpLockedPct": 10, "quoteUSD": 9000}}]), dict(topHolders=[{"address": "z", "owner": "z", "pct": 12}]),
+               dict(graphInsidersDetected=3), dict(score_normalised=70), dict(score_normalised=None), dict(rugged=True), dict(risks=[{"name": "Creator history of rugged tokens", "level": "danger"}]), {}]
+        for b in bad[:-1]:
+            s = meme.new_state(C); log, _ = meme.step(s, C, T, Feed([pair(A)], {A: report(**b)})); self.assertEqual(log, [], b); self.assertEqual(s["watch"][0]["g"], "blocked")
+        for r in (RuntimeError("429"), {}):
+            s = meme.new_state(C); self.assertEqual(meme.step(s, C, T, Feed([pair(A)], {A: r}))[0], [])
+        for k in (dict(liq=5000), dict(pairCreatedAt=None), dict(pairCreatedAt=(T - 60) * 1000), dict(volume={}), dict(txns={"h1": {"buys": 10, "sells": 200}}), dict(priceChange={"h1": 900, "m5": 1}), dict(priceChange={"h1": 20, "m5": -4})):
+            s = meme.new_state(C); self.assertEqual(meme.step(s, C, T, Feed([pair(A, **k)], {}))[0], [], k); self.assertEqual(s["watch"], [])
+
+    def sell(self, price, liq=80000, dt=900, **k):
+        s = self.buy(); log, _ = meme.step(s, C, T + dt, Feed([pair(A, price, liq), pair(B, volume={})], {}, [B]), **k); return s, log
+
+    def test_exits(self):
+        for p, l, dt, why in ((.7, 8e4, 900, "stop"), (1.6, 8e4, 900, "target"), (1.1, 8e4, 13 * 3600, "time limit"), (1.0, 3e4, 900, "money pulled from pool")):
+            s, log = self.sell(p, l, dt); self.assertEqual(log[0]["why"], why); self.assertEqual(s["open"], {}); self.assertAlmostEqual(s["cash"], 100 + log[0]["pnl"], 9)
+        self.assertEqual(self.sell(1.1)[1], []); self.assertEqual(self.sell(1.1, kill=True)[1][0]["why"], "kill switch")
+        s, log = self.sell(.4, 20, 900); self.assertLess(log[0]["value"], 3.0)      # a drained pool pays almost nothing
+
+    def test_vanished_coin_is_a_total_loss(self):
+        s = self.buy(); f = Feed([], {}, [])
+        for i in range(2): self.assertEqual(meme.step(s, C, T + 900 * i, f)[0], [])
+        log = meme.step(s, C, T + 2700, f)[0]; self.assertEqual(log[0]["why"], "coin disappeared"); self.assertAlmostEqual(log[0]["pnl"], -10); self.assertAlmostEqual(s["cash"], 90)
+
+    def test_limits(self):
+        ms = [chr(65 + i) * 40 for i in range(8)]; s = meme.new_state(C); meme.step(s, C, T, Feed([pair(m) for m in ms], {m: report() for m in ms})); self.assertEqual(len(s["open"]), 5); self.assertGreaterEqual(s["cash"], 0)
+        s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
+        s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
+
+    def test_control_group(self):
+        s = meme.new_state(C); f = Feed([pair(A), pair(B)], {A: report(), B: report(rugged=True)}); meme.step(s, C, T, f)
+        meme.step(s, C, T + 25 * 3600, Feed([pair(A, 1.2)], {A: report()}, [])); self.assertEqual(s["control"], {"passed": [20.0], "blocked": [-100.0]})
+        self.assertEqual(meme.summary([-100.0, -95.0, 10.0]), {"n": 3, "median": -95.0, "dead": 67, "up": 33})
+
+    def test_hostile_names_and_dashboard(self):
+        bot.RUN = tempfile.mkdtemp(); os.environ.pop("NTFY_TOPIC", None); f = Feed([pair(A, sym="</script><img src=x>=1+1")], {A: report(risks=[{"name": "<b>x</b>", "level": "danger"}])}); cfg = dict(C)
+        bot.check_meme(cfg, False, T, f); g = Feed([pair(D, sym="=cmd()")], {D: report()}); bot.check_meme(cfg, False, T + 900, g)
+        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, cfg, ["</script>"]); dashboard.write(bot.RUN, d)
+        with open(bot.path("dashboard.json")) as h: x = dashboard.page(h.read())
+        self.assertEqual(x.count("</script>"), 1); self.assertNotIn("<img", x); self.assertEqual(d["trades"][0]["what"], "Bought cmd"); self.assertNotIn("/*DATA*/null", x)
+        def down(u): raise RuntimeError("down")
+        s, log, notes, _ = bot.check_meme(cfg, False, T + 1800, down); self.assertEqual(log, []); self.assertEqual(len(s["open"]), 1); self.assertIn("skipped", notes[0])
+
+    def test_no_order_code(self):
+        for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
+            with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
+            for w in ("addorder", "private/", "sendtransaction", "secret_key", "privatekey"): self.assertNotIn(w, t)
+
+
+if __name__ == "__main__": unittest.main()
