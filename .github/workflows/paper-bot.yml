@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 8
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main          # always the latest results, even when an old run is re-run
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -32,4 +34,4 @@ jobs:
           git config user.name paper-bot
           git config user.email paper-bot@users.noreply.github.com
           git add run
-          git diff --cached --quiet || (git commit -qm "check" && git push)
+          git diff --cached --quiet || (git commit -qm "check" && git pull -q --rebase origin main && git push)
