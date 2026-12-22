@@ -1,14 +1,14 @@
 # Paper bot status
 
-**$100.00** (+0.0%) vs holding half BTC, half SOL: **$100.71** (+0.7%)
+**$100.00** (+0.0%) vs holding half BTC, half SOL: **$101.85** (+1.9%)
 
 - State: running
 - Started: 2026-12-22 22:00 UTC
-- Last check: 2026-12-22 22:12 UTC
+- Last check: 2026-12-22 22:25 UTC
 - Drop from peak: 0.0% (pause at -35%)
 - Cash: $100.00
-- BTC: 0.000000 = $0.00 (price $48,331.50), votes: levels no / volume no / trend no
-- SOL: 0.000000 = $0.00 (price $61.62), votes: levels no / volume no / trend no
+- BTC: 0.000000 = $0.00 (price $49,072.50), votes: levels no / volume no / trend no
+- SOL: 0.000000 = $0.00 (price $62.07), votes: levels no / volume no / trend no
 - Trades: 0, simulated fees $0.00
 
 Simulated money. No real orders are placed.
@@ -24,4 +24,4 @@ Simulated money. No real orders are placed.
 ## Meme coin experiment (paper)
 
 - Value: $100.00, 0 winners of 0 closed
-- Coins looked at: 27, bought: 0
+- Coins looked at: 29, bought: 0
