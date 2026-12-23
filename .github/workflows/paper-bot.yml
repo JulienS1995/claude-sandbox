@@ -1,7 +1,5 @@
 name: paper-bot
 on:
-  schedule:
-    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       command:
@@ -12,7 +10,7 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: paper-bot
+  group: zec
   cancel-in-progress: false
 jobs:
   run:
@@ -21,11 +19,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main          # always the latest results, even when an old run is re-run
+          ref: research-zec          # always the latest results, even when an old run is re-run
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python bot.py "$CMD"
+      - run: python fetch_zec.py
         env:
           CMD: ${{ github.event.inputs.command || 'once' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
@@ -33,5 +31,5 @@ jobs:
         run: |
           git config user.name paper-bot
           git config user.email paper-bot@users.noreply.github.com
-          git add run
-          git diff --cached --quiet || (git commit -qm "check" && git pull -q --rebase origin main && git push)
+          git add ZEC_1h.csv.gz
+          git diff --cached --quiet || (git commit -qm "check" && git pull -q --rebase origin research-zec && git push)
