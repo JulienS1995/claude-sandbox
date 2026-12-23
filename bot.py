@@ -178,6 +178,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     if s["bench"] is None:
         s["bench"] = {c: cfg["start_cash"] / 2 / px[c] for c in ("BTC", "SOL")}; s["started"] = now
     was = s["halted_until"]; m = meme_state(); engine.mark(s, cfg, now, px)
+    if cfg["short_size"] and not any(signals.breakdowns(daily["BTC"], cfg)): s["short_ready"] = True      # no fall under way: the next signal is a fresh one
     log = rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
     log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
