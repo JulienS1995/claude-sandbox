@@ -4,13 +4,13 @@
 
 - State: running
 - Started: 2026-12-22 22:00 UTC
-- Last check: 2026-12-23 09:11 UTC
+- Last check: 2026-12-23 09:16 UTC
 - Main coins (BTC, SOL, ZEC), drop from peak: 0.0% (everything pauses at -35%)
 - Cash: $50.64
 - Meme coin part: $46.11 (48% of the portfolio)
-- BTC: 0.000000 = $0.00 (price $47,292.70), signals on: 0 of 4
-- SOL: 0.000000 = $0.00 (price $59.02), signals on: 0 of 4
-- ZEC: 0.000000 = $0.00 (price $717.10), signals on: 0 of 4
+- BTC: 0.000000 = $0.00 (price $47,292.50), signals on: 0 of 4
+- SOL: 0.000000 = $0.00 (price $59.03), signals on: 0 of 4
+- ZEC: 0.000000 = $0.00 (price $715.13), signals on: 0 of 4
 - BTC value buy: on, BTC is at 0.90x what holders paid on average
 - BTC short: $0.00
 - Trades: 0, simulated fees $0.00
@@ -20,7 +20,7 @@ Simulated money. No real orders are placed.
 ## Meme coin part (paper)
 
 - Value: $46.11, 3 winners of 8 closed
-- Coins looked at: 1186, bought: 8
+- Coins looked at: 1189, bought: 8
 
 ## Swing experiment (paper)
 
