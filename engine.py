@@ -7,6 +7,8 @@ import signals
 
 DEFAULTS = {
     "start_cash": 100.0,
+    "rule": "votes",          # "breakout" (used live) or "votes" (the first version)
+    "entry_days": [20, 30, 40, 55], "exit_days": 10,   # breakout rule: four separate entries, one exit
     "fee": 0.0020,            # exchange fee per trade
     "slippage": 0.0010,       # assumed worse fill than the quoted price
     "swing_days": 5,          # a swing high/low must stand out for this many days each side
@@ -26,6 +28,9 @@ def signal(daily, cfg):
     """Target weights {coin: 0..1}, split evenly over the coins that qualify. Never above 1: no leverage."""
     if any(len(r) < cfg["cluster_days"] + 5 for r in daily.values()):
         return {c: 0.0 for c in daily}
+    if cfg["rule"] == "breakout":          # each coin's weight is the share of its breakouts that are on
+        w = {c: sum(x) / len(x) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}; s = max(1.0, sum(w.values()))
+        return {c: v / s for c, v in w.items()}
     on = [c for c, r in daily.items() if sum(signals.votes(r[-HISTORY:], cfg)) >= cfg["votes_needed"]]
     return {c: 1 / len(on) if c in on else 0.0 for c in daily}
 

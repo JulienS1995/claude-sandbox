@@ -55,3 +55,20 @@ def votes(rows, cfg):
     return (structure(rows, cfg["swing_days"])[-1],
             int(rows[-1][1] > poc(rows[-cfg["cluster_days"]:])),
             trend(rows, 14, cfg["adx_level"])[-1])
+
+
+def breakouts(rows, cfg):
+    """One True/False per entry length: bought at an N-day closing high, sold at an `exit_days` closing low. Tracks each one separately."""
+    c = [r[1] for r in rows]; m = cfg["exit_days"]; out = []
+    for n in cfg["entry_days"]:
+        on = False
+        for i in range(n, len(c)):
+            if on: on = c[i] > min(c[i - m:i])
+            else: on = c[i] >= max(c[i - n:i])
+        out.append(on)
+    return out
+
+
+def lights(rows, cfg):
+    """The signals behind a coin's position, for the rule in use."""
+    return breakouts(rows, cfg) if cfg.get("rule") == "breakout" else [bool(v) for v in votes(rows, cfg)]

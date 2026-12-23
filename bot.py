@@ -158,7 +158,7 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
          f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(px)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
-    why = {c: ", votes: levels {} / volume {} / trend {}".format(*("yes" if v else "no" for v in signals.votes(r, cfg))) for c, r in (daily or {}).items()}
+    why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, signals.lights(r, cfg)) for c, r in (daily or {}).items())}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px]
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
     return "\n".join(L) + "\n"
@@ -191,7 +191,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
-                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": [bool(v) for v in signals.votes(daily[c], cfg)]} for c in px]}
+                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg)} for c in px]}
     save(s)
     return s, log
 

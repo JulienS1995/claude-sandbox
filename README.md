@@ -73,7 +73,7 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 
 **Dashboard page**, if you turned it on:
 - **Top:** what it holds, the total value, and how much is in coins and in cash.
-- **Slots:** BTC, SOL and ZEC show how many of their 3 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
+- **Slots:** BTC, SOL and ZEC show how many of their 4 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
 - **Big chart:** the selected trade with its buy price, price now and sell line. Tap a slot or a closed trade to switch.
 - **Bot vs BTC and SOL:** the bot against simply keeping BTC and SOL, half each. Zcash was added later and is not in this comparison, so it stays the same from day one.
 - **Closed trades:** a bar for each profit or loss.
@@ -87,7 +87,7 @@ New results load every minute.
 
 - **First line:** the whole portfolio's value against simply holding half BTC and half SOL. Beating that number is the whole point.
 - **State:** running, paused after a big drop, or stopped by you.
-- **Votes:** how each chart signal sees each main coin right now.
+- **Signals on:** how many of the 4 breakout signals are on for each main coin.
 - **Swing experiment:** the same trades booked at three cost levels. The gap between them is what trading costs take. Only closed trades are counted.
 
 Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv` and `run/equity.csv` (hourly value). They open in Google Sheets.
@@ -108,7 +108,10 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `start_cash` | 100 | Paper money at the start |
 | `fee` | 0.002 | 0.20% per trade |
 | `slippage` | 0.001 | Assumes fills 0.10% worse than the quoted price |
-| `votes_needed` | 2 | Chart signals needed, out of 3 |
+| `rule` | breakout | Rule for the main coins: `breakout` or `votes` |
+| `entry_days` | 20, 30, 40, 55 | Breakout lengths |
+| `exit_days` | 10 | Sells at a new low of this many days |
+| `votes_needed` | 2 | Only for the `votes` rule |
 | `swing_days` | 5 | How far a high or low must stand out to count as a level |
 | `cluster_days` | 120 | Days used to find the volume cluster |
 | `adx_level` | 20 | Trend strength needed |
@@ -123,12 +126,15 @@ To start over from $100, delete the `run` folder. Avoid tuning settings until th
 
 ## 6. How each strategy decides
 
-**Main coins, once a day.** It holds a coin when at least 2 of 3 agree:
-- **Levels:** price closed above the last swing high (resistance) and has not closed below the last swing low (support).
-- **Volume cluster:** price is above the level where the most volume traded in the last 120 days.
-- **Trend:** ADX is above 20 with buyers in control.
+**Main coins, once a day: the breakout blend.** Four separate signals run on each coin:
+- **Buy** when the daily close is the highest in 20, 30, 40 or 55 days. Each length counts on its own.
+- **Sell** when the daily close is the lowest in 10 days.
+- **Size:** if 2 of a coin's 4 signals are on, it wants half of the money, and so on. If the coins together want more than 100%, the money is shared in proportion. It never borrows.
+- **None on:** cash.
 
-Both coins qualify: money is split. One qualifies: all of it goes there. None: cash. If this part falls 35% from its peak, the whole bot sells, meme coins included, and waits 30 days. Several losing runs can still add up to more than 35%.
+If this part falls 35% from its peak, the whole bot sells, meme coins included, and waits 30 days. Several losing runs can still add up to more than 35%.
+
+The first version (levels, volume cluster and trend votes) is still in the code. To use it, set `"rule": "votes"` in `config.json`.
 
 **Swing experiment, every 4 hours.**
 - **Enter** when price breaks out of its last 20 candles, on at least 1.5 times normal volume, in the direction of the bigger trend. Up-breaks are bought, down-breaks are shorted.
@@ -184,17 +190,22 @@ All start with $100. Past results, not a forecast.
 | 2023 to Dec 19, 2026 | $639 | $444 | -43% | -77% |
 | 2026 only | $94 | $51 | -31% | -61% |
 
-**With Zcash added** (same rules and costs)
+The table above is the first rule. The breakout blend replaced it on December 22, 2026.
 
-| Period | BTC and SOL | BTC, SOL and ZEC |
-|---|---|---|
-| 2023 to Dec 22, 2026 | $639, worst drop -43% | $2,306, worst drop -58% |
-| 2025 only | $110 | $368 |
-| 2026 only | $94 | $85 |
+**Breakout blend against the first rule** ($100 at the start, same costs, worst drop after each amount)
 
-Most of that gain comes from Zcash's huge 2025 rise. It was picked after that rise, so do not expect it to repeat.
+| Period | First rule, BTC and SOL | Blend, BTC and SOL | First rule, with ZEC | Blend, with ZEC (used now) |
+|---|---|---|---|---|
+| Dec 2021 to Dec 2022 (crash) | $45, -58% | $58, -48% | $29, -72% | $61, -48% |
+| 2023 to Dec 2026 | $639, -43% | $911, -30% | $2,306, -58% | $4,058, -57% |
+| 2025 | $110, -29% | $116, -19% | $368, -42% | $607, -39% |
+| 2026 | $94, -31% | $97, -21% | $85, -38% | $106, -38% |
 
-Be careful with this one. When the same rule ran on each of 10 coins alone since 2023, it beat holding on only 6. Its gain comes mostly from sitting out crashes, and it trails badly in strong bull years.
+Most of the gain with ZEC comes from its huge 2025 rise, and ZEC was added after that rise. The blend was chosen after comparing about 20 rules, so expect less in future.
+
+**Machine learning was tested and not used.** Three models were retrained every 90 days on past data only. Alone they made far less than the blend, and their forecasts matched what happened only slightly better than chance.
+
+About the first rule: when it ran on each of 10 coins alone since 2023, it beat holding on only 6. Its gain comes mostly from sitting out crashes, and it trails badly in strong bull years.
 
 **Swing experiment** (10 coins, since 2023, 3,240 trades, 47% winners)
 

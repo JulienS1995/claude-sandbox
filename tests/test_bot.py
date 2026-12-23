@@ -128,6 +128,16 @@ class T(unittest.TestCase):
         import dashboard, meme
         d = dashboard.build(bot.RUN, now + 7200, s["view"], swing.DEFAULTS, meme.DEFAULTS); self.assertEqual([p["coin"] for p in d["positions"]], ["ZEC"])
 
+    def test_breakout_rule(self):
+        cfg = dict(CFG, rule="breakout"); mk = lambda v: [(i, x, 1., x, x) for i, x in enumerate(v)]
+        flat = [100. + (i % 3) for i in range(140)]; self.assertEqual(signals.breakouts(mk([100. - i / 9 for i in range(140)]), cfg), [False] * 4)
+        up = flat + [103., 110.]; self.assertEqual(signals.breakouts(mk(up), cfg), [True] * 4); self.assertEqual(signals.breakouts(mk(up + [109.] * 3), cfg), [True] * 4)
+        self.assertEqual(signals.breakouts(mk(up + [99.]), cfg), [False] * 4)                                   # below the 10-day low: out
+        part = [200.] * 95 + [150. + (i % 2) for i in range(30)] + [160.]; self.assertEqual(signals.breakouts(mk(part), cfg), [True, True, False, False])   # not yet a 40-day high
+        w = engine.signal({"BTC": mk(up), "SOL": mk(up), "ZEC": mk(up)}, cfg); self.assertAlmostEqual(sum(w.values()), 1); self.assertAlmostEqual(w["ZEC"], 1 / 3)
+        w = engine.signal({"BTC": mk(part), "SOL": mk(up[:-1] + [99.])}, cfg); self.assertEqual(w, {"BTC": .5, "SOL": 0})                 # half on, the rest stays cash
+        s = engine.new_state(cfg); log = engine.step(s, cfg, 127 * DAY, {"BTC": 160., "SOL": 99.}, {}, w); self.assertEqual([(r["side"], r["coin"]) for r in log], [("BUY", "BTC")]); self.assertAlmostEqual(s["cash"], 50, delta=.2)
+
     def test_bad_data_never_trades(self):
         now = 20280 * DAY + 60
         def src(mult=1, drop=False):
