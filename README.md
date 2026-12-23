@@ -183,7 +183,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
-- **While a meme coin is held,** each run stays on for about 4 minutes and checks its price every 10 seconds, so a sale happens close to the line. There is still a short gap between runs, and a coin can crash faster than 10 seconds. The bot books the price it actually finds.
+- **While a meme coin is held,** each run stays on for about 4 minutes and checks its price every 5 seconds, so a sale happens close to the line. A new buy is also checked between the slower steps of the same run. There is still a short gap between runs, and a coin can crash faster than 5 seconds. The bot books the price it actually finds.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 

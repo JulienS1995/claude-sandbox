@@ -60,7 +60,7 @@ def candles_4h(coin, now):
     return [(int(r[0]), float(r[1]), float(r[2]), float(r[3]), float(r[4]), float(r[6])) for r in rows if int(r[0]) + swing.BAR <= now]
 
 
-def check_swing(cfg, now=None, fetch=candles_4h):
+def check_swing(cfg, now=None, fetch=candles_4h, between=None):
     """Second paper strategy. Its problems never stop the main bot."""
     now = int(now or time.time())
     try:
@@ -68,6 +68,7 @@ def check_swing(cfg, now=None, fetch=candles_4h):
     except FileNotFoundError: s = swing.new_state(cfg)
     log, bad = [], []
     for c in swing.COINS:
+        if between: between()
         try: log += swing.advance(s, cfg, c, fetch(c, now))
         except Exception as e: bad.append(f"{c}: {e}")
     os.makedirs(RUN, exist_ok=True); tmp = path("swing.tmp")
@@ -216,7 +217,7 @@ def check_meme(cfg, stop=False, now=None, fetch=None, find=True):
     return s, log, notes, text
 
 
-def watch(cfg, seconds, every=10, fetch=None, clock=time.time, sleep=time.sleep):
+def watch(cfg, seconds, every=5, fetch=None, clock=time.time, sleep=time.sleep):
     """While meme coins are held, keep checking their prices and sell at the line. Buys nothing. Ends early once nothing is held."""
     end = clock() + seconds; n = sold = bad = 0
     while clock() < end and (meme_state() or {}).get("open"):
@@ -237,12 +238,15 @@ def main():
     sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
+    quick = []
+    def glance():                                  # price check on held meme coins between the slower steps, so a new buy is never left alone
+        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 3: quick.append(time.time()); check_meme(mm, find=False)
     def cycle():
         text, notes = "", []; old = load(cfg, share)
-        if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]
-        s, _ = check(cfg, share=share)
+        if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]; quick.append(time.time())
+        glance(); s, _ = check(cfg, share=share); glance()
         if s["fails"]: notes.insert(0, "The bot could not get trustworthy prices for its main coins this time, so it did not trade them")
-        if sw["enabled"]: text += check_swing(sw)[2]
+        if sw["enabled"]: text += check_swing(sw, between=glance)[2]
         if not s["fails"]:
             with open(path("STATUS.md"), "a") as f: f.write(text)
         try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))
@@ -260,8 +264,9 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd == "once":
         s = cycle(); held = lambda: (meme_state() or {}).get("open")
-        if held() and conf.get("watch_seconds") and not s["kill"]:
-            watch(mm, conf["watch_seconds"]); m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
+        if held() and conf.get("watch_seconds") and not s["kill"]: watch(mm, conf["watch_seconds"])
+        if len(quick) > 1:                         # something was held during this run: show how it stands now
+            m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
         print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
         sys.exit(1 if s["fails"] else 0)
     elif cmd == "loop":
