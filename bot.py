@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import csv, hashlib, json, os, re, sys, time, urllib.request
+import csv, hashlib, json, os, shutil, re, sys, time, urllib.request
 from datetime import datetime, timezone
 import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -141,6 +141,33 @@ def load(cfg, share=0.0):
         return s
     except FileNotFoundError:
         s = engine.new_state(dict(cfg, start_cash=cfg["start_cash"] * (1 - share)), tuple(KRAKEN)); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
+
+
+PORTFOLIO = ("state.json", "meme.json", "equity.csv", "trades.csv", "meme_equity.csv", "meme_trades.csv", "log")
+
+
+def new_round(cfg, mm, number, now=None):
+    """Starts the portfolio again from its start money when `round` in config.json goes up. The old round moves to run/archive and is never deleted.
+    Side tests go on. Kept: which coins were just looked at or sold, and that today's daily decision was already made."""
+    try:
+        with open(path("round.json")) as f: r = json.load(f)
+    except FileNotFoundError: r = {"round": 1, "since": 0}
+    if number <= r["round"]: return False
+    now = int(now or time.time()); old, m = None, meme_state()
+    if os.path.exists(path("state.json")):
+        with open(path("state.json")) as f: old = json.load(f)
+    box = path(f"archive/round-{r['round']}"); os.makedirs(box, exist_ok=True)
+    for n in PORTFOLIO:
+        if os.path.exists(path(n)): shutil.move(path(n), os.path.join(box, n))
+    s = load(cfg, mm["share"])
+    for k in ("last_day", "value", "short_ready", "noted", "kill"):
+        if old and k in old: s[k] = old[k]
+    save(s); x = meme.new_state(mm)
+    for k in ("seen", "sold", "watch", "control", "cand", "recent"):
+        if m and k in m: x[k] = m[k]
+    save_meme(x)
+    with open(path("round.json"), "w") as f: json.dump({"round": number, "since": now}, f)
+    print("started round", number); return True
 
 
 def save(s):
@@ -355,6 +382,7 @@ def main():
         except Exception as e: print("dashboard not written:", e)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
+    new_round(cfg, mm, conf.get("round", 1))
     if cmd == "once":
         s = cycle(); looks = 0
         if conf.get("watch_seconds") and not sold: looks = watch(mm, conf["watch_seconds"], look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]

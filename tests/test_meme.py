@@ -18,7 +18,11 @@ def report(**k):
     r.update(k); return r
 
 
+meme.nap = lambda x: None
+
+
 class Feed:
+    retry = False
     def __init__(s, pairs, reports=None, feed=None): s.p, s.r, s.f = pairs, reports or {}, feed
     def __call__(s, url):
         if "jup.ag" in url: raise OSError("no fast price in this test")
@@ -152,6 +156,7 @@ class M(unittest.TestCase):
     def fast(self, f, px):
         """A feed with Jupiter prices on top."""
         def g(url):
+            if "/quote?" in url: raise OSError("no quotes in this test")
             if "jup.ag" in url: return {m: {"usdPrice": v} for m, v in px.items() if v} if px is not None else None
             if "/ohlcv/minute" in url: return {"data": {"attributes": {"ohlcv_list": [[T - 60 * i, 0, 0, 0, 1.0 + .004 * i, 5] for i in range(1, 51)]}}}      # falling into now
             return f(url)
@@ -197,6 +202,28 @@ class M(unittest.TestCase):
         for t, v in ((30, 1.2), (60, 1.5), (90, 1.45), (92, 1.3)): px[A] = v; meme.step(s, F, T + t, g, find=False)
         d = s["done"][0]; L = dashboard.closed_line(d, F); self.assertAlmostEqual(L[0][1], .9); self.assertAlmostEqual(L[-1][1], 1.35); self.assertEqual([x[1] for x in L], sorted(x[1] for x in L)); self.assertLessEqual(L[-1][0], d["closed"])
         self.assertEqual(dashboard.closed_line(d, dict(F, keep=.5)), [])       # made under other rules: no line rather than a wrong one
+
+    def test_new_round(self):
+        bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False, share=.5, start_cash=50); f = Feed([pair(A)], {A: report()}); s = bot.load(cfg, .5); s["last_day"] = 77; s["cash"] = 12; bot.save(s)
+        bot.check_meme(F, False, T, f); f.p = [pair(A, .5)]; bot.check_meme(F, False, T + 60, f)
+        self.assertFalse(bot.new_round(cfg, F, 1)); self.assertTrue(bot.new_round(cfg, F, 2, T + 90)); self.assertFalse(bot.new_round(cfg, F, 2))
+        s, m = bot.load(cfg, .5), bot.meme_state(); self.assertEqual((s["cash"], s["last_day"], m["cash"], m["closed"], m["open"]), (50, 77, 50, 0, {})); self.assertIn(A, m["sold"])
+        d = dashboard.build(bot.RUN, T + 100, None, swing.DEFAULTS, F); self.assertEqual((d["closed"], d["realized"]["n"], d["round"]["round"]), ([], 0, 2)); box = bot.path("archive/round-1")
+        self.assertTrue({"state.json", "meme.json", "meme_trades.csv", "log"} <= set(os.listdir(box)))
+
+    def test_orders_go_through_jupiter(self):
+        F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); px = {A: 1.0}; base = self.fast(f, px); Q = []
+        def g(url):
+            if "/quote?" not in url: return base(url)
+            q = dict(x.split("=") for x in url.split("?")[1].split("&")); n = int(q["amount"]); v = Q.pop(0)
+            if v == "none": raise RuntimeError("HTTP Error 400: Bad Request")
+            return {"outAmount": str(int(n * v))}                      # USDC and this coin both have 6 decimals
+        go = lambda s, t: meme.step(s, F, T + t, g, find=False)[0]
+        s = meme.new_state(F); Q[:] = [.99, .95]; log, _ = meme.step(s, F, T, g); self.assertEqual((log, s["open"], s["orders"]["failed"]), ([], {}, 1)); self.assertAlmostEqual(s["cash"], F["start_cash"] - .02)       # price ran away while landing
+        s = meme.new_state(F); Q[:] = [1.0, .98]; meme.step(s, F, T, g); p = s["open"][A]; sp = p["spent"]; self.assertAlmostEqual(p["qty"], (sp - .02) * .98 * .995, 4); self.assertAlmostEqual(p["entry"], 1 / .98)    # 0.5% fee: younger than a day
+        px[A] = .8; Q[:] = [.8, .5]; self.assertEqual(go(s, 2), []); self.assertIn(A, s["open"])                                                      # fell too fast: the sale fails, still holding
+        Q[:] = [.7, .68]; log = go(s, 4); self.assertAlmostEqual(log[0]["value"], p["raw"] / 1e6 * .68 * .995 - .02, 3); self.assertEqual(s["orders"], {"sent": 3, "failed": 1, "model": 0})
+        s = meme.new_state(F); px[A] = 1.0; Q[:] = [1, 1]; meme.step(s, F, T, g); px[A] = .5; Q[:] = ["none"] * 9; self.assertEqual(go(s, 2), []); log = go(s, 1900); self.assertEqual((log[0]["why"], log[0]["value"]), ("nobody buys it any more", 0.0))
 
     def test_follows_after_the_sale(self):
         F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); px[A] = .8; meme.step(s, F, T + 4, g, find=False)

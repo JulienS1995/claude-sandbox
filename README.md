@@ -195,9 +195,11 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 
 - A coin that was sold is not bought again for 2 hours.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
-- **Costs:** 1.5% each way (2% until December 23, 2026), plus the effect of trading in a small pool. Real Jupiter quotes for $10 were about 2.4% for a buy and a sell together in pools of $15,000 to $30,000, and about 0.6% in pools over $60,000.
+- **Orders are simulated as on Jupiter.** Each buy and sale asks Jupiter for a real quote, waits 2 seconds as if the order is landing, and books the second quote. If a buy got more than 3% worse meanwhile, or a sale more than 10%, the order fails, costs 2 cents and is tried again. Jupiter's own fee (0.5% for coins under a day old, else 0.1%) and 2 cents per order for the network and a tip are added. A coin nobody buys for 30 minutes is a total loss.
+- **Without an answer from Jupiter** the older estimate counts: 1.5% each way (2% until December 23, 2026), plus the effect of trading in a small pool. Real Jupiter quotes for $10 were about 2.4% for a buy and a sell together in pools of $15,000 to $30,000, and about 0.6% in pools over $60,000.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
+- **Rounds.** Raising `round` in `config.json` starts the portfolio again with $100. The old round moves to `run/archive` and is never deleted. Round 2 started on December 23, 2026. Goal: 100 closed trades and ahead of just keeping BTC and SOL.
 - **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
 - **While a meme coin is held,** the bot checks its price every 2 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
@@ -209,7 +211,7 @@ The numbers below are for the BTC and SOL rules alone, at 100% of the money. The
 
 All start with $100. Past results, not a forecast.
 
-**Main bot** (0.2% fee and 0.1% slippage per trade)
+**Main bot** (these replays used a 0.2% fee and 0.1% slippage per trade. Since December 23, 2026 the live paper bot counts 0.1% and 0.05%, as on Jupiter)
 
 | Period | Bot | Hold half BTC, half SOL | Bot's worst drop | Holding's worst drop |
 |---|---|---|---|---|

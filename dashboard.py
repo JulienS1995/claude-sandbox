@@ -87,6 +87,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
         t0 = buys.get(S_, 0); cost = st["cost"][S_]
         P_.append({"coin": S_, "kind": "Short", "src": "BTC", "per": q / sh["ref"], "mint": None, "entry": sh["ref"] * (2 - cost / q), "now": sh["btc"], "sell": None, "spent": cost, "profit": sh["value"] * 0.997 - cost, "ts": t0,
                    "chart": thin([[ts(r["time"]), float(r["BTC"])] for r in eq if r.get("BTC") and ts(r["time"]) >= t0 - 172800], 150) + [[now, sh["btc"]]]})
+    d["round"] = {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}
     early = js(P("log/after-earlier.json")) or {}             # trades closed before the bot followed coins after a sale
     C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in finished(run, (m or {}).get("done", []))]
     bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]

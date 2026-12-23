@@ -3,7 +3,7 @@
 Prices and trading activity: DexScreener. Contract and holder safety: RugCheck. Both are public, no key.
 Missing safety data counts as a failed check. There is no wallet and no order code here.
 """
-import re, statistics
+import re, statistics, time
 DEFAULTS = {
     "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
     "start_cash": 20.0, "size": 0.20, "max_open": 5,
@@ -15,6 +15,8 @@ DEFAULTS = {
     "keep_from": 0.05, "keep": 0.70,   # moving sell line: once up by keep_from, never give back more than 30% of the best profit
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0,   # a coin that passes is not bought yet: it waits until its price turns up
+    "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
+    "land_seconds": 2.0, "buy_slip": 0.03, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "rebuy_hours": 2.0, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
@@ -176,11 +178,48 @@ def remember(s, now, name, m, verdict, checks):
     s["recent"] = ([{"ts": now, "name": name, "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
 
 
-def spend_on(s, c, now, m, q, ev, why):
+nap = time.sleep
+ROUTE = "https://lite-api.jup.ag/swap/v1/quote?inputMint={}&outputMint={}&amount={}&slippageBps=300"
+
+
+def quote(get, a, b, n):
+    """What Jupiter would really pay for n units of a, in units of b. 0: nobody trades it. None: no answer from Jupiter."""
+    for i in range(2):
+        try: return int(get(ROUTE.format(a, b, int(n)))["outAmount"])
+        except Exception as e:
+            if "400" in str(e): return 0
+            if i or not getattr(get, "retry", True): return None
+            nap(1)
+
+
+def order(get, c, a, b, n, slip):
+    """One swap as it would go on chain: quoted now, filled at the quote a moment later. Returns (units received, price move while landing), or a word when it fails, or None without Jupiter."""
+    x = quote(get, a, b, n)
+    if x is None: return None
+    if not x: return "no route"
+    nap(c["land_seconds"]); y = quote(get, a, b, n)
+    if y is None: return None
+    if y < x * (1 - slip): return "slipped"
+    return y, y / x
+
+
+def jup_fee(c, born, now): return c["jup_fee_new"] if born and now - born / 1000 < 86400 else c["jup_fee"]
+
+
+def spend_on(s, c, now, m, q, ev, why, get=None):
     spend = min(equity(s) * c["size"], s["cash"])
     if len(s["open"]) >= c["max_open"] or spend < 1: return False
-    px = fill(q["price"], spend, q["liq"], c, True); s["cash"] -= spend; s["funnel"]["bought"] += 1
-    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now}
+    px = fill(q["price"], spend, q["liq"], c, True); raw = dec = None; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
+    if get and c.get("real_orders"):
+        o = order(get, c, USDC, m, (spend - c["tx_cost"]) * 1e6, c["buy_slip"])
+        if o is None: O["model"] += 1
+        else:
+            O["sent"] += 1
+            if isinstance(o, str): O["failed"] += 1; s["cash"] -= c["tx_cost"]; s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o}); return False
+            raw = o[0] * (1 - jup_fee(c, q.get("born"), now)); q["price"] /= o[1]          # the price moved while the order was landing
+            dec = min(range(0, 13), key=lambda k: abs(raw / 10 ** k * q["price"] / spend - 1)); px = spend / (raw / 10 ** dec)
+    s["cash"] -= spend; s["funnel"]["bought"] += 1
+    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born")}
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
 
 
@@ -197,7 +236,9 @@ def wait(s, c, now, get, fast, ev, notes):
         if not q: continue
         old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
-        if ok and spend_on(s, c, now, m, q, ev, "passed all checks and turned up"): verdict = "bought"
+        if ok:
+            if spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get): verdict = "bought"
+            else: verdict = "order failed"; k["no"] = now - 55                          # try again in a few seconds if it still turns up
         s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"], "slow_price": old, "market": {x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"]})
         remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf)
         if not all(x[1] for x in mk) or not ok and not err: s["seen"][m] = now; del C_[m]
@@ -223,13 +264,23 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         else:
             p["miss"] += 1; p["gone"] = p.get("gone") or now        # by time as well, so a short outage is never booked as a loss
             if p["miss"] >= 3 and now - p["gone"] >= 1800: why, px = "coin disappeared", 0.0
+        if why and q and p.get("raw") and c.get("real_orders"):
+            o = order(get, c, m, USDC, p["raw"], 1 if kill else c["sell_slip"]); O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
+            if o is None: O["model"] += 1
+            else:
+                O["sent"] += 1
+                if isinstance(o, str):                                  # the sale did not go through: still holding, next try at the next check
+                    O["failed"] += 1; s["cash"] -= c["tx_cost"]; p["stuck"] = p.get("stuck") or now; s.setdefault("out", []).append({"kind": "failed", "side": "SELL", "ts": now, "name": p["name"], "mint": m, "why": o})
+                    if o == "no route" and now - p["stuck"] >= 1800: why, px, q = "nobody buys it any more", 0.0, None
+                    else: continue
+                else: px = (o[0] / 1e6 * (1 - jup_fee(c, p.get("born"), now)) - c["tx_cost"]) / p["qty"]; q = {**q, "price": q["price"] * o[1]}
         if why:
             got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]; s.setdefault("sold", {})[m] = now
             end = q["price"] if q else 0.0
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
-            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0]})
+            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw"))})
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
         q = quotes(get, [w["m"] for w in due])
@@ -261,7 +312,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
                 verdict = "waiting"
                 if len(cand) < 40: cand[m] = {"name": q["name"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
                 sf = sf + [("Momentum", False, "waiting for the price to turn up")]
-            elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed"): verdict = "bought"
+            elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed", get): verdict = "bought"
         if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
         remember(s, now, q["name"], m, verdict, mk + sf)
     # keep the interesting ones: coins that reached the safety checks stay visible longest
