@@ -72,8 +72,8 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 ## 4. Read the results
 
 **Dashboard page**, if you turned it on:
-- **Top:** what it holds, the total value, and how much is in coins and in cash.
-- **Rotor, the robot:** his mood is the bot's real state. Gold means waiting, green means up, coral means down. Landed with his rotors stopped means no check for over 20 minutes, so nothing can be bought or sold. The lights on his chest are the coins held. Tap him for more.
+- **Top:** the total value, and a bar with the coins held and the cash.
+- **Rotor, the robot:** his mood is the bot's real state. Gold means waiting, green means up, coral means down. Landed with his rotors stopped means no check for over 20 minutes, so nothing can be bought or sold. The 8 pads on his chest are BTC, SOL, ZEC and the 5 meme slots, and they light up when held. Tap him for more.
 - **Slots:** BTC, SOL and ZEC show how many of their 4 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
 - **Big chart:** the selected trade with its buy price, price now and sell line. Tap a slot or a closed trade to switch.
 - **Bot vs BTC and SOL:** the bot against simply keeping BTC and SOL, half each. Zcash was added later and is not in this comparison, so it stays the same from day one.
