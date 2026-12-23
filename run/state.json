@@ -1,5 +1,5 @@
 {
- "cash": 50.6354745036178,
+ "cash": 50.0,
  "qty": {
   "BTC": 0.0,
   "SOL": 0.0,
@@ -12,34 +12,50 @@
   "ZEC": 0.0,
   "BTC short": 0.0
  },
- "peak": 50.6354745036178,
+ "peak": 50.0,
  "halted_until": 0,
  "kill": false,
  "last_day": 20810,
  "fees": 0.0,
  "realized": 0.0,
  "bench": {
-  "BTC": 0.001042018347859069,
-  "SOL": 0.8171269815329303
+  "BTC": 0.001066958017335934,
+  "SOL": 0.8529512111907199
  },
- "started": 1797976824,
+ "started": 1798061939,
  "fails": 0,
  "ntrades": 0,
+ "value": {
+  "on": true,
+  "mvrv": 0.90290177,
+  "day": 20810,
+  "tried": 1798009164,
+  "error": ""
+ },
+ "short_ready": true,
+ "noted": 20810,
+ "short": {
+  "ref": 46862.2,
+  "t0": 1798061939
+ },
+ "month": "2026-12",
+ "share": 0.5,
+ "top": 100.0,
  "hour": 499461,
  "view": {
-  "value": 88.25972635284559,
-  "meme": 37.62425184922779,
+  "value": 100.0,
+  "meme": 50.0,
   "share": 0.5,
-  "hold": 96.95002959751027,
+  "hold": 100.0,
   "start": 100.0,
-  "cash": 50.6354745036178,
-  "started": 1797976824,
+  "cash": 50.0,
+  "started": 1798061939,
   "state": "running",
-  "drop": -0.14335346787059622,
+  "drop": 0.0,
   "coins": [
    {
     "coin": "BTC",
-    "price": 46931.0,
+    "price": 46862.2,
     "value": 0.0,
     "votes": [
      false,
@@ -50,7 +66,7 @@
    },
    {
     "coin": "SOL",
-    "price": 58.8,
+    "price": 58.62,
     "value": 0.0,
     "votes": [
      false,
@@ -61,7 +77,7 @@
    },
    {
     "coin": "ZEC",
-    "price": 720.7,
+    "price": 714.88,
     "value": 0.0,
     "votes": [
      false,
@@ -80,26 +96,10 @@
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 46931.0,
-   "ref": 46931.0,
+   "btc": 46862.2,
+   "ref": 46862.2,
    "ready": true,
    "on": 0
   }
- },
- "month": "2026-12",
- "top": 103.0293394563269,
- "share": 0.5,
- "short": {
-  "ref": 46931.0,
-  "t0": 1798061699
- },
- "short_ready": true,
- "value": {
-  "on": true,
-  "mvrv": 0.90290177,
-  "day": 20810,
-  "tried": 1798009164,
-  "error": ""
- },
- "noted": 20810
+ }
 }
