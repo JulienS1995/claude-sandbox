@@ -31,3 +31,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-23 17:31 UTC,SELL,ZMAS,AV1eAwuWAaParKoJ2Z7HxWsH9vbStdezSyjdnjpmpump,9.943406818991497e-05,7.8695,-0.2921,sell line
 2026-12-23 18:44 UTC,BUY,NOCLAUDE,DiQ2Lom6L6X1yGzGU8FhrYYcq63NmqduW2hNtzQmpump,0.00021248226871098044,8.1031,0.0,passed all checks and turned up
 2026-12-23 18:51 UTC,SELL,NOCLAUDE,DiQ2Lom6L6X1yGzGU8FhrYYcq63NmqduW2hNtzQmpump,0.00021063953118092107,8.0328,-0.0703,sell line
+2026-12-23 19:31 UTC,BUY,boids,8sQjjLypLu3QxThrztoxKcm49khcVj36ZXFXHWVCpump,7.102068171701583e-05,8.0891,0.0,passed all checks and turned up
