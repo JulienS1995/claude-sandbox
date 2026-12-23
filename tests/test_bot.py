@@ -169,7 +169,7 @@ class T(unittest.TestCase):
         with open(bot.path("STATUS.md")) as h: self.assertIn("BTC short: $0.00", h.read())
 
     def test_limit_per_coin(self):
-        cfg = dict(CFG, rule="breakout", max_coin=.5, short_size=0); mk = lambda v: [(20000 - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; up = [100. + i for i in range(290)]; flat = [50. + i % 2 for i in range(290)]
+        cfg = dict(CFG, rule="breakout", max_coin=.5, short_size=0); mk = lambda v: [(20000 - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; up = [100. + i for i in range(290)]; flat = [900. - i for i in range(290)]
         self.assertEqual(engine.signal({"BTC": mk(flat), "SOL": mk(flat), "ZEC": mk(up)}, cfg)["ZEC"], .5); w = engine.signal({c: mk(up) for c in ("BTC", "SOL", "ZEC")}, cfg); self.assertAlmostEqual(w["ZEC"], 1 / 3)
         T = 20000 * DAY; s = engine.new_state(cfg, ("BTC", "ZEC")); on = {"BTC": 0, "ZEC": .5}; engine.step(s, cfg, T, {"BTC": 1., "ZEC": 100.}, {}, on); self.assertAlmostEqual(s["cash"], 100 - 50 * (1 + cfg["fee"]))
         log = engine.step(s, cfg, T + DAY, {"BTC": 1., "ZEC": 300.}, {}, on); self.assertEqual(log[0]["side"], "SELL"); v = engine.equity(s, {"BTC": 1., "ZEC": 300.}); self.assertAlmostEqual(s["qty"]["ZEC"] * 300 / v, .5, 2)      # tripled: trimmed back to half of the new value
