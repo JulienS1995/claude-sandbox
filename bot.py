@@ -328,9 +328,9 @@ def main():
     sw = dict(swing.DEFAULTS, **conf.get("swing", {})); vt = dict(consensus.DEFAULTS, **conf.get("consensus", {}))
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
-    quick = []
+    quick = []; sold = []
     def glance():                                  # price check on held meme coins between the slower steps, so a new buy is never left alone
-        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 2: quick.append(time.time()); check_meme(mm, find=False)
+        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 2: quick.append(time.time()); sold.extend(check_meme(mm, find=False)[1])
     def cycle():
         text, notes = "", []; old = load(cfg, share)
         if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]; quick.append(time.time())
@@ -357,7 +357,7 @@ def main():
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd == "once":
         s = cycle(); looks = 0
-        if conf.get("watch_seconds"): looks = watch(mm, conf["watch_seconds"], look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and not sold: looks = watch(mm, conf["watch_seconds"], look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
             m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
         print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
