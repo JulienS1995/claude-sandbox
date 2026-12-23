@@ -212,7 +212,7 @@ async function load(){
   try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;if(!same)draw();await prices();return 1}
   catch{if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Run a check on GitHub, wait a minute, then refresh."}}
 }
-$("re").onclick=async()=>{const b=$("re");b.disabled=true;b.textContent="Loading";const ok=await load();b.textContent=ok||EMBED?"Up to date":"Try again";setTimeout(()=>{b.textContent="Refresh";b.disabled=false},1500)};
+$("re").onclick=async()=>{const b=$("re");b.disabled=true;b.textContent="Loading";if(!EMBED){location.replace(location.pathname+"?v="+Date.now());return}const ok=await load();b.textContent=ok||EMBED?"Up to date":"Try again";setTimeout(()=>{b.textContent="Refresh";b.disabled=false},1500)};
 let ww=0;new ResizeObserver(()=>{if(d?.main&&innerWidth!=ww){ww=innerWidth;stage();equity()}}).observe(document.body);
 load();if(!EMBED){setInterval(load,6e4);setInterval(prices,1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 }</script></body></html>
