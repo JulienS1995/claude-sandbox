@@ -31,6 +31,13 @@ def reason(p):
     return (f"it had been up {g(p['peak'])[1:]}, so the sell line had moved up to {g(p['line'])}" if p["peak"] > p["entry"] * 1.0005 and p["line"] > p["entry"] else f"it hit the sell line at {g(p['line'])}") + (f", but the price fell past it to {g(p['exit'])} before the bot could sell" if under else "")
 
 
+def closed_line(p, cfg):
+    """How the sell line moved until the sale. Left out for trades made under older sell rules, because it would be drawn wrong."""
+    import meme
+    if not p.get("line") or abs(meme.exit_price(p, cfg) / p["line"] - 1) > .002: return []
+    return meme.sell_line({**p, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, cfg)
+
+
 def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     import meme
     P = lambda n: os.path.join(run, n); d = {"updated": now, "main": main, "notes": list(notes), "preview": None}
@@ -67,7 +74,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
         P_.append({"coin": S_, "kind": "Short", "src": "BTC", "per": q / sh["ref"], "mint": None, "entry": sh["ref"] * (2 - cost / q), "now": sh["btc"], "sell": None, "spent": cost, "profit": sh["value"] * 0.997 - cost, "ts": t0,
                    "chart": thin([[ts(r["time"]), float(r["BTC"])] for r in eq if r.get("BTC") and ts(r["time"]) >= t0 - 172800], 150) + [[now, sh["btc"]]]})
     early = js(P("log/after-earlier.json")) or {}             # trades closed before the bot followed coins after a sale
-    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in (m or {}).get("done", [])]
+    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in (m or {}).get("done", [])]
     bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]
     for r in rows(P("trades.csv")):
         if r["side"] == "BUY": bought.setdefault(r["coin"], (ts(r["ts"]), r.get("coin_price"))); continue

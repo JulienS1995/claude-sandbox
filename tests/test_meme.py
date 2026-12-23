@@ -186,6 +186,12 @@ class M(unittest.TestCase):
         self.assertEqual(go(2), []); px[A] = .89; self.assertEqual(go(4)[0]["why"], "stop"); self.assertAlmostEqual(s["done"][0]["exit"], .89)      # DexScreener still says 1.0
         s = meme.new_state(F); px[A] = 1.0; meme.step(s, F, T, g); f.p = [pair(A, .5)]; px[A] = None; self.assertEqual(go(10), []); self.assertEqual(go(20)[0]["why"], "stop")   # Jupiter silent: a missed answer is waited out, after 15 seconds the slow price counts
 
+    def test_closed_trade_keeps_its_sell_line(self):
+        F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g)
+        for t, v in ((30, 1.2), (60, 1.5), (90, 1.45), (92, 1.3)): px[A] = v; meme.step(s, F, T + t, g, find=False)
+        d = s["done"][0]; L = dashboard.closed_line(d, F); self.assertAlmostEqual(L[0][1], .9); self.assertAlmostEqual(L[-1][1], 1.35); self.assertEqual([x[1] for x in L], sorted(x[1] for x in L)); self.assertLessEqual(L[-1][0], d["closed"])
+        self.assertEqual(dashboard.closed_line(d, dict(F, keep=.5)), [])       # made under other rules: no line rather than a wrong one
+
     def test_follows_after_the_sale(self):
         F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); px[A] = .8; meme.step(s, F, T + 4, g, find=False)
         for t in range(10, 4000, 10): px[A] = 1 + t / 4000; meme.follow(s, g, T + t)
