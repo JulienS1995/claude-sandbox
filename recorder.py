@@ -21,6 +21,14 @@ def safety(m, get=get):
             "holders": r.get("totalHolders"), "creator_pct": r.get("creatorBalance"), "launch": (r.get("launchpad") or {}).get("name") if isinstance(r.get("launchpad"), dict) else None}
 
 
+def waiting(get=None):
+    """Is a run of the bot already in line? Starting another would throw that one out, and it may be a stop command."""
+    def ask(u):
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + (TOK or ""), "Accept": "application/vnd.github+json", "User-Agent": "recorder"}), timeout=15) as r: return json.load(r)
+    runs = (get or ask)(f"https://api.github.com/repos/{REPO}/actions/workflows/paper-bot.yml/runs?branch=main&per_page=20")["workflow_runs"]
+    return any(r["status"] in ("queued", "pending", "waiting", "requested") for r in runs)
+
+
 def start_bot(ref="main"):
     q = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/workflows/paper-bot.yml/dispatches", json.dumps({"ref": ref, "inputs": {"command": "once"}}).encode(),
                                {"Authorization": "Bearer " + TOK, "Accept": "application/vnd.github+json", "User-Agent": "recorder"})
@@ -81,7 +89,7 @@ def main():
         except Exception as e: errs += 1; print("tick:", str(e)[:120], flush=True)
         if TOK and now - bot >= 300:
             bot = now
-            try: start_bot()
+            try: waiting() or start_bot()
             except Exception as e: print("bot not started:", e, flush=True)
         if n % 20 == 0: print(time.strftime("%H:%M"), "following", len(active), "errors", errs, flush=True)
         if time.time() - saved > (600 if saved == t0 else 1800): flush(active, rows, now); rows = []; saved = time.time()
