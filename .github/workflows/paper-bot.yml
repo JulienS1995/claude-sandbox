@@ -9,13 +9,14 @@ on:
         default: once
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: research
   cancel-in-progress: false
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,13 +24,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python collect.py
+      - run: python -u recorder.py
         env:
           CMD: ${{ github.event.inputs.command || 'once' }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-      - if: always()
-        run: |
-          git config user.name paper-bot
-          git config user.email paper-bot@users.noreply.github.com
-          git add research.json.gz
-          git diff --cached --quiet || (git commit -qm "check" && git pull -q --rebase origin research-exits && git push)
+          GH_TOKEN: ${{ github.token }}
