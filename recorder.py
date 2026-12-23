@@ -21,8 +21,8 @@ def safety(m, get=get):
             "holders": r.get("totalHolders"), "creator_pct": r.get("creatorBalance"), "launch": (r.get("launchpad") or {}).get("name") if isinstance(r.get("launchpad"), dict) else None}
 
 
-def start_bot():
-    q = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/workflows/paper-bot.yml/dispatches", json.dumps({"ref": "main", "inputs": {"command": "once"}}).encode(),
+def start_bot(ref="main"):
+    q = urllib.request.Request(f"https://api.github.com/repos/{REPO}/actions/workflows/paper-bot.yml/dispatches", json.dumps({"ref": ref, "inputs": {"command": "once"}}).encode(),
                                {"Authorization": "Bearer " + TOK, "Accept": "application/vnd.github+json", "User-Agent": "recorder"})
     urllib.request.urlopen(q, timeout=15).read()
 
@@ -39,7 +39,17 @@ def flush(active, rows, now, push=True):
         with gzip.open(f"{DIR}/{int(now)}.jsonl.gz", "wt") as f:
             for r in rows: f.write(json.dumps(r, separators=(",", ":")) + "\n")
     with open(f"{DIR}/active.json", "w") as f: json.dump(active, f)
-    if push: subprocess.run("git add recorded && git -c user.name=paper-bot -c user.email=paper-bot@users.noreply.github.com commit -qm 'recorded prices' && git pull -q --rebase origin research-exits && git push -q", shell=True)
+    if push: return save()
+
+
+def save():
+    """Commit and push, also when something else was pushed to the branch meanwhile. A failed try is repeated at the next save."""
+    me = "git config user.name paper-bot && git config user.email paper-bot@users.noreply.github.com"
+    subprocess.run(me + " && git add recorded && git commit -qm 'recorded prices'", shell=True)
+    for i in range(3):
+        if subprocess.run("git pull -q --rebase origin research-exits && git push -q origin HEAD:research-exits", shell=True).returncode == 0: return True
+        subprocess.run("git rebase --abort", shell=True); time.sleep(3 * i)
+    print("NOT SAVED: push failed, trying again at the next save", flush=True); return False
 
 
 def tick(active, rows, now, get=get, find=True, market=True, budget=6):
@@ -77,6 +87,9 @@ def main():
         if time.time() - saved > (600 if saved == t0 else 1800): flush(active, rows, now); rows = []; saved = time.time()
         n += 1; time.sleep(max(1, STEP - (time.time() - now)))
     flush(active, rows, time.time())
+    if TOK and os.environ.get("CHAIN", "1") == "1":            # start the next recording, so the bot keeps being woken up
+        try: start_bot("research-exits")
+        except Exception as e: print("next recording not started:", e, flush=True)
 
 
 if __name__ == "__main__": main()
