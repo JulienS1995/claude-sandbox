@@ -187,7 +187,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
-- **While a meme coin is held,** each run stays on for about 4 minutes and checks its price every 5 seconds, so a sale happens close to the line. A new buy is also checked between the slower steps of the same run. There is still a short gap between runs, and a coin can crash faster than 5 seconds. The bot books the price it actually finds.
+- **While a meme coin is held,** the bot checks its price every 5 seconds and goes straight from one run into the next, with only a few seconds to save in between. A coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` started meanwhile is carried out within about 5 minutes.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 
@@ -296,6 +296,7 @@ Then, for a live version:
 | `meme.py` | The meme coin part and its 12 checks |
 | `dashboard.py` | Collects the results for the page |
 | `docs/index.html` | The dashboard page |
+| `cycle.sh` | Runs the bot, saves, and keeps going while a meme coin is held |
 | `backtest.py` | Replays the main bot on past prices |
 | `config.json` | Settings |
 | `data/` | Past prices for testing |

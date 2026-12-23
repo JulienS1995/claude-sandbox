@@ -115,7 +115,7 @@ def step(s, c, now, get, kill=False, find=True):
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
-            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
+            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; note(p, now, q["price"]); p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) < p["entry"] else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
@@ -129,7 +129,7 @@ def step(s, c, now, get, kill=False, find=True):
             got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]; s.setdefault("sold", {})[m] = now
             end = q["price"] if q else 0.0
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
-                           "chart": [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now] + [[now, end]]}] + s.get("done", []))[:20]
+                           "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
@@ -172,18 +172,34 @@ def add_charts(s, get, now):
     """Price history for each open coin. A new high between checks also lifts the sell line for the next check."""
     for m, p in s["open"].items():
         try:
-            u = f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{p['pool']}/ohlcv/minute?aggregate=5&limit=300&currency=usd&token={m}"
-            c = sorted([int(r[0]), float(r[4])] for r in get(u)["data"]["attributes"]["ohlcv_list"] if int(r[0]) >= p["ts"] - 7200)
-            if len(c) > 1 and 1 / 3 < c[-1][1] / p["last"] < 3: p["chart"] = c[::max(1, len(c) // 150)]
+            size = 1 if now - p["ts"] < 6 * 3600 else 5
+            u = f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{p['pool']}/ohlcv/minute?aggregate={size}&limit={480 if size == 1 else 320}&currency=usd&token={m}"
+            raw = sorted([int(r[0]), float(r[4])] for r in get(u)["data"]["attributes"]["ohlcv_list"] if int(r[0]) >= p["ts"] - 7200)
+            if len(raw) > 1 and 1 / 3 < raw[-1][1] / p["last"] < 3:
+                p["peak"] = max([p.get("peak", p["entry"])] + [v for t, v in raw if t >= p["ts"]])
+                c = [[t + size * 60, v] for t, v in raw if t + size * 60 <= now]        # a closing price belongs at the end of its candle; the unfinished candle is left out
+                p["candles"] = c[::max(1, len(c) // 200)]
         except Exception as e: print("no chart for", p["name"], e)
-        c = [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now]; p["chart"] = c + [[now, p["last"]]]
-        p["peak"] = max([p.get("peak", p["entry"])] + [v for t, v in c if t >= p["ts"]])
+        p["chart"] = history(p, now) + [[now, p["last"]]]
 
 
 def exit_price(p, c, peak=None):
     """The moving sell line. It starts `stop` below the buy price, then keeps a share of the best profit. It never goes down."""
     line = p["entry"] * (1 - c["stop"]); best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1
     return max(line, p["entry"] * (1 + c["keep"] * best)) if c["keep_from"] and best >= c["keep_from"] - 1e-9 else line
+
+
+def note(p, now, price):
+    """Keep the prices the bot itself saw, so the chart shows every high that moved the sell line."""
+    s = p.setdefault("seen", [])
+    if not s or now - s[-1][0] >= 20 or price > p.get("peak", p["entry"]): s.append([now, price])
+    if len(s) > 400: p["seen"] = s[:1] + s[1:-100:2] + s[-100:]
+
+
+def history(p, now, candles=None):
+    """Candles and the bot's own prices together, oldest first."""
+    old = [r for r in (candles if candles is not None else p.get("candles", [])) if r[0] < now]
+    return sorted([r for r in old if not any(abs(r[0] - q[0]) < 15 for q in p.get("seen", []))] + [[p["ts"], p["entry"]]] + [r for r in p.get("seen", []) if p["ts"] < r[0] < now])
 
 
 def sell_line(p, c):

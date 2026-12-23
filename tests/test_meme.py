@@ -113,7 +113,7 @@ class M(unittest.TestCase):
         x = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["positions"][0]; self.assertEqual((x["entry"], x["now"]), (1.0, 1.0)); self.assertAlmostEqual(x["sell"], .9); self.assertLess(x["profit"], 0)
         p["peak"] = 2.0; self.assertAlmostEqual(meme.exit_price(p, F), 1.7)
         base.p = [pair(A, .5, pairAddress="POOL")]; s = bot.check_meme(F, False, T + 900, f)[0]; self.assertEqual(s["open"], {})
-        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F); c = d["closed"][0]; self.assertEqual(d["positions"], []); self.assertEqual((c["entry"], c["exit"], c["why"], d["realized"]["n"], d["realized"]["wins"]), (1.0, .5, "stop", 1, 0)); self.assertAlmostEqual(c["profit"], d["realized"]["profit"], 3); self.assertLess(c["profit"], -2); self.assertEqual(c["chart"][-1], [T + 900, .5])
+        d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F); c = d["closed"][0]; self.assertEqual(d["positions"], []); self.assertEqual((c["entry"], c["exit"], c["why"], d["realized"]["n"], d["realized"]["wins"]), (1.0, .5, "it hit the sell line at -10.0%, but the price fell past it to -50.0% before the bot could sell", 1, 0)); self.assertAlmostEqual(c["profit"], d["realized"]["profit"], 3); self.assertLess(c["profit"], -2); self.assertEqual(c["chart"][-1], [T + 900, .5])
         bot.append("trades.csv", {"ts": bot.when(T), "side": "BUY", "coin": "BTC", "qty": .5, "price": 100, "value": 50, "fee": .1, "pnl": 0, "why": "x", "equity": 1}); bot.append("trades.csv", {"ts": bot.when(T + 7200), "side": "SELL", "coin": "BTC", "qty": .5, "price": 120, "value": 60, "fee": .12, "pnl": 9.78, "why": "x", "equity": 1})
         c = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["closed"][0]; self.assertEqual(c["coin"], "BTC"); self.assertAlmostEqual(c["spent"], 50.1); self.assertAlmostEqual(c["entry"], 100.2)
         x = [t for t in dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["trades"] if t["what"] == "Sold coin"][0]; self.assertGreater(x["prices"][0], x["prices"][1])
@@ -135,6 +135,19 @@ class M(unittest.TestCase):
         n, sold = bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
         self.assertEqual((s["open"], s["done"][0]["why"], s["done"][0]["exit"]), ({}, "sell line", 1.3)); self.assertGreater(s["done"][0]["pnl"], 0)     # line at +35%, sold 10 seconds after crossing, nothing else bought
         self.assertEqual(bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap), (0, 0))
+
+    def test_chart_shows_the_high_that_moved_the_line(self):
+        c = dict(meme.DEFAULTS); T = 1_798_000_000; p = {"name": "P", "qty": 10., "spent": 10., "entry": 1., "last": 1., "liq": 6e4, "liq0": 6e4, "pool": "x", "ts": T, "miss": 0}; s = meme.new_state(c); s["open"]["M"] = p
+        px = [1.]; get = lambda u: [{"baseToken": {"address": "M", "symbol": "P"}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(px[0]), "liquidity": {"usd": 6e4}, "pairAddress": "x"}]
+        for dt, v in ((30, 1.01), (36, 1.005), (240, 1.06), (245, 1.05)): px[0] = v; self.assertEqual(meme.step(s, c, T + dt, get, find=False)[0], [])
+        base = T // 60 * 60; raw = [[base + 60 * i, 0, 0, 0, .9 + i / 1000, 0] for i in range(-10, 5)]
+        meme.add_charts(s, lambda u: {"data": {"attributes": {"ohlcv_list": raw}}}, T + 246); ch = p["chart"]
+        self.assertEqual(ch, sorted(ch)); self.assertIn([T + 240, 1.06], ch); self.assertIn([base - 540, .89], ch); self.assertNotIn(base + 300, [r[0] for r in ch]); self.assertEqual(ch[-1], [T + 246, 1.05])      # closing price at the end of its minute, no unfinished minute
+        px[0] = .991; log, _ = meme.step(s, c, T + 300, get, find=False); self.assertEqual(log[0]["why"], "sell line"); d = s["done"][0]; self.assertAlmostEqual(d["line"], 1.042); self.assertIn([T + 240, 1.06], d["chart"])
+        self.assertEqual(dashboard.reason(d), "it had been up 6.0%, so the sell line had moved up to +4.2%, but the price fell past it to -0.9% before the bot could sell")
+        self.assertEqual(dashboard.reason({"why": "target", "entry": 1, "exit": 5, "line": 3, "peak": 5}), "target")
+        for i in range(2000): meme.note(p, T + 400 + 30 * i, 1.)
+        self.assertLessEqual(len(p["seen"]), 401)
 
     def test_report_after_watching(self):
         old = "# Paper bot status\n\n**$101.07** (+1.1%) vs holding half BTC, half SOL: **$96.93** (-3.1%)\n\n- Cash: $50.64\n- Meme coin part: $50.44 (50% of the portfolio)\n\n## Meme coin part (paper)\n\n- Value: $50.44, 1 winners of 3 closed\n- Coins looked at: 9, bought: 4\n"
