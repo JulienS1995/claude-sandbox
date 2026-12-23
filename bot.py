@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import csv, json, os, sys, time, urllib.request
+import csv, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 import dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -221,6 +221,13 @@ def watch(cfg, seconds, every=10, fetch=None, clock=time.time, sleep=time.sleep)
     return n, sold
 
 
+def restate(text, v, m):
+    """STATUS.md after watching: same report, with the values as they are now."""
+    a = v["start"]; text = re.sub(r"\*\*\$[\d.,-]+\*\* \([-+\d.]+%\) vs", f"**${v['value']:.2f}** ({v['value'] / a - 1:+.1%}) vs", text, count=1)
+    text = re.sub(r"- Meme coin part: .*", f"- Meme coin part: ${v['meme']:.2f} ({v['meme'] / v['value']:.0%} of the portfolio)", text, count=1)
+    return re.sub(r"(## Meme coin part \(paper\)\n\n)- Value: .*", lambda x: x.group(1) + f"- Value: ${v['meme']:.2f}, {m['wins']} winners of {m['closed']} closed", text, count=1)
+
+
 def main():
     conf = json.load(open(os.path.join(HERE, "config.json"))); cfg = dict(engine.DEFAULTS, **conf["strategy"])
     sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
@@ -240,6 +247,9 @@ def main():
     def refresh(now):                              # show the result of watching without trading anything else
         s = load(cfg, share); v = s.get("view"); m = meme_state(); side = meme.equity(m)
         if v: v["value"] += side - v["meme"]; v["meme"] = side; s["top"] = max(s.get("top", 0), v["value"]); v["drop"] = v["value"] / s["top"] - 1; save(s)
+        if v and os.path.exists(path("STATUS.md")):
+            with open(path("STATUS.md")) as f: text = f.read()
+            with open(path("STATUS.md"), "w") as f: f.write(restate(text, v, m))
         try: dashboard.write(RUN, dashboard.build(RUN, now, v, sw, mm))
         except Exception as e: print("dashboard not written:", e)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")

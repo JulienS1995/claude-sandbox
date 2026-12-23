@@ -136,6 +136,11 @@ class M(unittest.TestCase):
         self.assertEqual((s["open"], s["done"][0]["why"], s["done"][0]["exit"]), ({}, "sell line", 1.3)); self.assertGreater(s["done"][0]["pnl"], 0)     # line at +35%, sold 10 seconds after crossing, nothing else bought
         self.assertEqual(bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap), (0, 0))
 
+    def test_report_after_watching(self):
+        old = "# Paper bot status\n\n**$101.07** (+1.1%) vs holding half BTC, half SOL: **$96.93** (-3.1%)\n\n- Cash: $50.64\n- Meme coin part: $50.44 (50% of the portfolio)\n\n## Meme coin part (paper)\n\n- Value: $50.44, 1 winners of 3 closed\n- Coins looked at: 9, bought: 4\n"
+        new = bot.restate(old, {"start": 100, "value": 98.98, "meme": 48.35}, {"wins": 2, "closed": 4})
+        self.assertIn("**$98.98** (-1.0%) vs holding half BTC, half SOL: **$96.93** (-3.1%)", new); self.assertIn("part: $48.35 (49% of", new); self.assertIn("Value: $48.35, 2 winners of 4 closed\n- Coins", new); self.assertNotIn("50.44", new)
+
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
