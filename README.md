@@ -73,7 +73,7 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 
 **Dashboard page**, if you turned it on:
 - **Top:** the total value, and a bar with the coins held and the cash.
-- **Orbit, the astronaut:** he runs while the bot is running. Climbing green candles means its coins are up, running down red ones means they are down, and level green ones means it is waiting. Standing still and asleep means no check for over 20 minutes, so nothing can be bought or sold. The 8 lights on his backpack are BTC, SOL, ZEC and the 5 meme slots. Tap him for more.
+- **Orbit, the astronaut:** he runs while the bot is running, and the line in his visor goes the same way as his coins. Climbing green candles means its coins are up, running down red ones means they are down, and level green ones means it is waiting. Standing still and asleep means no check for over 20 minutes, so nothing can be bought or sold. The 8 lights on his backpack are BTC, SOL, ZEC and the 5 meme slots. Tap him for more.
 - **Slots:** BTC, SOL and ZEC show how many of their 4 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
 - **Big chart:** the selected trade with its buy price, price now and sell line. Tap a slot or a closed trade to switch.
 - **Bot vs BTC and SOL:** the bot against simply keeping BTC and SOL, half each. Zcash was added later and is not in this comparison, so it stays the same from day one.
