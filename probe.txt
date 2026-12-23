@@ -1,4 +1,7 @@
-dex headers {'Date': 'Wed, 23 Dec 2026 15:35:49 GMT', 'cf-cache-status': 'MISS', 'Cache-Control': 'public, max-age=30'}
-Counter({'pumpswap': 26, 'raydium': 2})
-coins with pool accounts 28
-{'jup HTTP Error 429: Too Many Requests': 72} Counter({'dex': 900, 'chain': 900, 'jup': 360})
+20 96 429s 9 309
+40 32 429s 15 587
+60 64 429s 20 845
+80 269 429s 25 1104
+100 37 429s 29 1340
+120 72 429s 34 1599
+done 134 46110 37
