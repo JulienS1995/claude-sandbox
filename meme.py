@@ -7,7 +7,7 @@ import re, statistics
 DEFAULTS = {
     "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
     "start_cash": 20.0, "size": 0.20, "max_open": 5,
-    "cost_per_side": 0.02,        # fees and slippage, before price impact
+    "cost_per_side": 0.015,       # fees and slippage, before price impact. Real quotes: 1.0-1.2% per side for pools of $15,000-60,000, plus room for Jupiter's fee, tips and failed trades
     "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72, "min_volume_1h": 10000,
     "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,

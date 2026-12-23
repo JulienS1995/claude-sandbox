@@ -195,7 +195,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 
 - A coin that was sold is not bought again for 2 hours.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
-- **Costs:** 2% each way, plus the effect of trading in a small pool.
+- **Costs:** 1.5% each way (2% until December 23, 2026), plus the effect of trading in a small pool. Real Jupiter quotes for $10 were about 2.4% for a buy and a sell together in pools of $15,000 to $30,000, and about 0.6% in pools over $60,000.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
 - **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
