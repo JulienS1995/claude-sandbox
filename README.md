@@ -166,7 +166,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin part, at every check.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass:
+**Meme coin part, at every check.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and puts a coin on its waiting list only if all of these pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
@@ -174,11 +174,13 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 | Between 9 minutes and 3 days old | Creator cannot freeze wallets |
 | At least $10,000 traded in the last hour | At least 90% of the pool is locked |
 | At least 50 trades, half of them buys | Top 10 wallets hold 35% or less |
-| Up 3% to 400% in an hour and not falling now | No wallet holds over 12% |
+| | No wallet holds over 12% |
 | | At most 10 insiders |
 | | Risk score 50 or lower, and no serious warning |
 
 - Missing information counts as a failed check.
+- **The buy moment.** A coin on the waiting list is bought only when its price turns up: in the last 5 minutes it was below its 9-minute average, and now it is above it and more than 2% higher than 2 minutes ago. All checks are done again right before the buy. A coin waits at most 3 hours. In a test on 24 coins without an obvious trap this was the least bad of about 15 triggers, but it still lost about 4% per trade after costs, against 7% for the old trigger. The sample is small, so this may be luck.
+- **Prices** come from Jupiter, about 1 second old. DexScreener's prices are only refreshed every 30 seconds, which is why earlier sales often came too late. It is now only the backup.
 - **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
 - **Moving sell line.** It starts 10% below the buy price. Once a coin has been up 5%, the line keeps 70% of the best profit so far. It never moves down.
 
@@ -197,7 +199,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
 - **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
-- **While a meme coin is held,** the bot checks its price every 5 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
+- **While a meme coin is held,** the bot checks its price every 2 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 
@@ -312,7 +314,7 @@ Then, for a live version:
 | `signals.py` | Levels, volume cluster and trend calculations |
 | `consensus.py` | The Bitcoin vote test |
 | `swing.py` | The swing experiment |
-| `meme.py` | The meme coin part and its 12 checks |
+| `meme.py` | The meme coin part: its checks, the buy moment and the sell line |
 | `dashboard.py` | Collects the results for the page |
 | `docs/index.html` | The dashboard page |
 | `cycle.sh` | Runs the bot, saves, and keeps going while a meme coin is held |

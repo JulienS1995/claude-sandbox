@@ -267,13 +267,14 @@ def note(name, rows, rules, now):
         for r in rows: g.write(json.dumps({**r, "rules": rid}, separators=(",", ":")) + "\n")
 
 
-def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True):
+def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True, buy=None):
     """The meme coin part of the portfolio. Its problems never stop the rest."""
     now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
     before = json.dumps(s)
-    try: log, notes = meme.step(s, cfg, now, fetch or get, stop, find)
+    try: log, notes = meme.step(s, cfg, now, fetch or get, stop, find, buy)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
     if find or log: meme.add_charts(s, fetch or get, now)
+    if find or s.get("done") and now - s["done"][0]["closed"] < 900: meme.follow(s, fetch or get, now)
     out = s.pop("out", []); save_meme(s)
     try: note("meme", out, cfg, now)
     except OSError as e: print("record not written:", e)
@@ -296,19 +297,20 @@ def asked(started=None, handled=None, fetch=None):
     return any(r["display_title"] in ("kill", "resume") and str(r["id"]) not in handled for r in runs)
 
 
-def watch(cfg, seconds, every=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
+def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
+    Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
     Ends early after a trade, so it is saved at once, or when a stop or resume is waiting."""
-    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; held = lambda: (meme_state() or {}).get("open")
+    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
     while clock() < end and not trades:
-        sleep(max(0, every if held() else min(last + look, end) - clock()))
+        sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else min(last + look, end) - clock()))
         due = clock() - last >= look
         if due:
             last = clock()
             if wanted(): print("a stop or resume is waiting", flush=True); break
-        if held() or (due and find):
+        if held() or cand() or (due and find):
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
-            s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=due and find, row=False); n += 1; looks += due and find; trades += len(log); bad += bool(notes)
+            s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=due and find, row=False, buy=find); n += 1; looks += due and find; trades += len(log); bad += bool(notes)
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
@@ -328,7 +330,7 @@ def main():
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
     quick = []
     def glance():                                  # price check on held meme coins between the slower steps, so a new buy is never left alone
-        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 3: quick.append(time.time()); check_meme(mm, find=False)
+        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 2: quick.append(time.time()); check_meme(mm, find=False)
     def cycle():
         text, notes = "", []; old = load(cfg, share)
         if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]; quick.append(time.time())

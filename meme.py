@@ -14,6 +14,7 @@ DEFAULTS = {
     "stop": 0.10, "target": 4.0,
     "keep_from": 0.05, "keep": 0.70,   # moving sell line: once up by keep_from, never give back more than 30% of the best profit
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
+    "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0,   # a coin that passes is not bought yet: it waits until its price turns up
     "safety_lookups": 20, "retry_hours": 0.5, "rebuy_hours": 2.0, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
@@ -58,13 +59,49 @@ def quotes(get, mints):
     return out
 
 
+JUP = "https://lite-api.jup.ag/price/v3?ids="
+
+
+def fresh(get, mints):
+    """Prices about 1 second old. DexScreener's are cached for 30 seconds, too slow to sell on. Empty when Jupiter does not answer."""
+    if not mints: return {}
+    try: j = get(JUP + ",".join(list(mints)[:50]))
+    except Exception: return {}
+    if not isinstance(j, dict): return {}
+    return {m: v for m in mints for v in [num((j.get(m) or {}).get("usdPrice"))] if v and v > 0}
+
+
 def market_checks(q, now, c):
     age = (now - q["born"] / 1000) / 3600 if q["born"] else None; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0
-    return [("Liquidity", q["liq"] >= c["min_liquidity"], f"${q['liq']:,.0f}"),
+    x = [("Liquidity", q["liq"] >= c["min_liquidity"], f"${q['liq']:,.0f}"),
             ("Age", age is not None and c["min_age_hours"] <= age <= c["max_age_hours"], "unknown" if age is None else f"{age:.1f} hours"),
             ("Volume", q["vol"] >= c["min_volume_1h"], f"${q['vol']:,.0f} in 1 hour"),
             ("Buyers", n >= 50 and share >= c["min_buy_share"], f"{share:.0%} of {n:.0f} trades"),
             ("Momentum", q["h1"] is not None and c["min_move_1h"] <= q["h1"] <= c["max_move_1h"] and q["m5"] >= 0, "unknown" if q["h1"] is None else f"{q['h1']:+.0f}% in 1 hour")]
+    return x[:4] if c.get("turn") else x
+
+
+def closes(px, now, n=45):
+    """The price now and at each full minute before, oldest first."""
+    out = []; i = len(px) - 1
+    for k in range(n):
+        t = now - 60 * k
+        while i >= 0 and px[i][0] > t: i -= 1
+        if i < 0: break
+        out.append(px[i][1])
+    return out[::-1]
+
+
+def turned(px, now, c):
+    """Has the price just turned up? In the last few minutes it was below its 9-minute average, now it is above it and 2% higher than 2 minutes ago."""
+    v = closes(px, now); n = c["turn_avg"]
+    if len(v) < 2 * n: return False, f"watched for {len(v)} minutes, needs {2 * n}"
+    k = 2 / (n + 1); e = v[0]; low = []
+    for x in v: e += k * (x - e); low.append(x < e)
+    up = v[-1] / v[-3] - 1; was = any(low[-c["turn_window"]:-1])
+    if low[-1]: return False, f"still falling, {(v[-1] / e - 1) * 100:.1f}% from its {n}-minute average"
+    if not was: return False, "already rising for a while, waits for a dip"
+    return up > c["turn_up"], f"{up * 100:+.1f}% in 2 minutes"
 
 
 def safety_checks(r, c):
@@ -107,11 +144,72 @@ def fill(price, value, liq, c, buy):
 def equity(s): return s["cash"] + sum(p["qty"] * p["last"] for p in s["open"].values())
 
 
-def step(s, c, now, get, kill=False, find=True):
+def prices(s, get, now, slow=True, fast=None):
+    """Held coins: the price from Jupiter, the money in the pool from DexScreener (every 25 seconds). DexScreener's price is only used when Jupiter has been silent for 15 seconds."""
+    if not s["open"]: return {}
+    fast = fresh(get, list(s["open"])) if fast is None else fast; late = [m for m, p in s["open"].items() if m not in fast and now - p.get("fast", 0) > 15]; out = {}
+    if slow or late or now - s.get("pool_at", 0) >= 25:
+        out = quotes(get, list(s["open"])); s["pool_at"] = now
+        if not out and not fast and len(s["open"]) > 1: raise RuntimeError("price feed returned nothing")   # an outage, not every coin dying at once
+        for m, p in s["open"].items(): p["lost"] = 0 if m in out or not out else p.get("lost") or now
+    for m, p in s["open"].items():
+        if m in fast and p.get("lost") and now - p["lost"] > 1800: out.pop(m, None)                             # no pool for half an hour: a leftover price is not a market
+        elif m in fast: out[m] = {**out.get(m, {"liq": p["liq"], "pool": p["pool"]}), "price": fast[m]}; p["fast"] = now
+        elif now - p.get("fast", 0) <= 15: out[m] = {**out.get(m, {"liq": p["liq"], "pool": p["pool"]}), "price": p["last"]}      # one missed answer: wait for the next, never act on an old price
+    return out
+
+
+def seed(get, pool, mint, now):
+    """The last 50 one-minute prices of a coin, so it does not have to be watched for 20 minutes first."""
+    try: rows = get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/ohlcv/minute?aggregate=1&limit=50&currency=usd&token={mint}")["data"]["attributes"]["ohlcv_list"]
+    except Exception: return []
+    return sorted([int(x[0]) + 60, float(x[4])] for x in rows if int(x[0]) + 60 <= now)
+
+
+def judge(get, m, c):
+    """The seven safety checks. No answer counts as failed."""
+    try: return safety_checks(get(f"{RUG}/{m}/report"), c), None
+    except Exception as e: return [(n, False, "no data") for n in SAFETY], f"RugCheck: {e}"
+
+
+def remember(s, now, name, m, verdict, checks):
+    s["recent"] = ([{"ts": now, "name": name, "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
+
+
+def spend_on(s, c, now, m, q, ev, why):
+    spend = min(equity(s) * c["size"], s["cash"])
+    if len(s["open"]) >= c["max_open"] or spend < 1: return False
+    px = fill(q["price"], spend, q["liq"], c, True); s["cash"] -= spend; s["funnel"]["bought"] += 1
+    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now}
+    ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
+
+
+def wait(s, c, now, get, fast, ev, notes):
+    """Coins that passed every check: buy one only at the moment its price turns up, after checking it again."""
+    C_ = s.setdefault("cand", {})
+    for m, k in list(C_.items()):
+        if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
+        if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
+        if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
+        good, k["say"] = turned(k["px"], now, c)
+        if not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        q = quotes(get, [m]).get(m)
+        if not q: continue
+        old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
+        ok = all(x[1] for x in mk + sf); verdict = "blocked"
+        if ok and spend_on(s, c, now, m, q, ev, "passed all checks and turned up"): verdict = "bought"
+        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"], "slow_price": old, "market": {x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"]})
+        remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf)
+        if not all(x[1] for x in mk) or not ok and not err: s["seen"][m] = now; del C_[m]
+        elif verdict == "bought": del C_[m]
+
+
+def step(s, c, now, get, kill=False, find=True, buy=None):
     """One pass: manage open coins, settle the control group, then look for new coins."""
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
-    held = quotes(get, list(s["open"])) if s["open"] else {}
-    if s["open"] and not held and len(s["open"]) > 1: raise RuntimeError("price feed returned nothing")   # an outage, not every coin dying at once
+    buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {})
+    if kill: cand.clear()
+    fast = fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast)
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
@@ -141,9 +239,10 @@ def step(s, c, now, get, kill=False, find=True):
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
     s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
-    if kill or not find: return log, notes
-    new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"]]; Q = quotes(get, new) if new else {}; looked = 0
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
+    if buy and cand and not halted: wait(s, c, now, get, fast, ev, notes)
+    if kill or not find: return log, notes
+    new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
@@ -152,22 +251,36 @@ def step(s, c, now, get, kill=False, find=True):
         s["seen"][m] = now; s["funnel"]["looked at"] += 1; sf = []
         if good:
             s["funnel"]["market ok"] += 1; looked += 1
-            try: sf = safety_checks(get(f"{RUG}/{m}/report"), c)
-            except Exception as e: sf = [(n, False, "no data") for n in SAFETY]; notes.append(f"RugCheck: {e}")
+            sf, err = judge(get, m, c); err and notes.append(err)
             safe = all(x[1] for x in sf); g = "passed" if safe else "blocked"
             if any(x[2] != "no data" for x in sf) and len(s["watch"]) < 600: s["watch"].append({"m": m, "g": g, "p": q["price"], "ts": now})
         ok = good and safe; verdict = "blocked"
         if ok:
-            s["funnel"]["safety ok"] += 1; eq = equity(s); spend = min(eq * c["size"], s["cash"]); verdict = "passed, no room"
-            if not halted and len(s["open"]) < c["max_open"] and spend >= 1:
-                px = fill(q["price"], spend, q["liq"], c, True); s["cash"] -= spend; s["funnel"]["bought"] += 1; verdict = "bought"
-                s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0}
-                ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why="all 12 checks passed")
+            s["funnel"]["safety ok"] += 1; verdict = "passed, no room"
+            if c.get("turn"):
+                verdict = "waiting"
+                if len(cand) < 40: cand[m] = {"name": q["name"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
+                sf = sf + [("Momentum", False, "waiting for the price to turn up")]
+            elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed"): verdict = "bought"
         if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
-        s["recent"] = ([{"ts": now, "name": q["name"], "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in mk + sf]}] + s["recent"])[:60]
+        remember(s, now, q["name"], m, verdict, mk + sf)
     # keep the interesting ones: coins that reached the safety checks stay visible longest
     s["recent"].sort(key=lambda r: (len(r["checks"]) > 5, r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
     return log, notes
+
+
+AFTER = 3600                                              # how long a sold coin is still followed
+
+
+def follow(s, get, now):
+    """Keeps the price of sold coins for an hour, only to show whether buying and selling were well timed."""
+    todo = [r for r in s.get("done", []) if now - r["closed"] <= AFTER + 90 and not r.get("followed")]
+    if not todo: return
+    q = fresh(get, list(dict.fromkeys(r["mint"] for r in todo)))
+    for r in todo:
+        a = r.setdefault("after", [])
+        if r["mint"] in q and (not a or now - a[-1][0] >= 25): a.append([now, q[r["mint"]]])
+        if now - r["closed"] >= AFTER: r["followed"] = True; s.setdefault("out", []).append({"kind": "after", "name": r["name"], "mint": r["mint"], "closed": r["closed"], "exit": r["exit"], "after": a})
 
 
 def add_charts(s, get, now):

@@ -45,6 +45,9 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     d["meme"] = m and {"value": meme.equity(m), "cash": m["cash"], "start": meme_cfg["start_cash"], "closed": m["closed"], "wins": m["wins"], "funnel": m["funnel"],
                            "open": [{"coin": p["name"], "change": (p["last"] / p["entry"] - 1) * 100, "value": p["qty"] * p["last"], "ts": p["ts"]} for p in m["open"].values()],
                            "slots": meme_cfg["max_open"], "recent": m["recent"][:30], "control": {g: meme.summary(v) for g, v in m["control"].items()}, "waiting": len(m["watch"])}
+    if m:
+        w = m.get("cand") or {}; d["meme"]["waiting_coins"] = [{"name": k["name"], "say": k["say"], "since": k["ts"]} for k in w.values()]
+        d["meme"]["recent"] = [{**x, "checks": x["checks"][:-1] + [["Momentum", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in d["meme"]["recent"]]
     d["meme_curve"] = thin([[ts(r["time"]), float(r["equity"])] for r in rows(P("meme_equity.csv"))])
     S_ = "BTC short"; word = lambda r: ("Shorted BTC" if r["side"] == "BUY" else "Closed BTC short") if r["coin"] == S_ else ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"]
     T = [{"ts": ts(r["ts"]), "who": "Main coins", "what": word(r), "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("trades.csv"))[-40:]]
@@ -63,7 +66,8 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
         t0 = buys.get(S_, 0); cost = st["cost"][S_]
         P_.append({"coin": S_, "kind": "Short", "src": "BTC", "per": q / sh["ref"], "mint": None, "entry": sh["ref"] * (2 - cost / q), "now": sh["btc"], "sell": None, "spent": cost, "profit": sh["value"] * 0.997 - cost, "ts": t0,
                    "chart": thin([[ts(r["time"]), float(r["BTC"])] for r in eq if r.get("BTC") and ts(r["time"]) >= t0 - 172800], 150) + [[now, sh["btc"]]]})
-    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"]} for p in (m or {}).get("done", [])]
+    early = js(P("log/after-earlier.json")) or {}             # trades closed before the bot followed coins after a sale
+    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in (m or {}).get("done", [])]
     bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]
     for r in rows(P("trades.csv")):
         if r["side"] == "BUY": bought.setdefault(r["coin"], (ts(r["ts"]), r.get("coin_price"))); continue

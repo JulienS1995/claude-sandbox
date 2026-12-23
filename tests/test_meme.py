@@ -1,7 +1,7 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, dashboard, engine, meme, swing
-C = dict(meme.DEFAULTS, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
+C = dict(meme.DEFAULTS, turn=False, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
          max_one_wallet=8, max_risk=40, max_insiders=0, stop=.2, target=.5, keep_from=None, max_hours=12, daily_loss=.2, retry_hours=1.0); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
 
@@ -21,6 +21,7 @@ def report(**k):
 class Feed:
     def __init__(s, pairs, reports=None, feed=None): s.p, s.r, s.f = pairs, reports or {}, feed
     def __call__(s, url):
+        if "jup.ag" in url: raise OSError("no fast price in this test")
         if "/tokens/v1/" in url: ids = url.rsplit("/", 1)[1].split(","); return [p for p in s.p if p["baseToken"]["address"] in ids]
         if "/report" in url:
             r = s.r[url.split("/")[-2]]
@@ -56,8 +57,8 @@ class M(unittest.TestCase):
 
     def test_vanished_coin_is_a_total_loss(self):
         s = self.buy(); f = Feed([], {}, [])
-        for i in range(2): self.assertEqual(meme.step(s, C, T + 900 * i, f)[0], [])
-        log = meme.step(s, C, T + 2700, f)[0]; self.assertEqual(log[0]["why"], "coin disappeared"); self.assertAlmostEqual(log[0]["pnl"], -10); self.assertAlmostEqual(s["cash"], 90)
+        for i in (1, 2): self.assertEqual(meme.step(s, C, T + 900 * i, f)[0], [])
+        log = meme.step(s, C, T + 3600, f)[0]; self.assertEqual(log[0]["why"], "coin disappeared"); self.assertAlmostEqual(log[0]["pnl"], -10); self.assertAlmostEqual(s["cash"], 90)
 
     def test_limits(self):
         ms = [chr(65 + i) * 40 for i in range(8)]; s = meme.new_state(C); meme.step(s, C, T, Feed([pair(m) for m in ms], {m: report() for m in ms})); self.assertEqual(len(s["open"]), 5); self.assertGreaterEqual(s["cash"], 0)
@@ -79,7 +80,7 @@ class M(unittest.TestCase):
         s, log, notes, _ = bot.check_meme(cfg, False, T + 1800, down); self.assertEqual(log, []); self.assertEqual(len(s["open"]), 1); self.assertIn("skipped", notes[0])
 
     def test_aggressive_account(self):
-        F = dict(meme.DEFAULTS); loose = report(graphInsidersDetected=4, topHolders=[{"address": f"h{i}", "owner": f"o{i}", "pct": 3.0} for i in range(12)])
+        F = dict(meme.DEFAULTS, turn=False); loose = report(graphInsidersDetected=4, topHolders=[{"address": f"h{i}", "owner": f"o{i}", "pct": 3.0} for i in range(12)])
         f = Feed([pair(A, liq=20000)], {A: loose}, []); f.trend = [A]                     # found only through the trending feed
         s = meme.new_state(C); self.assertEqual(meme.step(s, C, T, f)[0], [])
         s = meme.new_state(F); log = meme.step(s, F, T, f)[0]; self.assertEqual(log[0]["side"], "BUY"); self.assertAlmostEqual(log[0]["value"], 4)
@@ -91,7 +92,7 @@ class M(unittest.TestCase):
 
     def test_one_portfolio(self):
         coins = bot.KRAKEN; bot.KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}; self.addCleanup(lambda: setattr(bot, "KRAKEN", coins))
-        bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS); px = {"BTC": 100.0, "SOL": 10.0}
+        bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False); px = {"BTC": 100.0, "SOL": 10.0}
         mk = lambda now: (dict(px), {c: [(now // 86400 - 1 - i, px[c], 1.0, px[c], px[c]) for i in range(150)][::-1] for c in px}, [])
         t0 = 1796083200; go = lambda t, f, stop=False: (bot.check_meme(F, stop, t, f), bot.check(cfg, t, mk, .2))[1][0]     # 2026-12-01
         s = go(t0, Feed([], {}, [])); self.assertEqual((s["cash"], bot.meme_state()["cash"], s["view"]["value"], s["view"]["hold"]), (80, 20, 100, 100))
@@ -107,7 +108,7 @@ class M(unittest.TestCase):
         d = dashboard.build(bot.RUN, T, s.get("view"), swing.DEFAULTS, F); self.assertEqual(d["trades"][-1]["who"], "Meme coins")
 
     def test_trade_charts(self):
-        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); base = Feed([pair(A, pairAddress="POOL")], {A: report()})
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); base = Feed([pair(A, pairAddress="POOL")], {A: report()})
         def f(u, price=[1.0]): return {"data": {"attributes": {"ohlcv_list": [[T - 300 * i, 1, 1, 1, 1 + i / 100, 5] for i in range(40)]}}} if "/pools/POOL/ohlcv" in u else base(u)
         s = bot.check_meme(F, False, T, f)[0]; p = s["open"][A]; self.assertEqual(p["chart"][-1], [T, 1.0]); self.assertEqual(p["chart"], sorted(p["chart"])); self.assertGreaterEqual(p["chart"][0][0], T - 7200)
         x = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["positions"][0]; self.assertEqual((x["entry"], x["now"]), (1.0, 1.0)); self.assertAlmostEqual(x["sell"], .9); self.assertLess(x["profit"], 0)
@@ -119,7 +120,7 @@ class M(unittest.TestCase):
         x = [t for t in dashboard.build(bot.RUN, T, None, swing.DEFAULTS, F)["trades"] if t["what"] == "Sold coin"][0]; self.assertGreater(x["prices"][0], x["prices"][1])
 
     def test_sell_line_moves_up_from_the_start(self):
-        F = dict(meme.DEFAULTS); s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); p = s["open"][A]
+        F = dict(meme.DEFAULTS, turn=False); s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); p = s["open"][A]
         go = lambda v, n: meme.step(s, F, T + n * 900, Feed([pair(A, v)], {}, []))[0]
         for best, want in ((1.0, .9), (1.04, .9), (1.05, 1.035), (1.5, 1.35), (2.0, 1.7), (3.0, 2.4)): self.assertAlmostEqual(meme.exit_price(p, F, best), want)
         ls = [meme.exit_price(p, F, 1 + i / 100) for i in range(400)]; self.assertEqual(ls, sorted(ls))
@@ -129,26 +130,69 @@ class M(unittest.TestCase):
         s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); self.assertEqual(go(.89, 5)[0]["why"], "stop")
 
     def test_watching_open_coins(self):
-        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report()}, [A]); bot.check_meme(F, False, T, f); f.f = [A, B]; f.r[B] = report()
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A), pair(B)], {A: report()}, [A]); bot.check_meme(F, False, T, f); f.f = [A, B]; f.r[B] = report()
         t = [T]; prices = iter([1.2, 1.5, 1.45, 1.3, 9, 9])
-        def nap(x): t[0] += x; f.p = [pair(A, next(prices)), pair(B)]
-        n, sold = bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
+        px = {}; g = self.fast(f, px)
+        def nap(x): t[0] += x; px[A] = next(prices)
+        n, sold = bot.watch(F, 235, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
         self.assertEqual((s["open"], s["done"][0]["why"], s["done"][0]["exit"]), ({}, "sell line", 1.3)); self.assertGreater(s["done"][0]["pnl"], 0)     # line at +35%, sold 10 seconds after crossing, nothing else bought
 
     def test_looks_for_new_coins_every_minute(self):
-        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([], {}, []); bot.check_meme(F, False, T, f); t = [T]; naps = []
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([], {}, []); bot.check_meme(F, False, T, f); t = [T]; naps = []
         def go(sec, **k): return bot.watch(F, sec, fetch=f, clock=lambda: t[0], sleep=nap, **{"wanted": lambda: False, **k})
         def nap(x):
             t[0] += x; naps.append(x)
             if t[0] >= T + 120: f.p, f.r, f.f = [pair(A)], {A: report()}, [A]
         self.assertEqual(go(235), (2, 1)); self.assertEqual((naps, list(bot.meme_state()["open"])), ([60, 60], [A]))             # nothing at 1 minute, bought at 2 minutes, then straight back to save
-        naps.clear(); self.assertEqual(go(63)[1], 0); self.assertEqual(set(naps), {5}); self.assertIn(A, bot.meme_state()["open"])       # held: price every 5 seconds
+        naps.clear(); self.assertEqual(go(63)[1], 0); self.assertEqual(set(naps), {2}); self.assertIn(A, bot.meme_state()["open"])       # held: price every 2 seconds
         bot.save_meme(meme.new_state(F)); naps.clear(); self.assertEqual(go(235, find=False), (0, 0)); self.assertEqual(sum(naps), 235)    # stopped or paused: buys nothing
         naps.clear(); self.assertEqual(go(235, wanted=lambda: True), (0, 0)); self.assertEqual(naps, [60])                                    # a stop command is noticed within a minute
         with open(bot.path("meme_equity.csv")) as g: self.assertEqual(len(g.readlines()), 2)                                                # one row per full check, not per look
 
+    def fast(self, f, px):
+        """A feed with Jupiter prices on top."""
+        def g(url):
+            if "jup.ag" in url: return {m: {"usdPrice": v} for m, v in px.items() if v} if px is not None else None
+            if "/ohlcv/minute" in url: return {"data": {"attributes": {"ohlcv_list": [[T - 60 * i, 0, 0, 0, 1.0 + .004 * i, 5] for i in range(1, 51)]}}}      # falling into now
+            return f(url)
+        return g
+
+    def test_buys_only_when_the_price_turns_up(self):
+        F = dict(meme.DEFAULTS); s = meme.new_state(F); f = Feed([pair(A, .99, priceChange={"h1": -20, "m5": -9})], {A: report()}); px = {A: 1.0}; g = self.fast(f, px)
+        log, _ = meme.step(s, F, T, g); self.assertEqual(log, []); self.assertEqual((list(s["cand"]), s["recent"][0]["verdict"]), ([A], "waiting"))      # passed, but falling: not bought
+        def run(a, b, price):
+            out = []
+            for t in range(a, b, 5): px[A] = price(t); out += [(t, r) for r in meme.step(s, F, T + t, g, find=False, buy=True)[0]]
+            return out
+        self.assertEqual(run(5, 600, lambda t: 1 - t / 6000), []); self.assertIn("still falling", s["cand"][A]["say"])
+        got = run(600, 900, lambda t: .9 * (1 + (t - 600) / 3000)); self.assertEqual([r["side"] for _, r in got], ["BUY"]); t, b = got[0]; self.assertTrue(660 <= t <= 780, t)       # soon after the low
+        p = s["open"][A]; self.assertAlmostEqual(p["entry"], .9 * (1 + (t - 600) / 3000)); self.assertEqual((b["why"], s["cand"], s["recent"][0]["verdict"]), ("passed all checks and turned up", {}, "bought"))     # at the fresh price, not the old .99
+        self.assertEqual([x["kind"] for x in s["out"]], ["look", "turn"]); self.assertEqual(s["out"][1]["slow_price"], .99)
+
+    def test_turn_is_checked_again_before_buying(self):
+        F = dict(meme.DEFAULTS); up = lambda t: 1 - t / 6000 if t < 600 else .9 * (1 + (t - 600) / 3000)
+        def go(change, px_ok=True):
+            s = meme.new_state(F); f = Feed([pair(A)], {A: report()}); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); change(s, f); log = []
+            for t in range(5, 900, 5): px[A] = up(t); log += meme.step(s, F, T + t, g, find=False, buy=True)[0]
+            return s, log
+        s, log = go(lambda s, f: f.r.update({A: report(graphInsidersDetected=900)})); self.assertEqual((log, s["cand"], s["recent"][0]["verdict"]), ([], {}, "blocked"))       # turned into a trap meanwhile
+        s, log = go(lambda s, f: setattr(f, "p", [pair(A, liq=900)])); self.assertEqual(log, [])
+        s, log = go(lambda s, f: s["sold"].update({A: T})); self.assertEqual(log, [])
+        s = meme.new_state(F); f = Feed([pair(A)], {A: report()}); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); meme.step(s, F, T + 5, g, True); self.assertEqual(s["cand"], {})               # stopped
+        self.assertEqual(meme.turned([[T - 60 * i, 1 + .01 * (30 - i)] for i in range(30, -1, -1)], T, F)[1], "already rising for a while, waits for a dip"); self.assertFalse(meme.turned([[T, 1]], T, F)[0])
+
+    def test_sells_on_the_fast_price(self):
+        F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); go = lambda t: meme.step(s, F, T + t, g, find=False)[0]
+        self.assertEqual(go(2), []); px[A] = .89; self.assertEqual(go(4)[0]["why"], "stop"); self.assertAlmostEqual(s["done"][0]["exit"], .89)      # DexScreener still says 1.0
+        s = meme.new_state(F); px[A] = 1.0; meme.step(s, F, T, g); f.p = [pair(A, .5)]; px[A] = None; self.assertEqual(go(10), []); self.assertEqual(go(20)[0]["why"], "stop")   # Jupiter silent: a missed answer is waited out, after 15 seconds the slow price counts
+
+    def test_follows_after_the_sale(self):
+        F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g); px[A] = .8; meme.step(s, F, T + 4, g, find=False)
+        for t in range(10, 4000, 10): px[A] = 1 + t / 4000; meme.follow(s, g, T + t)
+        d = s["done"][0]; self.assertTrue(d["followed"]); self.assertGreater(d["after"][-1][0], T + 3500); self.assertLess(len(d["after"]), 150); self.assertEqual([x["kind"] for x in s["out"]].count("after"), 1)
+
     def test_permanent_record(self):
-        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report()}, [A, B]); bot.check_meme(F, False, T, f); self.assertNotIn("out", bot.meme_state())
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A), pair(B)], {A: report()}, [A, B]); bot.check_meme(F, False, T, f); self.assertNotIn("out", bot.meme_state())
         f.p = [pair(A, .8)]; bot.check_meme(F, False, T + 30, f, find=False); bot.check_meme(F, False, T + 60, f, find=False)
         d = bot.path("log"); n = [x for x in os.listdir(d) if x.startswith("meme")]; self.assertEqual(len(n), 1); rows = [json.loads(x) for x in open(os.path.join(d, n[0]))]; rules = [json.loads(x) for x in open(os.path.join(d, "rules.jsonl"))]
         self.assertEqual([(r["kind"], r.get("verdict")) for r in rows], [("look", "bought"), ("look", "blocked"), ("trade", None)]); self.assertEqual(len(rules), 1); self.assertEqual({r["rules"] for r in rows}, {rules[0]["id"]})
@@ -162,7 +206,7 @@ class M(unittest.TestCase):
         self.assertFalse(bot.asked("x", "", broken))
 
     def test_chart_shows_the_high_that_moved_the_line(self):
-        c = dict(meme.DEFAULTS); T = 1_798_000_000; p = {"name": "P", "qty": 10., "spent": 10., "entry": 1., "last": 1., "liq": 6e4, "liq0": 6e4, "pool": "x", "ts": T, "miss": 0}; s = meme.new_state(c); s["open"]["M"] = p
+        c = dict(meme.DEFAULTS, turn=False); T = 1_798_000_000; p = {"name": "P", "qty": 10., "spent": 10., "entry": 1., "last": 1., "liq": 6e4, "liq0": 6e4, "pool": "x", "ts": T, "miss": 0}; s = meme.new_state(c); s["open"]["M"] = p
         px = [1.]; get = lambda u: [{"baseToken": {"address": "M", "symbol": "P"}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(px[0]), "liquidity": {"usd": 6e4}, "pairAddress": "x"}]
         for dt, v in ((30, 1.01), (36, 1.005), (240, 1.06), (245, 1.05)): px[0] = v; self.assertEqual(meme.step(s, c, T + dt, get, find=False)[0], [])
         base = T // 60 * 60; raw = [[base + 60 * i, 0, 0, 0, .9 + i / 1000, 0] for i in range(-10, 5)]
