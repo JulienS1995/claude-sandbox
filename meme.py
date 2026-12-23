@@ -107,7 +107,7 @@ def fill(price, value, liq, c, buy):
 def equity(s): return s["cash"] + sum(p["qty"] * p["last"] for p in s["open"].values())
 
 
-def step(s, c, now, get, kill=False):
+def step(s, c, now, get, kill=False, find=True):
     """One pass: manage open coins, settle the control group, then look for new coins."""
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
     held = quotes(get, list(s["open"])) if s["open"] else {}
@@ -140,7 +140,7 @@ def step(s, c, now, get, kill=False):
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
     s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
-    if kill: return log, notes
+    if kill or not find: return log, notes
     new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"]]; Q = quotes(get, new) if new else {}; looked = 0
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")

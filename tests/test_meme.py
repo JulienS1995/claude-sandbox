@@ -128,6 +128,14 @@ class M(unittest.TestCase):
         self.assertEqual(go(1.34, 4)[0]["why"], "sell line")
         s = meme.new_state(F); meme.step(s, F, T, Feed([pair(A)], {A: report()})); self.assertEqual(go(.89, 5)[0]["why"], "stop")
 
+    def test_watching_open_coins(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report()}, [A]); bot.check_meme(F, False, T, f); f.f = [A, B]; f.r[B] = report()
+        t = [T]; prices = iter([1.2, 1.5, 1.45, 1.3, 9, 9])
+        def nap(x): t[0] += x; f.p = [pair(A, next(prices)), pair(B)]
+        n, sold = bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
+        self.assertEqual((s["open"], s["done"][0]["why"], s["done"][0]["exit"]), ({}, "sell line", 1.3)); self.assertGreater(s["done"][0]["pnl"], 0)     # line at +35%, sold 10 seconds after crossing, nothing else bought
+        self.assertEqual(bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap), (0, 0))
+
     def test_no_order_code(self):
         for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()

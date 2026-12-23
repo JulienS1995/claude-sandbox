@@ -196,20 +196,29 @@ def check(cfg, now=None, mk=market, share=0.0):
     return s, log
 
 
-def check_meme(cfg, stop=False, now=None, fetch=None):
+def check_meme(cfg, stop=False, now=None, fetch=None, find=True):
     """The meme coin part of the portfolio. Its problems never stop the rest."""
     now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
     before = json.dumps(s)
-    try: log, notes = meme.step(s, cfg, now, fetch or get, stop)
+    try: log, notes = meme.step(s, cfg, now, fetch or get, stop, find)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
-    meme.add_charts(s, fetch or get, now)
+    if find or log: meme.add_charts(s, fetch or get, now)
     save_meme(s)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} meme coin {r['coin']} ${r['value']:.2f} ({r['why']})")
-    append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
+    if find: append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
     text = f"\n## Meme coin part (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- {p['name']}: {p['last']/p['entry']-1:+.0%}\n" for p in s["open"].values()) + "".join(f"- Note: {n}\n" for n in notes[:3])
     return s, log, notes, text
+
+
+def watch(cfg, seconds, every=10, fetch=None, clock=time.time, sleep=time.sleep):
+    """While meme coins are held, keep checking their prices and sell at the line. Buys nothing. Ends early once nothing is held."""
+    end = clock() + seconds; n = sold = bad = 0
+    while clock() < end and (meme_state() or {}).get("open"):
+        sleep(every); s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=False); n += 1; sold += len(log); bad += bool(notes)
+    if n: print(f"watched open meme coins: {n} checks, {sold} sold, {bad} failed", flush=True)
+    return n, sold
 
 
 def main():
@@ -228,10 +237,18 @@ def main():
         try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))
         except Exception as e: print("dashboard not written:", e)
         return s
+    def refresh(now):                              # show the result of watching without trading anything else
+        s = load(cfg, share); v = s.get("view"); m = meme_state(); side = meme.equity(m)
+        if v: v["value"] += side - v["meme"]; v["meme"] = side; s["top"] = max(s.get("top", 0), v["value"]); v["drop"] = v["value"] / s["top"] - 1; save(s)
+        try: dashboard.write(RUN, dashboard.build(RUN, now, v, sw, mm))
+        except Exception as e: print("dashboard not written:", e)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd == "once":
-        s = cycle(); print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
+        s = cycle(); held = lambda: (meme_state() or {}).get("open")
+        if held() and conf.get("watch_seconds") and not s["kill"]:
+            watch(mm, conf["watch_seconds"]); m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
+        print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
         sys.exit(1 if s["fails"] else 0)
     elif cmd == "loop":
         print("Checking every 15 minutes while this app stays open. Close it to stop.")
