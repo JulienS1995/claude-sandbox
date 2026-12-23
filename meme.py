@@ -118,7 +118,7 @@ def step(s, c, now, get, kill=False):
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
-            elif q["price"] <= exit_price(p, c): why = "stop" if q["price"] < p["entry"] else "sell line, kept most of the profit"
+            elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) < p["entry"] else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
             elif r >= c["target"]: why = "target"
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
