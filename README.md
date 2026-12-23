@@ -196,6 +196,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
+- **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
 - **While a meme coin is held,** the bot checks its price every 5 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.

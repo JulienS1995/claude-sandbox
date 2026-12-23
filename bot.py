@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import csv, json, os, re, sys, time, urllib.request
+import csv, hashlib, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
 import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -240,6 +240,10 @@ def check(cfg, now=None, mk=market, share=0.0):
         s["hour"] = now // 3600; save(s)
         append("equity.csv", {"time": when(now), "equity": round(total, 4),
                               "hold": round(sum(q * px[c] for c, q in s["bench"].items()), 4), **{c: px[c] for c in daily}})
+    if s.get("noted") != now // DAY:                 # what the daily decision was based on
+        s["noted"] = now // DAY; save(s); v = s.get("value") or {}
+        note("main", [{"kind": "day", "ts": now, "price": {c: px[c] for c in daily}, "closes": {c: daily[c][-1] for c in daily}, "signals": {c: signals.lights(daily[c], cfg) for c in daily}, "falls": sum(signals.breakdowns(daily["BTC"], cfg)),
+                       "mvrv": v.get("mvrv"), "value_on": v.get("on"), "qty": dict(s["qty"]), "cash": s["cash"], "meme": side, "total": total, "trades": log}], cfg, now)
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
@@ -250,6 +254,19 @@ def check(cfg, now=None, mk=market, share=0.0):
     return s, log
 
 
+def note(name, rows, rules, now):
+    """Permanent record for tuning the rules later: one line per decision, with the rules it was made under. Nothing is ever dropped from it."""
+    if not rows: return
+    os.makedirs(path("log"), exist_ok=True); text = json.dumps(rules, sort_keys=True); rid = hashlib.sha1(text.encode()).hexdigest()[:8]; f = path("log/rules.jsonl")
+    known = ""
+    if os.path.exists(f):
+        with open(f) as g: known = g.read()
+    if f'"id":"{rid}"' not in known:
+        with open(f, "a") as g: g.write(json.dumps({"id": rid, "ts": int(now), "rules": rules}, separators=(",", ":")) + "\n")
+    with open(path(f"log/{name}-{when(now)[:7]}.jsonl"), "a") as g:
+        for r in rows: g.write(json.dumps({**r, "rules": rid}, separators=(",", ":")) + "\n")
+
+
 def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True):
     """The meme coin part of the portfolio. Its problems never stop the rest."""
     now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
@@ -257,7 +274,9 @@ def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True):
     try: log, notes = meme.step(s, cfg, now, fetch or get, stop, find)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
     if find or log: meme.add_charts(s, fetch or get, now)
-    save_meme(s)
+    out = s.pop("out", []); save_meme(s)
+    try: note("meme", out, cfg, now)
+    except OSError as e: print("record not written:", e)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} meme coin {r['coin']} ${r['value']:.2f} ({r['why']})")
@@ -280,7 +299,7 @@ def asked(started=None, handled=None, fetch=None):
 def watch(cfg, seconds, every=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Ends early after a trade, so it is saved at once, or when a stop or resume is waiting."""
-    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; held = lambda: (meme_state() or {}).get("open")
+    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; held = lambda: (meme_state() or {}).get("open")
     while clock() < end and not trades:
         sleep(max(0, every if held() else min(last + look, end) - clock()))
         due = clock() - last >= look
@@ -288,7 +307,9 @@ def watch(cfg, seconds, every=5, look=60, find=True, fetch=None, clock=time.time
             last = clock()
             if wanted(): print("a stop or resume is waiting", flush=True); break
         if held() or (due and find):
+            if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
             s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=due and find, row=False); n += 1; looks += due and find; trades += len(log); bad += bool(notes)
+    if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
 

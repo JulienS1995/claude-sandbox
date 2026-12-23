@@ -147,6 +147,14 @@ class M(unittest.TestCase):
         naps.clear(); self.assertEqual(go(235, wanted=lambda: True), (0, 0)); self.assertEqual(naps, [60])                                    # a stop command is noticed within a minute
         with open(bot.path("meme_equity.csv")) as g: self.assertEqual(len(g.readlines()), 2)                                                # one row per full check, not per look
 
+    def test_permanent_record(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report()}, [A, B]); bot.check_meme(F, False, T, f); self.assertNotIn("out", bot.meme_state())
+        f.p = [pair(A, .8)]; bot.check_meme(F, False, T + 30, f, find=False); bot.check_meme(F, False, T + 60, f, find=False)
+        d = bot.path("log"); n = [x for x in os.listdir(d) if x.startswith("meme")]; self.assertEqual(len(n), 1); rows = [json.loads(x) for x in open(os.path.join(d, n[0]))]; rules = [json.loads(x) for x in open(os.path.join(d, "rules.jsonl"))]
+        self.assertEqual([(r["kind"], r.get("verdict")) for r in rows], [("look", "bought"), ("look", "blocked"), ("trade", None)]); self.assertEqual(len(rules), 1); self.assertEqual({r["rules"] for r in rows}, {rules[0]["id"]})
+        self.assertEqual((rows[0]["market"]["price"], rows[2]["why"]), (1.0, "stop")); self.assertTrue(rows[2]["chart"]); self.assertEqual(rules[0]["rules"]["stop"], .10)
+        bot.check_meme(dict(F, stop=.2), False, T + 9000, Feed([pair(A)], {A: report()}, [A])); self.assertEqual(len(open(os.path.join(d, "rules.jsonl")).readlines()), 2)      # changed rules get their own id
+
     def test_stop_command_is_seen(self):
         run = lambda i, n: {"id": i, "display_title": n}; ask = lambda *r: (lambda u: {"workflow_runs": list(r)})
         self.assertFalse(bot.asked("x", "", ask(run(1, "once")))); self.assertTrue(bot.asked("x", "", ask(run(1, "once"), run(2, "kill")))); self.assertFalse(bot.asked("x", " 2 ", ask(run(2, "kill"))))

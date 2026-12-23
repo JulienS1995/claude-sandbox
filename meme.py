@@ -131,6 +131,7 @@ def step(s, c, now, get, kill=False, find=True):
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
+            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0]})
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
         q = quotes(get, [w["m"] for w in due])
@@ -162,6 +163,7 @@ def step(s, c, now, get, kill=False, find=True):
                 px = fill(q["price"], spend, q["liq"], c, True); s["cash"] -= spend; s["funnel"]["bought"] += 1; verdict = "bought"
                 s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0}
                 ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why="all 12 checks passed")
+        if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
         s["recent"] = ([{"ts": now, "name": q["name"], "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in mk + sf]}] + s["recent"])[:60]
     # keep the interesting ones: coins that reached the safety checks stay visible longest
     s["recent"].sort(key=lambda r: (len(r["checks"]) > 5, r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
