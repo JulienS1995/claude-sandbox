@@ -24,10 +24,10 @@ Version 4, December 2026. **Simulated money only.** There is no exchange login, 
 
 One bot runs one $100 paper portfolio, split in two parts:
 
-| | BTC and SOL | Meme coins |
+| | Main coins | Meme coins |
 |---|---|---|
 | Share of the portfolio | 50% | 50% |
-| Trades | BTC, SOL or cash | New Solana coins or cash |
+| Trades | BTC, SOL, Zcash (ZEC) or cash | New Solana coins or cash |
 | How often | About 4 trades a month | Unknown until it runs |
 | Holds for | Days to weeks | Up to 24 hours |
 | Tested on past prices? | Yes | No, that data does not exist for free |
@@ -37,7 +37,7 @@ One bot runs one $100 paper portfolio, split in two parts:
 
 A separate **swing test** (10 large coins, up and down) runs on the side with its own pretend $100. It is not part of the portfolio.
 
-A problem with meme coins or the swing test never stops the rest. The BTC and SOL part compares Kraken with Coinbase and does not trade if they disagree by over 2% or the data looks wrong.
+A problem with meme coins or the swing test never stops the rest. The main coins part compares Kraken with Coinbase and does not trade if they disagree by over 2% or the data looks wrong.
 
 ## 2. How it runs in the cloud
 
@@ -73,9 +73,9 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 
 **Dashboard page**, if you turned it on:
 - **Top:** what it holds, the total value, and how much is in coins and in cash.
-- **Slots:** BTC and SOL show how many of their 3 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
+- **Slots:** BTC, SOL and ZEC show how many of their 3 buy signals are on. Each meme coin fills one of 5 slots. A full slot is at its best price, an empty one is about to sell, and the white mark is the buy price.
 - **Big chart:** the selected trade with its buy price, price now and sell line. Tap a slot or a closed trade to switch.
-- **Bot vs BTC and SOL:** the bot against simply keeping both coins.
+- **Bot vs BTC and SOL:** the bot against simply keeping BTC and SOL, half each. Zcash was added later and is not in this comparison, so it stays the same from day one.
 - **Closed trades:** a bar for each profit or loss.
 - **Where coins get stopped:** the first check each coin failed. Tap a coin for all 12.
 
@@ -87,7 +87,7 @@ New results load every minute.
 
 - **First line:** the whole portfolio's value against simply holding half BTC and half SOL. Beating that number is the whole point.
 - **State:** running, paused after a big drop, or stopped by you.
-- **Votes:** how each chart signal sees BTC and SOL right now.
+- **Votes:** how each chart signal sees each main coin right now.
 - **Swing experiment:** the same trades booked at three cost levels. The gap between them is what trading costs take. Only closed trades are counted.
 
 Full records: `run/trades.csv`, `run/swing_trades.csv`, `run/meme_trades.csv` and `run/equity.csv` (hourly value). They open in Google Sheets.
@@ -123,7 +123,7 @@ To start over from $100, delete the `run` folder. Avoid tuning settings until th
 
 ## 6. How each strategy decides
 
-**BTC and SOL part, once a day.** It holds a coin when at least 2 of 3 agree:
+**Main coins, once a day.** It holds a coin when at least 2 of 3 agree:
 - **Levels:** price closed above the last swing high (resistance) and has not closed below the last swing low (support).
 - **Volume cluster:** price is above the level where the most volume traded in the last 120 days.
 - **Trend:** ADX is above 20 with buyers in control.
@@ -183,6 +183,16 @@ All start with $100. Past results, not a forecast.
 |---|---|---|---|---|
 | 2023 to Dec 19, 2026 | $639 | $444 | -43% | -77% |
 | 2026 only | $94 | $51 | -31% | -61% |
+
+**With Zcash added** (same rules and costs)
+
+| Period | BTC and SOL | BTC, SOL and ZEC |
+|---|---|---|
+| 2023 to Dec 22, 2026 | $639, worst drop -43% | $2,306, worst drop -58% |
+| 2025 only | $110 | $368 |
+| 2026 only | $94 | $85 |
+
+Most of that gain comes from Zcash's huge 2025 rise. It was picked after that rise, so do not expect it to repeat.
 
 Be careful with this one. When the same rule ran on each of 10 coins alone since 2023, it beat holding on only 6. Its gain comes mostly from sitting out crashes, and it trails badly in strong bull years.
 
@@ -256,7 +266,7 @@ Then, for a live version:
 | `tests/` | Automatic checks |
 | `.github/workflows/paper-bot.yml` | The 5-minute schedule |
 
-Price history: BTC from ff137/bitstamp-btcusd-minute-data, other coins from parshant231234-eng on GitHub. Live volume comes from Kraken, so live signals can differ slightly from the tests.
+Price history: BTC from ff137/bitstamp-btcusd-minute-data, Zcash from Coinbase, other coins from parshant231234-eng on GitHub. Live volume comes from Kraken, so live signals can differ slightly from the tests.
 
 ## 12. Words used here
 

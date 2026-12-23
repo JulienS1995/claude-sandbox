@@ -12,7 +12,10 @@ def hist(day, n=engine.HISTORY):
 
 
 class T(unittest.TestCase):
-    def setUp(self): bot.RUN = tempfile.mkdtemp(); os.environ.pop("NTFY_TOPIC", None)
+    def setUp(self):
+        bot.RUN = tempfile.mkdtemp(); os.environ.pop("NTFY_TOPIC", None); self.coins = bot.KRAKEN; bot.KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}   # the pair the long replay uses
+
+    def tearDown(self): bot.KRAKEN = self.coins
 
     def test_accounting(self):
         s = engine.new_state(CFG); log = []; px = {"BTC": 50000., "SOL": 100.}
@@ -112,6 +115,18 @@ class T(unittest.TestCase):
         self.assertEqual(engine.step(s, CFG, t, px, hist(20277)), []); self.assertEqual(s["last_day"], 0)
         engine.step(s, CFG, t, px, hist(20279)); q = copy.deepcopy(s)
         self.assertEqual(engine.step(s, CFG, t + 7200, px, hist(20279)), []); self.assertEqual(q["qty"], s["qty"])
+
+    def test_adding_a_coin_to_a_running_bot(self):
+        now = 20280 * DAY + 60; h = hist(20279); up = [(20279 - 199 + i, 100. + i, 10., 101. + i, 99. + i) for i in range(200)]
+        px = {c: r[-1][1] for c, r in h.items()}; s, _ = bot.check(CFG, now, lambda n: (px, h, [])); s["last_day"] = 20280; bot.save(s); hold = s["view"]["hold"]
+        bot.append("equity.csv", {"time": "2025-07-11 01:00 UTC", "equity": 1, "hold": 1, **px})
+        bot.KRAKEN = self.coins; self.assertIn("ZEC", bot.KRAKEN); flat = {c: [(d, 50., 10., 51., 49.) for d, *_ in up] for c in h}; q = {**px, "ZEC": 299.}
+        s, log = bot.check(CFG, now + 7200, lambda n: (q, {**flat, "ZEC": up}, [])); self.assertEqual([(r["side"], r["coin"]) for r in log if r["side"] == "BUY"], [("BUY", "ZEC")]); self.assertGreater(s["qty"]["ZEC"], 0)
+        self.assertEqual(s["view"]["hold"], hold); self.assertEqual(set(s["bench"]), {"BTC", "SOL"})            # the comparison stays the same two coins
+        with open(bot.path("equity.csv")) as f: r = list(__import__("csv").DictReader(f))
+        self.assertEqual((r[0]["ZEC"], r[-1]["ZEC"], r[0]["BTC"]), ("", "299.0", str(px["BTC"]))); self.assertTrue(all(None not in x for x in r))
+        import dashboard, meme
+        d = dashboard.build(bot.RUN, now + 7200, s["view"], swing.DEFAULTS, meme.DEFAULTS); self.assertEqual([p["coin"] for p in d["positions"]], ["ZEC"])
 
     def test_bad_data_never_trades(self):
         now = 20280 * DAY + 60

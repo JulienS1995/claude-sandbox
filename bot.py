@@ -10,7 +10,7 @@ import csv, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 import dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
-KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}
+KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD", "ZEC": "ZECUSD"}     # coins the main part trades
 
 
 def get(url):
@@ -87,9 +87,12 @@ def path(n): return os.path.join(RUN, n)
 
 def load(cfg, share=0.0):
     try:
-        with open(path("state.json")) as f: return json.load(f)
+        with open(path("state.json")) as f: s = json.load(f)
+        for c in KRAKEN:
+            if c not in s["qty"]: s["qty"][c] = s["cost"][c] = 0.0; s["last_day"] = 0      # newly added coin: decide again right away
+        return s
     except FileNotFoundError:
-        s = engine.new_state(dict(cfg, start_cash=cfg["start_cash"] * (1 - share))); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
+        s = engine.new_state(dict(cfg, start_cash=cfg["start_cash"] * (1 - share)), tuple(KRAKEN)); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
 
 
 def save(s):
@@ -100,6 +103,11 @@ def save(s):
 
 def append(name, row):
     os.makedirs(RUN, exist_ok=True); new = not os.path.exists(path(name))
+    if not new:
+        with open(path(name), newline="") as f: old = list(csv.DictReader(f))
+        if old and list(old[0]) != list(row):                       # a column was added: rewrite once with the new header
+            cols = list(row) + [k for k in old[0] if k not in row]; row = {k: row.get(k, "") for k in cols}
+            with open(path(name), "w", newline="") as f: w = csv.DictWriter(f, cols, restval=""); w.writeheader(); w.writerows(old)
     with open(path(name), "a", newline="") as f:
         w = csv.DictWriter(f, row); (w.writeheader() if new else None); w.writerow(row)
 
@@ -145,10 +153,10 @@ def rebalance(s, m, cfg, share, px, now):
 
 
 def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
-    eq = engine.equity(s, px) + side; b = sum(s["bench"][c] * px[c] for c in px); a = cfg["start_cash"]
+    eq = engine.equity(s, px) + side; b = sum(q * px[c] for c, q in s["bench"].items()); a = cfg["start_cash"]
     st = "KILLED (cash)" if s["kill"] else f"PAUSED until {when(s['halted_until'])}" if s["halted_until"] > 0 else "HALTED, needs resume" if s["halted_until"] else "running"
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
-         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- BTC and SOL part, drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
+         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(px)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
     why = {c: ", votes: levels {} / volume {} / trend {}".format(*("yes" if v else "no" for v in signals.votes(r, cfg))) for c, r in (daily or {}).items()}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px]
@@ -166,7 +174,7 @@ def check(cfg, now=None, mk=market, share=0.0):
         return s, []
     s["fails"] = 0
     if s["bench"] is None:
-        s["bench"] = {c: cfg["start_cash"] / len(px) / px[c] for c in px}; s["started"] = now
+        s["bench"] = {c: cfg["start_cash"] / 2 / px[c] for c in ("BTC", "SOL")}; s["started"] = now
     was = s["halted_until"]; m = meme_state()
     log = rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
@@ -179,9 +187,9 @@ def check(cfg, now=None, mk=market, share=0.0):
     if s.get("hour") != now // 3600:
         s["hour"] = now // 3600; save(s)
         append("equity.csv", {"time": when(now), "equity": round(total, 4),
-                              "hold": round(sum(s["bench"][c] * px[c] for c in px), 4), **px})
+                              "hold": round(sum(q * px[c] for c, q in s["bench"].items()), 4), **px})
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
-    s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(s["bench"][c] * px[c] for c in px), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
+    s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
                  "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": [bool(v) for v in signals.votes(daily[c], cfg)]} for c in px]}
     save(s)
@@ -213,7 +221,7 @@ def main():
         text, notes = "", []; old = load(cfg, share)
         if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]
         s, _ = check(cfg, share=share)
-        if s["fails"]: notes.insert(0, "The bot could not get trustworthy BTC and SOL prices this time, so it did not trade them")
+        if s["fails"]: notes.insert(0, "The bot could not get trustworthy prices for its main coins this time, so it did not trade them")
         if sw["enabled"]: text += check_swing(sw)[2]
         if not s["fails"]:
             with open(path("STATUS.md"), "a") as f: f.write(text)

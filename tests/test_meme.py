@@ -90,6 +90,7 @@ class M(unittest.TestCase):
         log = go(1.65, 4); self.assertEqual(log[0]["why"], "sell line"); self.assertEqual(meme.step(s, F, T + 5000, f)[0], []); self.assertGreater(log[0]["pnl"], 0)
 
     def test_one_portfolio(self):
+        coins = bot.KRAKEN; bot.KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}; self.addCleanup(lambda: setattr(bot, "KRAKEN", coins))
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS); px = {"BTC": 100.0, "SOL": 10.0}
         mk = lambda now: (dict(px), {c: [(now // 86400 - 1 - i, px[c], 1.0, px[c], px[c]) for i in range(150)][::-1] for c in px}, [])
         t0 = 1796083200; go = lambda t, f, stop=False: (bot.check_meme(F, stop, t, f), bot.check(cfg, t, mk, .2))[1][0]     # 2026-12-01

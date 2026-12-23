@@ -26,8 +26,8 @@ def day(s): return int(datetime.fromisoformat(s).replace(tzinfo=timezone.utc).ti
 
 
 def run(data, cfg, start, end, cache=None):
-    ts, px, D = data; idx = {r[0]: i for i, r in enumerate(D["BTC"])}
-    s = engine.new_state(cfg); log = []; curve = []; look = engine.HISTORY
+    ts, px, D = data; idx = {r[0]: i for i, r in enumerate(next(iter(D.values())))}
+    s = engine.new_state(cfg, tuple(D)); log = []; curve = []; look = engine.HISTORY
     for t, p in zip(ts, px):
         if t < start or t >= end: continue
         now = t + 3600                     # candle stamped t closes at t+1h
