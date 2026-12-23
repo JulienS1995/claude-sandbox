@@ -43,7 +43,7 @@ A problem with meme coins or the swing test never stops the rest. The main coins
 
 ## 2. How it runs in the cloud
 
-GitHub is set to start the bot every 5 minutes (the most it allows), saves the results in the `run` folder, and shuts it down again. It can start late or skip a check when GitHub is busy.
+The bot runs nonstop on GitHub in stretches of about 5 hours, and the next stretch starts by itself. It looks for new meme coins every 60 seconds and saves the results in the `run` folder about every 5 minutes, or right after a meme trade. There can be a short gap between two stretches. GitHub's free service is not meant for bots that never stop, so it could slow this down or switch it off. A small server is the proper place for it later.
 
 **Check that it works:** open the **Actions** tab and look for a green tick next to the latest **paper-bot** run. To run it now, choose **paper-bot > Run workflow**.
 
@@ -196,7 +196,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
-- **While a meme coin is held,** the bot checks its price every 5 seconds and goes straight from one run into the next, with only a few seconds to save in between. A coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` started meanwhile is carried out within about 5 minutes.
+- **While a meme coin is held,** the bot checks its price every 5 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 

@@ -250,7 +250,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     return s, log
 
 
-def check_meme(cfg, stop=False, now=None, fetch=None, find=True):
+def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True):
     """The meme coin part of the portfolio. Its problems never stop the rest."""
     now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
     before = json.dumps(s)
@@ -261,18 +261,36 @@ def check_meme(cfg, stop=False, now=None, fetch=None, find=True):
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} meme coin {r['coin']} ${r['value']:.2f} ({r['why']})")
-    if find: append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
+    if find and row: append("meme_equity.csv", {"time": when(now), "equity": round(meme.equity(s), 4)})
     text = f"\n## Meme coin part (paper)\n\n- Value: ${meme.equity(s):.2f}, {s['wins']} winners of {s['closed']} closed\n- Coins looked at: {s['funnel']['looked at']}, bought: {s['funnel']['bought']}\n" + "".join(f"- {p['name']}: {p['last']/p['entry']-1:+.0%}\n" for p in s["open"].values()) + "".join(f"- Note: {n}\n" for n in notes[:3])
     return s, log, notes, text
 
 
-def watch(cfg, seconds, every=5, fetch=None, clock=time.time, sleep=time.sleep):
-    """While meme coins are held, keep checking their prices and sell at the line. Buys nothing. Ends early once nothing is held."""
-    end = clock() + seconds; n = sold = bad = 0
-    while clock() < end and (meme_state() or {}).get("open"):
-        sleep(every); s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=False); n += 1; sold += len(log); bad += bool(notes)
-    if n: print(f"watched open meme coins: {n} checks, {sold} sold, {bad} failed", flush=True)
-    return n, sold
+def asked(started=None, handled=None, fetch=None):
+    """Has a stop or resume been started on GitHub since this run began? cycle.sh then carries it out."""
+    repo, tok = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN"); started = started or os.environ.get("STARTED"); handled = (handled if handled is not None else os.environ.get("HANDLED", "")).split()
+    if not (repo and tok and started) and not fetch: return False
+    def ask(u):
+        with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "User-Agent": "paper-bot"}), timeout=10) as r: return json.load(r)
+    try: runs = (fetch or ask)(f"https://api.github.com/repos/{repo}/actions/runs?event=workflow_dispatch&branch=main&created=%3E%3D{started}&per_page=50")["workflow_runs"]
+    except Exception as e: print("could not look for a stop command:", e); return False
+    return any(r["display_title"] in ("kill", "resume") and str(r["id"]) not in handled for r in runs)
+
+
+def watch(cfg, seconds, every=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
+    """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
+    Ends early after a trade, so it is saved at once, or when a stop or resume is waiting."""
+    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; held = lambda: (meme_state() or {}).get("open")
+    while clock() < end and not trades:
+        sleep(max(0, every if held() else min(last + look, end) - clock()))
+        due = clock() - last >= look
+        if due:
+            last = clock()
+            if wanted(): print("a stop or resume is waiting", flush=True); break
+        if held() or (due and find):
+            s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=due and find, row=False); n += 1; looks += due and find; trades += len(log); bad += bool(notes)
+    print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
+    return n, trades
 
 
 def restate(text, v, m):
@@ -315,9 +333,9 @@ def main():
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd == "once":
-        s = cycle(); held = lambda: (meme_state() or {}).get("open")
-        if held() and conf.get("watch_seconds") and not s["kill"]: watch(mm, conf["watch_seconds"])
-        if len(quick) > 1:                         # something was held during this run: show how it stands now
+        s = cycle(); looks = 0
+        if conf.get("watch_seconds"): looks = watch(mm, conf["watch_seconds"], look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
             m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
         print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
         sys.exit(1 if s["fails"] else 0)

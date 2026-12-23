@@ -32,6 +32,7 @@
     "share": 0.5
   },
   "watch_seconds": 235,
+  "look_seconds": 60,
   "consensus": {
     "enabled": true,
     "need": 10

@@ -132,9 +132,26 @@ class M(unittest.TestCase):
         bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report()}, [A]); bot.check_meme(F, False, T, f); f.f = [A, B]; f.r[B] = report()
         t = [T]; prices = iter([1.2, 1.5, 1.45, 1.3, 9, 9])
         def nap(x): t[0] += x; f.p = [pair(A, next(prices)), pair(B)]
-        n, sold = bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
+        n, sold = bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False); self.assertEqual((n, sold), (4, 1)); s = bot.meme_state()
         self.assertEqual((s["open"], s["done"][0]["why"], s["done"][0]["exit"]), ({}, "sell line", 1.3)); self.assertGreater(s["done"][0]["pnl"], 0)     # line at +35%, sold 10 seconds after crossing, nothing else bought
-        self.assertEqual(bot.watch(F, 235, fetch=f, clock=lambda: t[0], sleep=nap), (0, 0))
+
+    def test_looks_for_new_coins_every_minute(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([], {}, []); bot.check_meme(F, False, T, f); t = [T]; naps = []
+        def go(sec, **k): return bot.watch(F, sec, fetch=f, clock=lambda: t[0], sleep=nap, **{"wanted": lambda: False, **k})
+        def nap(x):
+            t[0] += x; naps.append(x)
+            if t[0] >= T + 120: f.p, f.r, f.f = [pair(A)], {A: report()}, [A]
+        self.assertEqual(go(235), (2, 1)); self.assertEqual((naps, list(bot.meme_state()["open"])), ([60, 60], [A]))             # nothing at 1 minute, bought at 2 minutes, then straight back to save
+        naps.clear(); self.assertEqual(go(63)[1], 0); self.assertEqual(set(naps), {5}); self.assertIn(A, bot.meme_state()["open"])       # held: price every 5 seconds
+        bot.save_meme(meme.new_state(F)); naps.clear(); self.assertEqual(go(235, find=False), (0, 0)); self.assertEqual(sum(naps), 235)    # stopped or paused: buys nothing
+        naps.clear(); self.assertEqual(go(235, wanted=lambda: True), (0, 0)); self.assertEqual(naps, [60])                                    # a stop command is noticed within a minute
+        with open(bot.path("meme_equity.csv")) as g: self.assertEqual(len(g.readlines()), 2)                                                # one row per full check, not per look
+
+    def test_stop_command_is_seen(self):
+        run = lambda i, n: {"id": i, "display_title": n}; ask = lambda *r: (lambda u: {"workflow_runs": list(r)})
+        self.assertFalse(bot.asked("x", "", ask(run(1, "once")))); self.assertTrue(bot.asked("x", "", ask(run(1, "once"), run(2, "kill")))); self.assertFalse(bot.asked("x", " 2 ", ask(run(2, "kill"))))
+        def broken(u): raise OSError("down")
+        self.assertFalse(bot.asked("x", "", broken))
 
     def test_chart_shows_the_high_that_moved_the_line(self):
         c = dict(meme.DEFAULTS); T = 1_798_000_000; p = {"name": "P", "qty": 10., "spent": 10., "entry": 1., "last": 1., "liq": 6e4, "liq0": 6e4, "pool": "x", "ts": T, "miss": 0}; s = meme.new_state(c); s["open"]["M"] = p
