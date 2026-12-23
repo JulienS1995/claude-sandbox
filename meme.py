@@ -11,9 +11,10 @@ DEFAULTS = {
     "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72, "min_volume_1h": 10000,
     "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
-    "stop": 0.30, "target": 4.0, "trail_after": 0.40, "trail": 0.25,   # sell line follows the best price: `stop` below it, then `trail` below once up by trail_after
+    "stop": 0.10, "target": 4.0,
+    "keep_from": 0.05, "keep": 0.70,   # moving sell line: once up by keep_from, never give back more than 30% of the best profit
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
-    "safety_lookups": 20, "retry_hours": 0.5, "control_hours": 24,
+    "safety_lookups": 20, "retry_hours": 0.5, "rebuy_hours": 2.0, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
@@ -117,7 +118,7 @@ def step(s, c, now, get, kill=False):
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
-            elif q["price"] <= exit_price(p, c): why = "stop" if r <= -c["stop"] else "fell back from its high"
+            elif q["price"] <= exit_price(p, c): why = "stop" if q["price"] < p["entry"] else "sell line, kept most of the profit"
             elif r >= c["target"]: why = "target"
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
@@ -125,7 +126,7 @@ def step(s, c, now, get, kill=False):
             p["miss"] += 1; p["gone"] = p.get("gone") or now        # by time as well, so a short outage is never booked as a loss
             if p["miss"] >= 3 and now - p["gone"] >= 1800: why, px = "coin disappeared", 0.0
         if why:
-            got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]
+            got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]; s.setdefault("sold", {})[m] = now
             end = q["price"] if q else 0.0
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "chart": [r for r in p.get("chart", [[p["ts"], p["entry"]]]) if r[0] < now] + [[now, end]]}] + s.get("done", []))[:20]
@@ -138,8 +139,9 @@ def step(s, c, now, get, kill=False):
             s["watch"] = [w for w in s["watch"] if w not in due]
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
     s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}
+    s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
     if kill: return log, notes
-    new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"]]; Q = quotes(get, new) if new else {}; looked = 0
+    new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"]]; Q = quotes(get, new) if new else {}; looked = 0
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
@@ -179,10 +181,9 @@ def add_charts(s, get, now):
 
 
 def exit_price(p, c, peak=None):
-    """The moving sell line. It starts `stop` below the buy price, rises with the best price, and never goes down."""
-    line = p["entry"] * (1 - c["stop"]); peak = peak or p.get("peak", p["entry"])
-    if not c["trail_after"]: return line
-    return max(line, peak * (1 - (c["trail"] if peak >= p["entry"] * (1 + c["trail_after"]) else c["stop"])))
+    """The moving sell line. It starts `stop` below the buy price, then keeps a share of the best profit. It never goes down."""
+    line = p["entry"] * (1 - c["stop"]); best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1
+    return max(line, p["entry"] * (1 + c["keep"] * best)) if c["keep_from"] and best >= c["keep_from"] - 1e-9 else line
 
 
 def sell_line(p, c):

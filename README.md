@@ -149,7 +149,18 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 
 - Missing information counts as a failed check.
 - **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
-- **Moving sell line:** it starts 30% below the buy price. Each new high lifts it, and it never moves down. It stays 30% below the high until the coin is up 40%, then 25% below, which puts it above the buy price.
+- **Moving sell line.** It starts 10% below the buy price. Once a coin has been up 5%, the line keeps 70% of the best profit so far. It never moves down.
+
+| Best price so far | Sell line | Distance below that best price |
+|---|---|---|
+| At the buy price | -10% | 10% |
+| Up 10% | +7% | 3% |
+| Up 20% | +14% | 5% |
+| Up 50% | +35% | 10% |
+| Up 100% | +70% | 15% |
+| Up 200% | +140% | 20% |
+
+- A coin that was sold is not bought again for 2 hours.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
