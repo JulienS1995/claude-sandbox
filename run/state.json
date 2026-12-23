@@ -13,7 +13,7 @@
  "peak": 50.6354745036178,
  "halted_until": 0,
  "kill": false,
- "last_day": 0,
+ "last_day": 20810,
  "fees": 0.0,
  "realized": 0.0,
  "bench": {
@@ -28,7 +28,7 @@
   "value": 99.08102667597609,
   "meme": 48.44555217235829,
   "share": 0.5,
-  "hold": 97.51842685049692,
+  "hold": 97.47597317703703,
   "start": 100.0,
   "cash": 50.6354745036178,
   "started": 1797976824,
@@ -37,9 +37,10 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 47311.8,
+    "price": 47278.9,
     "value": 0.0,
     "votes": [
+     false,
      false,
      false,
      false
@@ -47,9 +48,10 @@
    },
    {
     "coin": "SOL",
-    "price": 59.01,
+    "price": 59.0,
     "value": 0.0,
     "votes": [
+     false,
      false,
      false,
      false
@@ -57,12 +59,13 @@
    },
    {
     "coin": "ZEC",
-    "price": 751.7,
+    "price": 749.43,
     "value": 0.0,
     "votes": [
      false,
      false,
-     true
+     false,
+     false
     ]
    }
   ]
