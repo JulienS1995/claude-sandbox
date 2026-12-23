@@ -28,3 +28,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-23 17:14 UTC,BUY,ZOLC,HB2dpKwaJteUxvCSnHRqRqtny1z5n4pDbkX8SW1wpump,0.00014574700237768334,8.5057,0.0,passed all checks and turned up
 2026-12-23 17:15 UTC,SELL,ZOLC,HB2dpKwaJteUxvCSnHRqRqtny1z5n4pDbkX8SW1wpump,0.00011625681724981416,6.7847,-1.721,stop
 2026-12-23 17:30 UTC,BUY,ZMAS,AV1eAwuWAaParKoJ2Z7HxWsH9vbStdezSyjdnjpmpump,0.0001031244424769273,8.1615,0.0,passed all checks and turned up
+2026-12-23 17:31 UTC,SELL,ZMAS,AV1eAwuWAaParKoJ2Z7HxWsH9vbStdezSyjdnjpmpump,9.943406818991497e-05,7.8695,-0.2921,sell line
