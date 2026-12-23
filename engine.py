@@ -15,6 +15,7 @@ DEFAULTS = {
     "cluster_days": 120,      # window for the volume profile
     "adx_level": 20,          # trend strength needed to count as a trend
     "votes_needed": 2,        # out of 3: price levels, volume cluster, trend
+    "max_coin": 1.0,          # most of the main money one coin may hold, measured on its current value
     "band": 0.15,             # ignore rebalances smaller than this share of equity
     "max_drawdown": 0.35,     # account circuit breaker (0 = off)
     "cooldown_days": 30,      # pause after the breaker; 0 = stay halted until resumed by hand
@@ -33,7 +34,7 @@ def signal(daily, cfg):
     if any(len(r) < cfg["cluster_days"] + 5 for r in daily.values()):
         return {**{c: 0.0 for c in daily}, **short}
     if cfg["rule"] == "breakout":          # each coin's weight is the share of its breakouts that are on
-        w = {c: sum(x) / len(x) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}
+        w = {c: min(cfg["max_coin"], sum(x) / len(x)) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}
         if short: x = signals.breakdowns(daily["BTC"][-HISTORY:], cfg); w[SHORT] = cfg["short_size"] * sum(x) / len(x)
         s = max(1.0, sum(w.values()))
         return {c: v / s for c, v in w.items()}
@@ -111,7 +112,7 @@ def step(s, cfg, ts, px, daily, target=None):
                     else: s["short_ready"] = True
                 eq = equity(s, px); w = {c: s["qty"][c] * px[c] / eq for c in s["qty"]}
                 move = {c: t[c] - w[c] for c in t
-                        if abs(t[c] - w[c]) >= cfg["band"] or (t[c] == 0 and w[c] > 0)}
+                        if abs(t[c] - w[c]) >= cfg["band"] or (t[c] == 0 and w[c] > 0) or (c != SHORT and w[c] > cfg["max_coin"] + 0.01)}      # grown past the limit: trim back
                 for c in sorted(move, key=lambda k: move[k]):  # sells first
                     trade(s, cfg, ts, c, move[c] * eq, px[c], "chart signal", log)
     for r in log:

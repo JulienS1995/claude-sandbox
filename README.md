@@ -114,6 +114,7 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `rule` | breakout | Rule for the main coins: `breakout` or `votes` |
 | `entry_days` | 20, 30, 40, 55 | Breakout lengths |
 | `exit_days` | 10 | Sells at a new low of this many days |
+| `max_coin` | 0.5 | Most of the main money BTC, SOL or ZEC may each hold, on its current value. A coin that grows past it is trimmed back once a day. 1 turns the limit off |
 | `short_size` | 0.5 | Largest share of the main money in a BTC short. 0 turns shorts off |
 | `short_cost` | 0.15 | Assumed yearly cost of holding the short |
 | `votes_needed` | 2 | Only for the `votes` rule |

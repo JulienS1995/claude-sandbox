@@ -16,6 +16,7 @@
     "cluster_days": 120,
     "adx_level": 20,
     "votes_needed": 2,
+    "max_coin": 0.5,
     "band": 0.1,
     "max_drawdown": 0.35,
     "cooldown_days": 30,
