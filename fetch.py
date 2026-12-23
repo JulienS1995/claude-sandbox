@@ -1,12 +1,16 @@
-import json,urllib.request,time
+import json,urllib.request,time,csv,datetime as dt
 def g(u):
     for i in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"}),timeout=30) as r: return json.load(r)
-        except Exception as e: err=e; time.sleep(4)
-    return {"error":str(err)}
-o={}
-for n,m in (("PRECIOUS","svd6AfM6VTQdQWvF81YXBGy1cSNYunPwdpxdUA9pump"),("ZEPE","AN9ueLD6PrfSH7XmREs27kqU9WY6hgxZjXe7Ybnzpump")):
-    q=[p for p in g("https://api.dexscreener.com/tokens/v1/solana/"+m) if isinstance(p,dict)]; q.sort(key=lambda p:-(p.get("liquidity") or {}).get("usd",0)); a=q[0]["pairAddress"]; o[n]={"pool":a,"pools":[(p["pairAddress"],(p.get("liquidity") or {}).get("usd")) for p in q[:4]]}
-    for k,u in (("minute","minute?aggregate=1&limit=200"),("second","second?aggregate=1&limit=1000")): o[n][k]=g(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{a}/ohlcv/{u}&before_timestamp=1798004000&currency=usd&token={m}"); time.sleep(3)
-json.dump(o,open("trade.json","w"))
+            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=30) as r: return json.load(r)
+        except Exception as e: err=e; time.sleep(2)
+    raise RuntimeError(err)
+iso=lambda t:dt.datetime.fromtimestamp(t,dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+with open("recent_1h.csv","w",newline="") as f:
+    w=csv.writer(f)
+    for c in ("BTC","SOL","ZEC"):
+        R={};t=int(time.time())//3600*3600
+        while t>1785000000:
+            for r in g(f"https://api.exchange.coinbase.com/products/{c}-USD/candles?granularity=3600&start={iso(t-299*3600)}&end={iso(t)}"): R[r[0]]=r
+            t-=300*3600; time.sleep(.2)
+        for k in sorted(R): r=R[k]; w.writerow([c,k,r[3],r[2],r[1],r[4],r[5]])       # time, open, high, low, close, volume
