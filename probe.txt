@@ -1,7 +1,64 @@
-20 96 429s 9 309
-40 32 429s 15 587
-60 64 429s 20 845
-80 269 429s 25 1104
-100 37 429s 29 1340
-120 72 429s 34 1599
-done 134 46110 37
+SOL 59.286086169466685
+boids         pumpswap liq $12722 mcap $40362 round trip cost 3.86% ['Pump.fun Amm']
+NOCLAUDE      pumpswap liq $32544 mcap $245731 round trip cost 2.14% ['Pump.fun Amm']
+ZMAS          pumpswap liq $1216 mcap $1165 round trip cost 3.82% ['Pump.fun Amm']
+ZOLC          pumpswap liq $1472 mcap $1359 round trip cost 3.68% ['Pump.fun Amm']
+SANTARALLY    pumpswap liq $1318 mcap $1246 round trip cost 3.75% ['Pump.fun Amm']
+Blizzard      pumpswap liq $1178 mcap $1112 round trip cost 3.82% ['Pump.fun Amm']
+Tori          pumpswap liq $4924 mcap $8051 round trip cost 2.98% ['Pump.fun Amm']
+BTCC          pumpswap liq $1315 mcap $1216 round trip cost 3.76% ['Pump.fun Amm']
+PUMPILLIONS   pumpswap liq $1316 mcap $1238 round trip cost 3.75% ['Pump.fun Amm']
+PRECIOUS      pumpswap liq $58067 mcap $746350 round trip cost 1.93% ['Pump.fun Amm']
+GCAT          pumpswap liq $4398 mcap $6328 round trip cost 3.03% ['Pump.fun Amm']
+ZEPE          pumpswap liq $1376 mcap $1232 round trip cost 3.71% ['Pump.fun Amm']
+ZOLC          pumpswap liq $1356 mcap $1241 round trip cost 3.73% ['Pump.fun Amm']
+santahat      pumpswap liq $2701 mcap $3112 round trip cost 3.29% ['Pump.fun Amm']
+FRAUDE        pumpswap liq $1235 mcap $1145 round trip cost 3.79% ['Pump.fun Amm']
+QPM           pumpswap liq $1258 mcap $1169 round trip cost 3.79% ['Pump.fun Amm']
+67C           pumpswap liq $1189 mcap $1136 round trip cost 3.83% ['Pump.fun Amm']
+Santa67       pumpswap liq $1202 mcap $1139 round trip cost 3.82% ['Pump.fun Amm']
+Ollie         pumpswap liq $23599 mcap $123946 round trip cost 2.80% ['Pump.fun Amm']
+SOLG          pumpswap liq $16126 mcap $51349 round trip cost 2.54% ['Pump.fun Amm']
+KNOTPAD       meteora liq $16185 mcap $47982 round trip cost 4.99% ['Meteora DAMM v2']
+humanso       pumpswap liq $13223 mcap $37368 round trip cost 1.52% ['Meteora DLMM']
+NETCHY        raydium liq $16339 mcap $60451 round trip cost 3.16% ['Raydium CP']
+RYOSHI        pumpswap liq $19473 mcap $74935 round trip cost 2.52% ['Pump.fun Amm']
+OFFICENOUN    pumpswap liq $21137 mcap $95904 round trip cost 2.27% ['Pump.fun Amm']
+SYRUP         pumpswap liq $24914 mcap $117273 round trip cost 2.52% ['Pump.fun Amm']
+LMEOW         raydium liq $21672 mcap $82048 round trip cost 2.12% ['Raydium CP']
+ICEFROG       pumpswap liq $22444 mcap $128535 round trip cost 2.40% ['Pump.fun Amm']
+DOUGH         pumpswap liq $24239 mcap $126899 round trip cost 2.40% ['Pump.fun Amm']
+LICET         pumpswap liq $25389 mcap $161240 round trip cost 2.29% ['Pump.fun Amm']
+ROBO          pumpswap liq $26337 mcap $63510 round trip cost 2.48% ['Pump.fun Amm']
+OBLIT         pumpswap liq $29972 mcap $152767 round trip cost 2.43% ['Pump.fun Amm']
+Monkey        pumpswap liq $26852 mcap $140602 round trip cost 2.39% ['Pump.fun Amm']
+KEKIUS        pumpswap liq $41508 mcap $98708 round trip cost 2.32% ['Pump.fun Amm']
+GRINCH        pumpswap liq $32950 mcap $192915 round trip cost 2.27% ['Pump.fun Amm']
+Grinch        pumpswap liq $32006 mcap $156362 round trip cost 1.60% ['Meteora DLMM Pro']
+Qavvi         pumpswap liq $54766 mcap $537710 round trip cost 0.83% ['Meteora DLMM Pro']
+CASH          pumpswap liq $124063 mcap $76088 round trip cost 0.63% ['Pump.fun Amm']
+Wifmas no quote HTTP Error 400: Bad Request
+SOLC          pumpswap liq $129737 mcap $2152691 round trip cost 0.50% ['Meteora DLMM']
+MEDIAN round trip 2.54% range [0.5, 2.27, 3.75, 4.99] 39
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gt HTTP Error 429: Too Many Requests
+gecko new pools 94 Counter({'pump-fun': 79, 'pumpswap': 7, 'meteora-damm-v2': 5, 'moonit': 2, 'raydium-launchlab': 1})
+[('pumpswap', 'TUNSLEEP / SOL', '2026-12-23T19:44:07Z', '19339.026874825', 1798055108), ('pumpswap', 'SOLC / SOL', '2026-12-23T19:43:58Z', '11300.2649', 1798055108), ('pumpswap', 'PLAY / SOL', '2026-12-23T19:44:59Z', '14883.0613', 1798055138), ('pumpswap', 'PLAY / SOL', '2026-12-23T19:44:49Z', '65391.777', 1798055186), ('pumpswap', 'DEFLATE / SOL', '2026-12-23T19:46:03Z', '20750.4868', 1798055199), ('pumpswap', 'OLLIE / SOL', '2026-12-23T19:46:03Z', '12176.4541', 1798055199)]
+b'HTTP/1.1 101 Switching Protocols'
+pumpportal in 7 min {"Subscribed to 'migration' events.": 1, 'Successfully subscribed to token creatio': 1, 'create': 155, 'migrate': 3}
+{"message":"Subscribed to 'migration' events."}
+{"message":"Successfully subscribed to token creation events."}
+{"signature":"4yFBkApnGHCvUfd1jp2k57J9VGJS9N4Vcsi7ifv8stK58E8dnCPicKZgAKQgGcEpJWTZ2vxZourpLcK4WYMZfn5V","mint":"CA3R46hvqKvrvNH2nnHQehtTeHRFKBrnnLMdq6Hc6ELJ","traderPublicKey":"8yF9XHpUYaJiSoQwYcgRKa85gBV37wwhpYpC4reTQpKG","txType":"create","initialBuy":1939368.984751,"solAmount":0.054320986,"bondingCurveKey":"Bs5fJh3URdRXqugAHHhsA8ihWLYyoB7uWJdF2h2Metr4","vTokensInBondingCurve":1071060631.015249,"vSolInBondingCurve":30.054320986,"marketCapSol":28.0603358163877,"name":"Little Snake","symbol":"SNAKE","uri":"https://ipfs.io/ipfs/bafkreifwwfmexfcbetpm3wm3gt24l3jrou6yqdn4d2pnak5fgkrhmhk5ty","is_ma
+{"signature":"5n4FKTB7Sk8CtbznH1WUznPkhER13WEKnQuMaHq5RhFDfyJTm3fySagi7YecqBKRyefW4o4y9WJbmk47CvrLp3g2","mint":"3oQZVyHFWHSXWe6ReA37Gpsc4rbwWmJQXQ8njkPiz3oV","txType":"migrate","pool":"pump-amm"}
