@@ -35,6 +35,8 @@ One bot runs one $100 paper portfolio, split in two parts:
 
 **How the 50% works.** Once a month, money moves between the two parts so meme coins are 50% again. Meme profits are moved to the safer part, and meme losses are topped up. In between there is no top-up, so meme coins can lose at most the money in their part that month. That still adds up: losing all of it every month would halve the portfolio each time.
 
+A separate **Bitcoin vote test** also runs with its own pretend $100. It copies the idea of On-Chain Mind's Consensus Vote: 19 yes-or-no votes in six groups, and it holds Bitcoin only when at least 10 agree. The original settings are private, so apart from the long-term holder rule these are my own plain numbers. It is not in the portfolio because in tests since June 2021 it did worse there than the current BTC rule.
+
 A separate **swing test** (10 large coins, up and down) runs on the side with its own pretend $100. It is not part of the portfolio.
 
 A problem with meme coins or the swing test never stops the rest. The main coins part compares Kraken with Coinbase and does not trade if they disagree by over 2% or the data looks wrong.
@@ -120,6 +122,8 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `adx_level` | 20 | Trend strength needed |
 | `max_drawdown` | 0.35 | Sell and pause after a 35% fall from the peak |
 | `cooldown_days` | 30 | Length of the pause |
+| `consensus.enabled` | true | Turns the Bitcoin vote test on or off |
+| `consensus.need` | 10 | Votes needed to hold Bitcoin, out of 19 |
 | `swing.enabled` | true | Turns the swing experiment on or off |
 | `meme.share` | 0.50 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next check. |
 
@@ -287,6 +291,7 @@ Then, for a live version:
 | `bot.py` | Gets prices, runs all strategies, saves results, sends alerts |
 | `engine.py` | Main bot's buying, selling, fees and safety limits |
 | `signals.py` | Levels, volume cluster and trend calculations |
+| `consensus.py` | The Bitcoin vote test |
 | `swing.py` | The swing experiment |
 | `meme.py` | The meme coin part and its 12 checks |
 | `dashboard.py` | Collects the results for the page |

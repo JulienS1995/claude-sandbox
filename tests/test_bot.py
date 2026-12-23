@@ -168,6 +168,27 @@ class T(unittest.TestCase):
         self.assertEqual((c["entry"], c["exit"]), (150., 140.)); self.assertGreater(c["profit"], 0); self.assertIn("Closed BTC short", [t["what"] for t in d["trades"]])
         with open(bot.path("STATUS.md")) as h: self.assertIn("BTC short: $0.00", h.read())
 
+    def test_vote(self):
+        import consensus as K, math, random, dashboard, meme
+        rnd = random.Random(4); T = 20000; n = T - K.BASE - 1095; cfg = K.DEFAULTS
+        def source(drift, late=False):
+            x = [100.]
+            for i in range(n - 1): x.append(x[-1] * math.exp((drift if i > n - 260 else .001) + rnd.gauss(0, .02)))
+            ser = {k: [v / 100 for v in x] if k != "price" else x for k in K.SERIES}; m = sum(x) / n
+            def get(u):
+                if "alternative" in u: return {"data": [{"timestamp": str((T - i) * DAY), "value": str(max(1, min(99, (80 if drift > 0 else 20) + (300 - i) * (.02 if drift > 0 else -.02))))} for i in range(400)]}
+                k = u.split("/series/")[1].split("/")[0]; v = ser[k] + ([] if late else [1.]); return {"start": 1095, "data": v[:-1] if late and k == "mvrv" else v}
+            return get
+        up, down = source(.012), source(-.012); s = K.new_state(cfg, T * DAY, 50000.); self.assertAlmostEqual(K.value(s, 1), 100)
+        self.assertIsNone(K.step(s, cfg, T * DAY + 60, 50000., source(.012, True))); self.assertIn("not out yet", s["error"]); self.assertEqual(s["day"], 0)      # late data: wait, never guess
+        self.assertIsNone(K.step(s, cfg, T * DAY + 600, 50000., up)); self.assertEqual(s["day"], 0)                                                        # and do not hammer the source
+        r = K.step(s, cfg, T * DAY + 1900, 50000., up); self.assertEqual(r["side"], "BUY"); self.assertGreaterEqual(r["votes"], 10); self.assertEqual(len(s["votes"]), 19); self.assertAlmostEqual(K.value(s, 50000.), 99.7)
+        self.assertIsNone(K.step(s, cfg, T * DAY + 9000, 60000., down)); self.assertAlmostEqual(K.value(s, 60000.), 119.64)                                 # once a day only
+        s["day"] = 0; r = K.step(s, cfg, T * DAY + 20000, 60000., down); self.assertEqual(r["side"], "SELL"); self.assertEqual(s["btc"], 0); self.assertAlmostEqual(s["cash"], 119.64 * .997)
+        days, d = K.fetch(up, T); A = K.votes(d); B_ = K.votes({k: v[:-300] for k, v in d.items()}); self.assertTrue(all(a[2][:-300] == b[2] for a, b in zip(A, B_)))         # no peeking
+        s, r, text = bot.check_vote(cfg, 50000., T * DAY + 60, up); self.assertIn("holding BTC", text); s, r, text = bot.check_vote(cfg, 55000., T * DAY + 90, up); self.assertIsNone(r); self.assertIn("$109.67", text)
+        v = dashboard.build(bot.RUN, T * DAY, {"coins": [{"coin": "BTC", "price": 55000.}]} | {"value": 1}, swing.DEFAULTS, meme.DEFAULTS)["vote"]; self.assertTrue(v["in"]); self.assertAlmostEqual(v["value"], 109.67)
+
     def test_bad_data_never_trades(self):
         now = 20280 * DAY + 60
         def src(mult=1, drop=False):

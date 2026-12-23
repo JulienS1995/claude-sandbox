@@ -142,7 +142,7 @@ class M(unittest.TestCase):
         self.assertIn("**$98.98** (-1.0%) vs holding half BTC, half SOL: **$96.93** (-3.1%)", new); self.assertIn("part: $48.35 (49% of", new); self.assertIn("Value: $48.35, 2 winners of 4 closed\n- Coins", new); self.assertNotIn("50.44", new)
 
     def test_no_order_code(self):
-        for n in ("bot.py", "meme.py", "engine.py", "swing.py"):
+        for n in ("bot.py", "meme.py", "engine.py", "swing.py", "consensus.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
             for w in ("addorder", "private/", "sendtransaction", "secret_key", "privatekey"): self.assertNotIn(w, t)
 

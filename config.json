@@ -29,5 +29,9 @@
   "meme": {
     "share": 0.5
   },
-  "watch_seconds": 235
+  "watch_seconds": 235,
+  "consensus": {
+    "enabled": true,
+    "need": 10
+  }
 }

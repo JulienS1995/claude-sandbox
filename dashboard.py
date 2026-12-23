@@ -32,6 +32,8 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     d["swing"] = s and {"accounts": [{"name": k, "cost": swing_cfg["accounts"][k]["cost"], "value": v, "trades": s["trades"][k]} for k, v in s["cash"].items() if k in swing_cfg["accounts"]],
                         "closed": s["closed"], "wins": s["wins"], "start": swing_cfg["start_cash"],
                         "open": [{"coin": c, "side": "Long" if p["side"] > 0 else "Short", "entry": p["entry"], "ts": p["ts"]} for c, p in s["open"].items()]}
+    v = js(P("consensus.json")); btc = next((c["price"] for c in (main or {}).get("coins", []) if c["coin"] == "BTC"), None)
+    d["vote"] = v and btc and {"value": v["cash"] + v["btc"] * btc, "hold": v["bench"] * btc, "votes": v["votes"], "in": bool(v["btc"]), "since": v["since"], "trades": v["trades"], "need": 10, "day": v["day"]}
     m = js(P("meme.json"))
     d["meme"] = m and {"value": meme.equity(m), "cash": m["cash"], "start": meme_cfg["start_cash"], "closed": m["closed"], "wins": m["wins"], "funnel": m["funnel"],
                            "open": [{"coin": p["name"], "change": (p["last"] / p["entry"] - 1) * 100, "value": p["qty"] * p["last"], "ts": p["ts"]} for p in m["open"].values()],

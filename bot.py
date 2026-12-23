@@ -8,7 +8,7 @@ python bot.py resume    clear the kill switch or a drawdown halt
 """
 import csv, json, os, re, sys, time, urllib.request
 from datetime import datetime, timezone
-import dashboard, engine, meme, signals, swing
+import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
 KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD", "ZEC": "ZECUSD"}     # coins the main part trades
 
@@ -84,6 +84,21 @@ def check_swing(cfg, now=None, fetch=candles_4h, between=None):
 
 
 def path(n): return os.path.join(RUN, n)
+
+
+def check_vote(cfg, price, now=None, fetch=None):
+    """The 19-vote Bitcoin test. It has its own pretend money and never touches the portfolio."""
+    now = now or int(time.time())
+    try:
+        with open(path("consensus.json")) as f: s = json.load(f)
+    except FileNotFoundError: s = consensus.new_state(cfg, now, price)
+    r = consensus.step(s, cfg, now, price, fetch or get)
+    os.makedirs(RUN, exist_ok=True)
+    with open(path("consensus.tmp"), "w") as f: json.dump(s, f)
+    os.replace(path("consensus.tmp"), path("consensus.json"))
+    if r: append("consensus_trades.csv", {"time": when(now), **r})
+    yes = sum(v[2] for v in s["votes"])
+    return s, r, f"\n## Vote test (Bitcoin, paper, separate)\n\n- Value: ${consensus.value(s, price):.2f}, holding {'BTC' if s['btc'] else 'cash'}, {yes} of 19 votes (needs {cfg['need']})\n" + (f"- Waiting for data: {s['error']}\n" if s["error"] else "")
 
 
 def load(cfg, share=0.0):
@@ -235,7 +250,7 @@ def restate(text, v, m):
 
 def main():
     conf = json.load(open(os.path.join(HERE, "config.json"))); cfg = dict(engine.DEFAULTS, **conf["strategy"])
-    sw = dict(swing.DEFAULTS, **conf.get("swing", {}))
+    sw = dict(swing.DEFAULTS, **conf.get("swing", {})); vt = dict(consensus.DEFAULTS, **conf.get("consensus", {}))
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
     quick = []
@@ -247,6 +262,9 @@ def main():
         glance(); s, _ = check(cfg, share=share); glance()
         if s["fails"]: notes.insert(0, "The bot could not get trustworthy prices for its main coins this time, so it did not trade them")
         if sw["enabled"]: text += check_swing(sw, between=glance)[2]
+        if vt["enabled"] and not s["fails"]:
+            try: text += check_vote(vt, next(c["price"] for c in s["view"]["coins"] if c["coin"] == "BTC"))[2]; glance()
+            except Exception as e: print("vote test skipped:", e)
         if not s["fails"]:
             with open(path("STATUS.md"), "a") as f: f.write(text)
         try: dashboard.write(RUN, dashboard.build(RUN, int(time.time()), s.get("view"), sw, mm, notes))
