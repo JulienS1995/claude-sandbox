@@ -201,7 +201,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
 - **Rounds.** Raising `round` in `config.json` starts the portfolio again with $100. The old round moves to `run/archive` and is never deleted. Round 2 started on December 23, 2026. Goal: 100 closed trades and ahead of just keeping BTC and SOL.
 - **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
-- **While a meme coin is held,** the bot checks its price every 2 seconds. A look for new coins (every 60 seconds) or a save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
+- **While a meme coin is held,** the bot checks its price every 2 seconds. New coins are looked for in the background meanwhile. A save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 

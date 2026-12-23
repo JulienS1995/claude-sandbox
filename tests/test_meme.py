@@ -203,6 +203,21 @@ class M(unittest.TestCase):
         d = s["done"][0]; L = dashboard.closed_line(d, F); self.assertAlmostEqual(L[0][1], .9); self.assertAlmostEqual(L[-1][1], 1.35); self.assertEqual([x[1] for x in L], sorted(x[1] for x in L)); self.assertLessEqual(L[-1][0], d["closed"])
         self.assertEqual(dashboard.closed_line(d, dict(F, keep=.5)), [])       # made under other rules: no line rather than a wrong one
 
+    def test_price_checks_do_not_wait_for_the_look(self):
+        import threading, time as tm
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); px = {A: 1.0}; base = self.fast(f, px); bot.check_meme(F, False, T, base); f.p, f.r, f.f = [pair(A), pair(B)], {A: report(), B: report()}, [A, B]
+        t = [T]; main = threading.get_ident(); slow = []; at = []
+        def g(url):
+            if "jup.ag" in url and "/quote?" not in url: at.append(t[0])
+            elif "report" in url:
+                slow.append(threading.get_ident() == main)
+                if threading.get_ident() != main: tm.sleep(.3)
+            return base(url)
+        def nap(x): t[0] += x; tm.sleep(.02)
+        bot.watch(F, 200, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False)
+        self.assertEqual(slow, [False]); self.assertIn(B, bot.meme_state()["open"])                       # the slow safety report was fetched in the background, once, and B was still bought
+        self.assertLessEqual(max(b - a for a, b in zip(at, at[1:])), 2)
+
     def test_new_round(self):
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False, share=.5, start_cash=50); f = Feed([pair(A)], {A: report()}); s = bot.load(cfg, .5); s["last_day"] = 77; s["cash"] = 12; bot.save(s)
         bot.check_meme(F, False, T, f); f.p = [pair(A, .5)]; bot.check_meme(F, False, T + 60, f)

@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import csv, hashlib, json, os, shutil, re, sys, time, urllib.request
+import copy, csv, hashlib, json, os, shutil, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -324,20 +324,44 @@ def asked(started=None, handled=None, fetch=None):
     return any(r["display_title"] in ("kill", "resume") and str(r["id"]) not in handled for r in runs)
 
 
+class Scout:
+    """Fetches everything a look for new coins needs in the background, so the price checks on held coins never wait for it.
+    It works on a copy without held or waiting coins, so it can never trade. The real look then reads the saved answers."""
+    def __init__(self, cfg, now, fetch=None):
+        self.saved, self.fetch = {}, fetch or get; s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
+        for m in (*s["open"], *s["cand"]): s["seen"][m] = now
+        s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False), now), daemon=True); self.t.start()
+
+    def run(self, s, cfg, now):
+        try: meme.step(s, cfg, now, self.record, False, True, False); meme.add_charts(self.held, self.record, now)
+        except Exception as e: print("background look:", str(e)[:80], flush=True)
+
+    def record(self, url):
+        x = self.fetch(url)
+        if "jup.ag" not in url: self.saved[url] = x        # prices are never reused
+        return x
+
+    def ready(self): return not self.t.is_alive()
+    def get(self, url): return copy.deepcopy(self.saved.pop(url)) if url in self.saved else self.fetch(url)
+
+
 def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
     Ends early after a trade, so it is saved at once, or when a stop or resume is waiting."""
-    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
+    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
     while clock() < end and not trades:
         sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else min(last + look, end) - clock()))
         due = clock() - last >= look
         if due:
             last = clock()
             if wanted(): print("a stop or resume is waiting", flush=True); break
-        if held() or cand() or (due and find):
+        go, src = due and find, fetch
+        if go and held() and not scout: scout = Scout(cfg, clock(), fetch)
+        if scout: go = scout.ready(); src = scout.get if go else fetch
+        if held() or cand() or go:
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
-            s, log, notes, _ = check_meme(cfg, now=clock(), fetch=fetch, find=due and find, row=False, buy=find); n += 1; looks += due and find; trades += len(log); bad += bool(notes)
+            s, log, notes, _ = check_meme(cfg, now=clock(), fetch=src, find=go, row=False, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
