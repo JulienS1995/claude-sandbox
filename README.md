@@ -41,7 +41,7 @@ A problem with meme coins or the swing test never stops the rest. The BTC and SO
 
 ## 2. How it runs in the cloud
 
-GitHub starts the bot every 15 minutes, saves the results in the `run` folder, and shuts it down again. It can start late or skip a check when GitHub is busy.
+GitHub is set to start the bot every 5 minutes (the most it allows), saves the results in the `run` folder, and shuts it down again. It can start late or skip a check when GitHub is busy.
 
 **Check that it works:** open the **Actions** tab and look for a green tick next to the latest **paper-bot** run. To run it now, choose **paper-bot > Run workflow**.
 
@@ -79,7 +79,7 @@ You get a message for each paper trade, for a drawdown pause, and when price che
 - **Meme coins:** how many coins were checked, why each was blocked, and whether the checks help.
 - **Every buy and sale:** the full list.
 
-It refreshes every 5 minutes, but new results arrive about every 15 minutes.
+It refreshes every 5 minutes, and new results arrive after each check.
 
 **Without the page:** open `run/STATUS.md` in the GitHub app.
 
@@ -135,7 +135,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin part, every 15 minutes.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass:
+**Meme coin part, at every check.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and buys only if all 12 checks pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
@@ -152,7 +152,7 @@ Both coins qualify: money is split. One qualifies: all of it goes there. None: c
 - **Moving sell line:** it starts 30% below the buy price. Each new high lifts it, and it never moves down. It stays 30% below the high until the coin is up 40%, then 25% below, which puts it above the buy price.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
 - **Costs:** 2% each way, plus the effect of trading in a small pool.
-- A coin that disappears for 3 checks in a row is booked as a total loss.
+- A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
 - **The gap between checks matters.** A coin can fall far past -30% in between. The bot books the price it actually finds, so losses can be much larger.
 
@@ -241,7 +241,7 @@ Then, for a live version:
 | `config.json` | Settings |
 | `data/` | Past prices for testing |
 | `tests/` | Automatic checks |
-| `.github/workflows/paper-bot.yml` | The 15-minute schedule |
+| `.github/workflows/paper-bot.yml` | The 5-minute schedule |
 
 Price history: BTC from ff137/bitstamp-btcusd-minute-data, other coins from parshant231234-eng on GitHub. Live volume comes from Kraken, so live signals can differ slightly from the tests.
 

@@ -114,7 +114,7 @@ def step(s, c, now, get, kill=False):
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
-            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
+            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif q["price"] <= exit_price(p, c): why = "stop" if r <= -c["stop"] else "fell back from its high"
@@ -122,8 +122,8 @@ def step(s, c, now, get, kill=False):
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
         else:
-            p["miss"] += 1
-            if p["miss"] >= 3: why, px = "coin disappeared", 0.0
+            p["miss"] += 1; p["gone"] = p.get("gone") or now        # by time as well, so a short outage is never booked as a loss
+            if p["miss"] >= 3 and now - p["gone"] >= 1800: why, px = "coin disappeared", 0.0
         if why:
             got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]
             end = q["price"] if q else 0.0
