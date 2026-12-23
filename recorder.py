@@ -1,9 +1,47 @@
 """Records new Solana coins from the moment they are found: activity, safety report, then price and pool size every 30 seconds for 24 hours.
 Nothing is bought. While it runs it also starts the paper bot every 5 minutes."""
-import gzip, json, os, subprocess, sys, time, urllib.request
+import base64, gzip, json, os, queue, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 import meme
 HOURS = float(os.environ.get("HOURS", "5.6")); STEP = 30; DIR = "recorded"; REPO = os.environ.get("GITHUB_REPOSITORY"); TOK = os.environ.get("GH_TOKEN")
 LOOSE = {"liq": 5000, "vol": 5000, "trades": 30, "age": 72}; MAX = 400; FOLLOW = 24 * 3600
+NEW_MAX = 300; NEW_FOLLOW = 6 * 3600; NEW = queue.Queue()      # coins straight from their launch on the exchange, before any trending list
+
+
+def messages(host="pumpportal.fun", path="/api/data", ask=("subscribeMigration",)):
+    """A small websocket reader: yields each text message until the line drops."""
+    s = ssl.create_default_context().wrap_socket(socket.create_connection((host, 443), 15), server_hostname=host); s.settimeout(300)
+    def read(n):
+        b = b""
+        while len(b) < n:
+            x = s.recv(n - len(b))
+            if not x: raise EOFError("closed")
+            b += x
+        return b
+    def send(d, op=1):
+        k = os.urandom(4); n = len(d); s.sendall(bytes([128 | op]) + (bytes([128 | n]) if n < 126 else bytes([254]) + struct.pack(">H", n)) + k + bytes(b ^ k[i % 4] for i, b in enumerate(d)))
+    with s:
+        s.sendall(f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode())
+        h = b""
+        while b"\r\n\r\n" not in h: h += read(1)
+        if b" 101 " not in h.split(b"\r\n")[0]: raise OSError(h[:60])
+        for a in ask: send(json.dumps({"method": a}).encode())
+        while True:
+            a, b = read(2); n = b & 127; n = struct.unpack(">H", read(2))[0] if n == 126 else struct.unpack(">Q", read(8))[0] if n == 127 else n; d = read(n); op = a & 15
+            if op == 9: send(d, 10)
+            elif op == 8: return
+            elif op == 1: yield d.decode()
+
+
+def listen(source=messages, out=NEW, pause=10):
+    """Runs beside the recorder and never stops it: a dropped line is opened again."""
+    while True:
+        try:
+            for t in source():
+                j = json.loads(t)
+                if j.get("txType") == "migrate" and j.get("mint"): out.put((int(time.time()), j["mint"]))
+        except Exception as e: print("launch feed:", str(e)[:80], flush=True)
+        if pause is None: return
+        time.sleep(pause)
 
 
 def get(u, tries=2):
@@ -61,15 +99,19 @@ def save():
 
 
 def tick(active, rows, now, get=get, find=True, market=True, budget=6):
-    """One pass. rows: ["c",...] coin found, ["s",...] safety, ["p",t,{coin:[price,liq]}], ["m",t,{coin:[vol1h,buys,sells,h1,m5]}]"""
-    if find and len(active) < MAX:
+    """One pass. rows: ["g",t,coin] launched on the exchange just now, ["c",...] coin found in a list, ["s",...] safety, ["p",t,{coin:[price,liq]}], ["m",t,{coin:[vol1h,buys,sells,h1,m5]}]"""
+    while not NEW.empty():
+        t, m = NEW.get()
+        if m not in active and sum("new" in a for a in active.values()) < NEW_MAX: active[m] = {"t": t, "safe": 0, "miss": 0, "new": 1}; rows.append(["g", t, m])
+    if find and sum("new" not in a for a in active.values()) < MAX:
         new = [m for m in meme.discover(get) if m not in active]; q = meme.quotes(get, new) if new else {}
         for m, x in q.items():
             age = (now - x["born"] / 1000) / 3600 if x["born"] else None
-            if age is None or age > LOOSE["age"] or x["liq"] < LOOSE["liq"] or x["vol"] < LOOSE["vol"] or x["buys"] + x["sells"] < LOOSE["trades"] or len(active) >= MAX: continue
+            if age is None or age > LOOSE["age"] or x["liq"] < LOOSE["liq"] or x["vol"] < LOOSE["vol"] or x["buys"] + x["sells"] < LOOSE["trades"] or sum("new" not in a for a in active.values()) >= MAX: continue
             active[m] = {"t": now, "safe": 0, "miss": 0}; rows.append(["c", now, m, x["name"], round(age, 3), x])
     for m, a in sorted(active.items(), key=lambda k: k[1]["safe"]):
         if budget <= 0 or now - a["safe"] < 3600: break
+        if "new" in a and now - a["t"] < 60: continue                       # its safety report needs a minute to exist
         a["safe"] = now; budget -= 1
         try: rows.append(["s", now, m, safety(m, get)])
         except Exception as e: rows.append(["s", now, m, {"error": str(e)[:80]}])
@@ -78,11 +120,12 @@ def tick(active, rows, now, get=get, find=True, market=True, budget=6):
         if market: rows.append(["m", now, {m: [round(x["vol"]), x["buys"], x["sells"], x["h1"], x["m5"]] for m, x in q.items()}])
         for m in list(active):
             active[m]["miss"] = 0 if m in q else active[m]["miss"] + 1
-            if now - active[m]["t"] > FOLLOW or active[m]["miss"] > 240: del active[m]
+            if now - active[m]["t"] > (NEW_FOLLOW if "new" in active[m] else FOLLOW) or active[m]["miss"] > 240: del active[m]
 
 
 def main():
     active, rows = load(), []; t0 = time.time(); n = 0; saved = t0; errs = 0; bot = 0; seen = 0
+    threading.Thread(target=listen, daemon=True).start()
     while time.time() - t0 < HOURS * 3600:
         now = int(time.time())
         try: tick(active, rows, now, find=n % 5 == 0, market=n % 4 == 0)
