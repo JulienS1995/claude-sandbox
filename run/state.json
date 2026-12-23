@@ -21,12 +21,12 @@
  "started": 1797976824,
  "fails": 0,
  "ntrades": 0,
- "hour": 499440,
+ "hour": 499441,
  "view": {
   "value": 99.08102667597609,
   "meme": 48.44555217235829,
   "share": 0.5,
-  "hold": 97.92428770089869,
+  "hold": 97.8993227872521,
   "start": 100.0,
   "cash": 50.6354745036178,
   "started": 1797976824,
@@ -35,7 +35,7 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 47458.2,
+    "price": 47426.4,
     "value": 0.0,
     "votes": [
      false,
@@ -45,7 +45,7 @@
    },
    {
     "coin": "SOL",
-    "price": 59.32,
+    "price": 59.33,
     "value": 0.0,
     "votes": [
      false,
