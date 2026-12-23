@@ -28,7 +28,7 @@
   "value": 99.08102667597609,
   "meme": 48.44555217235829,
   "share": 0.5,
-  "hold": 97.47597317703703,
+  "hold": 97.63527271540379,
   "start": 100.0,
   "cash": 50.6354745036178,
   "started": 1797976824,
@@ -37,7 +37,7 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 47278.9,
+    "price": 47361.2,
     "value": 0.0,
     "votes": [
      false,
@@ -48,7 +48,7 @@
    },
    {
     "coin": "SOL",
-    "price": 59.0,
+    "price": 59.09,
     "value": 0.0,
     "votes": [
      false,
@@ -59,7 +59,7 @@
    },
    {
     "coin": "ZEC",
-    "price": 749.43,
+    "price": 753.0,
     "value": 0.0,
     "votes": [
      false,
