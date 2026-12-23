@@ -25,8 +25,17 @@ def load(coins=("BTC", "SOL")):
 def day(s): return int(datetime.fromisoformat(s).replace(tzinfo=timezone.utc).timestamp())
 
 
+def value_days(cfg):
+    """{day: was BTC cheap}, using only values that were out by then (the day before yesterday), as the live bot does."""
+    with gzip.open(os.path.join(HERE, "data", "mvrv.csv.gz"), "rt") as f: r = [(int(a), float(b)) for a, b in csv.reader(f)]
+    out, on = {}, False
+    for d, v in r: on = v <= cfg["value_until"] if on else v < cfg["value_below"]; out[d + 2] = on
+    return out
+
+
 def run(data, cfg, start, end, cache=None):
     ts, px, D = data; idx = {r[0]: i for i, r in enumerate(next(iter(D.values())))}
+    val = value_days(cfg) if cfg["value_size"] else {}
     s = engine.new_state(cfg, tuple(D)); log = []; curve = []; look = engine.HISTORY
     for t, p in zip(ts, px):
         if t < start or t >= end: continue
@@ -38,8 +47,9 @@ def run(data, cfg, start, end, cache=None):
             else:
                 hist = {c: D[c][max(0, i + 1 - look):i + 1] for c in D}
                 if cache is not None:
-                    if i not in cache: cache[i] = engine.signal(hist, cfg)
+                    if i not in cache: cache[i] = engine.signal(hist, cfg, val.get(now // DAY, False))
                     target = cache[i]
+        if val: s["value"] = {"on": val.get(now // DAY, False)}
         log += engine.step(s, cfg, now, p, hist, target); curve.append((now, engine.equity(s, p)))
     return s, log, curve
 

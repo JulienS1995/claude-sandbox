@@ -115,6 +115,8 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `entry_days` | 20, 30, 40, 55 | Breakout lengths |
 | `exit_days` | 10 | Sells at a new low of this many days |
 | `max_coin` | 0.5 | Most of the main money BTC, SOL or ZEC may each hold, on its current value. A coin that grows past it is trimmed back once a day. 1 turns the limit off |
+| `value_size` | 0.5 | Share of the main money kept in BTC while it is cheap. 0 turns the value buy off |
+| `value_below`, `value_until` | 1, 2 | Cheap from under 1 times to over 2 times what holders paid on average |
 | `short_size` | 0.5 | Largest share of the main money in a BTC short. 0 turns shorts off |
 | `short_cost` | 0.15 | Assumed yearly cost of holding the short |
 | `votes_needed` | 2 | Only for the `votes` rule |
@@ -139,6 +141,12 @@ To start over from $100, delete the `run` folder. Avoid tuning settings until th
 - **Sell** when the daily close is the lowest in 10 days.
 - **Size:** if 2 of a coin's 4 signals are on, it wants half of the money, and so on. If the coins together want more than 100%, the money is shared in proportion. It never borrows.
 - **None on:** cash.
+
+**BTC value buy, once a day.** Buying Bitcoin when it is cheap, whatever the chart says.
+- **On** when BTC falls below what all holders paid on average (MVRV under 1). **Off** when it is worth twice that.
+- **Size:** keeps at least half of the main money in BTC while it is on, inside the 50% limit per coin. If other coins have signals too, the money is shared.
+- It was on four times since October 2018: November 2018, March 2020, June 2022 and December 2026. After the first three, BTC first fell up to 29% more, then rose 99% to 139%.
+- Data: Bitview, with Coin Metrics as backup. If both fail, yesterday's answer stands.
 
 **BTC short, once a day.** A trade that gains when BTC falls. No leverage.
 - **Open** when BTC closes at its lowest in 20, 30, 40 or 55 days, but only while it is below its 200-day average and that average is lower than 30 days ago.
@@ -206,6 +214,15 @@ All start with $100. Past results, not a forecast.
 | 2026 only | $94 | $51 | -31% | -61% |
 
 The table above is the first rule. The breakout blend replaced it on December 22, 2026.
+
+**50% limit and value buy added December 23, 2026** ($100 at the start, worst drop after each amount)
+
+| From | Before | With the 50% limit | With the limit and the value buy |
+|---|---|---|---|
+| October 2018 (daily test) | $173,599, -51% | $54,294, -39% | $101,045, -39% |
+| November 2022 low | $5,960, -51% | $3,319, -27% | $4,021, -27% |
+
+These amounts are flattering. The same rules run at other hours of the day made about half as much since 2022, so part of the past result is lucky timing.
 
 **BTC short added December 22, 2026** (blend with ZEC, $100 at the start, worst drop after each amount)
 

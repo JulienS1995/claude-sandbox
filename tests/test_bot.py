@@ -174,6 +174,33 @@ class T(unittest.TestCase):
         T = 20000 * DAY; s = engine.new_state(cfg, ("BTC", "ZEC")); on = {"BTC": 0, "ZEC": .5}; engine.step(s, cfg, T, {"BTC": 1., "ZEC": 100.}, {}, on); self.assertAlmostEqual(s["cash"], 100 - 50 * (1 + cfg["fee"]))
         log = engine.step(s, cfg, T + DAY, {"BTC": 1., "ZEC": 300.}, {}, on); self.assertEqual(log[0]["side"], "SELL"); v = engine.equity(s, {"BTC": 1., "ZEC": 300.}); self.assertAlmostEqual(s["qty"]["ZEC"] * 300 / v, .5, 2)      # tripled: trimmed back to half of the new value
 
+    def test_value_buy(self):
+        import dashboard, meme, consensus as K
+        self.assertEqual([signals.value_on(x, 1, 2) for x in ([], [1.5], [1.5, .99], [.9, 1.5, 1.99], [.9, 2.01], [.9, 2.01, 1.5], [.9, 2.1, .8])], [False, False, True, True, False, False, True])
+        cfg = dict(CFG, rule="breakout", max_coin=.5, value_size=.5, short_size=.5); mk = lambda v, d=20000: [(d - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; dn = [900. - i for i in range(290)]; up = [100. + i for i in range(290)]
+        D = {"BTC": mk(dn), "SOL": mk(dn), "ZEC": mk(dn)}; self.assertEqual(engine.signal(D, cfg)["BTC"], 0); self.assertAlmostEqual(engine.signal(D, cfg, True)["BTC"], .5); self.assertAlmostEqual(sum(engine.signal(D, cfg, True).values()), 1.)
+        self.assertEqual(engine.signal({c: mk(up) for c in D}, cfg, True)["BTC"], 1 / 3); self.assertEqual(engine.signal(D, dict(cfg, value_size=0), True)["BTC"], 0)
+        T = 20000; n = T - 1 - K.BASE - 1095
+        def src(last, bit=True, cm=True, late=0):
+            def get(u):
+                if "bitview" in u:
+                    if not bit: raise RuntimeError("down")
+                    return {"start": 1095, "data": [1.5] * (n - 1 - late) + [last] + [9.] * 2}
+                if not cm: raise RuntimeError("down")
+                return {"data": [{"time": bot.when((T - 1 - n + i) * DAY)[:10] + "T00:00:00Z", "CapMVRVCur": str(last if i == n - 1 else 1.5)} for i in range(n)] + [{"time": bot.when((T - 1) * DAY)[:10], "CapMVRVCur": "9"}]}
+            return get
+        self.assertEqual(bot.holders_cost(T, src(.9))[-1], .9); self.assertEqual(bot.holders_cost(T, src(.8, bit=False))[-1], .8)       # today's and yesterday's unfinished numbers are ignored; second source steps in
+        s = {}; v = bot.update_value(s, cfg, T * DAY + 60, src(.9)); self.assertTrue(v["on"]); v = bot.update_value(s, cfg, (T + 1) * DAY, src(1.5, False, False)); self.assertTrue(v["on"]); self.assertIn("down", v["error"]); self.assertEqual(v["day"], T)
+        self.assertRaises(RuntimeError, bot.holders_cost, T, src(50., cm=False)); self.assertEqual(bot.update_value({}, dict(cfg, value_size=0), T * DAY, None)["day"], 0)
+        old = bot.get
+        try:                                                      # live: buys half, shows why, sells when BTC is no longer cheap
+            bot.get = src(.9); f = lambda d: bot.check(cfg, d * DAY + 60, lambda now: ({"BTC": 611., "SOL": 611.}, {"BTC": mk(dn, d), "SOL": mk(dn, d)}, []))
+            s, log = f(T); self.assertEqual([(r["side"], r["coin"]) for r in log], [("BUY", "BTC")]); self.assertAlmostEqual(s["qty"]["BTC"] * 611, 50, 0)
+            d = dashboard.build(bot.RUN, T * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); self.assertEqual(d["positions"][0]["until"], "2x cost"); self.assertEqual(d["main"]["value_buy"]["mvrv"], .9)
+            with open(bot.path("STATUS.md")) as h: self.assertIn("BTC value buy: on, BTC is at 0.90x", h.read())
+            s["value"]["day"] = 0; s["value"]["on"] = True; bot.save(s); T2 = T + 1; bot.get = lambda u: {"start": 1095, "data": [.9] * (n - 1) + [2.1, 2.1, 9.]}; s, log = f(T2); self.assertEqual([(r["side"], r["coin"]) for r in log if r["coin"] == "BTC"], [("SELL", "BTC")])
+        finally: bot.get = old
+
     def test_vote(self):
         import consensus as K, math, random, dashboard, meme
         rnd = random.Random(4); T = 20000; n = T - K.BASE - 1095; cfg = K.DEFAULTS

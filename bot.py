@@ -53,6 +53,37 @@ def market(now, sources=None):
     return px, daily, notes
 
 
+def holders_cost(today, fetch=None):
+    """BTC price divided by what holders paid on average (MVRV), one per day up to the day before yesterday, which is always out. Two free sources."""
+    fetch = fetch or get; errs = []
+    def bitview():
+        j = fetch("https://bitview.space/api/series/mvrv/day1?start=2012-01-01&limit=20000"); a = j["start"] + consensus.BASE; v = j["data"][:today - 1 - a]
+        if a + len(v) != today - 1: raise RuntimeError("not up to date")
+        return v
+    def coinmetrics():
+        r = fetch("https://community-api.coinmetrics.io/v4/timeseries/asset-metrics?assets=btc&metrics=CapMVRVCur&frequency=1d&page_size=10000&start_time=2012-01-01")["data"]
+        d = {int(datetime.fromisoformat(x["time"][:10]).replace(tzinfo=timezone.utc).timestamp()) // DAY: float(x["CapMVRVCur"]) for x in r if x.get("CapMVRVCur")}
+        if today - 2 not in d: raise RuntimeError("not up to date")
+        return [d[k] for k in sorted(d) if k < today - 1]
+    for f in (bitview, coinmetrics):
+        try:
+            v = f()
+            if len(v) < 3000 or any(x is None or not 0.1 < x < 20 for x in v): raise RuntimeError("bad values")
+            return v
+        except Exception as e: errs.append(f"{f.__name__}: {e}")
+    raise RuntimeError("; ".join(errs))
+
+
+def update_value(s, cfg, now, fetch=None):
+    """Once a day: is BTC cheap? If no source answers, yesterday's answer stands and it tries again in half an hour."""
+    v = s.setdefault("value", {"on": False, "mvrv": None, "day": 0, "tried": 0, "error": ""})
+    if not cfg["value_size"] or v["day"] == now // DAY or now - v["tried"] < 1700: return v
+    v["tried"] = now
+    try: m = holders_cost(now // DAY, fetch); v.update(on=signals.value_on(m, cfg["value_below"], cfg["value_until"]), mvrv=m[-1], day=now // DAY, error="")
+    except Exception as e: v["error"] = str(e)[:160]
+    return v
+
+
 def candles_4h(coin, now):
     pair = KRAKEN.get(coin, coin + "USD"); j = get(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=240")
     if j["error"]: raise RuntimeError(str(j["error"]))
@@ -177,6 +208,8 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
     why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, signals.lights(r, cfg)) for c, r in (daily or {}).items())}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px if c != engine.SHORT]
+    v = s.get("value") or {}
+    if cfg["value_size"]: L.append(f"- BTC value buy: {'on' if v.get('on') else 'off'}" + (f", BTC is at {v['mvrv']:.2f}x what holders paid on average" if v.get("mvrv") else "") + (f" (data problem, using the last answer: {v['error']})" if v.get("error") else ""))
     if engine.SHORT in px: L.append(f"- BTC short: ${s['qty'][engine.SHORT] * px[engine.SHORT]:.2f}" + ("" if s.get("short_ready") else " (waiting for a fresh signal: BTC was already falling when shorts were added)"))
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
     return "\n".join(L) + "\n"
@@ -197,7 +230,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     if cfg["short_size"] and not any(signals.breakdowns(daily["BTC"], cfg)): s["short_ready"] = True      # no fall under way: the next signal is a fresh one
     log = rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
-    log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
+    update_value(s, cfg, now); log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
     save(s)                                        # state first: a crash can lose a log line, never repeat a trade
     for r in log:
         append("trades.csv", {k: when(v) if k == "ts" else round(v, 8) if isinstance(v, float) else v for k, v in r.items()})
@@ -211,6 +244,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
                  "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg)} for c in daily],
+                 "value_buy": {"on": s["value"]["on"], "mvrv": s["value"]["mvrv"], "size": cfg["value_size"], "until": cfg["value_until"]} if cfg["value_size"] and s.get("value") else None,
                  "short": {"value": s["qty"][engine.SHORT] * px[engine.SHORT], "price": px[engine.SHORT], "btc": px["BTC"], "ref": s["short"]["ref"], "ready": bool(s.get("short_ready")), "on": sum(signals.breakdowns(daily["BTC"], cfg))} if engine.SHORT in px else None}
     save(s)
     return s, log

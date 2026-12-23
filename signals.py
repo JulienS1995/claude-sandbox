@@ -78,6 +78,13 @@ def breakdowns(rows, cfg, n=200, back=30):
     return [x and c[-1] < a < b for x in breakouts([(r[0], -r[1]) for r in rows], cfg)]
 
 
+def value_on(mvrv, below, until):
+    """BTC is cheap: on once its price falls under what holders paid on average (`below` times it), off once it is over `until` times it."""
+    s = False
+    for v in mvrv: s = v <= until if s else v < below
+    return s
+
+
 def lights(rows, cfg):
     """The signals behind a coin's position, for the rule in use."""
     return breakouts(rows, cfg) if cfg.get("rule") == "breakout" else [bool(v) for v in votes(rows, cfg)]

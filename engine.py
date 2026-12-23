@@ -20,6 +20,8 @@ DEFAULTS = {
     "max_drawdown": 0.35,     # account circuit breaker (0 = off)
     "cooldown_days": 30,      # pause after the breaker; 0 = stay halted until resumed by hand
     "min_trade": 5.0,         # skip orders smaller than this
+    "value_size": 0.0,        # share of the main money kept in BTC while it is cheap (0 = off)
+    "value_below": 1.0, "value_until": 2.0,   # cheap: from price under 1x what holders paid on average (MVRV) until over 2x
     "short_size": 0.0,        # largest share of the main money in a BTC short (0 = off)
     "short_cost": 0.15,       # assumed yearly cost of holding the short
 }
@@ -28,13 +30,14 @@ SHORT = "BTC short"           # held like a coin: gains 1% when BTC falls 1%, no
 HISTORY = 290                 # daily candles the signals see, same in backtest and live
 
 
-def signal(daily, cfg):
-    """Target weights {coin: 0..1}, split evenly over the coins that qualify. Never above 1: no leverage."""
+def signal(daily, cfg, value=False):
+    """Target weights {coin: 0..1}, split evenly over the coins that qualify. Never above 1: no leverage. value: BTC is cheap."""
     short = {SHORT: 0.0} if cfg["short_size"] and "BTC" in daily else {}
     if any(len(r) < cfg["cluster_days"] + 5 for r in daily.values()):
         return {**{c: 0.0 for c in daily}, **short}
     if cfg["rule"] == "breakout":          # each coin's weight is the share of its breakouts that are on
         w = {c: min(cfg["max_coin"], sum(x) / len(x)) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}
+        if value and "BTC" in w: w["BTC"] = max(w["BTC"], min(cfg["max_coin"], cfg["value_size"]))
         if short: x = signals.breakdowns(daily["BTC"][-HISTORY:], cfg); w[SHORT] = cfg["short_size"] * sum(x) / len(x)
         s = max(1.0, sum(w.values()))
         return {c: v / s for c, v in w.items()}
@@ -106,7 +109,7 @@ def step(s, cfg, ts, px, daily, target=None):
             fresh = target is not None or all(r and r[-1][0] == today - 1 for r in daily.values())
             if fresh:
                 s["last_day"] = today
-                t = dict(target) if target is not None else signal(daily, cfg)
+                t = dict(target) if target is not None else signal(daily, cfg, bool((s.get("value") or {}).get("on")))
                 if SHORT in t and not s.get("short_ready"):          # never join a fall that was already under way when shorts were switched on
                     if t[SHORT]: t[SHORT] = 0.0
                     else: s["short_ready"] = True
@@ -114,7 +117,7 @@ def step(s, cfg, ts, px, daily, target=None):
                 move = {c: t[c] - w[c] for c in t
                         if abs(t[c] - w[c]) >= cfg["band"] or (t[c] == 0 and w[c] > 0) or (c != SHORT and w[c] > cfg["max_coin"] + 0.01)}      # grown past the limit: trim back
                 for c in sorted(move, key=lambda k: move[k]):  # sells first
-                    trade(s, cfg, ts, c, move[c] * eq, px[c], "chart signal", log)
+                    trade(s, cfg, ts, c, move[c] * eq, px[c], "BTC value buy" if c == "BTC" and move[c] > 0 and (s.get("value") or {}).get("on") else "chart signal", log)
     for r in log:
         r["equity"] = equity(s, px)
         if r["coin"] == SHORT: r["coin_price"] = px["BTC"]

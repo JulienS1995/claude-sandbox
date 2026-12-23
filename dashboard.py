@@ -56,7 +56,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     for c in (main or {}).get("coins", []):
         q = st["qty"].get(c["coin"], 0)
         if q > 0:
-            t0 = buys.get(c["coin"], 0); P_.append({"coin": c["coin"], "kind": "Main coin", "mint": None, "entry": st["cost"][c["coin"]] / q, "now": c["price"], "sell": None, "spent": st["cost"][c["coin"]],
+            t0 = buys.get(c["coin"], 0); P_.append({"coin": c["coin"], "kind": "Main coin", "mint": None, "entry": st["cost"][c["coin"]] / q, "now": c["price"], "sell": None, "until": f"{main['value_buy']['until']:g}x cost" if c["coin"] == "BTC" and (main.get("value_buy") or {}).get("on") else None, "spent": st["cost"][c["coin"]],
                 "profit": c["value"] * 0.997 - st["cost"][c["coin"]], "ts": t0, "chart": thin([[ts(r["time"]), float(r[c["coin"]])] for r in eq if r.get(c["coin"]) and ts(r["time"]) >= t0 - 172800], 150) + [[now, c["price"]]]})
     sh = (main or {}).get("short"); q = st["qty"].get(S_, 0)
     if sh and q > 0:                                          # shown in BTC prices; `per` is the dollars gained when BTC falls $1
