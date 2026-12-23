@@ -25,12 +25,12 @@
  "started": 1797976824,
  "fails": 0,
  "ntrades": 0,
- "hour": 499460,
+ "hour": 499461,
  "view": {
   "value": 88.25972635284559,
   "meme": 37.62425184922779,
   "share": 0.5,
-  "hold": 97.47228520861832,
+  "hold": 97.51928946594734,
   "start": 100.0,
   "cash": 50.6354745036178,
   "started": 1797976824,
@@ -39,7 +39,7 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 47095.0,
+    "price": 47100.9,
     "value": 0.0,
     "votes": [
      false,
@@ -50,7 +50,7 @@
    },
    {
     "coin": "SOL",
-    "price": 59.23,
+    "price": 59.28,
     "value": 0.0,
     "votes": [
      false,
@@ -61,7 +61,7 @@
    },
    {
     "coin": "ZEC",
-    "price": 728.34,
+    "price": 729.59,
     "value": 0.0,
     "votes": [
      false,
@@ -80,8 +80,8 @@
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 47095.0,
-   "ref": 47095.0,
+   "btc": 47100.9,
+   "ref": 47100.9,
    "ready": true,
    "on": 0
   }
@@ -90,8 +90,8 @@
  "top": 103.0293394563269,
  "share": 0.5,
  "short": {
-  "ref": 47095.0,
-  "t0": 1798059503
+  "ref": 47100.9,
+  "t0": 1798059748
  },
  "short_ready": true,
  "value": {
