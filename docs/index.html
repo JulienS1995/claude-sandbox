@@ -89,14 +89,14 @@ const M=v=>(v<-.004?"-$":"$")+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d
 const px=v=>"$"+v.toLocaleString("en-US",v>=1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumSignificantDigits:4,maximumFractionDigits:20});
 const D=t=>new Date(t*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),ago=t=>{const m=Math.max(0,Math.round((Date.now()/1e3-t)/60));return m<1?"just now":m<90?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
 const names=a=>a.length<2?a[0]:a.length<4?a.slice(0,-1).join(", ")+" and "+a.at(-1):a.slice(0,2).join(", ")+" and "+(a.length-2)+" more";
-let d,days=0,sel=null,coin=null;const live={};
+let d,days=0,sel=null,coin=null;const live={},trail={};      /* trail: every live price seen while the page is open */
 const id=p=>(p.mint||p.coin)+(p.closed||"");
 /* one trade, with the live price folded in */
 function now(p){const l=live[p.mint||p.coin],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
 function scale(svg,all){const W=svg.clientWidth,H=svg.clientHeight;let lo=Math.min(...all),hi=Math.max(...all);const g=(hi-lo||hi*.1||1)*.1;return{W,H,lo:lo-g,hi:hi+g}}
 function touch(svg,pts,x,cb){const f=e=>{const q=e.clientX-svg.getBoundingClientRect().left;let b=pts[0];for(const r of pts)if(Math.abs(x(r[0])-q)<Math.abs(x(b[0])-q))b=r;cb(b)};svg.onpointermove=svg.onpointerdown=f;svg.onpointerleave=()=>cb(null)}
 function tradeChart(p){
-  const s=$("tc"),n=p.closed?{v:p.exit}:now(p),c=p.chart.slice();if(!p.closed)c.push([Math.max(Date.now()/1e3*(n.l?1:0),c.at(-1)?.[0]||p.ts,p.ts+1),n.v]);
+  const s=$("tc"),n=p.closed?{v:p.exit}:now(p),c=p.chart.slice();if(!p.closed)c.push(...(trail[p.mint||p.coin]||[]).filter(r=>r[0]>(c.at(-1)?.[0]||0)));if(!p.closed)c.push([Math.max(Date.now()/1e3*(n.l?1:0),c.at(-1)?.[0]||p.ts,p.ts+1),n.v]);
   if(c.length<2){s.innerHTML='<text x="0" y="60" fill="#a6c4be" font-size="16">The chart appears after the next check.</text>';return}
   const L=p.line||[],{W,H,lo,hi}=scale(s,[...c.map(r=>r[1]),p.entry,...L.map(r=>r[1])]),R=62,a=c[0][0],z=c.at(-1)[0],x=t=>(t-a)/(z-a||1)*(W-R),y=v=>8+(hi-v)/(hi-lo)*(H-16),X=v=>v.toFixed(1),good=n.v>=p.entry,col=good?"#6be3a6":"#ff866b",bx=Math.max(5,x(p.ts)),path=c.map((r,i)=>(i?"L":"M")+X(x(r[0]))+" "+X(y(r[1]))).join("");
   const st=L.length?"M"+X(bx)+" "+X(y(L[0][1]))+L.slice(1).map(r=>"H"+X(Math.max(bx,x(r[0])))+"V"+X(y(r[1]))).join("")+"H"+(W-R):"";
@@ -184,6 +184,7 @@ async function prices(){
   if(!d||EMBED||document.hidden)return;const m=(d.positions||[]).filter(p=>p.mint).map(p=>p.mint),t=Date.now()/1e3;
   await Promise.all([(async()=>{if(!m.length)return;try{const r=await fetch("https://api.dexscreener.com/tokens/v1/solana/"+m.join(","));if(!r.ok)throw 0;const best={};for(const q of await r.json()){const k=q.baseToken?.address,v=+q.priceUsd,l=q.liquidity?.usd||0;if(v>0&&(!best[k]||l>best[k].l))best[k]={v,l,t}}for(const k of m)best[k]?live[k]=best[k]:delete live[k]}catch{for(const k of m)delete live[k]}})(),
     ...(d.main?.coins||[]).map(async c=>{try{const r=await fetch(`https://api.coinbase.com/v2/prices/${c.coin}-USD/spot`);const v=+(await r.json()).data.amount;if(v>0)live[c.coin]={v,t};else throw 0}catch{delete live[c.coin]}})]);
+  for(const k in live){const a=trail[k]=trail[k]||[];if(!a.length||live[k].t>a.at(-1)[0])a.push([live[k].t,live[k].v]);if(a.length>400)a.splice(0,100)}
   if(Object.keys(live).length)$("pet").querySelector(".lamp").animate([{transform:"scale(1)"},{transform:"scale(1.6)"},{transform:"scale(1)"}],600);      // his light flashes when a live price arrives
   holdings();const p=(d.positions||[]).find(p=>id(p)==sel);if(p&&!$("stage").matches(":hover"))stage();
 }
