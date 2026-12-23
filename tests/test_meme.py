@@ -186,6 +186,12 @@ class M(unittest.TestCase):
         self.assertEqual(go(2), []); px[A] = .89; self.assertEqual(go(4)[0]["why"], "stop"); self.assertAlmostEqual(s["done"][0]["exit"], .89)      # DexScreener still says 1.0
         s = meme.new_state(F); px[A] = 1.0; meme.step(s, F, T, g); f.p = [pair(A, .5)]; px[A] = None; self.assertEqual(go(10), []); self.assertEqual(go(20)[0]["why"], "stop")   # Jupiter silent: a missed answer is waited out, after 15 seconds the slow price counts
 
+    def test_every_closed_trade_stays_listed(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False, rebuy_hours=0, retry_hours=0, daily_loss=1); f = Feed([pair(A)], {A: report()}); t = T
+        for i in range(25): f.p = [pair(A)]; bot.check_meme(F, False, t, f); f.p = [pair(A, .8)]; bot.check_meme(F, False, t + 60, f, find=False); t += 7200
+        d = dashboard.build(bot.RUN, t, None, swing.DEFAULTS, F); n = d["realized"]["n"]; self.assertGreater(n, 20); self.assertEqual(len(bot.meme_state()["done"]), 20)
+        self.assertEqual(len(d["closed"]), n); self.assertAlmostEqual(sum(c["profit"] for c in d["closed"]), d["realized"]["profit"], 2); self.assertEqual([c["closed"] for c in d["closed"]], sorted((c["closed"] for c in d["closed"]), reverse=True))
+
     def test_closed_trade_keeps_its_sell_line(self):
         F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g)
         for t, v in ((30, 1.2), (60, 1.5), (90, 1.45), (92, 1.3)): px[A] = v; meme.step(s, F, T + t, g, find=False)
