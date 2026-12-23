@@ -1,0 +1,140 @@
+cbBTC [('cbBTC', 'Coinbase Wrapped BTC', 'cbbtcf', 18063855, 78209803, True, 46992.672573974), ('CBBTC', 'CBBTC', 'GrUTK1', 1781, 6, None, 1.6624434498083e-06), ('cbBTC', 'Coinbase Wrapped BTC', '28x666', 2157, 0, None, 2.038012216946733e-06), ('CBBTC', 'CBBTC', '9NboXc', 1791, 0, None, 1.671958450538678e-06), ('CBBTC', 'CBBTC', 'EsrMaP', 1782, 0, None, 1.6634597767513695e-06)]
+WBTC [('WBTC', 'Wrapped BTC (Portal)', '3NZ9JM', 24865422, 25646725, True, 47163.878866910636), ('WBTC', 'Wrapped BTC', '5XZw2L', 85859, 29949, True, 47249.82808885549), ('BTCCORE', 'BitCore WBTC', 'EL6Xwe', 3308, 172, None, 3.1633204752308268e-06), ('WBTC', 'Wrapped BTC', '39aVuT', 30456, 0, None, 2.923633878395539e-05), ('wBTC', 'Wrapped By Titty Cleav', 'FSdva1', 21146, 0, None, None)]
+zBTC [('zBTC', 'zBTC', 'zBTCug', 20359, 18196, True, 46698.06759816385), ('ZBTC', 'Zion BTC', 'FEkYfX', 2467, 0, None, None), ('zBTC', 'Privacy Bitcoin', 'J5sqcW', 1722, 0, None, 1.6097876782578953e-06), ('ZBTC', 'Zoomer BTC', 'CQAvhf', 1410, 0, None, None), ('ZBTC', 'zbtc', '6sWKMJ', 0, 226, None, 2.708808372662746e-06)]
+ZEC [('ZEC', 'Zcash', 'A7bdiY', 4525562, 137192720, True, 721.7977333472617), ('xZEC', 'Hylo 3x Leveraged ZEC', 'FgLfLh', 10917, 163311, True, 0.07699226087516396), ('ZECTARDIO', 'Zectardio cult', '3ERKoi', 3517, 156223, None, 9.103257791128817e-06), ('Zecard', 'Zecard', '72at3C', 3400, 60266, None, 3.2927043768899293e-06), ('Zecball', 'Zecball', 'A2R85B', 2910, 69242, None, 2.7541257645474182e-06)]
+zenZEC []
+BONK ['HTTP Error 429: Too Many Requests']
+WIF ['HTTP Error 429: Too Many Requests']
+PENGU ['HTTP Error 429: Too Many Requests']
+FARTCOIN ['HTTP Error 429: Too Many Requests']
+TRUMP ['HTTP Error 429: Too Many Requests']
+PUMP ['HTTP Error 429: Too Many Requests']
+POPCAT ['HTTP Error 429: Too Many Requests']
+picked {'cbBTC': ('cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij', 18063855), 'WBTC': ('3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh', 24865422), 'zBTC': ('zBTCug3er3tLyffELcvDNrKkCymbPWysGcWihESYfLg', 20359), 'ZEC': ('A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS', 4525562), 'SOL': ('So11111111111111111111111111111111111111112', 0)}
+jup cbBTC 10 round trip 0.002%
+jup cbBTC 25 round trip -0.089%
+jup cbBTC 100 round trip -0.003%
+jup cbBTC 1000 round trip 0.000%
+jup WBTC 10 round trip 0.011%
+jup WBTC 25 round trip 0.036%
+jup WBTC 100 round trip 0.037%
+jup WBTC 1000 round trip 0.036%
+jup zBTC 10 round trip 0.206%
+jup zBTC 25 round trip 0.353%
+jup zBTC 100 round trip 0.568%
+jup zBTC 1000 round trip 1.784%
+jup ZEC 10 round trip 0.078%
+jup ZEC 25 round trip 0.022%
+jup ZEC 100 round trip 0.027%
+jup ZEC 1000 round trip -0.015%
+jup SOL 10 round trip 0.007%
+jup SOL 25 round trip -0.014%
+jup SOL 100 round trip 0.003%
+jup SOL 1000 round trip 0.016%
+jup cbBTC 10 round trip 0.016%
+jup cbBTC 25 round trip 0.006%
+jup cbBTC 100 round trip 0.021%
+jup cbBTC 1000 round trip 0.020%
+jup WBTC 10 round trip 0.009%
+jup WBTC 25 round trip 0.013%
+jup WBTC 100 round trip 0.023%
+jup WBTC 1000 round trip 0.018%
+jup zBTC 10 round trip 0.284%
+jup zBTC 25 round trip 0.379%
+jup zBTC 100 round trip 0.604%
+jup zBTC 1000 round trip 1.796%
+jup ZEC 10 round trip 0.013%
+jup ZEC 25 round trip 0.007%
+jup ZEC 100 round trip 0.031%
+jup ZEC 1000 round trip 0.020%
+jup SOL 10 round trip 0.021%
+jup SOL 25 round trip -0.019%
+jup SOL 100 round trip -0.012%
+jup SOL 1000 round trip -0.002%
+jup cbBTC 10 round trip 0.015%
+jup cbBTC 25 round trip 0.010%
+jup cbBTC 100 round trip 0.027%
+jup cbBTC 1000 round trip 0.022%
+jup WBTC 10 round trip 0.036%
+jup WBTC 25 round trip 0.025%
+jup WBTC 100 round trip 0.010%
+jup WBTC 1000 round trip 0.008%
+jup zBTC 10 round trip 0.239%
+jup zBTC 25 round trip 0.344%
+jup zBTC 100 round trip 0.597%
+jup zBTC 1000 round trip 1.794%
+jup ZEC 10 round trip 0.086%
+jup ZEC 25 round trip 0.032%
+jup ZEC 100 round trip 0.015%
+jup ZEC 1000 round trip 0.071%
+jup SOL 10 round trip 0.007%
+jup SOL 25 round trip 0.002%
+jup SOL 100 round trip 0.012%
+jup SOL 1000 round trip -0.010%
+kraken ZECCAD ['EQuery:Invalid asset pair']
+kraken ZECCAD ['EQuery:Invalid asset pair']
+kraken ZECCAD ['EQuery:Invalid asset pair']
+kraken ZECCAD ['EQuery:Invalid asset pair']
+kraken spread+depth ('SOL', 10) 0.0169%
+kraken spread+depth ('SOL', 25) 0.0169%
+kraken spread+depth ('SOL', 100) 0.0169%
+kraken spread+depth ('SOL', 1000) 0.0234%
+kraken spread+depth ('BTC', 10) 0.0002%
+kraken spread+depth ('BTC', 25) 0.0002%
+kraken spread+depth ('BTC', 100) 0.0005%
+kraken spread+depth ('BTC', 1000) 0.0054%
+kraken spread+depth ('ZEC', 10) 0.0698%
+kraken spread+depth ('ZEC', 25) 0.0740%
+kraken spread+depth ('ZEC', 100) 0.0774%
+kraken spread+depth ('ZEC', 1000) 0.0790%
+kraken spread+depth ('SOLCAD', 10) 0.0708%
+kraken spread+depth ('SOLCAD', 25) 0.0708%
+kraken spread+depth ('SOLCAD', 100) 0.0708%
+kraken spread+depth ('SOLCAD', 1000) 0.0722%
+kraken spread+depth ('BTCCAD', 10) 0.0552%
+kraken spread+depth ('BTCCAD', 25) 0.0552%
+kraken spread+depth ('BTCCAD', 100) 0.0552%
+kraken spread+depth ('BTCCAD', 1000) 0.0554%
+kraken spread+depth ('BONK', 10) 0.2072%
+kraken spread+depth ('BONK', 25) 0.2072%
+kraken spread+depth ('BONK', 100) 0.2072%
+kraken spread+depth ('BONK', 1000) 0.2072%
+kraken spread+depth ('WIF', 10) 0.3993%
+kraken spread+depth ('WIF', 25) 0.3993%
+kraken spread+depth ('WIF', 100) 0.3993%
+kraken spread+depth ('WIF', 1000) 0.3993%
+kraken spread+depth ('PENGU', 10) 0.0619%
+kraken spread+depth ('PENGU', 25) 0.0716%
+kraken spread+depth ('PENGU', 100) 0.0774%
+kraken spread+depth ('PENGU', 1000) 0.0930%
+kraken spread+depth ('FARTCOIN', 10) 0.1310%
+kraken spread+depth ('FARTCOIN', 25) 0.1310%
+kraken spread+depth ('FARTCOIN', 100) 0.1401%
+kraken spread+depth ('FARTCOIN', 1000) 0.1648%
+kraken spread+depth ('TRUMP', 10) 0.0983%
+kraken spread+depth ('TRUMP', 25) 0.0983%
+kraken spread+depth ('TRUMP', 100) 0.0983%
+kraken spread+depth ('TRUMP', 1000) 0.1140%
+kraken spread+depth ('PUMP', 10) 0.0730%
+kraken spread+depth ('PUMP', 25) 0.0730%
+kraken spread+depth ('PUMP', 100) 0.0730%
+kraken spread+depth ('PUMP', 1000) 0.0882%
+kraken spread+depth ('POPCAT', 10) 0.3651%
+kraken spread+depth ('POPCAT', 25) 0.3651%
+kraken spread+depth ('POPCAT', 100) 0.3764%
+kraken spread+depth ('POPCAT', 1000) 0.4221%
+pairs 'result'
+ultra cbBTC {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '-0.00133224159285769'}
+ultra WBTC {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'rfq', 'router': 'jupiterz', 'gasless': True, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '0.003071296067770634'}
+ultra zBTC {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '0.00666362665625847'}
+ultra ZEC {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '0.0018125512523019'}
+ultra SOL {'feeBps': 2, 'feeMint': 'So11111111111111111111111111111111111111112', 'platformFee': {'feeBps': 2, 'feeMint': 'So11111111111111111111111111111111111111112'}, 'swapType': 'rfq', 'router': 'jupiterz', 'gasless': True, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '0.00010575045567183389'}
+ultra new meme {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '-0.0660561624505475'}
+ultra new meme {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '-0.02500250653414788'}
+ultra new meme {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v', 'platformFee': {'feeBps': 10, 'feeMint': 'EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v'}, 'swapType': 'aggregator', 'router': 'metis', 'gasless': False, 'signatureFeeLamports': 0, 'prioritizationFeeLamports': 0, 'rentFeeLamports': 0, 'priceImpactPct': '-0.07869164387012888'}
+priority micro-lamports per CU: median 0 p75 0 max 0
+rent for a token account 0.000754475 SOL
+failed transactions on PumpSwap: 120 of 300
+network fee paid per swap in SOL: median 5.72e-06 p75 8.685e-06 n 16
+ndax .ndax.io/v1/ticker {'BTC_CAD': {'baseVolume': '13.71787646', 'high24hr': '69072.09', 'highestBid': '67199', 'id': 1, 'isFrozen': '0', 'last': '67312.31', 'low24hr': '66433.51', 'lowestAsk': '67435.26', 'percentChange': '-0.7193067846607669', 'quoteVolume': '13.71787646'}, 'SOL_CAD': {'baseVolume': '2042.335253', 'high24hr': '86.9', 'highestBid': '84.27', 'id': 99, 'isFrozen': '0', 'last': '84.9', 'low24hr': '83.27', 'lowestAsk': '84.72', 'percentChange': '-1.7588521175653784', 'quoteVolume': '2042.335253'}}
+ndax /orderbook/SOL_CAD {'timestamp': 1798060337338, 'bids': [[84.28, 21.204002], [84.27, 9.031262], [84.25, 1.0759], [84.24, 19.93], [84.23, 2.224459], [84.22, 67.642982], [84.1, 57.84], [84.09, 2.1], [84.04, 10], [84.03, 11.609027], [84.02, 19.351321], [84.01, 38.706053], [84, 100], [83.99, 62.458409], [83.97, 38.717949], [83.96, 100], [83.95, 62.473466], [83.92, 56.157785], [83.86, 100], [83.81, 100], [83.76, 9.433672], [83.75, 9.815447], [83.73, 10.208719], [83.72, 10.613797], [83.7, 11.030993], [83.69, 11.460633],
