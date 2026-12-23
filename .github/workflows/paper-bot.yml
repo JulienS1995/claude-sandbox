@@ -1,37 +1,24 @@
 name: paper-bot
 on:
-  schedule:
-    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       command:
-        description: What to do
-        type: choice
-        options: [once, kill, resume]
+        type: string
         default: once
 permissions:
   contents: write
 concurrency:
-  group: paper-bot
-  cancel-in-progress: false
+  group: research-assets
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main          # always the latest results, even when an old run is re-run
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python bot.py "$CMD"
-        env:
-          CMD: ${{ github.event.inputs.command || 'once' }}
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-      - if: always()
-        run: |
-          git config user.name paper-bot
-          git config user.email paper-bot@users.noreply.github.com
-          git add run
-          git diff --cached --quiet || (git commit -qm "check" && git pull -q --rebase origin main && git push)
+      - run: python -u fetch.py
+      - run: |
+          git config user.name research; git config user.email noreply@anthropic.com
+          git add -A; git commit -qm data; git push
