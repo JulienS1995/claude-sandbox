@@ -34,3 +34,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-23 19:31 UTC,BUY,boids,8sQjjLypLu3QxThrztoxKcm49khcVj36ZXFXHWVCpump,7.102068171701583e-05,8.0891,0.0,passed all checks and turned up
 2026-12-23 19:31 UTC,SELL,boids,8sQjjLypLu3QxThrztoxKcm49khcVj36ZXFXHWVCpump,6.0729791706470253e-05,6.9169,-1.1721,stop
 2026-12-23 20:19 UTC,BUY,7,GRFSGURDRHW2zZQnKzk826emZR7ddP7KupqdVvwxpump,0.00016819544626720716,7.8546,0.0,passed all checks and turned up
+2026-12-23 20:21 UTC,SELL,7,GRFSGURDRHW2zZQnKzk826emZR7ddP7KupqdVvwxpump,0.000169086132281786,7.8962,0.0416,sell line
