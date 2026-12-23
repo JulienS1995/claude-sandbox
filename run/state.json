@@ -35,8 +35,8 @@
  "short_ready": true,
  "noted": 20810,
  "short": {
-  "ref": 46865.4,
-  "t0": 1798062179
+  "ref": 46861.8,
+  "t0": 1798062418
  },
  "month": "2026-12",
  "share": 0.5,
@@ -46,7 +46,7 @@
   "value": 100.0,
   "meme": 50.0,
   "share": 0.5,
-  "hold": 100.08017987466265,
+  "hold": 100.05927980157642,
   "start": 100.0,
   "cash": 50.0,
   "started": 1798061939,
@@ -55,7 +55,7 @@
   "coins": [
    {
     "coin": "BTC",
-    "price": 46865.4,
+    "price": 46861.8,
     "value": 0.0,
     "votes": [
      false,
@@ -66,7 +66,7 @@
    },
    {
     "coin": "SOL",
-    "price": 58.71,
+    "price": 58.69,
     "value": 0.0,
     "votes": [
      false,
@@ -77,7 +77,7 @@
    },
    {
     "coin": "ZEC",
-    "price": 715.79,
+    "price": 712.0,
     "value": 0.0,
     "votes": [
      false,
@@ -96,8 +96,8 @@
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 46865.4,
-   "ref": 46865.4,
+   "btc": 46861.8,
+   "ref": 46861.8,
    "ready": true,
    "on": 0
   }
