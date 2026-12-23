@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .w{max-width:1160px;margin:auto;padding-inline:16px}.dim{color:var(--dim)}.up{color:var(--up)}.dn{color:var(--dn)}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+#short button{all:unset;cursor:pointer;color:inherit;text-decoration:underline;text-underline-offset:4px}#short button:focus-visible{outline:3px solid #f7c95f;outline-offset:4px}#short b{color:#f1f7f3}#short b.up{color:#6be3a6}#short b.dn{color:#ff866b}</style></head><body>
 <style>
 #say{background:var(--gold);color:#201a08;font-weight:700}#say .w{padding-block:9px}
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}.top button{min-height:44px;padding:0 16px;border-radius:8px;background:var(--pan);font-weight:700}
@@ -64,7 +64,7 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;paddin
 .tube{position:relative;height:150px;border-radius:12px;background:var(--well);overflow:hidden;margin-top:5px;box-shadow:inset 0 0 0 2px var(--rule)}.tube i{position:absolute;inset:auto 0 0;background:var(--up);transition:height .8s}.tube.r i{background:var(--dn)}.tube u{position:absolute;inset-inline:0;height:3px;background:#fff;box-shadow:0 0 0 1px var(--well)}.slot[aria-pressed=true] .tube{box-shadow:0 0 0 3px var(--ink)}
 .slot.free{color:var(--dim)}.slot.free .tube{background:none;box-shadow:none;border:2px dashed var(--rule)}.key{font-size:14px;margin-top:10px}
 </style>
-<main class="w live" id="live" hidden><section aria-label="Slots"><div class="maj" id="maj"></div><div class="rack" id="rack"></div><p class="key dim" id="key"></p></section>
+<main class="w live" id="live" hidden><section aria-label="Slots"><div class="maj" id="maj"></div><p id="short" class="dim" style="margin-top:10px" hidden></p><div class="rack" id="rack"></div><p class="key dim" id="key"></p></section>
 <style>
 .stage{background:var(--well);border-radius:16px;padding:16px;overflow:hidden}.stage header{display:flex;justify-content:space-between;align-items:start;gap:12px}.stage h2{font-size:28px;overflow-wrap:anywhere}.big{text-align:right;font-weight:800;font-size:28px;line-height:1.1;flex:none}.big small{display:block;font-size:16px;font-weight:700}
 .tag{display:inline-block;font-size:14px;font-weight:700;line-height:1;padding:6px 10px;border-radius:99px;background:var(--up);color:var(--on)}.tag.c{background:var(--rule);color:var(--ink)}
@@ -92,38 +92,40 @@ const names=a=>a.length<2?a[0]:a.length<4?a.slice(0,-1).join(", ")+" and "+a.at(
 let d,days=0,sel=null,coin=null;const live={},trail={};      /* trail: every live price seen while the page is open */
 const id=p=>(p.mint||p.coin)+(p.closed||"");
 /* one trade, with the live price folded in */
-function now(p){const l=live[p.mint||p.coin],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
+const key=p=>p.src||p.mint||p.coin;
+function now(p){const l=live[key(p)],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(p.per?(p.now-v)*p.per:(v/p.now-1)*g):p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
 function scale(svg,all){const W=svg.clientWidth,H=svg.clientHeight;let lo=Math.min(...all),hi=Math.max(...all);const g=(hi-lo||hi*.1||1)*.1;return{W,H,lo:lo-g,hi:hi+g}}
 function touch(svg,pts,x,cb){const f=e=>{const q=e.clientX-svg.getBoundingClientRect().left;let b=pts[0];for(const r of pts)if(Math.abs(x(r[0])-q)<Math.abs(x(b[0])-q))b=r;cb(b)};svg.onpointermove=svg.onpointerdown=f;svg.onpointerleave=()=>cb(null)}
 function tradeChart(p){
-  const s=$("tc"),n=p.closed?{v:p.exit}:now(p),c=p.chart.slice();if(!p.closed)c.push(...(trail[p.mint||p.coin]||[]).filter(r=>r[0]>(c.at(-1)?.[0]||0)));if(!p.closed)c.push([Math.max(Date.now()/1e3*(n.l?1:0),c.at(-1)?.[0]||p.ts,p.ts+1),n.v]);
+  const s=$("tc"),n=p.closed?{v:p.exit}:now(p),c=p.chart.slice();if(!p.closed)c.push(...(trail[key(p)]||[]).filter(r=>r[0]>(c.at(-1)?.[0]||0)));if(!p.closed)c.push([Math.max(Date.now()/1e3*(n.l?1:0),c.at(-1)?.[0]||p.ts,p.ts+1),n.v]);
   if(c.length<2){s.innerHTML='<text x="0" y="60" fill="#a6c4be" font-size="16">The chart appears after the next check.</text>';return}
-  const L=p.line||[],{W,H,lo,hi}=scale(s,[...c.map(r=>r[1]),p.entry,...L.map(r=>r[1])]),R=62,a=c[0][0],z=c.at(-1)[0],x=t=>(t-a)/(z-a||1)*(W-R),y=v=>8+(hi-v)/(hi-lo)*(H-16),X=v=>v.toFixed(1),good=n.v>=p.entry,col=good?"#6be3a6":"#ff866b",bx=Math.max(5,x(p.ts)),path=c.map((r,i)=>(i?"L":"M")+X(x(r[0]))+" "+X(y(r[1]))).join("");
+  const L=p.line||[],{W,H,lo,hi}=scale(s,[...c.map(r=>r[1]),p.entry,...L.map(r=>r[1])]),R=62,a=c[0][0],z=c.at(-1)[0],x=t=>(t-a)/(z-a||1)*(W-R),y=v=>8+(hi-v)/(hi-lo)*(H-16),X=v=>v.toFixed(1),good=p.src?n.v<=p.entry:n.v>=p.entry,col=good?"#6be3a6":"#ff866b",bx=Math.max(5,x(p.ts)),path=c.map((r,i)=>(i?"L":"M")+X(x(r[0]))+" "+X(y(r[1]))).join("");
   const st=L.length?"M"+X(bx)+" "+X(y(L[0][1]))+L.slice(1).map(r=>"H"+X(Math.max(bx,x(r[0])))+"V"+X(y(r[1]))).join("")+"H"+(W-R):"";
-  const lab=[["Buy",p.entry,"#f1f7f3"],[p.closed?"Sold":"Now",n.v,col],...(p.sell?[["Sell",p.sell,"#ff866b"]]:[])].map(l=>[y(l[1]),l]).sort((q,w)=>q[0]-w[0]);
+  const lab=[[p.src?"Short":"Buy",p.entry,"#f1f7f3"],[p.closed?p.src?"Closed":"Sold":"Now",n.v,col],...(p.sell?[["Sell",p.sell,"#ff866b"]]:[])].map(l=>[y(l[1]),l]).sort((q,w)=>q[0]-w[0]);
   for(let i=1;i<lab.length;i++)lab[i][0]=Math.max(lab[i][0],lab[i-1][0]+18);for(let i=lab.length-1,m=H-5;i>=0;i--,m-=18)lab[i][0]=Math.min(lab[i][0],m);
   s.innerHTML=`<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop stop-color="${col}" stop-opacity=".42"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient><pattern id="hx" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0V8" stroke="#ff866b" stroke-width="2.5" opacity=".5"/></pattern></defs>
   <path d="${path}L${W-R} ${H}L0 ${H}Z" fill="url(#ga)"/>${st?`<path d="${st}V${H}H${X(bx)}Z" fill="url(#hx)"/><path d="${st}" fill="none" stroke="#ff866b" stroke-width="2.5"/>`:""}<path d="M0 ${y(p.entry)}H${W-R}" stroke="#f1f7f3" stroke-dasharray="4 5" opacity=".7"/><path d="${path}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${bx}" cy="${y(p.entry)}" r="6.5" fill="#f1f7f3" stroke="#051a1e" stroke-width="2.5"/>
   <circle cx="${W-R}" cy="${y(n.v)}" r="8" fill="${col}" stroke="#051a1e" stroke-width="2.5"/>${lab.map(([q,l])=>`<text x="${W-R+15}" y="${q+5}" font-size="15" font-weight="800" fill="${l[2]}">${l[0]}</text>`).join("")}<g id="tcx"></g>`;
-  const h0="Touch the chart to read a price.";touch(s,c,x,b=>{$("tcx").innerHTML=b?`<path d="M${x(b[0])} 0V${H}" stroke="#f1f7f3" opacity=".5"/>`:"";$("tch").textContent=b?`${D(b[0])}: ${px(b[1])}, ${P((b[1]/p.entry-1)*100)} from the buy price`:h0});
+  const h0="Touch the chart to read a price.";touch(s,c,x,b=>{$("tcx").innerHTML=b?`<path d="M${x(b[0])} 0V${H}" stroke="#f1f7f3" opacity=".5"/>`:"";$("tch").textContent=b?`${D(b[0])}: ${px(b[1])}, ${P((b[1]/p.entry-1)*100)} from the ${p.src?"short":"buy"} price`:h0});
 }
 function stage(){
   const all=[...(d.positions||[]),...(d.closed||[])];let p=all.find(q=>id(q)==sel);if(!p){p=(d.positions||[]).slice().sort((a,b)=>b.spent-a.spent)[0]||(d.closed||[])[0];sel=p?id(p):null}
   if(!p){$("stage").innerHTML='<h2>No trades yet</h2><p class="dim" style="margin-top:8px">When the bot buys a coin, its live chart appears here.</p>';return}
   const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),h=((p.closed||Date.now()/1e3)-p.ts)/3600,span=h<1?Math.round(h*60)+" minutes":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
   const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  $("stage").innerHTML=`<header><div><h2>${E(p.coin)}</h2><span class="tag${p.closed?" c":""}" style="margin-top:7px">${p.closed?"Closed":p.sell&&n.v<=p.sell?"Below the sell line, sells at the next check":"Holding now"}</span></div><div class="big ${K(n.pr)}">${S(n.pr)}<small>${P(n.pc)} after costs</small></div></header><svg class="plot" id="tc" role="img" aria-label="Price of ${E(p.coin)} since before the buy"></svg><p class="hint dim" id="tch">Touch the chart to read a price.</p><div class="nums">${box(px(p.entry),"Bought at")+box(p.closed?(p.exit?px(p.exit):"$0"):px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(M(p.spent+p.profit),"Got back for "+M(p.spent)):box(p.sell?px(p.sell):"Signals turn",p.sell?p.sell>=p.entry?"Sell line, in profit":"Sell line":"Sells when"))}</div><p class="dim" style="margin-top:12px">${p.closed?`Held ${span}. Sold ${D(p.closed)}: ${E(p.why)}.`:`${M(p.spent)} bought ${D(p.ts)}, held ${span} so far.`}</p>${p.mint?`<a href="https://dexscreener.com/solana/${encodeURIComponent(p.mint)}" target="_blank" rel="noopener">Open the full market chart</a>`:""}`;
+  $("stage").innerHTML=`<header><div><h2>${E(p.coin)}</h2><span class="tag${p.closed?" c":""}" style="margin-top:7px">${p.closed?"Closed":p.sell&&n.v<=p.sell?"Below the sell line, sells at the next check":"Holding now"}</span></div><div class="big ${K(n.pr)}">${S(n.pr)}<small>${P(n.pc)} after costs</small></div></header><svg class="plot" id="tc" role="img" aria-label="Price of ${E(p.coin)} since before the buy"></svg><p class="hint dim" id="tch">Touch the chart to read a price.</p><div class="nums">${box(px(p.entry),p.src?"Shorted BTC at":"Bought at")+box(p.closed?(p.exit?px(p.exit):"$0"):px(n.v),p.closed?p.src?"Closed at":"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(M(p.spent+p.profit),"Got back for "+M(p.spent)):box(p.sell?px(p.sell):"Signals turn",p.sell?p.sell>=p.entry?"Sell line, in profit":"Sell line":p.src?"Closes when":"Sells when"))}</div><p class="dim" style="margin-top:12px">${p.closed?`Held ${span}. ${p.src?"Closed":"Sold"} ${D(p.closed)}: ${E(p.why)}.`:`${M(p.spent)} ${p.src?"shorted":"bought"} ${D(p.ts)}, held ${span} so far.${p.src?" This trade gains when BTC falls.":""}`}</p>${p.mint?`<a href="https://dexscreener.com/solana/${encodeURIComponent(p.mint)}" target="_blank" rel="noopener">Open the full market chart</a>`:""}`;
   tradeChart(p);
 }
 function holdings(){
   const m=d.main,q=d.meme,pos=d.positions||[],mem=pos.filter(p=>p.mint);$("live").hidden=!m;
   if(!m){$("speak").textContent="I'm waiting for my first check.";return}
-  let gain=0;for(const p of pos){const l=live[p.mint||p.coin];if(l&&p.now)gain+=(l.v/p.now-1)*(p.profit+p.spent)}
-  const val=m.value+gain,held=pos.reduce((a,p)=>a+Math.max(0,now(p).worth),0),any=pos.some(p=>live[p.mint||p.coin]);
+  let gain=0;for(const p of pos)gain+=now(p).pr-p.profit;
+  const val=m.value+gain,held=pos.reduce((a,p)=>a+Math.max(0,now(p).worth),0),any=pos.some(p=>live[key(p)]);
   $("beat").className="beat"+(any?" l":"");$("age").textContent=(any?"Live prices. ":"")+"Bot checked "+ago(d.updated);
   $("val").textContent=M(val);const g=val-m.hold;$("vs").innerHTML=`<b class="${K(g)}" style="font-size:17px">${M(Math.abs(g))} ${g<0?"behind":"ahead of"}</b> just keeping BTC and SOL`;
   const cash=Math.max(0,val-held);$("split").innerHTML=pos.map(p=>{const n=now(p);return`<i class="${p.mint?n.pr<0?"r":"g":"h"}" style="flex:${Math.max(.01,n.worth)} 0 0"></i>`}).join("")+`<i class="c" style="flex:${cash} 0 0"></i>`;$("leg").innerHTML=`<b>${M(held)} in ${pos.length?E(names(pos.map(p=>p.coin))):"coins"}</b><span class="dim">${M(cash)} cash</span>`;
   $("maj").innerHTML=m.coins.map(c=>{const p=pos.find(z=>z.coin==c.coin&&!z.mint),v=c.votes.filter(Boolean).length,l=live[c.coin];return`<button class="${p?"on":""}" data-s="${p?E(id(p)):""}" ${p?"":"tabindex=-1"}><span class="n">${E(c.coin)}<small>${px(l?l.v:c.price)}</small></span><span class="lamps">${c.votes.map(z=>`<i class="${z?"y":""}"></i>`).join("")}</span><small>${p?`Holding, ${S(now(p).pr)}`:`Not held, ${v} of ${c.votes.length} signals`}</small></button>`}).join("");
+  const sh=m.short,sp=pos.find(p=>p.src);$("short").hidden=!sh;if(sh)$("short").innerHTML=sp?`<button data-s="${E(id(sp))}"><b>Shorting BTC</b> with ${M(sp.spent)}: <b class="${K(now(sp).pr)}">${S(now(sp).pr)}</b></button>`:`<b>BTC short:</b> ${sh.ready?"none open. Opens if a new downtrend starts.":"none open. BTC was already falling when I added shorts, so I wait for a fresh signal."}`;
   pet();const n=q?.slots||5;$("rack").innerHTML=Array.from({length:Math.max(n,mem.length)},(_,i)=>{const p=mem[i];if(!p)return'<div class="slot free"><b>Free</b><em>&nbsp;</em><div class="tube"></div></div>';
     const z=now(p),top=Math.max(p.peak||0,z.v,p.entry),b=Math.min(p.sell,z.v),f=v=>Math.max(3,Math.min(100,(v-b)/(top-b||1)*100));return`<button class="slot" data-s="${E(id(p))}" aria-pressed="${sel==id(p)}" aria-label="${E(p.coin)}, ${P(z.pc)}"><b>${E(p.coin)}</b><em class="${K(z.pr)}">${P(z.pc)}</em><div class="tube${z.pr<0?" r":""}"><i style="height:${f(z.v)}%"></i>${p.entry>=p.sell?`<u style="bottom:calc(${f(p.entry)}% - 3px)"></u>`:""}</div></button>`}).join("");
   $("key").textContent=mem.length?"Meme coin slots. Empty means it hits the sell line, full means it is at its best price. The white mark is your buy price. Tap one for its chart.":`${n} meme coin slots, all free. Each buy fills one, and the level shows how far the price is from its sell line.`;
@@ -153,12 +155,12 @@ function rest(){
 /* Orbit: every mood comes from the bot's real state */
 let turn=0,known=null;
 function pet(){
-  const e=$("pet"),m=d.main,pos=d.positions||[],age=(Date.now()/1e3-d.updated)/60,T=d.trades.find(t=>t.who!="Swing test"),fresh=T&&d.updated-T.ts<600?T:null,gain=pos.reduce((a,p)=>a+now(p).pr,0),q=d.meme,say=[],move=pos.reduce((a,p)=>a+(now(p).v/p.entry-1)*p.spent,0)/(pos.reduce((a,p)=>a+p.spent,0)||1);let mood;
+  const e=$("pet"),m=d.main,pos=d.positions||[],age=(Date.now()/1e3-d.updated)/60,T=d.trades.find(t=>t.who!="Swing test"),fresh=T&&d.updated-T.ts<600?T:null,gain=pos.reduce((a,p)=>a+now(p).pr,0),q=d.meme,say=[],move=pos.reduce((a,p)=>a+(now(p).v/p.entry-1)*(p.src?-1:1)*p.spent,0)/(pos.reduce((a,p)=>a+p.spent,0)||1);let mood;
   if(!m){$("speak").textContent="I'm waiting for my first check.";return}
   if(age>20){mood="sleep";say.push(`I'm asleep. Nobody has woken me for ${age<90?Math.round(age)+" minutes":Math.round(age/60)+" hours"}, so I can't buy or sell.`)}
   else if(m.state!="running"){mood="stop";say.push(`I'm ${m.state}, and everything is in cash.`)}
   else{
-    if(fresh)say.push(fresh.pnl==null?`I just bought ${fresh.what.replace("Bought ","")} for ${M(fresh.amount)}.`:`I just sold ${fresh.what.replace("Sold ","")}: ${S(fresh.pnl)}.`);
+    if(fresh)say.push(fresh.pnl==null?`I just ${fresh.what.replace("Bought","bought").replace("Shorted","shorted")} for ${M(fresh.amount)}.`:`I just ${fresh.what.replace("Sold","sold").replace("Closed","closed my")}: ${S(fresh.pnl)}.`);
     const near=pos.filter(p=>p.mint&&p.sell).map(p=>[(1-p.sell/now(p).v)*100,p.coin]).sort((a,b)=>a[0]-b[0])[0];
     if(pos.length){say.push(`I'm holding ${pos.length==1?pos[0].coin:pos.length+" coins"}, ${gain<0?"down":"up"} ${M(Math.abs(gain))} after costs.`);if(near)say.push(near[0]<=0?`${near[1]} is at its sell line. I'll sell at my next check if it stays there.`:`${near[1]} is ${near[0].toFixed(0)}% above its sell line.`)}
     else say.push("Nothing is worth buying right now, so I'm waiting in cash.");

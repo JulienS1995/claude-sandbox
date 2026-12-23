@@ -138,6 +138,36 @@ class T(unittest.TestCase):
         w = engine.signal({"BTC": mk(part), "SOL": mk(up[:-1] + [99.])}, cfg); self.assertEqual(w, {"BTC": .5, "SOL": 0})                 # half on, the rest stays cash
         s = engine.new_state(cfg); log = engine.step(s, cfg, 127 * DAY, {"BTC": 160., "SOL": 99.}, {}, w); self.assertEqual([(r["side"], r["coin"]) for r in log], [("BUY", "BTC")]); self.assertAlmostEqual(s["cash"], 50, delta=.2)
 
+    def test_btc_short(self):
+        cfg = dict(CFG, rule="breakout", short_size=.5, entry_days=[20, 30, 40, 55]); mk = lambda v: [(20000 - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]
+        down = [300. - i * .5 for i in range(290)]; up = [100. + i for i in range(290)]; bounce = down[:-1] + [175.]
+        self.assertEqual(signals.breakdowns(mk(down), cfg), [True] * 4); self.assertEqual(signals.breakdowns(mk(up), cfg), [False] * 4); self.assertEqual(signals.breakdowns(mk(bounce), cfg), [False] * 4)
+        self.assertEqual(signals.breakdowns(mk(up[:270] + [300. - 5 * i for i in range(20)]), cfg), [False] * 4)            # a dip in a rising market is not shorted
+        self.assertEqual(signals.breakdowns(mk(down[:100]), cfg), [False] * 4)
+        w = engine.signal({"BTC": mk(down), "SOL": mk(up)}, cfg); self.assertAlmostEqual(w[engine.SHORT], 1 / 3); self.assertAlmostEqual(sum(w.values()), 1)
+        T = 20000 * DAY; s = engine.new_state(cfg); px = lambda b: {"BTC": b, "SOL": 1.}; D = {"BTC": mk(down), "SOL": mk(down)}
+        self.assertEqual(engine.step(s, cfg, T, px(155.), D), []); self.assertFalse(s.get("short_ready"))                      # already falling: do not join
+        engine.step(s, cfg, T + DAY, px(155.), {}, {"BTC": 0, "SOL": 0, engine.SHORT: 0}); self.assertTrue(s["short_ready"])
+        on = {"BTC": 0, "SOL": 0, engine.SHORT: .5}; log = engine.step(s, cfg, T + 2 * DAY, px(100.), {}, on); self.assertEqual([(r["side"], r["coin"], r["coin_price"]) for r in log], [("BUY", engine.SHORT, 100.)])
+        n = s["qty"][engine.SHORT]; self.assertAlmostEqual(n * 1.001, 50, 6)
+        for b, days in ((80., 10), (120., 20)):                                    # $1 more or less for each 1% BTC moves, less the holding cost
+            p = engine.mark(s, cfg, T + (2 + days) * DAY, px(b)); self.assertAlmostEqual(engine.equity(s, p), s["cash"] + n * (2 - b / 100 - .15 * days / 365), 9)
+        log = engine.step(s, cfg, T + 12 * DAY, px(80.), {}, dict(on, **{engine.SHORT: 0})); self.assertEqual(log[0]["side"], "SELL"); self.assertGreater(log[0]["pnl"], 9); self.assertEqual(log[0]["coin_price"], 80.)
+        self.assertAlmostEqual(s["cash"], 100 + s["realized"], 9); self.assertEqual(engine.mark(s, cfg, T + 99 * DAY, px(70.))[engine.SHORT], 1)
+
+    def test_btc_short_live_and_dashboard(self):
+        cfg = dict(CFG, rule="breakout", short_size=.5); import dashboard, meme
+        mk = lambda v, d: [(d - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; b = [300. - i * .5 for i in range(290)]; f = [50.] * 5 + [51. + i % 2 for i in range(285)]
+        step = lambda d, v, p: bot.check(cfg, d * DAY + 60, lambda n: ({"BTC": p, "SOL": 52.}, {"BTC": mk(v, d), "SOL": mk(f, d)}, []))
+        s, log = step(20000, b, 155.); self.assertEqual([r for r in log if r["coin"] == engine.SHORT], []); self.assertIsNotNone(s["view"]["short"]); self.assertFalse(s["view"]["short"]["ready"])
+        s, log = step(20001, b[1:] + [175.], 175.); self.assertTrue(s["short_ready"]); s, log = step(20002, b[2:] + [175., 150.], 150.)
+        self.assertIn(engine.SHORT, [r["coin"] for r in log]); d = dashboard.build(bot.RUN, 20002 * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); p = next(p for p in d["positions"] if p["coin"] == engine.SHORT)
+        self.assertEqual((p["src"], p["now"]), ("BTC", 150.)); self.assertAlmostEqual(p["entry"], 150, delta=1); self.assertIn("Shorted BTC", [t["what"] for t in d["trades"]])
+        s, log = step(20003, b[3:] + [175., 150., 140.], 140.); v = s["view"]["value"]; s, log = step(20004, b[4:] + [175., 150., 140., 190.], 140.)
+        d = dashboard.build(bot.RUN, 20004 * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); c = next(c for c in d["closed"] if c["coin"] == engine.SHORT)
+        self.assertEqual((c["entry"], c["exit"]), (150., 140.)); self.assertGreater(c["profit"], 0); self.assertIn("Closed BTC short", [t["what"] for t in d["trades"]])
+        with open(bot.path("STATUS.md")) as h: self.assertIn("BTC short: $0.00", h.read())
+
     def test_bad_data_never_trades(self):
         now = 20280 * DAY + 60
         def src(mult=1, drop=False):

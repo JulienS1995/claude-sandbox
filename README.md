@@ -112,6 +112,8 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `rule` | breakout | Rule for the main coins: `breakout` or `votes` |
 | `entry_days` | 20, 30, 40, 55 | Breakout lengths |
 | `exit_days` | 10 | Sells at a new low of this many days |
+| `short_size` | 0.5 | Largest share of the main money in a BTC short. 0 turns shorts off |
+| `short_cost` | 0.15 | Assumed yearly cost of holding the short |
 | `votes_needed` | 2 | Only for the `votes` rule |
 | `swing_days` | 5 | How far a high or low must stand out to count as a level |
 | `cluster_days` | 120 | Days used to find the volume cluster |
@@ -132,6 +134,13 @@ To start over from $100, delete the `run` folder. Avoid tuning settings until th
 - **Sell** when the daily close is the lowest in 10 days.
 - **Size:** if 2 of a coin's 4 signals are on, it wants half of the money, and so on. If the coins together want more than 100%, the money is shared in proportion. It never borrows.
 - **None on:** cash.
+
+**BTC short, once a day.** A trade that gains when BTC falls. No leverage.
+- **Open** when BTC closes at its lowest in 20, 30, 40 or 55 days, but only while it is below its 200-day average and that average is lower than 30 days ago.
+- **Close** when BTC closes at its highest in 10 days, or climbs back above the average.
+- **Size:** up to half of the main money, an eighth for each signal.
+- It never joins a fall that was already under way when shorts were switched on.
+- SOL and ZEC are not shorted. In tests that cut the result by more than half.
 
 If this part falls 35% from its peak, the whole bot sells, meme coins included, and waits 30 days. Several losing runs can still add up to more than 35%.
 
@@ -192,6 +201,16 @@ All start with $100. Past results, not a forecast.
 | 2026 only | $94 | $51 | -31% | -61% |
 
 The table above is the first rule. The breakout blend replaced it on December 22, 2026.
+
+**BTC short added December 22, 2026** (blend with ZEC, $100 at the start, worst drop after each amount)
+
+| From | No short | With the half-size short | No short, at Kraken's 0.80% fee |
+|---|---|---|---|
+| June 2021 | $5,294, -57% | $6,162, -63% | $3,080, -59% |
+| 2023 | $4,058, -57% | $6,337, -51% | $2,783, -59% |
+| 2026 | $106, -38% | $167, -34% | $122, -36% |
+
+Most of the gain comes from 2022 and 2026. On BTC alone since 2014, only 7 of 33 shorts made money: average win 20%, average loss 3%.
 
 **Breakout blend against the first rule** ($100 at the start, same costs, worst drop after each amount)
 

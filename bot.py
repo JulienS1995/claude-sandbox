@@ -90,6 +90,7 @@ def load(cfg, share=0.0):
         with open(path("state.json")) as f: s = json.load(f)
         for c in KRAKEN:
             if c not in s["qty"]: s["qty"][c] = s["cost"][c] = 0.0; s["last_day"] = 0      # newly added coin: decide again right away
+        if cfg["short_size"]: s["qty"].setdefault(engine.SHORT, 0.0); s["cost"].setdefault(engine.SHORT, 0.0)
         return s
     except FileNotFoundError:
         s = engine.new_state(dict(cfg, start_cash=cfg["start_cash"] * (1 - share)), tuple(KRAKEN)); s["bench"] = None; s["started"] = None; s["fails"] = 0; s["ntrades"] = 0; return s
@@ -156,10 +157,11 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     eq = engine.equity(s, px) + side; b = sum(q * px[c] for c, q in s["bench"].items()); a = cfg["start_cash"]
     st = "KILLED (cash)" if s["kill"] else f"PAUSED until {when(s['halted_until'])}" if s["halted_until"] > 0 else "HALTED, needs resume" if s["halted_until"] else "running"
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
-         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(px)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
+         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(c for c in px if c != engine.SHORT)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
     why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, signals.lights(r, cfg)) for c, r in (daily or {}).items())}
-    L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px]
+    L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px if c != engine.SHORT]
+    if engine.SHORT in px: L.append(f"- BTC short: ${s['qty'][engine.SHORT] * px[engine.SHORT]:.2f}" + ("" if s.get("short_ready") else " (waiting for a fresh signal: BTC was already falling when shorts were added)"))
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
     return "\n".join(L) + "\n"
 
@@ -175,7 +177,7 @@ def check(cfg, now=None, mk=market, share=0.0):
     s["fails"] = 0
     if s["bench"] is None:
         s["bench"] = {c: cfg["start_cash"] / 2 / px[c] for c in ("BTC", "SOL")}; s["started"] = now
-    was = s["halted_until"]; m = meme_state()
+    was = s["halted_until"]; m = meme_state(); engine.mark(s, cfg, now, px)
     log = rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
     log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
@@ -187,11 +189,12 @@ def check(cfg, now=None, mk=market, share=0.0):
     if s.get("hour") != now // 3600:
         s["hour"] = now // 3600; save(s)
         append("equity.csv", {"time": when(now), "equity": round(total, 4),
-                              "hold": round(sum(q * px[c] for c, q in s["bench"].items()), 4), **px})
+                              "hold": round(sum(q * px[c] for c, q in s["bench"].items()), 4), **{c: px[c] for c in daily}})
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
-                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg)} for c in px]}
+                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg)} for c in daily],
+                 "short": {"value": s["qty"][engine.SHORT] * px[engine.SHORT], "price": px[engine.SHORT], "btc": px["BTC"], "ref": s["short"]["ref"], "ready": bool(s.get("short_ready")), "on": sum(signals.breakdowns(daily["BTC"], cfg))} if engine.SHORT in px else None}
     save(s)
     return s, log
 

@@ -19,23 +19,38 @@ DEFAULTS = {
     "max_drawdown": 0.35,     # account circuit breaker (0 = off)
     "cooldown_days": 30,      # pause after the breaker; 0 = stay halted until resumed by hand
     "min_trade": 5.0,         # skip orders smaller than this
+    "short_size": 0.0,        # largest share of the main money in a BTC short (0 = off)
+    "short_cost": 0.15,       # assumed yearly cost of holding the short
 }
 DAY = 86400
+SHORT = "BTC short"           # held like a coin: gains 1% when BTC falls 1%, no leverage
 HISTORY = 290                 # daily candles the signals see, same in backtest and live
 
 
 def signal(daily, cfg):
     """Target weights {coin: 0..1}, split evenly over the coins that qualify. Never above 1: no leverage."""
+    short = {SHORT: 0.0} if cfg["short_size"] and "BTC" in daily else {}
     if any(len(r) < cfg["cluster_days"] + 5 for r in daily.values()):
-        return {c: 0.0 for c in daily}
+        return {**{c: 0.0 for c in daily}, **short}
     if cfg["rule"] == "breakout":          # each coin's weight is the share of its breakouts that are on
-        w = {c: sum(x) / len(x) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}; s = max(1.0, sum(w.values()))
+        w = {c: sum(x) / len(x) for c, x in ((c, signals.breakouts(r[-HISTORY:], cfg)) for c, r in daily.items())}
+        if short: x = signals.breakdowns(daily["BTC"][-HISTORY:], cfg); w[SHORT] = cfg["short_size"] * sum(x) / len(x)
+        s = max(1.0, sum(w.values()))
         return {c: v / s for c, v in w.items()}
     on = [c for c, r in daily.items() if sum(signals.votes(r[-HISTORY:], cfg)) >= cfg["votes_needed"]]
-    return {c: 1 / len(on) if c in on else 0.0 for c in daily}
+    return {**{c: 1 / len(on) if c in on else 0.0 for c in daily}, **short}
+
+
+def mark(s, cfg, ts, px):
+    """Adds the short's price to px: what $1 put into it is worth now, after the holding cost. Resets to $1 while none is held."""
+    if SHORT not in s["qty"]: return px
+    h = s.setdefault("short", {"ref": px["BTC"], "t0": ts})
+    if not s["qty"][SHORT]: h.update(ref=px["BTC"], t0=ts)
+    px[SHORT] = max(1e-6, 2 - px["BTC"] / h["ref"] - cfg["short_cost"] * (ts - h["t0"]) / (365 * DAY)); return px
 
 
 def new_state(cfg, coins=("BTC", "SOL")):
+    if cfg["short_size"]: coins = (*coins, SHORT)
     return {"cash": cfg["start_cash"], "qty": {c: 0.0 for c in coins}, "cost": {c: 0.0 for c in coins},
             "peak": cfg["start_cash"],
             "halted_until": 0, "kill": False, "last_day": 0, "fees": 0.0, "realized": 0.0}
@@ -68,12 +83,12 @@ def trade(s, cfg, ts, c, dollars, px, why, log):
         s["cost"][c] = 0.0 if full else s["cost"][c] - basis; s["realized"] += pnl
     s["fees"] += fee
     log.append({"ts": ts, "side": "BUY" if dollars > 0 else "SELL", "coin": c, "qty": q, "price": fill,
-                "value": q * fill, "fee": fee, "pnl": pnl, "why": why, "equity": None})  # equity set by step()
+                "value": q * fill, "fee": fee, "pnl": pnl, "why": why, "equity": None, "coin_price": px})  # equity set by step()
 
 
 def step(s, cfg, ts, px, daily, target=None):
     """One check (run hourly). Mutates state, returns the list of trades made."""
-    log = []; eq = equity(s, px)
+    log = []; mark(s, cfg, ts, px); eq = equity(s, px)
     if s["halted_until"] and s["halted_until"] > 0 and ts >= s["halted_until"]:
         s["halted_until"] = 0; s["peak"] = eq
     s["peak"] = max(s["peak"], eq)
@@ -91,6 +106,9 @@ def step(s, cfg, ts, px, daily, target=None):
             if fresh:
                 s["last_day"] = today
                 t = dict(target) if target is not None else signal(daily, cfg)
+                if SHORT in t and not s.get("short_ready"):          # never join a fall that was already under way when shorts were switched on
+                    if t[SHORT]: t[SHORT] = 0.0
+                    else: s["short_ready"] = True
                 eq = equity(s, px); w = {c: s["qty"][c] * px[c] / eq for c in s["qty"]}
                 move = {c: t[c] - w[c] for c in t
                         if abs(t[c] - w[c]) >= cfg["band"] or (t[c] == 0 and w[c] > 0)}
@@ -98,4 +116,5 @@ def step(s, cfg, ts, px, daily, target=None):
                     trade(s, cfg, ts, c, move[c] * eq, px[c], "chart signal", log)
     for r in log:
         r["equity"] = equity(s, px)
+        if r["coin"] == SHORT: r["coin_price"] = px["BTC"]
     return log

@@ -69,6 +69,15 @@ def breakouts(rows, cfg):
     return out
 
 
+def breakdowns(rows, cfg, n=200, back=30):
+    """The mirror of breakouts(), for a short: on at an N-day closing low, off at an `exit_days` closing high.
+    Counts only while price is below its n-day average and that average is lower than `back` days ago."""
+    c = [r[1] for r in rows]
+    if len(c) < n + back: return [False] * len(cfg["entry_days"])
+    a, b = sum(c[-n:]) / n, sum(c[-n - back:-back]) / n
+    return [x and c[-1] < a < b for x in breakouts([(r[0], -r[1]) for r in rows], cfg)]
+
+
 def lights(rows, cfg):
     """The signals behind a coin's position, for the rule in use."""
     return breakouts(rows, cfg) if cfg.get("rule") == "breakout" else [bool(v) for v in votes(rows, cfg)]
