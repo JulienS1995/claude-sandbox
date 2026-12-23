@@ -1,79 +1,14 @@
-{'BONK': 'Bonk', 'WIF': '$WIF', 'PENGU': 'PENGU', 'FARTCOIN': 'Fartcoin ', 'TRUMP': 'TRUMP', 'PUMP': 'PUMP', 'POPCAT': '?'}
-big BONK 10 0.029%
-big BONK 100 0.048%
-big WIF 10 0.115%
-big WIF 100 0.426%
-big PENGU 10 0.129%
-big PENGU 100 0.129%
-big FARTCOIN 10 0.057%
-big FARTCOIN 100 0.213%
-big TRUMP 10 0.009%
-big TRUMP 100 0.052%
-big PUMP 10 0.058%
-big PUMP 100 0.074%
-big POPCAT 10 HTTP Error 400: Bad Request
-big POPCAT 100 HTTP Error 400: Bad Request
-new SYRUP pool $18614 cap $67155 age 25h 10 2.58%
-new SYRUP pool $18614 cap $67155 age 25h 100 4.35%
-new Grinch pool $28882 cap $128573 age 33h 10 1.40%
-new Grinch pool $28882 cap $128573 age 33h 100 2.21%
-new KNOTPAD pool $15001 cap $41996 age 22h 10 5.04%
-new KNOTPAD pool $15001 cap $41996 age 22h 100 7.01%
-new NOCLAUDE pool $30413 cap $214163 age 17h 10 2.12%
-new NOCLAUDE pool $30413 cap $214163 age 17h 100 3.24%
-new LICET pool $28539 cap $202821 age 26h 10 2.29%
-new LICET pool $28539 cap $202821 age 26h 100 3.47%
-new Monkey pool $24754 cap $120002 age 30h 10 2.26%
-new Monkey pool $24754 cap $120002 age 30h 100 3.92%
-new RYOSHI  pool $21666 cap $92132 age 39h 10 2.45%
-new RYOSHI  pool $21666 cap $92132 age 39h 100 3.96%
-new OFFICENOUN pool $19741 cap $84448 age 64h 10 2.56%
-new OFFICENOUN pool $19741 cap $84448 age 64h 100 4.19%
-new ICEFROG pool $19791 cap $101537 age 7h 10 2.47%
-new ICEFROG pool $19791 cap $101537 age 7h 100 4.11%
-new OBLIT pool $27568 cap $130162 age 47h 10 2.41%
-new OBLIT pool $27568 cap $130162 age 47h 100 3.66%
-new Ollie pool $11681 cap $30875 age 2h 10 2.03%
-new Ollie pool $11681 cap $30875 age 2h 100 5.09%
-new Elephantidae pool $26204 cap $158401 age 1h 10 1.00%
-new Elephantidae pool $26204 cap $158401 age 1h 100 4.43%
-new Assthropic pool $20306 cap $102953 age 1h 10 2.42%
-new Assthropic pool $20306 cap $102953 age 1h 100 3.92%
-new Monkey pool $27543 cap $169973 age 1h 10 2.32%
-new Monkey pool $27543 cap $169973 age 1h 100 2.15%
-new Qavvi pool $47183 cap $402037 age 27h 10 0.42%
-new Qavvi pool $47183 cap $402037 age 27h 100 1.70%
-new GRINCH pool $37328 cap $245931 age 33h 10 2.23%
-new GRINCH pool $37328 cap $245931 age 33h 100 2.91%
-new DOUGH pool $29309 cap $181809 age 17h 10 2.30%
-new DOUGH pool $29309 cap $181809 age 17h 100 3.46%
-new LMEOW pool $33832 cap $196688 age 16h 10 2.11%
-new LMEOW pool $33832 cap $196688 age 16h 100 3.09%
-new KEKIUS pool $42810 cap $104085 age 3h 10 2.37%
-new KEKIUS pool $42810 cap $104085 age 3h 100 5.44%
-new ELONIUS pool $66134 cap $395882 age 1h 10 2.04%
-new ELONIUS pool $66134 cap $395882 age 1h 100 2.61%
-new GPRO pool $107721 cap $95060 age 2719h 10 0.69%
-new GPRO pool $107721 cap $95060 age 2719h 100 1.50%
-new SOLC pool $148520 cap $2800504 age 69h 10 0.51%
-new SOLC pool $148520 cap $2800504 age 69h 100 1.10%
-new USQR pool $1052266 cap $266396299 age 44h 10 0.59%
-new USQR pool $1052266 cap $266396299 age 44h 100 0.64%
-new PRECIOUS pool $59928 cap $797676 age 85h 10 1.94%
-new PRECIOUS pool $59928 cap $797676 age 85h 100 2.53%
-new USQR pool $721563 cap $124832612 age 31h 10 0.56%
-new USQR pool $721563 cap $124832612 age 31h 100 0.66%
-new P27 pool $377921 cap $34309970 age 64h 10 0.61%
-new P27 pool $377921 cap $34309970 age 64h 100 0.72%
-new GTFS pool $830925 cap $166319187 age 29h 10 0.60%
-new GTFS pool $830925 cap $166319187 age 29h 100 0.65%
-new CASH pool $164641 cap $100248 age 3h 10 0.63%
-new CASH pool $164641 cap $100248 age 3h 100 0.83%
-TIER ('15-30K', 10) median 2.41% from 1.00 to 5.04 n 13
-TIER ('15-30K', 100) median 3.92% from 2.15 to 7.01 n 13
-TIER ('30-60K', 10) median 2.12% from 0.42 to 2.37 n 6
-TIER ('30-60K', 100) median 3.00% from 1.70 to 5.44 n 6
-TIER ('60K+', 10) median 0.61% from 0.51 to 2.04 n 8
-TIER ('60K+', 100) median 0.77% from 0.64 to 2.61 n 8
-TIER ('under 15K', 10) median 2.03% from 2.03 to 2.03 n 1
-TIER ('under 15K', 100) median 5.09% from 5.09 to 5.09 n 1
+SYRUP        pool 14626 spent 10.00 qty*price 9.96 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
+Grinch       pool 27974 spent 10.00 qty*price 9.75 back 9.83 real round trip -1.7% {'sent': 1, 'failed': 0, 'model': 0}
+KNOTPAD      pool 15027 spent 10.00 qty*price 9.67 back 9.36 real round trip -6.4% {'sent': 1, 'failed': 0, 'model': 0}
+NOCLAUDE     pool 31170 spent 10.00 qty*price 9.78 back 9.65 real round trip -3.5% {'sent': 1, 'failed': 0, 'model': 0}
+LICET        pool 27980 spent 10.00 qty*price 9.74 back 9.72 real round trip -2.8% {'sent': 1, 'failed': 0, 'model': 0}
+Monkey       pool 24481 spent 10.00 qty*price 9.98 back 9.70 real round trip -3.0% {'sent': 1, 'failed': 0, 'model': 0}
+RYOSHI       pool 22476 spent 10.00 qty*price 9.70 back 9.71 real round trip -2.9% {'sent': 1, 'failed': 0, 'model': 0}
+OFFICENOUN   pool 20189 spent 10.00 qty*price 9.72 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
+ICEFROG      pool 19601 spent 10.00 qty*price 9.84 back 9.62 real round trip -3.8% {'sent': 1, 'failed': 0, 'model': 0}
+OBLIT        pool 27275 spent 10.00 qty*price 9.56 back 9.70 real round trip -3.0% {'sent': 1, 'failed': 0, 'model': 0}
+Ollie        pool 10970 spent 10.00 qty*price 10.93 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
+Elephantidae pool 30786 spent 10.00 qty*price 10.55 back 9.66 real round trip -3.4% {'sent': 1, 'failed': 0, 'model': 0}
+Assthropic   pool 29444 spent 10.00 qty*price 12.34 back 9.63 real round trip -3.7% {'sent': 1, 'failed': 0, 'model': 0}
+Monkey       pool 33173 spent 10.00 qty*price 12.41 back 9.44 real round trip -5.6% {'sent': 1, 'failed': 0, 'model': 0}
