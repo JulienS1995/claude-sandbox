@@ -1,19 +1,12 @@
 import json,urllib.request,time
-L=[]
-def raw(u):
-    for i in range(3):
+def g(u):
+    for i in range(4):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=60) as r: return r.read()
-        except Exception as e:
-            err=f"{e} {e.read()[:300] if hasattr(e,'read') else ''}"; time.sleep(2)
-    raise RuntimeError(err)
-B="https://bitview.space/api/series"
-for q in ("price","mvrv","sth mvrv","nupl","supply in profit","sopr"):
-    try: L.append(f"search {q}: {raw(B+'/search?q='+q.replace(' ','%20'))[:300]!r}")
-    except Exception as e: L.append(f"search {q}: {e}")
-out={}
-for s in ("price","lth_mvrv","sth_mvrv","mvrv","nupl","lth_realized_price","sth_realized_price","supply_in_profit_share","lth_sopr","sopr"):
-    try: j=json.loads(raw(f"{B}/{s}/day1?start=2011-01-01&limit=20000")); out[s]=j; d=j.get("data",[]); L.append(f"OK {s} { {k:v for k,v in j.items() if k!='data'} } n={len(d)} {d[:2]} {d[-3:]}")
-    except Exception as e: L.append(f"FAIL {s} {e}")
-    time.sleep(.5)
-json.dump(out,open("bv.json","w")); open("log3.txt","w").write("\n".join(L))
+            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0","Accept":"application/json"}),timeout=30) as r: return json.load(r)
+        except Exception as e: err=e; time.sleep(4)
+    return {"error":str(err)}
+o={}
+for n,m in (("PRECIOUS","svd6AfM6VTQdQWvF81YXBGy1cSNYunPwdpxdUA9pump"),("ZEPE","AN9ueLD6PrfSH7XmREs27kqU9WY6hgxZjXe7Ybnzpump")):
+    q=[p for p in g("https://api.dexscreener.com/tokens/v1/solana/"+m) if isinstance(p,dict)]; q.sort(key=lambda p:-(p.get("liquidity") or {}).get("usd",0)); a=q[0]["pairAddress"]; o[n]={"pool":a,"pools":[(p["pairAddress"],(p.get("liquidity") or {}).get("usd")) for p in q[:4]]}
+    for k,u in (("minute","minute?aggregate=1&limit=200"),("second","second?aggregate=1&limit=1000")): o[n][k]=g(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{a}/ohlcv/{u}&before_timestamp=1798004000&currency=usd&token={m}"); time.sleep(3)
+json.dump(o,open("trade.json","w"))
