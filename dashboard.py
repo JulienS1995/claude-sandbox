@@ -83,6 +83,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
                            "open": [{"coin": p["name"], "change": (p["last"] / p["entry"] - 1) * 100, "value": p["qty"] * p["last"], "ts": p["ts"]} for p in m["open"].values()],
                            "slots": meme_cfg["max_open"], "recent": m["recent"][:30], "control": {g: meme.summary(v) for g, v in m["control"].items()}, "waiting": len(m["watch"])}
     if m:
+        d["meme"]["pause"] = {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None
         w = m.get("cand") or {}; d["meme"]["waiting_coins"] = [{"name": k["name"], "say": k["say"], "since": k["ts"]} for k in w.values()]
         d["meme"]["recent"] = [{**x, "checks": x["checks"][:-1] + [["Momentum", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in d["meme"]["recent"]]
     d["meme_curve"] = thin([[ts(r["time"]), float(r["equity"])] for r in rows(P("meme_equity.csv"))])

@@ -121,7 +121,7 @@ function item(){const a=[...pos(),...shut()];let p=a.find(q=>id(q)==sel);if(p)re
 /* a coin from the launch scanner: the last one tapped is kept when it leaves the list */
 let kept=null;const found=m=>m&&(uniq().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,watch:1,scan:r,ts:r.ts,chart:[]});
 const trade=r=>r.verdict=="bought"&&(pos().find(p=>p.mint==r.mint)||shut().filter(p=>p.mint==r.mint).sort((a,b)=>Math.abs(a.ts-r.ts)-Math.abs(b.ts-r.ts))[0])||null;
-const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?"Waiting for its price to turn up":"Not bought";
+const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Waiting for its price to turn up":"Not bought";
 
 /* ---- candles ---- */
 const store={},TZ=-new Date().getTimezoneOffset()*60;
@@ -341,8 +341,9 @@ addEventListener("pointermove",e=>{const b=$("pet").getBoundingClientRect(),x=e.
 
 
 
+const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null};
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
-function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
+function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Meme buys are paused until ${H(paused().until)}: the meme money is down ${Math.round(paused().lost*100)}% today. The main coins carry on.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
 document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]");
   if(b){sel=b.dataset.s;const p=pos().find(p=>p.coin==sel&&!p.mint);if(p)sel=id(p);tf=0;stage();plot();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
   if(c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();memes();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}

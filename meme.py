@@ -262,7 +262,7 @@ def spend_on(s, c, now, m, q, ev, why, get=None):
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
 
 
-def wait(s, c, now, get, fast, ev, notes):
+def wait(s, c, now, get, fast, ev, notes, halted=False):
     """Coins that passed every check: buy one only at the moment its price turns up, after checking it again."""
     C_ = s.setdefault("cand", {})
     for m, k in list(C_.items()):
@@ -270,7 +270,7 @@ def wait(s, c, now, get, fast, ev, notes):
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         good, k["say"] = turned(k["px"], now, c)
-        if not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        if halted or not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
         if c.get("max_run"):
             run = climbed(k["px"], now)
             if run is None or run > c["max_run"]:
@@ -339,7 +339,8 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}; s["met"] = {m: t for m, t in s.get("met", {}).items() if now - t < 86400}
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
-    if buy and cand and not halted: wait(s, c, now, get, fast, ev, notes)
+    s["halted"] = halted                                                   # on the page: buys are paused until midnight UTC
+    if buy and cand: wait(s, c, now, get, fast, ev, notes, halted)         # prices are followed during a pause too, so the list is fresh afterwards
     if kill or not find or c.get("turn") and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
     s["page"] = page = s.get("page", -1) + 1; pads = {}
     new = [m for m in discover(get, page, pads) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0

@@ -70,6 +70,16 @@ class M(unittest.TestCase):
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
 
+    def test_pause_is_shown_and_prices_are_followed(self):
+        """After the daily loss limit nothing is bought, the page can say so, and waiting coins keep fresh prices."""
+        import dashboard; px = [[T - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)]; c = dict(LIVE, real_orders=False); s = meme.new_state(c); s["day"] = T // 86400; s["day_start"] = s["cash"] * 2
+        s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": ""}}; f = Feed([pair(A, 1.0)], {A: report()}, [])
+        log, _ = meme.step(s, c, T, self.fast(f, {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertTrue(s["halted"]); self.assertEqual(s["cand"][A]["px"][-1], [T, 1.03])
+        with tempfile.TemporaryDirectory() as d:
+            json.dump(s, open(d + "/meme.json", "w")); q = lambda now: dashboard.build(d, now, None, bot.swing.DEFAULTS, c)["meme"]["pause"]
+            self.assertEqual(q(T), {"until": (T // 86400 + 1) * 86400, "lost": .5}); self.assertIsNone(q(T + 86400))
+        s["day_start"] = s["cash"]; log, _ = meme.step(s, c, T + 5, self.fast(f, {A: 1.031}), find=False, buy=True); self.assertEqual((len(log), s["halted"]), (1, False))
+
     def test_flagged_creator_stays_blocked(self):
         """RugCheck's flag on the creator can disappear. The coin stays blocked, new or already waiting."""
         bad = report(); bad["risks"] = [{"name": "Creator history of rugged tokens", "level": "danger"}]; c = dict(LIVE, turn=False, real_orders=False); s = meme.new_state(c)
