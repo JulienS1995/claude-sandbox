@@ -1,5 +1,4 @@
 dexes HTTP Error 400: Bad Request
-dexes ['raydium', 'raydium-clmm', 'pumpswap', 'raydium-launchlab', 'pump-fun']
-pools Counter({'pumpswap': 153, 'pump-fun': 130, 'raydium': 52, 'raydium-clmm': 44, 'raydium-launchlab': 40}) under 72h Counter({'pumpswap': 132, 'pump-fun': 127, 'raydium-launchlab': 34, 'raydium-clmm': 10, 'raydium': 9}) pass size+volume Counter({'pumpswap': 27, 'raydium-clmm': 3})
-race coins 27 Counter({'pumpswap': 27})
-calls Counter({'chain': 1449}) {"jup 'usdPrice'": 749, 'jup HTTP Error 429: Too Many Requests': 1, 'chain <urlopen error timed out>': 5} with history 41 trips 30
+pools Counter({'pumpswap': 110, 'pump-fun': 34, 'raydium': 20, 'raydium-clmm': 7}) under 72h Counter({'pumpswap': 92, 'pump-fun': 34, 'raydium': 5}) pass size+volume Counter({'pumpswap': 32})
+race coins 31 Counter({'pumpswap': 32})
+calls Counter({'chain': 1500, 'jup': 747}) {'jup HTTP Error 429: Too Many Requests': 3} with history 0 trips 0
