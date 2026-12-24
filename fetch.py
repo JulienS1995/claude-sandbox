@@ -1,9 +1,8 @@
-import sys,os,json,time,shutil,subprocess,urllib.request as U,zipfile
-sys.path.insert(0,"try");U.urlretrieve("https://codeload.github.com/JulienS1995/claude-sandbox/zip/refs/heads/main","/tmp/m.zip");zipfile.ZipFile("/tmp/m.zip").extractall("/tmp/m")
-os.environ["BOT_DIR"]="/tmp/m/claude-sandbox-main/run"
-import bot,coins,engine,meme
-print("ticker",bot.ticker())
-conf=json.load(open("try/config.json"));cfg=dict(engine.DEFAULTS,**conf["strategy"])
-before=json.load(open(os.environ["BOT_DIR"]+"/state.json"));s,log=bot.check(cfg,share=.5)
-print("fails",s["fails"],"trades",log);print("facts",json.dumps(s["facts"]));print("model",json.dumps(s["model"]));print("btc before/after",before["qty"],s["qty"]);print(json.dumps([{k:v for k,v in c.items() if k!="chart"} for c in s["view"]["coins"]]))
-w=bot.Minute(cfg,.5);w();w.t.join();print("minute check ran",w.n,"sale due",w());print(open(bot.path("STATUS.md")).read()[:1500])
+import subprocess,sys
+subprocess.run([sys.executable,"-m","pip","install","-q","playwright"],check=True)
+from playwright.sync_api import sync_playwright as SP
+with SP() as pw:
+    b=pw.chromium.launch(channel="chrome",args=["--no-sandbox"])
+    for n,w,h,s in(("m",390,844,2),("w",1360,900,1)):
+        g=b.new_page(viewport={"width":w,"height":h},device_scale_factor=s,timezone_id="America/Vancouver");er=[];g.on("pageerror",lambda e:er.append("PAGE "+str(e)));g.on("console",lambda m:m.type=="error" and er.append(m.text[:160]))
+        g.goto("https://juliens1995.github.io/claude-sandbox/?v=21");g.wait_for_timeout(9000);print(n,g.inner_text("#openp")[:500].replace("\n"," | "));print(g.inner_text("#maj").replace("\n"," | "));print("log",g.inner_text("#trs")[:160].replace("\n"," | "),"mini charts",g.locator(".mini canvas").count()>0,g.locator(".tc").count(),"overflow",g.evaluate("document.documentElement.scrollWidth-innerWidth"),er[:5]);g.screenshot(path=f"live_{n}.png",full_page=True)
