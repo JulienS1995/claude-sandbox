@@ -26,3 +26,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-24 10:16 UTC,BUY,JUNE,4zNvaRvz75H8GvNEzKJ1vBoAgBJd7zvC4gqpNdxjpump,0.0014284220822716447,8.4941,0.0,passed all checks and turned up
 2026-12-24 10:21 UTC,SELL,JUNE,4zNvaRvz75H8GvNEzKJ1vBoAgBJd7zvC4gqpNdxjpump,0.0011599453462644712,6.8976,-1.5965,stop
 2026-12-24 10:33 UTC,BUY,PAIR,efqTwkdmewkW26CbrvMXuxBZSKcum2bjeiHHtvrpump,0.00013168442165466943,8.1708,0.0,passed all checks and turned up
+2026-12-24 10:34 UTC,SELL,PAIR,efqTwkdmewkW26CbrvMXuxBZSKcum2bjeiHHtvrpump,0.00012348447507832118,7.662,-0.5088,sell line
