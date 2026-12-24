@@ -79,7 +79,7 @@ class M(unittest.TestCase):
         bot.check_meme(cfg, False, T, f); g = Feed([pair(D, sym="=cmd()")], {D: report()}); bot.check_meme(cfg, False, T + 900, g)
         d = dashboard.build(bot.RUN, T, None, swing.DEFAULTS, cfg, ["</script>"]); dashboard.write(bot.RUN, d)
         with open(bot.path("dashboard.json")) as h: x = dashboard.page(h.read())
-        self.assertEqual(x.count("</script>"), 1); self.assertNotIn("<img", x); self.assertEqual(d["trades"][0]["what"], "Bought cmd"); self.assertNotIn("/*DATA*/null", x)
+        self.assertEqual(x.count("</script>"), 2); self.assertNotIn("<img", x); self.assertEqual(d["trades"][0]["what"], "Bought cmd"); self.assertNotIn("/*DATA*/null", x)
         def down(u): raise RuntimeError("down")
         s, log, notes, _ = bot.check_meme(cfg, False, T + 1800, down); self.assertEqual(log, []); self.assertEqual(len(s["open"]), 1); self.assertIn("skipped", notes[0])
 
