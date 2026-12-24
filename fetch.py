@@ -56,11 +56,18 @@ C=list(V);O["race"]=C;log("race coins",len(C),collections.Counter(P[k]["dex"] fo
 rows=[];err=collections.Counter();lock=threading.Lock()
 def jup():
     j=req("https://lite-api.jup.ag/price/v3?ids="+",".join(C+[SOL]));s=j[SOL]["usdPrice"];return {m:j[m]["usdPrice"]/s for m in C if (j.get(m) or {}).get("usdPrice")}
+import base64
+PMAP={P[k]["mint"]:k for k in R}
 def chain():
-    o={};a=[x for m in C for x in V[m]]
-    j=req(RPC,{"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[a,{"encoding":"jsonParsed","commitment":"processed"}]});v=[f(((x or {}).get("data")or{}).get("parsed",{}).get("info",{}).get("tokenAmount",{}).get("uiAmountString")) if x and isinstance(x["data"],dict) else 0 for x in j["result"]["value"]]
+    o={};a=[x for m in C for x in (*V[m],PMAP[m])];v=[]
+    for i in range(0,len(a),99):v+=req(RPC,{"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[a[i:i+99],{"encoding":"jsonParsed","commitment":"processed"}]})["result"]["value"]
+    g=lambda x:x["data"]["parsed"]["info"]["tokenAmount"]
     for i,m in enumerate(C):
-        if v[2*i]>0 and v[2*i+1]>0:o[m]=[v[2*i+1]/v[2*i],v[2*i+1]]
+        x,y,p=v[3*i:3*i+3]
+        try:
+            q=int(g(y)["amount"]);n=float(g(x)["uiAmountString"]);d=10**g(y)["decimals"];raw=base64.b64decode(p["data"][0]);vq=int.from_bytes(raw[245:261],"little",signed=True) if p["owner"].startswith("pAMMBay6") and len(raw)>=261 else 0
+            o[m]=[(q+vq)/d/n,q/d/n,vq/d,q/d]
+        except Exception as e:err["parse "+str(e)[:30]]+=1
     return o
 def loop(n,g,every,end):
     while time.time()<end:
