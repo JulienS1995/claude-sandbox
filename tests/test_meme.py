@@ -1,6 +1,7 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, dashboard, engine, meme, swing
+LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5)       # the older tests count with five equal coins; the live sizes have their own test
 C = dict(meme.DEFAULTS, turn=False, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
          max_one_wallet=8, max_risk=40, max_insiders=0, stop=.2, target=.5, keep_from=None, max_hours=12, daily_loss=.2, retry_hours=1.0); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
@@ -68,6 +69,19 @@ class M(unittest.TestCase):
         ms = [chr(65 + i) * 40 for i in range(8)]; s = meme.new_state(C); meme.step(s, C, T, Feed([pair(m) for m in ms], {m: report() for m in ms})); self.assertEqual(len(s["open"]), 5); self.assertGreaterEqual(s["cash"], 0)
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
+
+    def test_jupiter_lists(self):
+        """One of Jupiter's lists per look; coins with a launchpad may be older; big names without one and stablecoins stay out; quiet coins are looked at again after 5 minutes; new finds come first."""
+        O, Q, U = "D" * 40, "E" * 40, "F" * 40; old = dict(pairCreatedAt=(T - 400 * 86400) * 1000); asked = []; f = Feed([pair(A), pair(O, **old), pair(Q, **old), pair(U)], {m: report() for m in (A, O, Q, U)}, [])
+        J = [{"id": A, "launchpad": "pump.fun"}, {"id": O, "launchpad": "pump.fun"}, {"id": Q}, {"id": U, "tags": ["verified", "stable"], "launchpad": "x"}, {"id": "bad!"}]
+        def g(u):
+            if "/tokens/v2/" in u: asked.append(u); return J
+            return f(u)
+        c = dict(LIVE, turn=False, real_orders=False); s = meme.new_state(c); log, _ = meme.step(s, c, T, g); self.assertEqual({r["mint"] for r in log}, {A, O}); self.assertEqual(len(asked), 1); self.assertIn("400 days", str([r for r in s["recent"] if r["mint"] == O]))
+        self.assertAlmostEqual(s["open"][A]["spent"], c["start_cash"] / 8, 1); n = s["funnel"]["looked at"]; meme.step(s, c, T + 60, g); self.assertNotEqual(*[u for u in asked]); self.assertNotIn(Q, [m for m in s["seen"] if s["seen"][m] > T])
+        self.assertEqual(s["funnel"]["looked at"], n); f.p.append(pair(B)); f.r[B] = report(rugged=True); J.append({"id": B, "launchpad": "pump.fun"}); meme.step(s, c, T + 290, g); self.assertEqual(s["recent"][0]["mint"], B)
+        t = [r["ts"] for r in s["recent"] if r["mint"] == Q][0]; meme.step(s, c, T + 420, g); self.assertGreater([r["ts"] for r in s["recent"] if r["mint"] == Q][0], t); self.assertEqual(s["funnel"]["looked at"], n + 1)      # looked at again, counted once
+        ms = [chr(72 + i) * 40 for i in range(10)]; s = meme.new_state(c); meme.step(s, c, T, Feed([pair(m) for m in ms], {m: report() for m in ms})); self.assertEqual(len(s["open"]), 8); self.assertGreaterEqual(s["cash"], 0)
 
     def test_control_group(self):
         s = meme.new_state(C); f = Feed([pair(A), pair(B)], {A: report(), B: report(rugged=True)}); meme.step(s, C, T, f)

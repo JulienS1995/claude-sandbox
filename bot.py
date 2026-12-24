@@ -586,7 +586,7 @@ class Scout:
 
     def record(self, url):
         x = self.fetch(url)
-        if "jup.ag" not in url: self.saved[url] = x        # prices are never reused
+        if "/price/" not in url and "/swap/" not in url: self.saved[url] = x        # prices are never reused
         return x
 
     def ready(self): return not self.t.is_alive()

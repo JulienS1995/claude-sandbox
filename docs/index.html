@@ -263,7 +263,7 @@ function scanned(){
 
 /* ---- launch scanner: how far each coin got ---- */
 const GATES=["Liquidity","Age","Volume","Buyers","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Insiders","Risk score","Momentum"];
-const rk=r=>r.mint,step=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]]));const i=GATES.findIndex(g=>f.get(g)!==true);return i<0?12:i},uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>b.ts-a.ts).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
+const rk=r=>r.mint,step=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]]));const i=GATES.findIndex(g=>f.get(g)!==true);return i<0?12:i},uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
 const txt=(r,g)=>(r.checks.find(c=>c[0]==g)||[])[2];
 function radar(){
   const q=uniq().slice(0,24),n=q.length;if(!d.meme)return;const c=220,R=i=>46+i*11.6,xy=(r,a)=>[c+r*Math.sin(a),c-r*Math.cos(a)],in_=q.filter(r=>r.verdict=="bought").length;$("rn").textContent=`Last ${n} coins, ${in_} bought`;

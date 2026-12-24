@@ -184,12 +184,12 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin part, at every check.** It looks at coins newly promoted on DexScreener or trending on GeckoTerminal, and puts a coin on its waiting list only if all of these pass:
+**Meme coin part, at every check.** Once a minute it looks at coins newly promoted on DexScreener, trending on GeckoTerminal, and in one of Jupiter's lists of 100 most traded, trending or most used coins (a different list each time), and puts a coin on its waiting list only if all of these pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|
 | At least $15,000 in the pool | Creator cannot print more coins |
-| Between 9 minutes and 3 days old | Creator cannot freeze wallets |
+| At least 9 minutes old, and at most 3 days unless it comes from a known launchpad | Creator cannot freeze wallets |
 | At least $10,000 traded in the last hour | At least 90% of the pool is locked |
 | At least 50 trades, half of them buys | Top 10 wallets hold 35% or less |
 | | No wallet holds over 12% |
@@ -200,7 +200,9 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **The buy moment.** A coin on the waiting list is bought only when its price turns up: in the last 5 minutes it was below its 9-minute average, and now it is above it and more than 2% higher than 2 minutes ago. All checks are done again right before the buy. A coin waits at most 3 hours. In a test on 24 coins without an obvious trap this was the least bad of about 15 triggers, but it still lost about 4% per trade after costs, against 7% for the old trigger. The sample is small, so this may be luck.
 - **Prices of held coins** come from Jupiter every 2 seconds. Beside it, the bot reads the coin's trading pool about once a second, including the amount pump.fun adds to its pools, which shows a sudden fall about 3 seconds earlier. The pool triggers the sale as soon as it is 10% under the buy price, and it stands in when Jupiter is silent. It does not move the sell line: in a test on 33 coins that sold good coins on very short dips. A pool is only used once it agrees with Jupiter within 6%, and it is dropped when the two stay apart for 45 seconds. Every price seen around a trade is saved with it.
 - **Prices of waiting coins** come from Jupiter. DexScreener's prices are only refreshed every 30 seconds, which is why earlier sales often came too late. It is now only the backup.
-- **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
+- **Size:** an eighth of the meme money per coin, at most 8 coins.
+- **Second chance:** a coin that was too quiet or too small is looked at again after 5 minutes, one that failed a safety check after 30.
+- **Not earlier than 9 minutes.** On 716 coins recorded from their launch (December 23-24, 2026), every way of buying in the first two hours lost money. With the bot's own trigger, launches averaged -13% per trade with slow sales and -5% with fast ones; coins from the lists averaged -2% and +4%. Half of the launches had lost over 90% after one hour.
 - **Moving sell line.** It starts 10% below the buy price. Once a coin has been up 5%, the line keeps 70% of the best profit so far. It never moves down.
 
 | Best price so far | Sell line | Distance below that best price |

@@ -6,9 +6,10 @@ Missing safety data counts as a failed check. There is no wallet and no order co
 import math, re, statistics, time
 DEFAULTS = {
     "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
-    "start_cash": 20.0, "size": 0.20, "max_open": 5,
+    "start_cash": 20.0, "size": 0.125, "max_open": 8,
     "cost_per_side": 0.015,       # fees and slippage, before price impact. Real quotes: 1.0-1.2% per side for pools of $15,000-60,000, plus room for Jupiter's fee, tips and failed trades
-    "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72, "min_volume_1h": 10000,
+    "min_liquidity": 15000, "min_age_hours": 0.15, "max_age_hours": 72,       # older only when Jupiter names the launchpad it came from
+    "min_volume_1h": 10000,
     "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
     "stop": 0.10, "target": 4.0,
@@ -17,11 +18,14 @@ DEFAULTS = {
     "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0,   # a coin that passes is not bought yet: it waits until its price turns up
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
-    "safety_lookups": 20, "retry_hours": 0.5, "rebuy_hours": 2.0, "control_hours": 24,
+    "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300,        # a coin that was only too quiet or too small is looked at again after 5 minutes
+    "rebuy_hours": 2.0, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 TREND = tuple(f"https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?duration=1h&page={i}" for i in (1, 2))
+PAGES = "toptraded/1h", "toptrending/5m", "toptraded/1h", "toporganicscore/1h", "toptraded/5m", "toptrending/1h"      # Jupiter's lists of 100 coins, one per look: its free access allows about 5 questions in 10 seconds, prices included
+NOT_MEME = {"stable", "lst", "original-lst", "stocks", "rwa", "defi"}
 FEEDS = ("/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1")
 MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
 
@@ -34,8 +38,16 @@ def num(x):
 def clean(s): return re.sub(r"[^A-Za-z0-9 ]", "", str(s or ""))[:12].strip() or "unnamed"
 
 
-def discover(get):
+def discover(get, page=None, pads=None):
+    """Coins from every list. `page`: which of Jupiter's lists to read this time. `pads`: filled with the launchpad of each coin that has one."""
     out, errs = [], []
+    if page is not None:
+        try:
+            for r in get(f"https://lite-api.jup.ag/tokens/v2/{PAGES[page % len(PAGES)]}?limit=100"):
+                if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("id"))) or NOT_MEME & set(r.get("tags") or []): continue
+                out.append(r["id"])
+                if r.get("launchpad") and pads is not None: pads[r["id"]] = clean(r["launchpad"])
+        except Exception as e: print("jupiter list:", str(e)[:60], flush=True)
     for f in FEEDS:
         try: out += [r["tokenAddress"] for r in get(DEX + f) if r.get("chainId") == "solana" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("tokenAddress")))]
         except Exception as e: errs.append(str(e))
@@ -82,7 +94,7 @@ def fresh(get, mints):
 def market_checks(q, now, c):
     age = (now - q["born"] / 1000) / 3600 if q["born"] else None; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0
     x = [("Liquidity", q["liq"] >= c["min_liquidity"], f"${q['liq']:,.0f}"),
-            ("Age", age is not None and c["min_age_hours"] <= age <= c["max_age_hours"], "unknown" if age is None else f"{age:.1f} hours"),
+            ("Age", age is not None and c["min_age_hours"] <= age and (age <= c["max_age_hours"] or bool(q.get("pad"))), "unknown" if age is None else f"{age:.1f} hours" if age < 96 else f"{age / 24:.0f} days"),
             ("Volume", q["vol"] >= c["min_volume_1h"], f"${q['vol']:,.0f} in 1 hour"),
             ("Buyers", n >= 50 and share >= c["min_buy_share"], f"{share:.0%} of {n:.0f} trades"),
             ("Momentum", q["h1"] is not None and c["min_move_1h"] <= q["h1"] <= c["max_move_1h"] and q["m5"] >= 0, "unknown" if q["h1"] is None else f"{q['h1']:+.0f}% in 1 hour")]
@@ -183,7 +195,8 @@ def judge(get, m, c):
 
 
 def remember(s, now, name, m, verdict, checks):
-    s["recent"] = ([{"ts": now, "name": name, "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
+    first = s.setdefault("met", {}).setdefault(m, now)                    # the scanner shows newly found coins first; one that got through the market checks counts as 15 minutes newer
+    s["recent"] = ([{"ts": now, "o": (now if verdict in ("bought", "waiting") else first) + 900 * (len(checks) > 5), "name": name, "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
 
 
 nap = time.sleep
@@ -248,6 +261,7 @@ def wait(s, c, now, get, fast, ev, notes):
         if getattr(get, "later", None) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue
+        if k.get("pad"): q["pad"] = k["pad"]
         old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
@@ -304,18 +318,19 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             for w in due: s["control"][w["g"]] = (s["control"][w["g"]] + [round((q[w["m"]]["price"] / w["p"] - 1) * 100, 1) if w["m"] in q else -100.0])[-500:]
             s["watch"] = [w for w in s["watch"] if w not in due]
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
-    s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}
+    s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}; s["met"] = {m: t for m, t in s.get("met", {}).items() if now - t < 86400}
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
     if buy and cand and not halted: wait(s, c, now, get, fast, ev, notes)
     if kill or not find or c.get("turn") and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
-    new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
+    s["page"] = page = s.get("page", -1) + 1; pads = {}
+    new = [m for m in discover(get, page, pads) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
-        q = Q[m]; mk = market_checks(q, now, c); good = all(x[1] for x in mk)
+        q = Q[m]; q["pad"] = pads.get(m); mk = market_checks(q, now, c); good = all(x[1] for x in mk)
         if good and looked >= c["safety_lookups"]: continue
-        s["seen"][m] = now; s["funnel"]["looked at"] += 1; sf = []
+        s["seen"][m] = now if good else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
         if good:
             s["funnel"]["market ok"] += 1; looked += 1
             sf, err = judge(get, m, c); err and notes.append(err)
@@ -326,13 +341,13 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             s["funnel"]["safety ok"] += 1; verdict = "passed, no room"
             if c.get("turn"):
                 verdict = "waiting"
-                if len(cand) < 40: cand[m] = {"name": q["name"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
+                if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
                 sf = sf + [("Momentum", False, "waiting for the price to turn up")]
             elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed", get): verdict = "bought"
         if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
         remember(s, now, q["name"], m, verdict, mk + sf)
-    # keep the interesting ones: coins that reached the safety checks stay visible longest
-    s["recent"].sort(key=lambda r: (len(r["checks"]) > 5, r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
+    # newly found coins first
+    s["recent"].sort(key=lambda r: r.get("o", r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
     return log, notes
 
 
