@@ -1,28 +1,26 @@
-FAIL pump coin HTTP Error 404: Not Found 
-
-FAIL pump coin v2 HTTP Error 404: Not Found 
-
-FAIL replies HTTP Error 404: Not Found 
-
-FAIL replies2 HTTP Error 404: Not Found 
-
-OK   live 96476 [{"mint":"5T9YnDW64hib7tHBagDSZzW1EALswEX2qpG2d9GHpump","initialized":true,"name":"Afterparty","symbol":"PARTY","description":"A game everyone prompts. say words. watch the AI build.","image_uri":"https://ipfs.io/ipfs/bafkreihmksa223a2uqya2gpr7z7ykybz2b6344cjxhbz7d2d6r67dgiebm","metadata_uri":"https://ipfs.io/ipfs/bafkreiessx6t2qwmlthjh6oypdqo3mixprkqc3ysjqv3uweliw6iotg3ze","twitter":"https://x.com/afterpartyworld","bonding_curve":"cr6pyYdxgzU2D8AWtC9fYvuRh196GrvvmhiM3LpxPAU","associated_bonding_curve":"Ghz1k7DXidpQ1z1pwHACdi5xAitYpRpisXs4NiPxr2Qc","creator":"HX83fc7xavdgVt3pKdhD9YXwuoXeGgs5xTSEEBu3ush6","created_timestamp":1797367857000,"complete":true,"hidden":false,"total_supply":98011561 
-
-FAIL metas HTTP Error 404: Not Found 
-
-OK   dex metas 7760 [{"description":"pspspspspsp","icon":{"type":"emoji","value":"🐈"},"name":"Cat","slug":"cat","marketCap":317618730,"liquidity":37416580.65,"volume":6561654.94,"tokenCount":99,"marketCapChange":{"m5":0.00693175362376948,"h1":-0.02578883295711019,"h6":1.556965329458306,"h24":1.4657532662212376},"marketCapDelta":{"m5":22016.5478265456,"h1":-81910.16372019483,"h6":4945213.505965787,"h24":4655506.909105414}},{"description":"Established memes, enduring communities","icon":{"type":"emoji","value":"🏆"},"name":"Meme Hall of Fame","slug":"meme-hall-of-fame","marketCap":2816342321,"liquidity":107758877.08,"volume":7677543.39,"tokenCount":58,"marketCapChange":{"m5":0.003463585891948624,"h1":-0.2518986209 
-
-OK   dex orders 181 {"orders":[{"chainId":"solana","tokenAddress":"wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","type":"tokenProfile","status":"approved","paymentTimestamp":1797982943339}],"boosts":[]} 
-
-OK   takeovers 4890 [{"url":"https://dexscreener.com/solana/e4wbtd7swmys1nihtufkpjseb9rkw5bswfhvystvhjkq","chainId":"solana","tokenAddress":"E4wBTD7sWMYS1NihTuFkpJsEb9rKW5BswfhvystVhjKQ","icon":"https://cdn.dexscreener.com/cms/images/KfhpY48wm8qXIPuy?width=64&height=64&fit=crop&quality=95&format=auto","header":"https://cdn.dexscreener.com/cms/images/zMgYLBaj1ZlGZ1Gz?width=600&height=200&fit=crop&quality=95&format=auto","openGraph":"https://cdn.dexscreener.com/token-images/og/solana/E4wBTD7sWMYS1NihTuFkpJsEb9rKW5BswfhvystVhjKQ?timestamp=1798088700000","description":"Pledgy Inc. plans to operate a non-custodial platform on Solana where creators can earn fees by publishing peer-to-peer prediction markets tied to t 
-
-OK   biz 455093 [{"page":1,"threads":[{"no":62998107,"sticky":1,"closed":1,"now":"12\/01\/26(Tue)18:55:20","name":"Anonymous","sub":"Welcome to \/biz\/ - Business &amp; Finance","com":"This board is for the discussion of topics related to business, economics, financial markets, securities, currencies (including cryptocurrencies), commodities, etc -- as well as topics relating to starting and running a business.<br><br>Discussions of government policy must be strictly limited to economic policies (fiscal and monetary). Discussions of a political nature should be posted on <a href=\"\/\/boards.4chan.org\/pol\/\" class=\"quotelink\">&gt;&gt;&gt;\/pol\/<\/a>. Global Rule 3 is also obviously in effect.<br><br>No 
-
-FAIL reddit HTTP Error 403: Blocked 
-
-OK   stocktwits 123141 {"symbol":{"id":15770,"symbol":"SOL.X","symbol_mic":"SOL.X","symbol_display":"SOL","exchange":"CRYPTO","region":"X","logo_url":"https://logos.stocktwits-cdn.com/SOL.X.webp","title":"Solana","aliases":[],"deeplink":"coins/solana","external_id":"solana","is_following":false,"watchlist_count":89835,"has_pricing":true,"instrument_class":"CRYPTO","live_event":false},"cursor":{"more":true,"since":672360992,"max":672299640},"regions":[],"filters":[],"messages":[{"id":672360992,"body":"$SOL.X https://ladderx.lol\nStill early 🤣","tokenized_body":[{"type":"cashTag","data":{"text":"$SOL","symbol":"SOL.X","symbol_display":"SOL","logo_url":"https://logos.stocktwits-cdn.com/SOL.X.webp","deeplink":"coins/s 
-
-OK   gecko info 1530 {"data":{"id":"solana_wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","type":"token","attributes":{"address":"wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","name":"disastra","symbol":"disastra","decimals":6,"image_url":"https://assets.geckoterminal.com/3j0lkqyjil8js9l2c43f1ec99db4","image":{"thumb":"https://assets.geckoterminal.com/mbzeqp1f532gp232k85g4kegneg4","small":"https://assets.geckoterminal.com/eqwlrhraawkw9ee99ej0ylolxcej","large":"https://assets.geckoterminal.com/3j0lkqyjil8js9l2c43f1ec99db4"},"banner_image_url":null,"coingecko_coin_id":null,"websites":["https://disastra.fun"],"discord_url":null,"farcaster_url":null,"zora_url":null,"telegram_handle":null,"twitter_handle":"disastrafun/s 
-
-{'pump HTTP Error 404: Not Found': 337, 'rep HTTP Error 404: Not Found': 337}
-coins 460 with X 151 telegram 9 [['2 389 subscribers'], ['5 subscribers'], ['32 subscribers'], ['618 members, 202 online'], ['457 members, 55 online'], ['75 subscribers'], ['60 subscribers'], ['54 subscribers']]
+m title AstroBot Trading Desk | Live. Bot checked 4 min ago | Dec 23, 10:45 PM  O 47,529 H 47,834 L 47,477 C 47,777 V 74.3 | 9-candle average
+21-candle average
+Candles from Kraken | overflow 0
+1D Dec 23, 5:00 PM  O 47,005 H 47,834 L 46,859 C 47,772 V 529.1
+trade JESUS
+Closed
+-10.2%
+-$0.96 after costs Dec 23, 10:53 PM  O 0.000001213 H 0.000001271 L 0.000001213 C 0.000001271 V 34.5 9-candle average
+21-candle average
+Sell line
+Candles from GeckoTerminal
+[]
+[(200, 'https://juliens1995.github.io/claude-sandbox/lightweight-charts.js'), (200, 'https://raw.githubusercontent.com/juliens1995/claude-sandbox/HEAD/run/dashboard.json?t=59936389'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=15'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440'), (200, 'https://api.dexscreener.com/tokens/v1/solana/G5Lr3RVpS7AHodLJcwaxmYp69Ravf6j4dLggvkrppump'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/Fa2tGPebAx924cqfF8djgAwBgtgeVJbQuys6xygqJvF1/ohlcv/')]
+w title AstroBot Trading Desk | Live. Bot checked 5 min ago | Dec 23, 10:45 PM  O 47,529 H 47,834 L 47,477 C 47,764 V 76.9 | 9-candle average
+21-candle average
+Candles from Kraken | overflow 0
+1D Dec 23, 5:00 PM  O 47,005 H 47,834 L 46,859 C 47,764 V 532.7
+trade JESUS
+Closed
+-10.2%
+-$0.96 after costs Dec 23, 10:53 PM  O 0.000001213 H 0.000001271 L 0.000001213 C 0.000001271 V 34.5 9-candle average
+21-candle average
+Sell line
+Candles from GeckoTerminal
+[]
+[(200, 'https://juliens1995.github.io/claude-sandbox/lightweight-charts.js'), (200, 'https://raw.githubusercontent.com/juliens1995/claude-sandbox/HEAD/run/dashboard.json?t=59936389'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=15'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440'), (200, 'https://api.dexscreener.com/tokens/v1/solana/G5Lr3RVpS7AHodLJcwaxmYp69Ravf6j4dLggvkrppump'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/Fa2tGPebAx924cqfF8djgAwBgtgeVJbQuys6xygqJvF1/ohlcv/'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/Fa2tGPebAx924cqfF8djgAwBgtgeVJbQuys6xygqJvF1/ohlcv/')]
