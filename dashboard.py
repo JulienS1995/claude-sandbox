@@ -45,6 +45,14 @@ def finished(run, done):
     return [{**r, "after": r.get("after") or A.get((r["mint"], r["closed"]), [])} for r in out]
 
 
+def scorecard(trades, gain, start, sol, need=100, goal=2.0):
+    """Have the meme trades proved themselves? Four checks on them alone, after costs. `gain`: dollars made or lost including coins still held, `sol`: (price at the start of the round, price now)."""
+    r = sorted(100 * t["pnl"] / t["spent"] for t in trades); n = len(r); avg = sum(r) / n if n else None; rest = sum(r[:-3]) / (n - 3) if n > 3 else None
+    me = 100 * gain / start; hold = 100 * (sol[1] / sol[0] - 1) if sol and sol[0] and sol[1] else None
+    ok = [n >= need, avg is not None and avg >= goal, rest is not None and rest > 0, hold is not None and me > hold]
+    return {"n": n, "need": need, "goal": goal, "avg": avg, "rest": rest, "gain": me, "sol": hold, "ok": ok, "proved": all(ok)}
+
+
 def closed_line(p, cfg):
     """How the sell line moved until the sale. Left out for trades made under older sell rules, because it would be drawn wrong."""
     import meme
@@ -89,7 +97,12 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
                    "chart": thin([[ts(r["time"]), float(r["BTC"])] for r in eq if r.get("BTC") and ts(r["time"]) >= t0 - 172800], 150) + [[now, sh["btc"]]]})
     d["round"] = {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}
     early = js(P("log/after-earlier.json")) or {}             # trades closed before the bot followed coins after a sale
-    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in finished(run, (m or {}).get("done", []))]
+    all_ = finished(run, (m or {}).get("done", []))
+    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in all_]
+    if m:                                                      # transfers between the two halves are left out: only what trading made or lost counts
+        now_sol = next((c["price"] for c in (main or {}).get("coins", []) if c["coin"] == "SOL"), None); was_sol = next((float(r["SOL"]) for r in eq if r.get("SOL")), None)
+        gain = sum(p["pnl"] for p in all_) + sum(meme.profit(p, meme_cfg) for p in m["open"].values()) - (m.get("orders") or {}).get("failed", 0) * meme_cfg.get("tx_cost", 0)
+        d["score"] = scorecard(all_, gain, meme_cfg["start_cash"], (was_sol, now_sol), d["round"]["need"])
     bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]
     for r in rows(P("trades.csv")):
         if r["side"] == "BUY": bought.setdefault(r["coin"], (ts(r["ts"]), r.get("coin_price"))); continue

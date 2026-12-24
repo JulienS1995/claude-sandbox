@@ -197,6 +197,15 @@ class M(unittest.TestCase):
         d = dashboard.build(bot.RUN, t, None, swing.DEFAULTS, F); n = d["realized"]["n"]; self.assertGreater(n, 20); self.assertEqual(len(bot.meme_state()["done"]), 20)
         self.assertEqual(len(d["closed"]), n); self.assertAlmostEqual(sum(c["profit"] for c in d["closed"]), d["realized"]["profit"], 2); self.assertEqual([c["closed"] for c in d["closed"]], sorted((c["closed"] for c in d["closed"]), reverse=True))
 
+    def test_scorecard(self):
+        t = lambda *p: [{"pnl": x / 10, "spent": 10.0} for x in p]                      # percent per trade
+        s = dashboard.scorecard(t(*[3] * 100), 30, 50, (100, 110)); self.assertTrue(s["proved"]); self.assertAlmostEqual(s["avg"], 3); self.assertAlmostEqual(s["gain"], 60); self.assertAlmostEqual(s["sol"], 10)
+        self.assertEqual(dashboard.scorecard(t(*[3] * 99), 30, 50, (100, 110))["ok"], [False, True, True, True])
+        self.assertEqual(dashboard.scorecard(t(*[-1] * 97, 200, 200, 200), 1, 50, (100, 110))["ok"], [True, True, False, False])      # carried by three lucky coins, and behind SOL
+        s = dashboard.scorecard([], 0, 50, None); self.assertEqual((s["avg"], s["rest"], s["sol"], s["ok"]), (None, None, None, [False] * 4))
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); bot.check_meme(F, False, T, f); f.p = [pair(A, .8)]; bot.check_meme(F, False, T + 60, f, find=False)
+        d = dashboard.build(bot.RUN, T + 90, None, swing.DEFAULTS, F); self.assertAlmostEqual(d["score"]["gain"], 100 * d["realized"]["profit"] / F["start_cash"], 1)
+
     def test_closed_trade_keeps_its_sell_line(self):
         F = dict(meme.DEFAULTS, turn=False); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(f, px); meme.step(s, F, T, g)
         for t, v in ((30, 1.2), (60, 1.5), (90, 1.45), (92, 1.3)): px[A] = v; meme.step(s, F, T + t, g, find=False)
