@@ -8,7 +8,7 @@ python bot.py resume    clear the kill switch or a drawdown halt
 """
 import base64, copy, csv, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone
-import consensus, dashboard, engine, meme, signals, swing
+import coins, consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
 KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD", "ZEC": "ZECUSD"}     # coins the main part trades
 
@@ -232,6 +232,55 @@ def update_value(s, cfg, now, fetch=None):
     return v
 
 
+def update_facts(s, now, fetch=None):
+    """What the three coin models know besides prices, one number a day up to the day before yesterday. A source that fails is asked again half an hour later; its last answer counts for five days."""
+    f = s.setdefault("facts", {}); today = now // DAY; fetch = fetch or get
+    def fees(): d = {int(t) // DAY: float(v) for t, v in fetch("https://api.llama.fi/overview/fees/Solana?excludeTotalDataChart=false&excludeTotalDataChartBreakdown=true")["totalDataChart"]}; return series(d)
+    def views():
+        a, b = (datetime.fromtimestamp((today - x) * DAY, timezone.utc).strftime("%Y%m%d") for x in (95, 1))
+        return series({int(datetime.strptime(x["timestamp"][:8], "%Y%m%d").replace(tzinfo=timezone.utc).timestamp()) // DAY: float(x["views"]) for x in fetch(f"https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/Zcash/daily/{a}/{b}")["items"]})
+    def series(d):
+        x = coins.ratio([d.get(k) for k in range(today - 91, today - 1)])
+        if x is None or not .01 < x < 100: raise RuntimeError("not enough recent days")
+        return x
+    for name, job in (("mvrv", lambda: holders_cost(today, fetch)[-1]), ("fees", fees), ("attention", views)):
+        x = f.setdefault(name, {"value": None, "day": 0, "tried": 0, "error": ""})
+        if x["day"] == today or now - x["tried"] < 1700: continue
+        x["tried"] = now
+        try:
+            if name == "mvrv" and "BTC" not in (s.get("model") or {}).get("on", {}): f["history"] = holders_cost(today, fetch); x.update(value=f["history"][-1], day=today, error="")
+            else: x.update(value=job(), day=today, error="")
+        except Exception as e: x["error"] = str(e)[:160]
+    fresh = lambda n: f[n]["value"] if today - f[n]["day"] <= 5 else None; v = f["mvrv"]["value"] if f["mvrv"]["day"] == today else None
+    return {"mvrv": f.pop("history", None) or (v and [v]), "fees": fresh("fees"), "attention": fresh("attention")}
+
+
+def ticker():
+    """The three main coins' prices, one quick question."""
+    j = quick_get("https://api.kraken.com/0/public/Ticker?pair=" + ",".join(KRAKEN.values()))
+    if j.get("error"): raise RuntimeError(str(j["error"]))
+    r = j["result"]; key = {"BTC": ("XXBTZUSD", "XBTUSD"), "SOL": ("SOLUSD",), "ZEC": ("XZECZUSD", "ZECUSD")}
+    return {c: float(next(r[k] for k in key[c] if k in r)["c"][0]) for c in KRAKEN}
+
+
+class Minute:
+    """While a main coin is held: looks at its price about once a minute, in the background. True when a sale is due and a second exchange confirms the price."""
+    def __init__(self, cfg, share, every=60, prices=ticker, second=None): self.cfg, self.share, self.every, self.prices, self.second = cfg, share, every, prices, second or (lambda c: float(quick_get(f"https://api.exchange.coinbase.com/products/{c}-USD/ticker")["price"])); self.t, self.last, self.sale, self.n = None, 0, False, 0
+
+    def work(self):
+        try:
+            s = load(self.cfg, self.share); held = [c for c in KRAKEN if s["qty"].get(c, 0) > 0]
+            if not held: return
+            px = self.prices(); self.n += 1
+            if coins.due(s, px, time.time()): self.sale = coins.due(s, {**px, **{c: self.second(c) for c in held}}, time.time())
+        except Exception as e: print("minute check:", str(e)[:80], flush=True)
+
+    def __call__(self):
+        if self.sale: self.sale = False; return True
+        if self.cfg["rule"] == "own" and time.time() - self.last >= self.every and not (self.t and self.t.is_alive()): self.last = time.time(); self.t = threading.Thread(target=self.work, daemon=True); self.t.start()
+        return False
+
+
 def candles_4h(coin, now):
     pair = KRAKEN.get(coin, coin + "USD"); j = get(f"https://api.kraken.com/0/public/OHLC?pair={pair}&interval=240")
     if j["error"]: raise RuntimeError(str(j["error"]))
@@ -394,10 +443,11 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
          f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(c for c in px if c != engine.SHORT)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
-    why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, signals.lights(r, cfg)) for c, r in (daily or {}).items())}
+    show = coins.view(s, px) if cfg["rule"] == "own" else {}; why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, (show.get(c) or {}).get("votes") or signals.lights(r, cfg)) for c, r in (daily or {}).items())}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px if c != engine.SHORT]
     v = s.get("value") or {}
-    if cfg["value_size"]: L.append(f"- BTC value buy: {'on' if v.get('on') else 'off'}" + (f", BTC is at {v['mvrv']:.2f}x what holders paid on average" if v.get("mvrv") else "") + (f" (data problem, using the last answer: {v['error']})" if v.get("error") else ""))
+    if show.get("BTC", {}).get("paid"): L.append(f"- BTC is at {show['BTC']['at']:.2f}x what holders paid on average (${show['BTC']['paid']:,.0f})")
+    if cfg["value_size"] and not show: L.append(f"- BTC value buy: {'on' if v.get('on') else 'off'}" + (f", BTC is at {v['mvrv']:.2f}x what holders paid on average" if v.get("mvrv") else "") + (f" (data problem, using the last answer: {v['error']})" if v.get("error") else ""))
     if engine.SHORT in px: L.append(f"- BTC short: ${s['qty'][engine.SHORT] * px[engine.SHORT]:.2f}" + ("" if s.get("short_ready") else " (waiting for a fresh signal: BTC was already falling when shorts were added)"))
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]
     return "\n".join(L) + "\n"
@@ -435,7 +485,17 @@ def check(cfg, now=None, mk=market, share=0.0):
     if cfg["short_size"] and not any(signals.breakdowns(daily["BTC"], cfg)): s["short_ready"] = True      # no fall under way: the next signal is a fresh one
     log = rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
-    update_value(s, cfg, now); log += engine.step(s, cfg, now, px, daily); side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
+    own = cfg["rule"] == "own"
+    if own: coins.learn(s, now, daily, update_facts(s, now))
+    else: update_value(s, cfg, now)
+    log += engine.step(s, cfg, now, px, daily)
+    if own:
+        if s["kill"] or s["halted_until"]: coins.reset(s)
+        else: coins.step(s, cfg, now, px, log, breaks=sum(signals.breakdowns(daily["BTC"], {**cfg, "entry_days": coins.ENTRY, "exit_days": coins.EXIT})) if cfg["short_size"] else 0)
+        for r in log:
+            r["equity"] = engine.equity(s, px)
+            if r["coin"] == engine.SHORT: r["coin_price"] = px["BTC"]
+    show = coins.view(s, px) if own else {}; side = meme.equity(m) if m else 0.0; total = engine.equity(s, px) + side; s["top"] = max(s.get("top", total), total); s["ntrades"] += len(log)
     save(s)                                        # state first: a crash can lose a log line, never repeat a trade
     for r in log:
         append("trades.csv", {k: when(v) if k == "ts" else round(v, 8) if isinstance(v, float) else v for k, v in r.items()})
@@ -447,7 +507,7 @@ def check(cfg, now=None, mk=market, share=0.0):
                               "hold": round(sum(q * px[c] for c, q in s["bench"].items()), 4), **{c: px[c] for c in daily}})
     if s.get("noted") != now // DAY:                 # what the daily decision was based on
         s["noted"] = now // DAY; save(s); v = s.get("value") or {}
-        note("main", [{"kind": "day", "ts": now, "price": {c: px[c] for c in daily}, "closes": {c: daily[c][-1] for c in daily}, "signals": {c: signals.lights(daily[c], cfg) for c in daily}, "falls": sum(signals.breakdowns(daily["BTC"], cfg)),
+        note("main", [{"kind": "day", "ts": now, "price": {c: px[c] for c in daily}, "closes": {c: daily[c][-1] for c in daily}, "signals": {c: (show.get(c) or {}).get("votes") or signals.lights(daily[c], cfg) for c in daily}, "levels": show, "facts": {k: x["value"] for k, x in (s.get("facts") or {}).items()}, "falls": sum(signals.breakdowns(daily["BTC"], cfg)),
                        "mvrv": v.get("mvrv"), "value_on": v.get("on"), "qty": dict(s["qty"]), "cash": s["cash"], "meme": side, "total": total, "trades": log}], cfg, now)
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
     def held(c):                                   # bought at the market price (cost without fee and slippage), and a fine chart
@@ -458,8 +518,8 @@ def check(cfg, now=None, mk=market, share=0.0):
         return o
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
-                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg), **held(c)} for c in daily],
-                 "value_buy": {"on": s["value"]["on"], "mvrv": s["value"]["mvrv"], "size": cfg["value_size"], "until": cfg["value_until"]} if cfg["value_size"] and s.get("value") else None,
+                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg), **show.get(c, {}), **held(c)} for c in daily],
+                 "value_buy": {"on": s["value"]["on"], "mvrv": s["value"]["mvrv"], "size": cfg["value_size"], "until": cfg["value_until"]} if cfg["value_size"] and s.get("value") and not own else None, "own": own,
                  "short": {"value": s["qty"][engine.SHORT] * px[engine.SHORT], "price": px[engine.SHORT], "btc": px["BTC"], "ref": s["short"]["ref"], "ready": bool(s.get("short_ready")), "on": sum(signals.breakdowns(daily["BTC"], cfg))} if engine.SHORT in px else None}
     save(s)
     return s, log
@@ -540,7 +600,7 @@ class Ear:
         return self.yes
 
 
-def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900):
+def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, tick=None):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
     With `show`, a trade is saved in the background and the checks go on; while a coin is held it stays here for up to `longest` seconds.
@@ -549,6 +609,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
     start = clock(); done = False
     while not done and (clock() < end or show and held() and clock() - start < longest):
         sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
+        if tick and tick(): print("a main coin reached its selling level", flush=True); break
         due = clock() - last >= look
         if due:
             last = clock()
@@ -623,11 +684,11 @@ def main():
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     global PATIENT
-    new_round(cfg, mm, conf.get("round", 1)); new_count(conf.get("count", 1)); PATIENT = patient; meme.FEED = meme.FEED or Feed()
+    new_round(cfg, mm, conf.get("round", 1)); new_count(conf.get("count", 1)); PATIENT = patient; minute = Minute(cfg, share); meme.FEED = meme.FEED or Feed()
     if cmd == "once":
       while True:
         s = cycle(); looks = 0
-        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], every=.5, show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], tick=minute, every=.5, show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
             if (meme_state() or {}).get("open") and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a coin is held
             for p in saving: p.wait(60)

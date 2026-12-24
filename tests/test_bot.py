@@ -201,6 +201,52 @@ class T(unittest.TestCase):
             s["value"]["day"] = 0; s["value"]["on"] = True; bot.save(s); T2 = T + 1; bot.get = lambda u: {"start": 1095, "data": [.9] * (n - 1) + [2.1, 2.1, 9.]}; s, log = f(T2); self.assertEqual([(r["side"], r["coin"]) for r in log if r["coin"] == "BTC"], [("SELL", "BTC")])
         finally: bot.get = old
 
+    def test_own_models(self):
+        """Each main coin follows its own model: BTC buys low and sells high in four steps, SOL and ZEC ride momentum behind their own filter."""
+        import coins as K, dashboard, meme
+        cfg = dict(CFG, rule="own", max_coin=.5, short_size=.5, min_trade=1., fee=.001, slippage=.0005); T = 20000 * DAY
+        mk = lambda v, d=20000: [(d - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; flat = [100. + i % 2 for i in range(290)]
+        D = {"BTC": mk(flat), "SOL": mk(flat), "ZEC": mk(flat)}; F = {"mvrv": [1.5, 1.0], "fees": 1.2, "attention": 1.0}      # holders paid 100 or 101: the price of the day before yesterday
+        s = engine.new_state(cfg, ("BTC", "SOL", "ZEC")); m = K.learn(s, T, D, F); paid = m["levels"]["BTC"]["paid"]; self.assertEqual(paid, flat[-2]); log = []
+        P = lambda b, o=100.5, z=100.5: {"BTC": b * paid, "SOL": o, "ZEC": z, engine.SHORT: 1.}
+        K.step(s, cfg, T, P(1.2), log); self.assertEqual(log, [])                                                                 # nothing is cheap, no new high
+        K.step(s, cfg, T + 60, P(.95), log); self.assertEqual(log, [])                                                            # inside the same 15 minutes: no buys
+        K.step(s, cfg, T + 900, P(.95), log); self.assertEqual([(r["side"], r["coin"]) for r in log], [("BUY", "BTC")]); self.assertAlmostEqual(log[0]["value"], 25, 0)      # two of four parts
+        K.step(s, cfg, T + 1800, P(.79), log); self.assertEqual(sum(m["on"]["BTC"]), 4); K.step(s, cfg, T + 2700, P(1.9), log); self.assertEqual(len(log), 2)                      # rides up without selling
+        q = s["qty"]["BTC"]; self.assertTrue(K.due(s, P(2.05), T + 2760)); K.step(s, cfg, T + 2760, P(2.05), log); self.assertEqual(log[-1]["side"], "SELL"); self.assertAlmostEqual(s["qty"]["BTC"], q * .75)   # sales do not wait for the quarter hour
+        K.step(s, cfg, T + 2820, P(2.7), log); self.assertEqual(s["qty"]["BTC"], 0); n = len(log)
+        K.step(s, cfg, T + 3600, P(1.5, 102, 102), log); self.assertEqual({r["coin"] for r in log[n:]}, {"SOL", "ZEC"}); self.assertEqual(sum(m["on"]["SOL"]), 4)
+        self.assertFalse(K.due(s, P(1.5, 100.5, 102), T + 3660)); self.assertTrue(K.due(s, P(1.5, 99.9, 102), T + 3660)); K.step(s, cfg, T + 3660, P(1.5, 99.9, 102), log); self.assertEqual((s["qty"]["SOL"], log[-1]["why"]), (0, "fell to its 10-day low"))
+        for f, c in (({"fees": .8}, "SOL"), ({"attention": 1.5}, "ZEC")):                                                          # the filter holds back buys, and says nothing when its source has been silent for days
+            s = engine.new_state(cfg, ("BTC", "SOL", "ZEC")); K.learn(s, T, D, {**F, **f}); log = []; K.step(s, cfg, T, P(1.5, 102, 102), log); self.assertNotIn(c, {r["coin"] for r in log}); self.assertEqual(len(log), 1)
+        s = engine.new_state(cfg, ("BTC", "SOL", "ZEC")); K.learn(s, T, D, {"mvrv": [1.], "fees": None, "attention": None}); log = []; K.step(s, cfg, T, P(1.5, 102, 102), log); self.assertEqual(len(log), 2)
+        s = engine.new_state(cfg, ("BTC", "SOL", "ZEC")); s["qty"]["BTC"] = .5; s["cost"]["BTC"] = 50.; s["value"] = {"on": True}; m = K.learn(s, T, D, F); self.assertEqual(m["on"]["BTC"], [True] * 4); log = []; K.step(s, cfg, T, P(1.05), log); self.assertEqual(log, [])    # takes over the running value buy without trading
+        s = engine.new_state(cfg, ("BTC", "SOL", "ZEC")); K.learn(s, T, D, F); s["short_ready"] = True; log = []; K.step(s, cfg, T, P(1.5), log, breaks=2); self.assertEqual([(r["coin"], r["side"]) for r in log], [(engine.SHORT, "BUY")])
+        K.step(s, cfg, T + 900, P(1.0), log); self.assertEqual(s["qty"][engine.SHORT], 0); self.assertGreater(s["qty"]["BTC"], 0)                                                   # never short while the ladder buys
+
+    def test_own_models_live(self):
+        """The whole check with made-up sources: facts, trades, status page, dashboard, and the check every minute."""
+        import coins as K, dashboard, meme, consensus as C_
+        bot.KRAKEN = self.coins; cfg = dict(CFG, rule="own", max_coin=.5, value_size=.5, short_size=.5, min_trade=1.); T = 20001; mk = lambda v, d: [(d - len(v) + i, x, 1., x, x) for i, x in enumerate(v)]; flat = [100. + i % 2 for i in range(290)]; down = []
+        def get(u):
+            if any(x in u for x in down): raise RuntimeError("down")
+            if "bitview" in u: n = T - 1 - C_.BASE - 1095; return {"start": 1095, "data": [1.5] * (n - 1) + [1.] + [9.] * 2}
+            if "llama" in u: return {"totalDataChart": [[d * DAY, 100 + (d > T - 9) * 50] for d in range(T - 200, T + 1)]}
+            if "wikimedia" in u: return {"items": [{"timestamp": bot.when(d * DAY)[:10].replace("-", "") + "00", "views": 500 + (d > T - 9) * 900} for d in range(T - 95, T)]}
+            raise RuntimeError("not expected: " + u)
+        old, bot.get = bot.get, get
+        try:
+            f = lambda sec, p: bot.check(cfg, T * DAY + sec, lambda now: (dict(p), {c: mk(flat, T) for c in p}, [])); s, log = f(60, {"BTC": 95., "SOL": 102., "ZEC": 102.})
+            self.assertEqual({r["coin"] for r in log}, {"BTC", "SOL"}); self.assertGreater(s["facts"]["fees"]["value"], 1.3); self.assertGreater(s["facts"]["attention"]["value"], K.HYPE); self.assertNotIn("history", s["facts"])      # ZEC: hype, no buy
+            d = dashboard.build(bot.RUN, T * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); json.dumps(d); p = {x["coin"]: x for x in d["positions"]}; self.assertEqual(p["SOL"]["sell"], 100.); self.assertIn("a quarter", p["BTC"]["until"])
+            c = {x["coin"]: x for x in d["main"]["coins"]}; self.assertEqual((c["BTC"]["model"], c["ZEC"]["ok"], sum(c["SOL"]["votes"])), ("value", False, 4))
+            with open(bot.path("STATUS.md")) as h: self.assertIn("what holders paid on average", h.read())
+            calls = []; w = bot.Minute(cfg, 0, 60, lambda: {"BTC": 95., "SOL": 99., "ZEC": 100.}, lambda c: calls.append(c) or {"BTC": 95., "SOL": 101.}[c]); w(); w.t.join(); self.assertFalse(w()); self.assertEqual(len(calls), 2)     # the second exchange disagrees: no sale
+            w = bot.Minute(cfg, 0, 60, lambda: {"BTC": 95., "SOL": 99., "ZEC": 100.}, lambda c: {"BTC": 95., "SOL": 99.5}[c]); w(); w.t.join(); self.assertTrue(w())
+            s, log = f(180, {"BTC": 95., "SOL": 99., "ZEC": 100.5}); self.assertEqual([(r["side"], r["coin"]) for r in log], [("SELL", "SOL")])
+            T += 1; down += ["llama", "wikimedia", "bitview", "coinmetrics"]; s, log = f(60, {"BTC": 95., "SOL": 100.5, "ZEC": 100.5}); self.assertEqual(log, []); self.assertIn("down", s["facts"]["fees"]["error"]); self.assertFalse(s["model"]["levels"]["ZEC"]["ok"]); self.assertEqual(s["model"]["day"], T)    # sources down: yesterday's answers stand
+        finally: bot.get = old
+
     def test_vote(self):
         import consensus as K, math, random, dashboard, meme
         rnd = random.Random(4); T = 20000; n = T - K.BASE - 1095; cfg = K.DEFAULTS

@@ -4,6 +4,22 @@ Version 4, December 2026. **Simulated money only.** There is no exchange login, 
 
 **Runs in the cloud.** Everything runs on GitHub's servers. Nothing is installed, stored or running on your laptop. Running it on your phone is optional (end of section 2).
 
+
+## The three main coins (since December 24, 2026)
+
+Each coin has its own model in `coins.py`, with four signals. Each signal holds a quarter of that coin's limit (50% of the main money).
+
+| Coin | Buys | Sells | Filter |
+|---|---|---|---|
+| BTC | At 1.1x, 1.0x, 0.9x and 0.8x of what all holders paid on average | At 2.0x, 2.2x, 2.4x and 2.6x | None |
+| SOL | Above its highest close in 20, 30, 40 and 55 days | At its lowest close in 10 days | Network fees over 7 days above their 90-day average |
+| ZEC | Same as SOL | Same as SOL | No buys while Wikipedia visits are 1.28x normal or more |
+
+- Buys are decided every 15 minutes. While a coin is held, its price is checked about once a minute, and a sale needs the same answer from a second exchange.
+- The BTC short stays, but only opens while the BTC model holds nothing.
+- Replay of the bot's own code, March 2021 to December 23, 2026, $100, 0.15% cost per trade: $16,682 with a worst drop of 31%. The earlier model: $8,393 and 39%. In 2023-24 the new one was behind ($391 against $706).
+- To go back to the earlier model, set `rule` to `breakout` in `config.json`. Sections below that describe breakout rules for all three coins are about that model.
+
 ## Contents
 1. What it does
 2. How it runs in the cloud

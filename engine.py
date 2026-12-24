@@ -7,7 +7,7 @@ import signals
 
 DEFAULTS = {
     "start_cash": 100.0,
-    "rule": "votes",          # "breakout" (used live) or "votes" (the first version)
+    "rule": "votes",          # "own" (used live, see coins.py), "breakout" (until December 24, 2026) or "votes" (the first version)
     "entry_days": [20, 30, 40, 55], "exit_days": 10,   # breakout rule: four separate entries, one exit
     "fee": 0.0020,            # exchange fee per trade
     "slippage": 0.0010,       # assumed worse fill than the quoted price
@@ -103,7 +103,7 @@ def step(s, cfg, ts, px, daily, target=None):
             trade(s, cfg, ts, c, -s["qty"][c] * px[c], px[c], "kill switch" if s["kill"] else "drawdown stop", log)
         if not s["kill"]:
             s["halted_until"] = ts + cfg["cooldown_days"] * DAY if cfg["cooldown_days"] else -1
-    if not s["kill"] and not s["halted_until"]:
+    if not s["kill"] and not s["halted_until"] and cfg["rule"] != "own":       # "own": each coin has its own model, see coins.py
         today = ts // DAY
         if today > s["last_day"]:
             fresh = target is not None or all(r and r[-1][0] == today - 1 for r in daily.values())

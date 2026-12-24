@@ -53,6 +53,12 @@ def scorecard(trades, gain, start, sol, need=100, goal=2.0):
     return {"n": n, "need": need, "goal": goal, "avg": avg, "rest": rest, "gain": me, "sol": hold, "ok": ok, "proved": all(ok)}
 
 
+def until(c):
+    """When a coin with price steps sells its next part."""
+    s = [v for v, on in zip(c.get("sells") or [], c["votes"]) if on]
+    return f"${min(s):,.0f} (a quarter), then in steps up to ${max(s):,.0f}" if len(s) > 1 else f"${s[0]:,.0f}" if s else None
+
+
 def closed_line(p, cfg):
     """How the sell line moved until the sale. Left out for trades made under older sell rules, because it would be drawn wrong."""
     import meme
@@ -88,7 +94,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     for c in (main or {}).get("coins", []):
         q = st["qty"].get(c["coin"], 0)
         if q > 0:
-            t0 = buys.get(c["coin"], 0); P_.append({"coin": c["coin"], "kind": "Main coin", "mint": None, "entry": c.get("paid") or st["cost"][c["coin"]] / q, "now": c["price"], "sell": None, "until": f"BTC at {main['value_buy']['until']:g}x what holders paid" if c["coin"] == "BTC" and (main.get("value_buy") or {}).get("on") else None, "spent": st["cost"][c["coin"]],
+            t0 = buys.get(c["coin"], 0); P_.append({"coin": c["coin"], "kind": "Main coin", "mint": None, "entry": c.get("paid") or st["cost"][c["coin"]] / q, "now": c["price"], "sell": c.get("lo"), "until": f"BTC at {main['value_buy']['until']:g}x what holders paid" if c["coin"] == "BTC" and (main.get("value_buy") or {}).get("on") else until(c), "spent": st["cost"][c["coin"]],
                 "profit": c["value"] * 0.9985 - st["cost"][c["coin"]], "ts": c.get("since") or t0, "chart": thin(c["chart"], 400) + [[now, c["price"]]] if c.get("chart") else thin([[ts(r["time"]), float(r[c["coin"]])] for r in eq if r.get(c["coin"]) and ts(r["time"]) >= t0 - 172800], 150) + [[now, c["price"]]]})
     sh = (main or {}).get("short"); q = st["qty"].get(S_, 0)
     if sh and q > 0:                                          # shown in BTC prices; `per` is the dollars gained when BTC falls $1
