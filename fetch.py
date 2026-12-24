@@ -20,14 +20,14 @@ ids=[]
 for pg in(1,2):
     try:ids+=[d["id"] for d in G(f"/dexes?page={pg}")["data"]]
     except Exception as e:log("dexes",e)
-use=[i for i in ids if "raydium" in i or "pump" in i];log("dexes",use)
+use=[i for i in ('raydium','pumpswap')]# if "raydium" in i or "pump" in i];log("dexes",use)
 def add(rows,src):
     for r in rows:
         a=r["attributes"];dx=r["relationships"]["dex"]["data"]["id"];q=r["relationships"]["quote_token"]["data"]["id"].split("_",1)[1];b=r["relationships"]["base_token"]["data"]["id"].split("_",1)[1]
         if q!=SOL or not("raydium" in dx or "pump" in dx):continue
         O["pools"].setdefault(a["address"],{"dex":dx,"mint":b,"name":a["name"],"born":a["pool_created_at"],"liq":float(a["reserve_in_usd"] or 0),"vol":a["volume_usd"],"chg":a["price_change_percentage"],"tx":a["transactions"],"src":[]})["src"].append(src)
 for dx in use:
-    for pg in range(1,6):
+    for pg in range(1,3):
         try:add(G(f"/dexes/{dx}/pools?page={pg}&sort=h24_tx_count_desc")["data"],dx)
         except Exception as e:log(dx,pg,e);break
 for path in("/trending_pools?duration=1h","/trending_pools?duration=5m","/new_pools?x=1"):
@@ -55,7 +55,7 @@ for k in ok:
 C=list(V);O["race"]=C;log("race coins",len(C),collections.Counter(P[k]["dex"] for k in R if P[k]["mint"] in V))
 rows=[];err=collections.Counter();lock=threading.Lock()
 def jup():
-    j=req("https://lite-api.jup.ag/price/v3?ids="+",".join(C+[SOL]));s=j[SOL]["usdPrice"];return {m:j[m]["usdPrice"]/s for m in C if m in j}
+    j=req("https://lite-api.jup.ag/price/v3?ids="+",".join(C+[SOL]));s=j[SOL]["usdPrice"];return {m:j[m]["usdPrice"]/s for m in C if (j.get(m) or {}).get("usdPrice")}
 def chain():
     o={};a=[x for m in C for x in V[m]]
     j=req(RPC,{"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[a,{"encoding":"jsonParsed","commitment":"processed"}]});v=[f(((x or {}).get("data")or{}).get("parsed",{}).get("info",{}).get("tokenAmount",{}).get("uiAmountString")) if x and isinstance(x["data"],dict) else 0 for x in j["result"]["value"]]
@@ -79,7 +79,7 @@ def quote(a,b,n):
 import itertools
 g1=[k for k in ok if "pump" in P[k]["dex"]];g2=[k for k in ok if "ray" in P[k]["dex"]];order=[k for x in itertools.zip_longest(g2,g1) for k in x if k]
 extra=[k for k in young if k not in ok and "ray" in P[k]["dex"] and P[k]["liq"]>=5000]
-for k in order[:190]+extra[:30]:
+for k in []:
     if time.time()>end-60:break
     p=P[k]
     try:p["bars"]=[[int(x[0])]+[float(y) for y in x[1:6]] for x in G(f"/pools/{k}/ohlcv/minute?aggregate=1&limit=1000&currency=token&token=base")["data"]["attributes"]["ohlcv_list"]][::-1]
@@ -87,10 +87,10 @@ for k in order[:190]+extra[:30]:
     if len(rows)//300!=globals().get('sv',0):
         sv=len(rows)//300
         with lock:json.dump({"rows":rows,"err":dict(err)},gzip.open("race.json.gz","wt"))
-        json.dump(O,gzip.open("venue.json.gz","wt"))
+        json.dump(O,gzip.open("venue2.json.gz","wt"))
     if k in ok:
         try:
             x,l1=quote(SOL,p["mint"],100000000);time.sleep(1.5);y,l2=quote(p["mint"],SOL,x);p["trip"]=[y/1e8-1,l1,l2]
         except Exception as e:p["triperr"]=str(e)[:60]
 [t.join() for t in T];O["err"]=dict(err);log("calls",collections.Counter(r[0] for r in rows),dict(err),"with history",sum("bars" in p for p in P.values()),"trips",sum("trip" in p for p in P.values()))
-json.dump({"rows":rows,"err":dict(err)},gzip.open("race.json.gz","wt"));json.dump(O,gzip.open("venue.json.gz","wt"))
+json.dump({"rows":rows,"err":dict(err)},gzip.open("race.json.gz","wt"));json.dump(O,gzip.open("venue2.json.gz","wt"))
