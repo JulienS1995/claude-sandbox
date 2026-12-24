@@ -218,6 +218,19 @@ class M(unittest.TestCase):
         self.assertEqual(slow, [False]); self.assertIn(B, bot.meme_state()["open"])                       # the slow safety report was fetched in the background, once, and B was still bought
         self.assertLessEqual(max(b - a for a, b in zip(at, at[1:])), 2)
 
+    def test_a_buy_does_not_stop_the_price_checks(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False); f = Feed([], {}, []); px = {A: 1.0}; base = self.fast(f, px); bot.check_meme(F, False, T, base); t = [T]; at = []; shown = []
+        def g(url):
+            if "jup.ag" in url and "/quote?" not in url: at.append(t[0])
+            return base(url)
+        def nap(x):
+            t[0] += x
+            if t[0] == T + 60: f.p, f.r, f.f = [pair(A)], {A: report()}, [A]
+            if t[0] >= T + 500: px[A] = .8                                    # held far longer than one round of 235 seconds
+        bot.watch(F, 235, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=shown.append)
+        d = bot.meme_state()["done"][0]; self.assertEqual(len(shown), 1); self.assertLessEqual(d["closed"], T + 502); self.assertLessEqual(max(b - a for a, b in zip(at, at[1:])), 2)
+        r = [json.loads(x) for n in os.listdir(bot.path("log")) if n.startswith("meme") for x in open(bot.path("log/" + n))]; r = [x for x in r if x["kind"] == "trade"][0]; self.assertLessEqual(r["gap"], 2)
+
     def test_new_round(self):
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False, share=.5, start_cash=50); f = Feed([pair(A)], {A: report()}); s = bot.load(cfg, .5); s["last_day"] = 77; s["cash"] = 12; bot.save(s)
         bot.check_meme(F, False, T, f); f.p = [pair(A, .5)]; bot.check_meme(F, False, T + 60, f)

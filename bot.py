@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import copy, csv, hashlib, json, os, shutil, re, sys, threading, time, urllib.request
+import copy, csv, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -345,13 +345,15 @@ class Scout:
     def get(self, url): return copy.deepcopy(self.saved.pop(url)) if url in self.saved else self.fetch(url)
 
 
-def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked):
+def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
-    Ends early after a trade, so it is saved at once, or when a stop or resume is waiting."""
+    With `show`, a trade is saved in the background and the checks go on; while a coin is held it stays here for up to `longest` seconds.
+    Without it, and after the last coin is sold, a trade ends it so the main check can save. A waiting stop or resume ends it too."""
     end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
-    while clock() < end and not trades:
-        sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else min(last + look, end) - clock()))
+    start = clock(); done = False
+    while not done and (clock() < end or show and held() and clock() - start < longest):
+        sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
         due = clock() - last >= look
         if due:
             last = clock()
@@ -362,6 +364,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
         if held() or cand() or go:
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
             s, log, notes, _ = check_meme(cfg, now=clock(), fetch=src, find=go, row=False, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
+            if log: done = not (show and s["open"]); show and not done and show(clock())
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
@@ -404,13 +407,18 @@ def main():
             with open(path("STATUS.md"), "w") as f: f.write(restate(text, v, m))
         try: dashboard.write(RUN, dashboard.build(RUN, now, v, sw, mm))
         except Exception as e: print("dashboard not written:", e)
+    saving = []
+    def publish():                                 # sends a trade to the dashboard while the price checks go on. Only commits and pushes, so it never touches the files in use
+        if not os.environ.get("GITHUB_ACTIONS") or saving and saving[-1].poll() is None: return
+        saving.append(subprocess.Popen(["bash", "-c", "git add run && git commit -qm check && git push -q origin HEAD:main"], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     new_round(cfg, mm, conf.get("round", 1))
     if cmd == "once":
         s = cycle(); looks = 0
-        if conf.get("watch_seconds") and not sold: looks = watch(mm, conf["watch_seconds"], look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and not sold: looks = watch(mm, conf["watch_seconds"], show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
+            for p in saving: p.wait(60)
             m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
         print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
         sys.exit(1 if s["fails"] else 0)

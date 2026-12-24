@@ -156,7 +156,7 @@ def prices(s, get, now, slow=True, fast=None):
         for m, p in s["open"].items(): p["lost"] = 0 if m in out or not out else p.get("lost") or now
     for m, p in s["open"].items():
         if m in fast and p.get("lost") and now - p["lost"] > 1800: out.pop(m, None)                             # no pool for half an hour: a leftover price is not a market
-        elif m in fast: out[m] = {**out.get(m, {"liq": p["liq"], "pool": p["pool"]}), "price": fast[m]}; p["fast"] = now
+        elif m in fast: out[m] = {**out.get(m, {"liq": p["liq"], "pool": p["pool"]}), "price": fast[m]}; p["gap"] = max(p.get("gap", 0), round(now - p.get("fast", now), 1)); p["late"] = round(now - p.get("fast", now), 1); p["fast"] = now
         elif now - p.get("fast", 0) <= 15: out[m] = {**out.get(m, {"liq": p["liq"], "pool": p["pool"]}), "price": p["last"]}      # one missed answer: wait for the next, never act on an old price
     return out
 
@@ -280,7 +280,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
-            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw"))})
+            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late")})
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
         q = quotes(get, [w["m"] for w in due])
