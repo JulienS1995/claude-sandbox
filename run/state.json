@@ -35,36 +35,50 @@
  "short_ready": true,
  "noted": 20811,
  "short": {
-  "ref": 49204.3,
-  "t0": 1798135922
+  "ref": 49152.7,
+  "t0": 1798136167
  },
  "month": "2026-12",
  "share": 0.5,
  "top": 100.64510309202498,
  "hour": 499482,
  "view": {
-  "value": 90.69479544185039,
-  "meme": 39.58678617200208,
+  "value": 90.57234754024059,
+  "meme": 39.49174366541516,
   "share": 0.5,
-  "hold": 104.46071015814115,
+  "hold": 104.44830268500615,
   "start": 100.0,
   "cash": 24.975,
   "started": 1798061939,
   "state": "running",
-  "drop": -0.09886529343684525,
+  "drop": -0.10008192393200055,
   "coins": [
    {
     "coin": "BTC",
-    "price": 49204.3,
-    "value": 26.133009269848312,
+    "price": 49152.7,
+    "value": 26.105603874825434,
     "votes": [
-     false,
-     false,
-     false,
-     false
+     true,
+     true,
+     true,
+     true
+    ],
+    "model": "value",
+    "paid": 47047.5,
+    "at": 0.9940437155588588,
+    "buys": [
+     54391.94388911013,
+     49447.22171737284,
+     44502.49954563556,
+     39557.77737389828
+    ],
+    "sells": [
+     98894.44343474568,
+     108783.88777822026,
+     118673.33212169481,
+     128562.7764651694
     ],
     "since": 1798070460,
-    "paid": 47047.5,
     "chart": [
      [
       1798067100,
@@ -985,45 +999,140 @@
      [
       1798135800,
       49252.7
+     ],
+     [
+      1798136100,
+      49184.0
      ]
     ]
    },
    {
     "coin": "SOL",
-    "price": 60.92,
+    "price": 60.97,
     "value": 0.0,
     "votes": [
      false,
      false,
      false,
      false
-    ]
+    ],
+    "model": "momentum",
+    "buys": [
+     62.34,
+     72.48,
+     75.11,
+     96.17
+    ],
+    "lo": 54.15,
+    "ok": false,
+    "fact": 0.5640589193827192,
+    "what": "Network fees, 7 days against 90"
    },
    {
     "coin": "ZEC",
-    "price": 775.41,
+    "price": 775.18,
     "value": 0.0,
     "votes": [
      false,
      false,
      false,
      false
-    ]
+    ],
+    "model": "momentum",
+    "buys": [
+     914.4,
+     943.35,
+     966.96,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": true,
+    "fact": 1.008229778025509,
+    "what": "Public attention, 7 days against 90"
    }
   ],
-  "value_buy": {
-   "on": true,
-   "mvrv": 0.9700363,
-   "size": 0.5,
-   "until": 2.0
-  },
+  "value_buy": null,
+  "own": true,
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 49204.3,
-   "ref": 49204.3,
+   "btc": 49152.7,
+   "ref": 49152.7,
    "ready": true,
    "on": 0
   }
+ },
+ "facts": {
+  "mvrv": {
+   "value": 0.9700363,
+   "day": 20811,
+   "tried": 1798136167,
+   "error": ""
+  },
+  "fees": {
+   "value": 0.5640589193827192,
+   "day": 20811,
+   "tried": 1798136167,
+   "error": ""
+  },
+  "attention": {
+   "value": 1.008229778025509,
+   "day": 20811,
+   "tried": 1798136167,
+   "error": ""
+  }
+ },
+ "model": {
+  "day": 20811,
+  "slot": 1997929,
+  "on": {
+   "BTC": [
+    true,
+    true,
+    true,
+    true
+   ],
+   "SOL": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "ZEC": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "levels": {
+   "BTC": {
+    "paid": 49447.22171737284,
+    "ts": 1798136167
+   },
+   "SOL": {
+    "hi": [
+     62.34,
+     72.48,
+     75.11,
+     96.17
+    ],
+    "lo": 54.15,
+    "ok": false,
+    "fact": 0.5640589193827192
+   },
+   "ZEC": {
+    "hi": [
+     914.4,
+     943.35,
+     966.96,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": true,
+    "fact": 1.008229778025509
+   }
+  },
+  "short": 0
  }
 }
