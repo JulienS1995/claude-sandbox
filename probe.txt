@@ -1,11 +1,11 @@
-Traceback (most recent call last):
-  File "/home/runner/work/claude-sandbox/claude-sandbox/fetch.py", line 24, in <module>
-    with gzip.open(f"m15/{c}.f32.gz","wb",6) as g:g.write(f.tobytes())
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/gzip.py", line 65, in open
-    binary_file = GzipFile(filename, gz_mode, compresslevel)
-                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/gzip.py", line 201, in __init__
-    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
-                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-FileNotFoundError: [Errno 2] No such file or directory: 'm15/BTC.f32.gz'
+BTC 327358 2017-08-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 32 last 47067.71
+SOL 223179 2020-08-11 06:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 10 last 59.24
+ZEC 271899 2019-03-21 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 20 last 712.8
+ETH 327358 2017-08-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 32 last 1526.26
+XRP 302556 2018-05-04 08:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 26 last 0.7752
+LTC 316059 2017-12-13 03:30:00+00:00 2026-12-23 23:45:00+00:00 gaps 31 last 42.3
+ADA 304204 2018-04-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 26 last 0.1275
+LINK 277995 2019-01-16 10:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 21 last 7.716
+DOGE 261735 2019-07-05 12:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 18 last 0.0498
+BCH 247776 2019-11-28 10:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 15 last 182.9
+AVAX 219145 2020-09-22 06:30:00+00:00 2026-12-23 23:45:00+00:00 gaps 10 last 5.852
