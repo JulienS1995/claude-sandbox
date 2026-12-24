@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import base64, copy, csv, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
+import base64, copy, csv, glob, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import coins, consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -373,7 +373,7 @@ def new_round(cfg, mm, number, now=None):
     for k in ("last_day", "value", "short_ready", "noted", "kill"):
         if old and k in old: s[k] = old[k]
     save(s); x = meme.new_state(mm)
-    for k in ("seen", "sold", "watch", "control", "cand", "recent"):
+    for k in ("seen", "sold", "watch", "control", "cand", "recent", "rugs"):
         if m and k in m: x[k] = m[k]
     save_meme(x)
     with open(path("round.json"), "w") as f: json.dump({"round": number, "since": now}, f)
@@ -409,8 +409,17 @@ def when(ts): return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%d
 
 def meme_state():
     try:
-        with open(path("meme.json")) as f: return json.load(f)
+        with open(path("meme.json")) as f: m = json.load(f)
     except FileNotFoundError: return None
+    if "rugs" not in m:                                                    # once: coins flagged before the bot remembered them
+        m["rugs"] = {}
+        for f in sorted(glob.glob(path("log/meme-*.jsonl"))):
+            for l in open(f):
+                if "rug" in l:
+                    try: r = json.loads(l); t = (r.get("safety") or {}).get("Risk score") or [True, ""]
+                    except ValueError: continue
+                    if not t[0] and "rug" in str(t[1]).lower(): m["rugs"].setdefault(r["mint"], r["ts"])
+    return m
 
 
 def save_meme(m):

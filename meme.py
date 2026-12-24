@@ -153,6 +153,13 @@ def safety_checks(r, c):
              "marked as rugged" if r.get("rugged") else clean_text(bad[0]) if bad else "unknown" if risk is None else f"{risk:.0f} of 100")]
 
 
+def rugger(s, m, sf, now):
+    """A coin whose creator was once flagged for rug pulls stays blocked. RugCheck's flag can vanish half an hour later: ONLYPUMP was bought that way and lost 75% in seconds."""
+    R = s.setdefault("rugs", {})
+    if any(n == "Risk score" and not ok and "rug" in str(t).lower() for n, ok, t in sf): R.setdefault(m, now)
+    return [(n, False, "creator flagged for past rug pulls") if n == "Risk score" and m in R else (n, ok, t) for n, ok, t in sf]
+
+
 def clean_text(s): return re.sub(r"[^A-Za-z0-9 %().,-]", "", s)[:48]
 
 
@@ -273,7 +280,7 @@ def wait(s, c, now, get, fast, ev, notes):
         q = quotes(get, [m]).get(m)
         if not q: continue
         if k.get("pad"): q["pad"] = k["pad"]
-        old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
+        old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now)
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
             did = spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get)
@@ -344,7 +351,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         s["seen"][m] = now if good else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
         if good:
             s["funnel"]["market ok"] += 1; looked += 1
-            sf, err = judge(get, m, c); err and notes.append(err)
+            sf, err = judge(get, m, c); err and notes.append(err); sf = rugger(s, m, sf, now)
             safe = all(x[1] for x in sf); g = "passed" if safe else "blocked"
             if any(x[2] != "no data" for x in sf) and len(s["watch"]) < 600: s["watch"].append({"m": m, "g": g, "p": q["price"], "ts": now})
         ok = good and safe; verdict = "blocked"

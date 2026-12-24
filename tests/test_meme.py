@@ -70,6 +70,15 @@ class M(unittest.TestCase):
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
 
+    def test_flagged_creator_stays_blocked(self):
+        """RugCheck's flag on the creator can disappear. The coin stays blocked, new or already waiting."""
+        bad = report(); bad["risks"] = [{"name": "Creator history of rugged tokens", "level": "danger"}]; c = dict(LIVE, turn=False, real_orders=False); s = meme.new_state(c)
+        log, _ = meme.step(s, c, T, Feed([pair(A)], {A: bad})); self.assertEqual(log, []); self.assertIn(A, s["rugs"])
+        log, _ = meme.step(s, c, T + 1900, Feed([pair(A, t=T + 1900) if "t" in pair.__code__.co_varnames else pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("past rug pulls", str(s["recent"][0]["checks"]))
+        log, _ = meme.step(meme.new_state(c), c, T + 1900, Feed([pair(A)], {A: report()})); self.assertEqual(len(log), 1)
+        s["cand"] = {A: {"name": "coin", "ts": T, "at": T + 3000, "own": T, "px": [[T + 3000 - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)], "say": ""}}
+        log, _ = meme.step(s, dict(LIVE, real_orders=False), T + 3000, self.fast(Feed([pair(A, 1.0)], {A: report()}), {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertNotIn(A, s["cand"])
+
     def test_no_buy_after_a_climb(self):
         """A coin that turns up is left alone while it is over 10% above its price of 30 minutes ago, or that price is unknown. It stays on the list and is bought once it is calm."""
         c = dict(LIVE, real_orders=False); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
