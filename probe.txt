@@ -1,6 +1,22 @@
-m In a trade now | 1 open, +$0.93 | BTC | +3.7% | $25.96 in, held 18.3 hours | +$0.93 | Sells at $98,894 (a quarter), then in steps up to $128,563 | 	 | 	 |  | 	 | 	 | 15-minute candles from Kraken. Tap the numbers for the big chart. |  | Meme coins: 0 of 5 slots used. None held right now.
-BTC | $48,944.35 | Holding $25.96, +$0.93, 4 of 4 signals on | 1.04x what holders paid ($47,047.50). Sells from $98,894.44. All four parts bought. | SOL | $60.71 | Not held, 0 of 4 signals on | Network fees 0.56x normal, so buys are on hold. Buy level above $62.34. | ZEC | $768.77 | Not held, 0 of 4 signals on | Public attention 1.01x normal. Next buy above $914.40.
-log BTC | Dec 23 | Open | +4.2% | +$1.04 | RUDOLPH | 11:18 | Closed | -3.9% | -$0.31 | ANTC | 11:11 | Closed | +0.9% | +$0.07 | MOOVEON | 10:42 | Closed | +2.1% | +$0.16 | JUNE | 09:54 | Closed | +11.5% | +$0.91 |  mini charts True 1 overflow 0 []
-w In a trade now | 1 open, +$0.93 | BTC | +3.7% | $25.95 in, held 18.3 hours | +$0.93 | Sells at $98,894 (a quarter), then in steps up to $128,563 | 	 | 	 |  | 	 | 	 | 15-minute candles from Kraken. Tap the numbers for the big chart. |  | Meme coins: 0 of 5 slots used. None held right now.
-BTC | $48,935.25 | Holding $25.95, +$0.93, 4 of 4 signals on | 1.04x what holders paid ($47,047.50). Sells from $98,894.44. All four parts bought. | SOL | $60.71 | Not held, 0 of 4 signals on | Network fees 0.56x normal, so buys are on hold. Buy level above $62.34. | ZEC | $770.46 | Not held, 0 of 4 signals on | Public attention 1.01x normal. Next buy above $914.40.
-log BTC | Dec 23 | Open | +4.2% | +$1.04 | RUDOLPH | 11:18 | Closed | -3.9% | -$0.31 | ANTC | 11:11 | Closed | +0.9% | +$0.07 | MOOVEON | 10:42 | Closed | +2.1% | +$0.16 | JUNE | 09:54 | Closed | +11.5% | +$0.91 |  mini charts True 1 overflow 0 []
+recent 30 0.23s
+toptrending/5m?limit=100 100 0.10s
+toptrending/1h?limit=100 100 0.10s
+toptrending/6h?limit=100 100 0.12s
+toptrending/24h?limit=100 100 0.13s
+toptraded/5m?limit=100 ERR HTTP Error 429: Too Many Requests
+toptraded/1h?limit=100 ERR HTTP Error 429: Too Many Requests
+toptraded/6h?limit=100 ERR HTTP Error 429: Too Many Requests
+toptraded/24h?limit=100 ERR HTTP Error 429: Too Many Requests
+toporganicscore/5m?limit=100 ERR HTTP Error 429: Too Many Requests
+toporganicscore/1h?limit=100 ERR HTTP Error 429: Too Many Requests
+toporganicscore/6h?limit=100 ERR HTTP Error 429: Too Many Requests
+toporganicscore/24h?limit=100 ERR HTTP Error 429: Too Many Requests
+{"id": "6kEfPZHmxoUtGKb5GYF3po6hmXoe7VQ7B2Nv84oSpump", "name": "Claudia", "symbol": "Claudia", "icon": "https://static.datapi.jup.ag/token-icons/acda6dde7167f115276ea73416087c950686c225db4e5aadc460be5e7321b78e.webp", "decimals": 6, "dev": "5TSpiJ3hBatAdZPyfsXfMK7f9Ba9qQAdshE9EBp4Y4qf", "circSupply": 1000000000, "totalSupply": 2000000000, "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb", "launchpad": "pump.fun", "fdv": 3525.737961910508, "mcap": 1762.868980955254, "usdPrice": 1.7628689809552541e-06, "priceBlockId": 485529839, "liquidity": 1902.0941784540983, "stats5m": {"priceChange": 2.664182496060196, "buyVolume": 47.85288618359806, "numBuys": 2}, "stats1h": {"priceChange": 2.664182496060196, "buyVolume": 47.85288618359806, "numBuys": 2}, "stats6h": {"priceChange": 2.664182496060196, "buyVolume": 47.85288618359806, "numBuys": 2}, "stats24h": {"priceChange": 2.664182496060196, "buyVolume": 47.85288618359806, "numBuys": 2}, "firstPool": {"id": "6kEfPZHmxoUtGKb5GYF3po6hmXoe7VQ7B2Nv84oSpump", "createdAt": "2026-12-24T20:24:58Z"}, "audit": {"isSus": true, "mintAuthorityDisabled": true, "freezeAuthorityDisabled": true, "devBalancePercentage": 1.3486295184192, "devMints": 18}, "organicScore": 0, "organicScoreLabel": "low", "tags": ["unknown", "token-2022"], "createdAt": "2026-12-24T20:24:58Z", "updatedAt": "2026-12-24T20:24:59.067502747Z"}
+distinct 283
+limit 200 HTTP Error 429: Too Many Requests
+limit 500 HTTP Error 429: Too Many Requests
+limit 1000 HTTP Error 429: Too Many Requests
+recent x60: 0 ok 60 refused 2.2s HTTP Error 429: Too Many Requests
+new pools in a minute 80 [('LhC5SnHA9wjha3DYfvrwZBAnHw3tbm9FXDKUk7Fpump', ('2026-12-24T20:25:18Z', 'pump.fun', 1821.1967852608743)), ('7iQ2967c3dQfKPRve3b4aAhDmR9LzpvyRjFUUR18pump', ('2026-12-24T20:25:17Z', 'pump.fun', 1824.2242557991076)), ('4wJJJAwKQbWQu4sAnKYrHdJ1b6ngfviQmRQ6LeK2pump', ('2026-12-24T20:25:17Z', 'pump.fun', 3007.279077008565)), ('4fXbJFVjVsWjc9LMrW5cnU1n5PN5ZPdbPXuksJCNETCH', ('2026-12-24T20:25:16Z', 'met-dbc', 232.5788057007941)), ('HXDNbSQyXm5KVgEUN72hZabdGctN7EL9VLnauD6Jpump', ('2026-12-24T20:25:13Z', 'pump.fun', 1882.6720886880328)), ('Dgu4TWaaNdoNqV4hpjmQMedhgyrMXEXj9fDPers9pump', ('2026-12-24T20:25:13Z', 'pump.fun', 1561.933876063923))]
+bot lists now 74 also in jupiter lists 23
+rugcheck 30: 30 14.5s 
