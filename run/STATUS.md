@@ -1,13 +1,13 @@
 # Paper bot status
 
-**$86.79** (-13.2%) vs holding half BTC, half SOL: **$102.50** (+2.5%)
+**$85.95** (-14.1%) vs holding half BTC, half SOL: **$102.50** (+2.5%)
 
 - State: running
 - Started: 2026-12-23 21:38 UTC
 - Last check: 2026-12-24 20:03 UTC
 - Main coins (BTC, SOL, ZEC), drop from peak: -1.6% (everything pauses at -35%)
 - Cash: $24.98
-- Meme coin part: $36.15 (42% of the portfolio)
+- Meme coin part: $35.31 (41% of the portfolio)
 - BTC: 0.000531 = $25.66 (price $48,321.60), signals on: 4 of 4
 - SOL: 0.000000 = $0.00 (price $59.73), signals on: 0 of 4
 - ZEC: 0.000000 = $0.00 (price $746.37), signals on: 0 of 4
@@ -19,7 +19,7 @@ Simulated money. No real orders are placed.
 
 ## Meme coin part (paper)
 
-- Value: $36.15, 9 winners of 30 closed
+- Value: $35.31, 9 winners of 31 closed
 - Coins looked at: 2957, bought: 30
 
 ## Swing experiment (paper)
