@@ -15,7 +15,7 @@ DEFAULTS = {
     "stop": 0.10, "target": 4.0,
     "keep_from": 0.05, "keep": 0.70,   # moving sell line: once up by keep_from, never give back more than 30% of the best profit
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
-    "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0,   # a coin that passes is not bought yet: it waits until its price turns up
+    "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0, "max_run": 0.10,   # max_run: not while it is more than 10% above its price of 30 minutes ago, or that price is not known; a coin that passes is not bought yet: it waits until its price turns up
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -122,6 +122,12 @@ def turned(px, now, c):
     if low[-1]: return False, f"still falling, {(v[-1] / e - 1) * 100:.1f}% from its {n}-minute average"
     if not was: return False, "already rising for a while, waits for a dip"
     return up > c["turn_up"], f"{up * 100:+.1f}% in 2 minutes"
+
+
+def climbed(px, now):
+    """How far the price is above the one 30 minutes ago. None when that is not known."""
+    old = [p for t, p in px if now - 2400 <= t <= now - 1800]
+    return px[-1][1] / old[-1] - 1 if old and old[-1] > 0 else None
 
 
 def safety_checks(r, c):
@@ -258,6 +264,11 @@ def wait(s, c, now, get, fast, ev, notes):
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         good, k["say"] = turned(k["px"], now, c)
         if not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        if c.get("max_run"):
+            run = climbed(k["px"], now)
+            if run is None or run > c["max_run"]:
+                k["say"] = "turned up, but it has no price from 30 minutes ago yet" if run is None else f"turned up, but already {run:+.0%} in 30 minutes, waits until it calms down"; k["no"] = now
+                s.setdefault("out", []).append({"kind": "skip", "ts": now, "name": k["name"], "mint": m, "price": fast[m], "run": None if run is None else round(run, 3)}); continue
         if getattr(get, "later", None) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue

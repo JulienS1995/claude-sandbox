@@ -1,7 +1,7 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, dashboard, engine, meme, swing
-LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5)       # the older tests count with five equal coins; the live sizes have their own test
+LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5, max_run=0)       # the older tests count with five equal coins; the live sizes and the 30-minute rule have their own tests
 C = dict(meme.DEFAULTS, turn=False, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
          max_one_wallet=8, max_risk=40, max_insiders=0, stop=.2, target=.5, keep_from=None, max_hours=12, daily_loss=.2, retry_hours=1.0); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
@@ -69,6 +69,16 @@ class M(unittest.TestCase):
         ms = [chr(65 + i) * 40 for i in range(8)]; s = meme.new_state(C); meme.step(s, C, T, Feed([pair(m) for m in ms], {m: report() for m in ms})); self.assertEqual(len(s["open"]), 5); self.assertGreaterEqual(s["cash"], 0)
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
+
+    def test_no_buy_after_a_climb(self):
+        """A coin that turns up is left alone while it is over 10% above its price of 30 minutes ago, or that price is unknown. It stays on the list and is bought once it is calm."""
+        c = dict(LIVE, real_orders=False); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
+        for old, buys, word in ((1.0, True, ""), (.5, False, "calms down"), (None, False, "30 minutes ago yet")):
+            px = [[t, dip((T - t) / 60) if T - t < 1500 or old is None else old] for t, _ in q(dip) if old is not None or T - t < 1500]; s = meme.new_state(c); s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": ""}}
+            f = Feed([pair(A, 1.0)], {A: report()}, []); g = self.fast(f, {A: 1.03}); log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(len(log), int(buys), old)
+            if not buys:
+                self.assertIn(word, s["cand"][A]["say"]); self.assertEqual([o["kind"] for o in s["out"]], ["skip"]); meme.step(s, c, T + 20, g, find=False, buy=True); self.assertEqual(len(s["out"]), 1)      # noted once a minute at most
+        self.assertIsNone(meme.climbed([[T, 1.]], T)); self.assertAlmostEqual(meme.climbed([[T - 1810, 2.], [T, 3.]], T), .5)
 
     def test_jupiter_lists(self):
         """One of Jupiter's lists per look; coins with a launchpad may be older; big names without one and stablecoins stay out; quiet coins are looked at again after 5 minutes; new finds come first."""
