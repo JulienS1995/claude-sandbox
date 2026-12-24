@@ -1,13 +1,13 @@
 {
- "cash": 50.0,
+ "cash": 24.975,
  "qty": {
-  "BTC": 0.0,
+  "BTC": 0.0005311123066449134,
   "SOL": 0.0,
   "ZEC": 0.0,
   "BTC short": 0.0
  },
  "cost": {
-  "BTC": 0.0,
+  "BTC": 25.025,
   "SOL": 0.0,
   "ZEC": 0.0,
   "BTC short": 0.0
@@ -15,8 +15,8 @@
  "peak": 50.0,
  "halted_until": 0,
  "kill": false,
- "last_day": 20810,
- "fees": 0.0,
+ "last_day": 20811,
+ "fees": 0.025,
  "realized": 0.0,
  "bench": {
   "BTC": 0.001066958017335934,
@@ -24,39 +24,39 @@
  },
  "started": 1798061939,
  "fails": 0,
- "ntrades": 0,
+ "ntrades": 1,
  "value": {
   "on": true,
-  "mvrv": 0.90290177,
-  "day": 20810,
-  "tried": 1798009164,
+  "mvrv": 0.9700363,
+  "day": 20811,
+  "tried": 1798070487,
   "error": ""
  },
  "short_ready": true,
- "noted": 20810,
+ "noted": 20811,
  "short": {
-  "ref": 46959.8,
-  "t0": 1798070247
+  "ref": 47047.5,
+  "t0": 1798070487
  },
  "month": "2026-12",
  "share": 0.5,
  "top": 100.64510309202498,
- "hour": 499463,
+ "hour": 499464,
  "view": {
-  "value": 99.92175671836,
+  "value": 99.88426296523656,
   "meme": 49.92175671836,
   "share": 0.5,
-  "hold": 100.54766973231116,
+  "hold": 100.66683048676725,
   "start": 100.0,
-  "cash": 50.0,
+  "cash": 24.975,
   "started": 1798061939,
   "state": "running",
-  "drop": -0.007187099535320596,
+  "drop": -0.007559633836260793,
   "coins": [
    {
     "coin": "BTC",
-    "price": 46959.8,
-    "value": 0.0,
+    "price": 47047.5,
+    "value": 24.987506246876563,
     "votes": [
      false,
      false,
@@ -66,7 +66,7 @@
    },
    {
     "coin": "SOL",
-    "price": 59.14,
+    "price": 59.17,
     "value": 0.0,
     "votes": [
      false,
@@ -77,7 +77,7 @@
    },
    {
     "coin": "ZEC",
-    "price": 713.4,
+    "price": 711.25,
     "value": 0.0,
     "votes": [
      false,
@@ -89,15 +89,15 @@
   ],
   "value_buy": {
    "on": true,
-   "mvrv": 0.90290177,
+   "mvrv": 0.9700363,
    "size": 0.5,
    "until": 2.0
   },
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 46959.8,
-   "ref": 46959.8,
+   "btc": 47047.5,
+   "ref": 47047.5,
    "ready": true,
    "on": 0
   }
