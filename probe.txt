@@ -1,6 +1,8 @@
-[('pumpswap', 'CFB6ZYXr2NxAagqnGz9Q25WnMMEsJxrjirMZgPijSrcx', 68141.64, '0.001046')]
-gecko 300 2026-12-24T04:31:49Z 2026-12-24T04:31:04Z
-signatures 21000 in window 530
+[('pumpswap', 'CFB6ZYXr2NxAagqnGz9Q25WnMMEsJxrjirMZgPijSrcx', 69839.78, '0.001098')]
+gecko 300 2026-12-24T04:37:58Z 2026-12-24T04:37:01Z
+signatures 23000 in window 143
+{"{'code': -32015, 'message': 'Transaction version (1) is not supported by the requesting cl": 140, 'none': 140, 'ok': 3}
 pool ratio at buy 1.879608941789351e-05
-485252402 -22s -3.8% flow +0.01 SOL pool 582 2UsAiB
 485252504 +0s +0.0% flow -0.05 SOL pool 594 5ZQk6J
+485252541 +7s -10.6% flow +0.07 SOL pool 561 C5t9fi
+485252548 +9s -8.6% flow -0.01 SOL pool 567 2UsAiB
