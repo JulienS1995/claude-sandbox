@@ -54,7 +54,9 @@ def scorecard(trades, gain, start, sol, need=100, goal=2.0):
 
 
 def until(c):
-    """When a coin with price steps sells its next part."""
+    """When BTC sells: not before a part got expensive, then at a low."""
+    if c.get("extra") and not (any(c["votes"]) and not any(c.get("hot") or [])): v = c["run"] if any(c.get("hot") or []) else c["low"]; return f"at ${v:,.0f}, checked once a day"
+    if c.get("run"): s = [v for v, on in zip(c["sells"], c["votes"]) if on]; return f"once past ${min(s):,.0f}, at its 50-day low" if s else None
     s = [v for v, on in zip(c.get("sells") or [], c["votes"]) if on]
     return f"${min(s):,.0f} (a quarter), then in steps up to ${max(s):,.0f}" if len(s) > 1 else f"${s[0]:,.0f}" if s else None
 

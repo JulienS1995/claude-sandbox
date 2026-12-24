@@ -11,13 +11,15 @@ Each coin has its own model in `coins.py`, with four signals. Each signal holds 
 
 | Coin | Buys | Sells | Filter |
 |---|---|---|---|
-| BTC | At 1.1x, 1.0x, 0.9x and 0.8x of what all holders paid on average | At 2.0x, 2.2x, 2.4x and 2.6x | None |
+| BTC | At 1.1x, 1.0x, 0.9x and 0.8x of what all holders paid on average | Once past 2.0x, 2.2x, 2.4x and 2.6x, at its lowest close in 50 days | None |
 | SOL | Above its highest close in 20, 30, 40 and 55 days | At its lowest close in 10 days | Network fees over 7 days above their 90-day average |
 | ZEC | Same as SOL | Same as SOL | No buys while Wikipedia visits are 1.28x normal or more |
 
 - Buys are decided every 15 minutes. While a coin is held, its price is checked about once a minute, and a sale needs the same answer from a second exchange.
+- BTC keeps more of a pump: a part that is not held comes back at half size when BTC closes at a 20, 30, 40 or 55-day high above its 200-day average, and is sold at its lowest close in 10 days. This and the 50-day sale are decided once a day, by the last close.
+- BTC kept or bought back during a pump only uses cash that SOL and ZEC leave, and is sold when they need it.
 - The BTC short stays, but only opens while the BTC model holds nothing.
-- Replay of the bot's own code, March 2021 to December 23, 2026, $100, 0.15% cost per trade: $16,682 with a worst drop of 31%. The earlier model: $8,393 and 39%. In 2023-24 the new one was behind ($391 against $706).
+- Replay of the bot's own code with the short, to December 23, 2026, $100, 0.15% cost per trade: $16,313 from March 2021 (worst drop 33%) and $207,166 from 2018 (33%). With the BTC sales it had before (at 2.0x to 2.6x right away): $16,682 (31%) and $125,963 (31%). The earlier model for all three coins: $8,393 and 39% from March 2021.
 - To go back to the earlier model, set `rule` to `breakout` in `config.json`. Sections below that describe breakout rules for all three coins are about that model.
 
 ## Contents

@@ -429,7 +429,9 @@ def rebalance(s, m, cfg, share, px, now):
     if d > s["cash"]:
         short = d - s["cash"]; coins = sum(s["qty"][c] * px[c] for c in px)
         for c in px:
-            if s["qty"][c]: engine.trade(s, cfg, now, c, -short * s["qty"][c] * px[c] / coins, px[c], "moving money to meme coins", log)
+            had = s["qty"][c]
+            if had: engine.trade(s, cfg, now, c, -short * had * px[c] / coins, px[c], "moving money to meme coins", log)
+            if c == "BTC" and had and (s.get("model") or {}).get("extra"): s["model"]["extra"] *= s["qty"][c] / had
     d = min(d, s["cash"]) if d > 0 else -min(-d, m["cash"]); eq = engine.equity(s, px)
     if eq > 0: s["peak"] *= (eq - d) / eq
     s["cash"] -= d; m["cash"] += d; m["day_start"] += d
