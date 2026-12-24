@@ -1,41 +1,92 @@
-import json,time,urllib.request as U
-J=json.load(open('june.json'));m=J['mint'];b=J['buy'];H={"User-Agent":"paper-bot","Accept":"application/json","Content-Type":"application/json"}
-def get(u,d=None):
-    for i in range(5):
-        try:
-            with U.urlopen(U.Request(u,data=json.dumps(d).encode() if d else None,headers=H),timeout=25) as r:return json.load(r)
-        except Exception as e:err=e;time.sleep(4*(i+1))
+"""1) Venue study: PumpSwap against Raydium coins. 2) Race: pool balances against Jupiter's price on the wildest coins."""
+import json,time,threading,gzip,re,urllib.request as U,collections
+H={"User-Agent":"paper-bot","Accept":"application/json","Content-Type":"application/json"}
+SOL="So11111111111111111111111111111111111111112";RPC="https://api.mainnet-beta.solana.com";GT="https://api.geckoterminal.com/api/v2/networks/solana"
+def req(u,d=None,t=10):
+    with U.urlopen(U.Request(u,data=json.dumps(d).encode() if d else None,headers=H),timeout=t) as r:return json.load(r)
+def get(u,d=None,n=4):
+    err=None
+    for i in range(n):
+        try:return req(u,d,20)
+        except Exception as e:
+            err=e
+            if "404" in str(e):break
+            time.sleep(8*(i+1) if "429" in str(e) else 3)
     raise err
-P=[p for p in get("https://api.dexscreener.com/tokens/v1/solana/"+m)];P.sort(key=lambda p:-((p.get("liquidity") or {}).get("usd") or 0));print([(p["dexId"],p["pairAddress"],p["liquidity"]["usd"],p["priceUsd"]) for p in P][:3])
-R=lambda me,pa:get("https://api.mainnet-beta.solana.com",{"jsonrpc":"2.0","id":1,"method":me,"params":pa})["result"]
-pool=P[0]["pairAddress"]
-try:
-    t=get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades")["data"];x=[(a["attributes"]["block_timestamp"],a["attributes"]["kind"],a["attributes"]["volume_in_usd"]) for a in t];print("gecko",len(x),x[0][0],x[-1][0])
-except Exception as e:print("gecko",e)
-S=[];before=None
-for i in range(40):
-    s=R("getSignaturesForAddress",[pool,{"limit":1000,**({"before":before} if before else {})}]);S+=s
-    if not s or s[-1]["blockTime"]<b-40:break
-    before=s[-1]["signature"];time.sleep(1.2)
-w=[s for s in S if b-1<=s["blockTime"]<=b+16 and not s["err"]][::-1];print("signatures",len(S),"in window",len(w))
-import collections
-C=collections.Counter();out=[]
-for s in w[:330]:
-    time.sleep(1.1);t=None
-    for v in range(3):
+G=lambda p:(time.sleep(2.3),get(GT+p))[1]
+O={"t":time.time(),"pools":{},"log":[]}
+def log(*a):print(*a,flush=True);O["log"].append(" ".join(map(str,a)))
+ids=[]
+for pg in(1,2):
+    try:ids+=[d["id"] for d in G(f"/dexes?page={pg}")["data"]]
+    except Exception as e:log("dexes",e)
+use=[i for i in ids if "raydium" in i or "pump" in i];log("dexes",use)
+def add(rows,src):
+    for r in rows:
+        a=r["attributes"];dx=r["relationships"]["dex"]["data"]["id"];q=r["relationships"]["quote_token"]["data"]["id"].split("_",1)[1];b=r["relationships"]["base_token"]["data"]["id"].split("_",1)[1]
+        if q!=SOL or not("raydium" in dx or "pump" in dx):continue
+        O["pools"].setdefault(a["address"],{"dex":dx,"mint":b,"name":a["name"],"born":a["pool_created_at"],"liq":float(a["reserve_in_usd"] or 0),"vol":a["volume_usd"],"chg":a["price_change_percentage"],"tx":a["transactions"],"src":[]})["src"].append(src)
+for dx in use:
+    for pg in range(1,6):
+        try:add(G(f"/dexes/{dx}/pools?page={pg}&sort=h24_tx_count_desc")["data"],dx)
+        except Exception as e:log(dx,pg,e);break
+for path in("/trending_pools?duration=1h","/trending_pools?duration=5m","/new_pools?x=1"):
+    for pg in range(1,6):
+        try:add(G(f"{path}&page={pg}")["data"],path[1:9])
+        except Exception as e:log(path,pg,e);break
+P=O["pools"];import datetime
+f=lambda x:float(x or 0)
+for p in P.values():p["age"]=(O["t"]-datetime.datetime.fromisoformat(p["born"].replace("Z","+00:00")).timestamp())/3600
+young=[k for k,p in P.items() if p["age"]<=72];ok=[k for k in young if P[k]["liq"]>=15000 and f(P[k]["vol"].get("h1"))>=10000 and P[k]["age"]>=.15]
+log("pools",collections.Counter(p["dex"] for p in P.values()),"under 72h",collections.Counter(P[k]["dex"] for k in young),"pass size+volume",collections.Counter(P[k]["dex"] for k in ok))
+# race coins: most active and wild, both exchanges
+wild=sorted(ok,key=lambda k:-abs(f(P[k]["chg"].get("m5")))*min(3,f(P[k]["tx"].get("m5",{}).get("buys"))/50));R=[k for k in wild if "ray" in P[k]["dex"] and "clmm" not in P[k]["dex"]][:12];R=R+[k for k in wild if "pump" in P[k]["dex"]][:36-len(R)]
+V={}
+for k in ok:
+    m=P[k]["mint"]
+    try:
+        r=req(f"https://api.rugcheck.xyz/v1/tokens/{m}/report",t=20);P[k]["rug"]={"score":r.get("score_normalised"),"mint":bool(r.get("mintAuthority") or (r.get("token")or{}).get("mintAuthority")),"freeze":bool((r.get("token")or{}).get("freezeAuthority")),"top10":sum(h["pct"] for h in (r.get("topHolders")or[])[:10]),"rugged":r.get("rugged"),"insiders":r.get("graphInsidersDetected")}
+        for q in r.get("markets") or []:
+            if q.get("pubkey")==k:
+                P[k]["rug"]["locked"]=(q.get("lp")or{}).get("lpLockedPct");a,b=q["liquidityA"],q["liquidityB"]
+                if k in R:V[m]=(a,b) if q.get("mintA")==m else (b,a)
+    except Exception as e:P[k]["rugerr"]=str(e)[:60]
+    time.sleep(.6)
+C=list(V);O["race"]=C;log("race coins",len(C),collections.Counter(P[k]["dex"] for k in R if P[k]["mint"] in V))
+rows=[];err=collections.Counter();lock=threading.Lock()
+def jup():
+    j=req("https://lite-api.jup.ag/price/v3?ids="+",".join(C+[SOL]));s=j[SOL]["usdPrice"];return {m:j[m]["usdPrice"]/s for m in C if m in j}
+def chain():
+    o={};a=[x for m in C for x in V[m]]
+    j=req(RPC,{"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[a,{"encoding":"jsonParsed","commitment":"processed"}]});v=[f(((x or {}).get("data")or{}).get("parsed",{}).get("info",{}).get("tokenAmount",{}).get("uiAmountString")) if x and isinstance(x["data"],dict) else 0 for x in j["result"]["value"]]
+    for i,m in enumerate(C):
+        if v[2*i]>0 and v[2*i+1]>0:o[m]=[v[2*i+1]/v[2*i],v[2*i+1]]
+    return o
+def loop(n,g,every,end):
+    while time.time()<end:
+        t=time.time()
         try:
-            with U.urlopen(U.Request("https://api.mainnet-beta.solana.com",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[s["signature"],{"maxSupportedTransactionVersion":1,"encoding":"jsonParsed","commitment":"confirmed"}]}).encode(),headers=H),timeout=20) as r:j=json.load(r)
-            if j.get("error"):C[str(j["error"])[:90]]+=1
-            t=j.get("result");break
-        except Exception as e:C[str(e)[:60]]+=1;time.sleep(6)
-    if not t:C["none"]+=1;continue
-    f=lambda k:{z["mint"]:float(z["uiTokenAmount"]["uiAmountString"] or 0) for z in t["meta"][k] if z.get("owner")==pool}
-    a,z=f("preTokenBalances"),f("postTokenBalances");q=[y for y in z if y!=m]
-    if m in z and q and z[m]>0:out.append((s["slot"],s["blockTime"]-b,z[q[0]]/z[m],z[q[0]]-a.get(q[0],0),z[q[0]],t["transaction"]["message"]["accountKeys"][0]["pubkey"][:6]));C["ok"]+=1
-    else:C["not a swap here"]+=1
-print(dict(C))
-out.sort();json.dump(out,open("june_trades.json","w"));p0=None
-for o in out:
-    if o[1]<=0:p0=o[2]
-print("pool ratio at buy",p0)
-for o in out:print(o[0],"%+ds"%o[1],"%+.1f%%"%(100*(o[2]/(p0 or o[2])-1)),"flow %+.2f SOL"%o[3],"pool %.0f"%o[4],o[5])
+            o=g();t2=time.time()
+            with lock:rows.append([n,round(t,2),round(t2,2),o])
+        except Exception as e:err[n+" "+str(e)[:60]]+=1
+        time.sleep(max(.05,every-(time.time()-t)))
+end=time.time()+2400;T=[threading.Thread(target=loop,args=a) for a in(("jup",jup,2,end),("chain",chain,1,end))]
+[t.start() for t in T]
+# meanwhile: one-minute history and round-trip quotes
+def quote(a,b,n):
+    for u in("https://lite-api.jup.ag/swap/v1/quote",):
+        q=req(f"{u}?inputMint={a}&outputMint={b}&amount={n}&slippageBps=1000");return int(q["outAmount"]),[x["swapInfo"].get("label") for x in q["routePlan"]]
+import itertools
+g1=[k for k in ok if "pump" in P[k]["dex"]];g2=[k for k in ok if "ray" in P[k]["dex"]];order=[k for x in itertools.zip_longest(g2,g1) for k in x if k]
+extra=[k for k in young if k not in ok and "ray" in P[k]["dex"] and P[k]["liq"]>=5000]
+for k in order[:190]+extra[:40]:
+    if time.time()>end-60:break
+    p=P[k]
+    try:p["bars"]=[[int(x[0])]+[float(y) for y in x[1:6]] for x in G(f"/pools/{k}/ohlcv/minute?aggregate=1&limit=1000&currency=token&token=base")["data"]["attributes"]["ohlcv_list"]][::-1]
+    except Exception as e:p["barerr"]=str(e)[:60]
+    if k in ok:
+        try:
+            x,l1=quote(SOL,p["mint"],100000000);time.sleep(1.5);y,l2=quote(p["mint"],SOL,x);p["trip"]=[y/1e8-1,l1,l2]
+        except Exception as e:p["triperr"]=str(e)[:60]
+[t.join() for t in T];O["err"]=dict(err);log("calls",collections.Counter(r[0] for r in rows),dict(err),"with history",sum("bars" in p for p in P.values()),"trips",sum("trip" in p for p in P.values()))
+json.dump({"rows":rows,"err":dict(err)},gzip.open("race.json.gz","wt"));json.dump(O,gzip.open("venue.json.gz","wt"))
