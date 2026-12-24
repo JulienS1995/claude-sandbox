@@ -23,23 +23,27 @@ def one(mode, seed):
     m.setdefault("cand", {})
     for x in new[:2]: m["cand"][x] = {"name": x[:3], "ts": now, "at": now, "own": now - 600, "px": [[now - 60 * i, 1e-4 * (1 + .003 * i)] for i in range(40, 0, -1)], "say": ""}
     bot.save_meme(m); json.dump({"round": 99, "since": now}, open(run + "/round.json", "w"))
-    def price(x):
-        t = time.time()
+    def price(x, t=None):
+        t = t or time.time()
         if x in crash: return 1e-4 * (1 + .001 * R.random()) * (.85 if t >= crash[x] else 1)
         if x in turn: return 1e-4 * (1 + max(0, t - turn[x]) / 1500) * (1 if t > turn[x] else 1 - .0001 * (t - T0) / 60)
         return 1e-4
     pair = lambda x: {"chainId": "solana", "pairAddress": "P" + x[:20], "baseToken": {"address": x, "symbol": x[:3]}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(price(x)), "liquidity": {"usd": 30000}, "volume": {"h1": 50000}, "txns": {"h1": {"buys": 300, "sells": 200}}, "priceChange": {"h1": 20, "m5": 1}, "pairCreatedAt": (now - 7200) * 1000}
     report = {"token": {"mintAuthority": None, "freezeAuthority": None}, "markets": [{"pubkey": "x", "lp": {"lpLockedPct": 100, "quoteUSD": 9}}], "topHolders": [{"address": "h%d" % i, "owner": "o%d" % i, "pct": 1} for i in range(20)], "graphInsidersDetected": 0, "score_normalised": 1, "risks": [], "rugged": False}
+    slow = lambda x: price(x, time.time() - 3)                                                       # Jupiter shows a fall 3 seconds late, the pool at once
     base = {"XBT": 47000., "BTC": 47000., "SOL": 58., "ZEC": 700.}
-    def answer(u):
-        if "/price/v3" in u: return {x: {"usdPrice": price(x)} for x in u.split("ids=")[1].split(",")}
+    def answer(u, body=None):
+        if "/price/v3" in u: return {x: {"usdPrice": base["SOL"] if x == meme.SOL else slow(x)} for x in u.split("ids=")[1].split(",")}
         if "/swap/v1/quote" in u:
             q = dict(p.split("=") for p in u.split("?")[1].split("&")); a, b, n = q["inputMint"], q["outputMint"], int(q["amount"])
             if a != meme.USDC: sent.setdefault(a, time.time()); return {"outAmount": str(int(n * price(a) * .988))}
             bought.setdefault(b, time.time()); return {"outAmount": str(int(n / price(b) * .988))}
         if "/tokens/v1/solana/" in u: return [pair(x) for x in u.split("/")[-1].split(",")]
         if "dexscreener" in u: return [{"chainId": "solana", "tokenAddress": x} for x in new]
-        if "rugcheck" in u: return report
+        if "rugcheck" in u: x = u.split("/")[-2]; return {**report, "markets": [{"pubkey": "P" + x[:20], "mintA": x, "mintB": meme.SOL, "liquidityA": "a" + x, "liquidityB": "b" + x, "lp": {"lpLockedPct": 100, "quoteUSD": 9}}]}
+        if "mainnet-beta" in u:
+            def acc(a): x = 1e6 if a[0] == "a" else 1e6 * price(a[1:]) / base["SOL"]; return {"owner": "r", "data": {"parsed": {"info": {"tokenAmount": {"amount": str(int(x * 1e9)), "decimals": 9, "uiAmountString": str(x)}}}}} if a[0] in "ab" else {"owner": "r", "data": ["", "base64"]}
+            return {"result": {"value": [acc(a) for a in body["params"][0]]}}
         if "ohlcv" in u: return {"data": {"attributes": {"ohlcv_list": [[now - 60 * i, 1e-4, 1e-4, 1e-4, 1e-4, 9] for i in range(60)]}}}
         if "geckoterminal" in u: return {"data": []}
         if "api.kraken.com" in u:
@@ -49,14 +53,14 @@ def one(mode, seed):
         if "bitview" in u and "mvrv/" in u: a = now // DAY - 5000; import consensus; return {"start": a - consensus.BASE, "data": [1.5] * 4990 + [.9] * 11}
         raise OSError("not in this test")
     def net(req, timeout=None):
-        u = req if isinstance(req, str) else req.full_url; jup = "jup.ag" in u; t = time.time(); limit = timeout or 20
+        u = req if isinstance(req, str) else req.full_url; jup = "jup.ag" in u or "mainnet-beta" in u; t = time.time(); limit = timeout or 20
         wait = R.uniform(.05, .5) if jup else R.uniform(.2, 1.5) if mode in ("normal", "midnight", "outage") else R.uniform(2, 15) if mode == "slow" else R.choice((.3, 1, 30))
         fail = jup and R.random() < .03 or not jup and mode == "broken" and R.random() < .3
         if mode == "outage" and jup and gap0 <= t < gap0 + 12: wait, fail = 30, True
         time.sleep(min(wait, limit))
         if wait > limit: raise TimeoutError("timed out")
         if fail: raise urllib.error.HTTPError(u, 429, "Too Many Requests", {}, None)
-        return io.BytesIO(json.dumps(answer(u)).encode())
+        return io.BytesIO(json.dumps(answer(u, json.loads(req.data) if getattr(req, 'data', None) else None)).encode())
     bot.urllib.request.urlopen = net; sys.argv = ["bot.py", "once"]; keep = sys.stdout; sys.stdout = io.StringIO(); err = None
     def stop(): time.sleep(300); done()
     def done(e=None):

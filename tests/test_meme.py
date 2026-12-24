@@ -74,6 +74,40 @@ class M(unittest.TestCase):
         meme.step(s, C, T + 25 * 3600, Feed([pair(A, 1.2)], {A: report()}, [])); self.assertEqual(s["control"], {"passed": [20.0], "blocked": [-100.0]})
         self.assertEqual(meme.summary([-100.0, -95.0, 10.0]), {"n": 3, "median": -95.0, "dead": 67, "up": 33})
 
+    def test_pool_feed(self):
+        T = [1000.]; pool = {"v": (1e6, 100.)}; jup = {"v": .01, meme.SOL: 100.}; asked = []
+        amount = lambda x: {"owner": "T", "data": {"parsed": {"info": {"tokenAmount": {"amount": str(int(x * 1e6)), "decimals": 6, "uiAmountString": str(x)}}}}}
+        def rpc(b): return {"result": {"value": [{"a": amount(pool["v"][0]), "b": amount(pool["v"][1])}.get(k) or {"owner": "raydium", "data": ["", "base64"]} for k in b["params"][0]]}}
+        def get(u):
+            asked.append(u)
+            if "report" in u: return {"markets": [{"pubkey": "P", "mintA": "C", "mintB": meme.SOL, "liquidityA": "a", "liquidityB": "b"}]}
+            return {"C": {"usdPrice": jup["v"]}, meme.SOL: {"usdPrice": jup[meme.SOL]}}
+        f = bot.Feed(rpc, get, lambda: T[0]); f.run = [1]; f.follow({"C": "P"}, [])                 # no threads: every look by hand
+        f.find("C", "P"); f.compare(); f.look(); self.assertEqual(f.prices({"C": "P"}, [], get, T[0]), {"C": .01})
+        T[0] += 1; pool["v"] = (1.1e6, 85.); f.look(); self.assertNotIn("C", f.good)                 # not compared yet: Jupiter's price is used
+        self.assertEqual(f.prices({"C": "P"}, [], get, T[0])["C"], .01)
+        pool["v"] = (1e6, 100.); f.look(); f.compare(); self.assertIn("C", f.good); T[0] += 1; pool["v"] = (1.1e6, 85.); f.look()
+        self.assertAlmostEqual(f.prices({"C": "P"}, [], get, T[0], {"C": .009})["C"], 85 / 1.1e6 * 100); self.assertEqual(f.prices({"C": "P"}, [], get, T[0], {"C": .007})["C"], .01)              # under the stop: sold at once, Jupiter still says .01
+        for _ in range(20): T[0] += 3; f.look(); f.compare()
+        self.assertNotIn("C", f.good); self.assertEqual(f.prices({"C": "P"}, [], get, T[0])["C"], .01)  # far apart for 45 seconds: the pool is not trusted
+        T[0] += 30; n = len(asked); self.assertEqual(f.prices({"C": "P"}, [], get, T[0]), {"C": .01}); self.assertEqual(len(asked), n + 1); f.prices({"C": "P"}, [], get, T[0] + .5); self.assertEqual(len(asked), n + 1)
+        self.assertTrue(f.ticks("C")); f.prices({}, [], get, T[0]); self.assertFalse(f.pool)
+
+    def test_pump_pool_price(self):
+        """pump.fun prices a pool on its money plus a hidden amount, which can be negative."""
+        import base64
+        B = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+        def raw(s):
+            n = 0
+            for ch in s: n = n * 58 + B.index(ch)
+            return n.to_bytes(32, "big")
+        C, X, Y = (bot.b58(bytes([i] * 32)) for i in (7, 8, 9)); self.assertEqual(bot.b58(raw(meme.SOL)), meme.SOL)
+        def pool(v): return {"owner": bot.Feed.PUMP, "data": [base64.b64encode(bytes(43) + raw(C) + raw(meme.SOL) + bytes(32) + raw(X) + raw(Y) + bytes(42) + int(v).to_bytes(16, "little", signed=True)).decode(), "base64"]}
+        amount = lambda n, d: {"owner": "T", "data": {"parsed": {"info": {"tokenAmount": {"amount": str(int(n * 10 ** d)), "decimals": d, "uiAmountString": str(n)}}}}}
+        for v, want in ((0, .01), (-20e9, .008), (30e9, .013)):
+            f = bot.Feed(lambda b: {"result": {"value": [{"P": pool(v), X: amount(1e6, 6), Y: amount(100, 9)}[k] for k in b["params"][0]]}}, None); f.run = [1]; f.sol = 100.; f.follow({C: "P"}, []); f.find(C, "P"); f.look()
+            self.assertAlmostEqual(f.pool[C][1], want)
+
     def test_hostile_names_and_dashboard(self):
         bot.RUN = tempfile.mkdtemp(); os.environ.pop("NTFY_TOPIC", None); f = Feed([pair(A, sym="</script><img src=x>=1+1")], {A: report(risks=[{"name": "<b>x</b>", "level": "danger"}])}); cfg = dict(C)
         bot.check_meme(cfg, False, T, f); g = Feed([pair(D, sym="=cmd()")], {D: report()}); bot.check_meme(cfg, False, T + 900, g)

@@ -6,7 +6,7 @@ python bot.py status    print the current status
 python bot.py kill      sell everything and stay in cash
 python bot.py resume    clear the kill switch or a drawdown halt
 """
-import copy, csv, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
+import base64, copy, csv, hashlib, json, os, shutil, subprocess, re, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import consensus, dashboard, engine, meme, signals, swing
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run")); DAY = 86400
@@ -52,6 +52,113 @@ class Net:
 
 
 NET = Net()
+
+
+class Feed:
+    """Prices of held coins straight from their trading pool, about once a second, and Jupiter's prices beside it. Jupiter shows a sudden fall about 3 seconds later.
+    Both are fetched in the background, so a check only reads what is already here. A pool is used once it has agreed with Jupiter, and no longer when the two stay far apart."""
+    RPC = "https://api.mainnet-beta.solana.com"
+    def __init__(self, rpc=None, get=None, clock=time.time):
+        self.rpc, self.ask, self.clock = rpc or self.post, get or quick_get, clock; self.held, self.cand = {}, []; self.acc, self.tried = {}, {}
+        self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.run = {}, {}, None, set(), {}, {}, 0, []
+
+    def post(self, body):
+        with urllib.request.urlopen(urllib.request.Request(self.RPC, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "paper-bot"}), timeout=4) as r: return json.load(r)
+
+    def follow(self, held, cand):
+        """held: {coin: its pool}. Called at every check."""
+        self.held, self.cand = dict(held), list(cand)
+        for x in (self.pool, self.good, self.odd, self.path):
+            for m in [m for m in list(x) if m not in held]: x.remove(m) if isinstance(x, set) else x.pop(m, None)
+        if self.run or self.rpc is None: return
+        self.run = [threading.Thread(target=self.loop, args=a, daemon=True) for a in ((self.look, 1), (self.compare, 2))]; [t.start() for t in self.run]
+
+    def loop(self, job, every):
+        while True:
+            t = time.time()
+            try: job()
+            except Exception as e: print("price feed:", str(e)[:80], flush=True)
+            time.sleep(max(.1, every - (time.time() - t)))
+
+    PUMP = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
+
+    def read(self, ids): return self.rpc({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [ids, {"encoding": "jsonParsed", "commitment": "processed"}]})["result"]["value"]
+
+    @staticmethod
+    def extra(x):
+        """What pump.fun adds to the money in a pool before it works out the price. It can be negative: fees that wait in the pool do not count."""
+        raw = base64.b64decode(x["data"][0]); return int.from_bytes(raw[245:261], "little", signed=True) if len(raw) >= 261 else 0
+
+    def find(self, m, pool):
+        """The two accounts that hold the pool's coins and its money: from the pool itself on pump.fun, from RugCheck for other exchanges."""
+        now = self.clock()
+        if now - self.tried.get(m, 0) < 20: return
+        self.tried[m] = now; x = self.read([pool])[0]
+        if x and x.get("owner") == self.PUMP:
+            raw = base64.b64decode(x["data"][0]); k = lambda i: b58(raw[i:i + 32]); a, b = (k(139), k(171)) if k(43) == m else (k(171), k(139)); money = k(75) if k(43) == m else None      # the coin is always the first side here
+            if money in (meme.SOL, meme.USDC): self.acc[m] = (pool, a, b, money, pool)
+            return
+        for x in self.ask(f"{meme.RUG}/{m}/report").get("markets") or []:
+            if x.get("pubkey") == pool and x.get("liquidityA") and x.get("liquidityB"):
+                a, b = (x["liquidityA"], x["liquidityB"]) if x.get("mintA") == m else (x["liquidityB"], x["liquidityA"]); money = x.get("mintB") if x.get("mintA") == m else x.get("mintA")
+                if money in (meme.SOL, meme.USDC): self.acc[m] = (pool, a, b, money, None)
+
+    def look(self):
+        for m, p in list(self.held.items()):
+            if self.acc.get(m, (0,))[0] != p: self.pool.pop(m, None); self.good.discard(m); self.acc.pop(m, None); threading.Thread(target=self.quiet, args=(m, p), daemon=True).start()
+        ms = [m for m in list(self.held) if m in self.acc]
+        if not ms: return
+        ids = [a for m in ms for a in (*self.acc[m][1:3], *([self.acc[m][4]] if self.acc[m][4] else []))]; got = dict(zip(ids, self.read(ids))); now = self.clock()
+        for m in ms:
+            _, a, b, money, pool = self.acc[m]; unit = 1 if money == meme.USDC else self.sol
+            try:
+                n = got[b]["data"]["parsed"]["info"]["tokenAmount"]; cash = (int(n["amount"]) + (self.extra(got[pool]) if pool else 0)) / 10 ** n["decimals"]; coins = float(got[a]["data"]["parsed"]["info"]["tokenAmount"]["uiAmountString"])
+            except (TypeError, KeyError, ValueError): continue
+            if cash > 0 and coins > 0 and unit: self.pool[m] = (now, cash / coins * unit); self.keep(m, now, self.pool[m][1])
+
+    def quiet(self, m, p):
+        try: self.find(m, p)
+        except Exception as e: print("pool not found:", str(e)[:80], flush=True)
+
+    def compare(self):
+        ms = list(dict.fromkeys(list(self.held) + self.cand))[:49]
+        if not ms: return
+        j = self.ask(meme.JUP + ",".join(ms + [meme.SOL])); now = self.clock(); f = lambda m: meme.num((j.get(m) or {}).get("usdPrice")); self.sol = f(meme.SOL) or self.sol
+        for m in ms:
+            if (f(m) or 0) > 0: self.jup[m] = (now, f(m))
+        for m, (t, x) in list(self.pool.items()):
+            if m not in self.jup or now - t > 3 or self.jup[m][0] != now: continue
+            off = abs(x / self.jup[m][1] - 1)
+            if off < .06: self.good.add(m); self.odd.pop(m, None)
+            elif now - self.odd.setdefault(m, now) > 45: self.good.discard(m)
+
+    def keep(self, m, now, x):
+        p = self.path.setdefault(m, [[], []]); r = [round(now, 1), x, (self.jup.get(m) or (0, None))[1]]
+        if len(p[0]) < 120: p[0].append(r)
+        else: p[1].append(r); del p[1][:-300]
+
+    def ticks(self, m): p = self.path.pop(m, [[], []]); return p[0] + p[1]
+
+    def prices(self, held, cand, get, now, stops=None):
+        """Jupiter's price of each coin, about 2 seconds old. The pool decides only when it is already under a coin's lowest stop (`stops`), or when Jupiter is silent:
+        in tests on 33 recorded coins, moving the sell line on the pool's price as well sold good coins on dips of a few seconds. Asks directly, at most every 2 seconds, only when a held coin has no price."""
+        self.follow(held, cand); out = {}
+        for m in cand:
+            if now - self.jup.get(m, (0,))[0] <= 6: out[m] = self.jup[m][1]
+        for m in held:
+            a, b = self.pool.get(m, (0, 0)), self.jup.get(m, (0, 0)); ok = m in self.good and now - a[0] <= 4
+            if ok and a[1] <= (stops or {}).get(m, 0): out[m] = a[1]
+            elif now - b[0] <= 4: out[m] = b[1]
+            elif ok: out[m] = a[1]
+        miss = [m for m in held if m not in out]
+        if miss and now - self.back >= 2: self.back = now; out.update(meme.fresh(get, miss))
+        return out
+
+
+def b58(b):
+    n = int.from_bytes(b, "big"); s = ""
+    while n: n, r = divmod(n, 58); s = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"[r] + s
+    return "1" * (len(b) - len(b.lstrip(b"\0"))) + s
 
 
 def slow_get(url):
@@ -396,7 +503,7 @@ class Scout:
     def __init__(self, cfg, now, fetch=None):
         self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET; s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
         for m in (*s["open"], *s["cand"]): s["seen"][m] = now
-        s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False), now), daemon=True); self.t.start()
+        s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False, background=True), now), daemon=True); self.t.start()
 
     def run(self, s, cfg, now):
         try: meme.step(s, cfg, now, self.record, False, True, False); meme.add_charts(self.held, self.record, now)
@@ -460,7 +567,7 @@ def main():
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
     quick = []; sold = []
     def glance():                                  # price check on held meme coins
-        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 2: quick.append(time.time()); sold.extend(check_meme(mm, find=False)[1])
+        if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= .5: quick.append(time.time()); sold.extend(check_meme(mm, find=False)[1])
     def patient(job):                              # runs one slow job in the background and checks held coins until it is done
         out = []
         def work():
@@ -503,11 +610,11 @@ def main():
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     global PATIENT
-    new_round(cfg, mm, conf.get("round", 1)); PATIENT = patient
+    new_round(cfg, mm, conf.get("round", 1)); PATIENT = patient; meme.FEED = meme.FEED or Feed()
     if cmd == "once":
       while True:
         s = cycle(); looks = 0
-        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], every=.5, show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
             if (meme_state() or {}).get("open") and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a coin is held
             for p in saving: p.wait(60)

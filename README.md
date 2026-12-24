@@ -180,7 +180,8 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 
 - Missing information counts as a failed check.
 - **The buy moment.** A coin on the waiting list is bought only when its price turns up: in the last 5 minutes it was below its 9-minute average, and now it is above it and more than 2% higher than 2 minutes ago. All checks are done again right before the buy. A coin waits at most 3 hours. In a test on 24 coins without an obvious trap this was the least bad of about 15 triggers, but it still lost about 4% per trade after costs, against 7% for the old trigger. The sample is small, so this may be luck.
-- **Prices** come from Jupiter, about 1 second old. DexScreener's prices are only refreshed every 30 seconds, which is why earlier sales often came too late. It is now only the backup.
+- **Prices of held coins** come from Jupiter every 2 seconds. Beside it, the bot reads the coin's trading pool about once a second, including the amount pump.fun adds to its pools, which shows a sudden fall about 3 seconds earlier. The pool triggers the sale as soon as it is 10% under the buy price, and it stands in when Jupiter is silent. It does not move the sell line: in a test on 33 coins that sold good coins on very short dips. A pool is only used once it agrees with Jupiter within 6%, and it is dropped when the two stay apart for 45 seconds. Every price seen around a trade is saved with it.
+- **Prices of waiting coins** come from Jupiter. DexScreener's prices are only refreshed every 30 seconds, which is why earlier sales often came too late. It is now only the backup.
 - **Size:** a fifth of the meme money per coin (about 10% of the portfolio), at most 5 coins.
 - **Moving sell line.** It starts 10% below the buy price. Once a coin has been up 5%, the line keeps 70% of the best profit so far. It never moves down.
 
@@ -203,7 +204,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Meme scorecard.** Meme trades alone, after costs, pass when all four are met: 100 trades, an average of +2% or more, still above 0% without the 3 best trades, and ahead of holding SOL since the round began.
 - **Rounds.** Raising `round` in `config.json` starts the portfolio again with $100. The old round moves to `run/archive` and is never deleted. Round 2 started on December 23, 2026. Goal: 100 closed trades and ahead of just keeping BTC and SOL.
 - **Records for tuning.** `run/log` keeps, forever, every coin that reached the safety checks (all its numbers and the verdict), every finished trade with its full price path, the daily main coin decision and what it was based on, and the exact rules in force each time.
-- **While a meme coin is held,** the bot checks its price every 2 seconds. New coins are looked for in the background meanwhile. A save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
+- **While a meme coin is held,** the bot checks its price twice a second. New coins are looked for in the background meanwhile. A save can add a few seconds in between, and a coin can still crash faster than that. The bot books the price it actually finds. A `kill` or `resume` is noticed within about a minute.
 
 **Do the checks help?** Every coin that is busy enough is looked up again about a day later, whether it passed the safety checks or not. The dashboard compares how many of each group lost 90% or more. If the two are similar, the checks are worthless.
 

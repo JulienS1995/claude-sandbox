@@ -64,6 +64,9 @@ def quotes(get, mints):
 JUP = "https://lite-api.jup.ag/price/v3?ids="
 
 
+FEED = None              # set by the running bot: prices from the trading pools, see bot.Feed
+
+
 def quote_urls(mints): mints = list(mints); return [f"{DEX}/tokens/v1/solana/" + ",".join(mints[i:i + 30]) for i in range(0, len(mints), 30)]
 
 
@@ -256,7 +259,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
     buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {})
     if kill: cand.clear()
-    fast = fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast)
+    fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: p["entry"] * (1 - c["stop"]) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast)
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:
@@ -286,7 +289,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
-            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late")})
+            s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "ticks": FEED.ticks(m) if FEED else []})
     due = [w for w in s["watch"] if now - w["ts"] >= c["control_hours"] * 3600][:60]
     if due:
         q = quotes(get, [w["m"] for w in due])
