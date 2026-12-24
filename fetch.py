@@ -1,6 +1,7 @@
 import urllib.request as U,zipfile,io,csv,gzip,datetime as dt,array,time
 from concurrent.futures import ThreadPoolExecutor
 C={"BTC":2017,"SOL":2020,"ZEC":2019,"ETH":2017,"XRP":2018,"LTC":2017,"ADA":2018,"LINK":2019,"DOGE":2019,"BCH":2019,"AVAX":2020}
+import os;os.makedirs("m15",exist_ok=True)
 B="https://data.binance.vision/data/spot"
 def z(u):
     for i in range(3):
