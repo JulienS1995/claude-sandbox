@@ -2,7 +2,7 @@
 # Runs the bot nonstop for about 5 hours and saves after every check, so no coin waits for a new machine to start.
 main() {
   local cmd="$1" t0=$SECONDS rc next
-  export STARTED HANDLED=" "
+  export STARTED HANDLED=" " ENDS=$(( $(date +%s) + ${MAX_SECONDS:-18000} + 1200 ))      # the machine stops 10 minutes after this
   STARTED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
   git config user.name paper-bot; git config user.email paper-bot@users.noreply.github.com
   while :; do

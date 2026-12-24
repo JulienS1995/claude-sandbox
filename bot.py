@@ -13,7 +13,48 @@ HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR
 KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD", "ZEC": "ZECUSD"}     # coins the main part trades
 
 
+PATIENT = None                # set while the bot runs: does a slow job beside the price checks on held coins
+
+
 def get(url):
+    """For everything except the price checks. While a coin is held, those go on until the answer is there."""
+    return PATIENT(lambda: slow_get(url)) if PATIENT and threading.current_thread() is threading.main_thread() else slow_get(url)
+
+
+def quick_get(url):
+    """For prices and orders of held coins: one try, 5 seconds at most. The next check comes soon enough."""
+    with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "paper-bot"}), timeout=5) as r: return json.load(r)
+
+
+class Net:
+    """What the meme part uses while a coin is held or waiting. Prices are asked directly; slower questions go through `later`, which never blocks."""
+    def __init__(self): self.saved, self.jobs = {}, {}
+
+    def later(self, urls):
+        """True once all answers are in; the next call for each then returns at once."""
+        now = time.time(); self.saved = {u: x for u, x in list(self.saved.items()) if now - x[0] < 30}; ready = True
+        for u in urls:
+            if u in self.saved: continue
+            ready = False
+            if u not in self.jobs or not self.jobs[u].is_alive(): self.jobs[u] = threading.Thread(target=self.work, args=(u,), daemon=True); self.jobs[u].start()
+        return ready
+
+    def work(self, u):
+        try: x = slow_get(u)
+        except Exception as e: x = e
+        self.saved[u] = (time.time(), x)
+
+    def __call__(self, url):
+        x = self.saved.pop(url, None)
+        if x is None: return quick_get(url)
+        if isinstance(x[1], Exception): raise x[1]
+        return x[1]
+
+
+NET = Net()
+
+
+def slow_get(url):
     for i in range(3):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "paper-bot"})
@@ -242,6 +283,23 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     return "\n".join(L) + "\n"
 
 
+def held_since(coin):
+    """When the position in a main coin was opened: the first buy after its last sale."""
+    t = 0
+    for r in dashboard.rows(path("trades.csv")):
+        if r["coin"] == coin: t = 0 if r["side"] != "BUY" else t or dashboard.ts(r["ts"])
+    return t
+
+
+def close_chart(coin, since, now, fetch=None):
+    """Kraken candles from an hour before the buy: 1 minute for the first 11 hours, then 5, then 15 minutes."""
+    iv = 1 if now - since < 11 * 3600 else 5 if now - since < 2.4 * DAY else 15; w = iv * 60
+    j = (fetch or get)(f"https://api.kraken.com/0/public/OHLC?pair={KRAKEN[coin]}&interval={iv}")
+    if j.get("error"): raise RuntimeError(str(j["error"]))
+    r = next(v for k, v in j["result"].items() if k != "last")
+    return [[int(x[0]) + w, float(x[4])] for x in r if int(x[0]) + w <= now and int(x[0]) + w >= since - 3600]
+
+
 def check(cfg, now=None, mk=market, share=0.0):
     now = int(now or time.time()); s = load(cfg, share)
     try: px, daily, notes = mk(now)
@@ -272,9 +330,15 @@ def check(cfg, now=None, mk=market, share=0.0):
         note("main", [{"kind": "day", "ts": now, "price": {c: px[c] for c in daily}, "closes": {c: daily[c][-1] for c in daily}, "signals": {c: signals.lights(daily[c], cfg) for c in daily}, "falls": sum(signals.breakdowns(daily["BTC"], cfg)),
                        "mvrv": v.get("mvrv"), "value_on": v.get("on"), "qty": dict(s["qty"]), "cash": s["cash"], "meme": side, "total": total, "trades": log}], cfg, now)
     with open(path("STATUS.md"), "w") as f: f.write(status(s, cfg, px, now, notes, daily, side))
+    def held(c):                                   # bought at the market price (cost without fee and slippage), and a fine chart
+        if s["qty"][c] <= 0: return {}
+        t0 = held_since(c); o = {"since": t0, "paid": s["cost"][c] / s["qty"][c] / (1 + cfg["fee"]) / (1 + cfg["slippage"])}
+        try: o["chart"] = close_chart(c, t0, now)
+        except Exception as e: print("no chart for", c, e)
+        return o
     s["view"] = {"value": total, "meme": side, "share": share, "hold": sum(q * px[c] for c, q in s["bench"].items()), "start": cfg["start_cash"], "cash": s["cash"], "started": s["started"],
                  "state": "stopped by you" if s["kill"] else "paused after a big drop" if s["halted_until"] else "running", "drop": total / s["top"] - 1,
-                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg)} for c in daily],
+                 "coins": [{"coin": c, "price": px[c], "value": s["qty"][c] * px[c], "votes": signals.lights(daily[c], cfg), **held(c)} for c in daily],
                  "value_buy": {"on": s["value"]["on"], "mvrv": s["value"]["mvrv"], "size": cfg["value_size"], "until": cfg["value_until"]} if cfg["value_size"] and s.get("value") else None,
                  "short": {"value": s["qty"][engine.SHORT] * px[engine.SHORT], "price": px[engine.SHORT], "btc": px["BTC"], "ref": s["short"]["ref"], "ready": bool(s.get("short_ready")), "on": sum(signals.breakdowns(daily["BTC"], cfg))} if engine.SHORT in px else None}
     save(s)
@@ -298,10 +362,12 @@ def check_meme(cfg, stop=False, now=None, fetch=None, find=True, row=True, buy=N
     """The meme coin part of the portfolio. Its problems never stop the rest."""
     now = int(now or time.time()); s = meme_state() or meme.new_state(cfg)
     before = json.dumps(s)
-    try: log, notes = meme.step(s, cfg, now, fetch or get, stop, find, buy)
+    fetch = fetch or (slow_get if find and not s["open"] else NET)
+    try: log, notes = meme.step(s, cfg, now, fetch, stop, find, buy)
     except Exception as e: s, log, notes = json.loads(before), [], [f"Meme coins skipped this check: {e}"]
-    if find or log: meme.add_charts(s, fetch or get, now)
-    if find or s.get("done") and now - s["done"][0]["closed"] < 900: meme.follow(s, fetch or get, now)
+    if find and not log: meme.add_charts(s, fetch, now)
+    elif log: meme.redraw(s, now)
+    if find or s.get("done") and now - s["done"][0]["closed"] < 900: meme.follow(s, fetch, now)
     out = s.pop("out", []); save_meme(s)
     try: note("meme", out, cfg, now)
     except OSError as e: print("record not written:", e)
@@ -328,7 +394,7 @@ class Scout:
     """Fetches everything a look for new coins needs in the background, so the price checks on held coins never wait for it.
     It works on a copy without held or waiting coins, so it can never trade. The real look then reads the saved answers."""
     def __init__(self, cfg, now, fetch=None):
-        self.saved, self.fetch = {}, fetch or get; s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
+        self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET; s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
         for m in (*s["open"], *s["cand"]): s["seen"][m] = now
         s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False), now), daemon=True); self.t.start()
 
@@ -342,7 +408,16 @@ class Scout:
         return x
 
     def ready(self): return not self.t.is_alive()
-    def get(self, url): return copy.deepcopy(self.saved.pop(url)) if url in self.saved else self.fetch(url)
+    def get(self, url): return copy.deepcopy(self.saved.pop(url)) if url in self.saved else self.quick(url)
+
+
+class Ear:
+    """Asks GitHub in the background whether a stop or resume is waiting."""
+    def __init__(self, ask=asked): self.ask, self.t, self.yes = ask, None, False
+    def run(self): self.yes = self.yes or bool(self.ask())
+    def __call__(self):
+        if self.t is None or not self.t.is_alive(): self.t = threading.Thread(target=self.run, daemon=True); self.t.start()
+        return self.yes
 
 
 def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900):
@@ -357,7 +432,8 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
         due = clock() - last >= look
         if due:
             last = clock()
-            if wanted(): print("a stop or resume is waiting", flush=True); break
+            wanted() if show else None
+        if (show or due) and (wanted.yes if isinstance(wanted, Ear) else wanted()): print("a stop or resume is waiting", flush=True); break
         go, src = due and find, fetch
         if go and held() and not scout: scout = Scout(cfg, clock(), fetch)
         if scout: go = scout.ready(); src = scout.get if go else fetch
@@ -383,11 +459,24 @@ def main():
     mm = dict(meme.DEFAULTS, **conf.get("meme", {}))
     share = mm["share"]; mm["start_cash"] = share * cfg["start_cash"]
     quick = []; sold = []
-    def glance():                                  # price check on held meme coins between the slower steps, so a new buy is never left alone
+    def glance():                                  # price check on held meme coins
         if (meme_state() or {}).get("open") and time.time() - (quick[-1] if quick else 0) >= 2: quick.append(time.time()); sold.extend(check_meme(mm, find=False)[1])
+    def patient(job):                              # runs one slow job in the background and checks held coins until it is done
+        out = []
+        def work():
+            try: out.append((job(), None))
+            except Exception as e: out.append((None, e))
+        t = threading.Thread(target=work, daemon=True); t.start()
+        while t.is_alive(): t.join(.2); glance()
+        if out[0][1]: raise out[0][1]
+        return out[0][0]
+    begun, ear = time.time(), Ear(); left = lambda: float(os.environ.get("ENDS") or begun + 1e9) - time.time()      # when this machine is switched off
     def cycle():
-        text, notes = "", []; old = load(cfg, share)
-        if share or meme_state(): x = check_meme(mm, old["kill"] or bool(old["halted_until"]) or not share); text += x[3]; notes += x[2][:3]; quick.append(time.time())
+        text, notes = "", []; old = load(cfg, share); stop = old["kill"] or bool(old["halted_until"]) or not share
+        if share or meme_state():
+            scout = Scout(mm, time.time()) if (meme_state() or {}).get("open") and not stop else None
+            while scout and not scout.ready(): time.sleep(.2); glance()
+            x = check_meme(mm, stop, fetch=scout.get if scout else None, buy=not stop and left() > 900); text += x[3]; notes += x[2][:3]; quick.append(time.time())
         glance(); s, _ = check(cfg, share=share); glance()
         if s["fails"]: notes.insert(0, "The bot could not get trustworthy prices for its main coins this time, so it did not trade them")
         if sw["enabled"]: text += check_swing(sw, between=glance)[2]
@@ -413,15 +502,19 @@ def main():
         saving.append(subprocess.Popen(["bash", "-c", "git add run && git commit -qm check && git push -q origin HEAD:main"], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
-    new_round(cfg, mm, conf.get("round", 1))
+    global PATIENT
+    new_round(cfg, mm, conf.get("round", 1)); PATIENT = patient
     if cmd == "once":
+      while True:
         s = cycle(); looks = 0
-        if conf.get("watch_seconds") and not sold: looks = watch(mm, conf["watch_seconds"], show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), find=bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
+            if (meme_state() or {}).get("open") and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a coin is held
             for p in saving: p.wait(60)
-            m = meme_state(); now = int(time.time()); meme.add_charts(m, get, now); save_meme(m); refresh(now)
-        print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
-        sys.exit(1 if s["fails"] else 0)
+            m = meme_state(); now = int(time.time()); meme.add_charts(m, NET, now); save_meme(m); refresh(now)
+        break
+      print(open(path("STATUS.md")).read() if os.path.exists(path("STATUS.md")) else "no successful check yet")
+      sys.exit(1 if s["fails"] else 0)
     elif cmd == "loop":
         print("Checking every 15 minutes while this app stays open. Close it to stop.")
         while True:

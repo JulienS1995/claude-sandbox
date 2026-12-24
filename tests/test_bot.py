@@ -196,7 +196,7 @@ class T(unittest.TestCase):
         try:                                                      # live: buys half, shows why, sells when BTC is no longer cheap
             bot.get = src(.9); f = lambda d: bot.check(cfg, d * DAY + 60, lambda now: ({"BTC": 611., "SOL": 611.}, {"BTC": mk(dn, d), "SOL": mk(dn, d)}, []))
             s, log = f(T); self.assertEqual([(r["side"], r["coin"]) for r in log], [("BUY", "BTC")]); self.assertAlmostEqual(s["qty"]["BTC"] * 611, 50, 0)
-            d = dashboard.build(bot.RUN, T * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); self.assertEqual(d["positions"][0]["until"], "2x cost"); self.assertEqual(d["main"]["value_buy"]["mvrv"], .9)
+            d = dashboard.build(bot.RUN, T * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); self.assertEqual(d["positions"][0]["until"], "BTC at 2x what holders paid"); self.assertEqual(d["main"]["value_buy"]["mvrv"], .9)
             with open(bot.path("STATUS.md")) as h: self.assertIn("BTC value buy: on, BTC is at 0.90x", h.read())
             s["value"]["day"] = 0; s["value"]["on"] = True; bot.save(s); T2 = T + 1; bot.get = lambda u: {"start": 1095, "data": [.9] * (n - 1) + [2.1, 2.1, 9.]}; s, log = f(T2); self.assertEqual([(r["side"], r["coin"]) for r in log if r["coin"] == "BTC"], [("SELL", "BTC")])
         finally: bot.get = old

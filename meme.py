@@ -64,6 +64,9 @@ def quotes(get, mints):
 JUP = "https://lite-api.jup.ag/price/v3?ids="
 
 
+def quote_urls(mints): mints = list(mints); return [f"{DEX}/tokens/v1/solana/" + ",".join(mints[i:i + 30]) for i in range(0, len(mints), 30)]
+
+
 def fresh(get, mints):
     """Prices about 1 second old. DexScreener's are cached for 30 seconds, too slow to sell on. Empty when Jupiter does not answer."""
     if not mints: return {}
@@ -150,7 +153,9 @@ def prices(s, get, now, slow=True, fast=None):
     """Held coins: the price from Jupiter, the money in the pool from DexScreener (every 25 seconds). DexScreener's price is only used when Jupiter has been silent for 15 seconds."""
     if not s["open"]: return {}
     fast = fresh(get, list(s["open"])) if fast is None else fast; late = [m for m, p in s["open"].items() if m not in fast and now - p.get("fast", 0) > 15]; out = {}
-    if slow or late or now - s.get("pool_at", 0) >= 25:
+    ask = getattr(get, "later", None); due = slow or late or now - s.get("pool_at", 0) >= 25
+    if due and not late and ask and not ask(quote_urls(s["open"])): due = False                      # still on its way: the fresh price is enough for now
+    if due:
         out = quotes(get, list(s["open"])); s["pool_at"] = now
         if not out and not fast and len(s["open"]) > 1: raise RuntimeError("price feed returned nothing")   # an outage, not every coin dying at once
         for m, p in s["open"].items(): p["lost"] = 0 if m in out or not out else p.get("lost") or now
@@ -232,12 +237,13 @@ def wait(s, c, now, get, fast, ev, notes):
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         good, k["say"] = turned(k["px"], now, c)
         if not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        if getattr(get, "later", None) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue
         old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
-            if spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get): verdict = "bought"
+            if spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get): verdict = "bought"; s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:]
             else: verdict = "order failed"; k["no"] = now - 55                          # try again in a few seconds if it still turns up
         s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"], "slow_price": old, "market": {x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"]})
         remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf)
@@ -292,7 +298,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now - t < c["rebuy_hours"] * 3600}   # no buying straight back
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
     if buy and cand and not halted: wait(s, c, now, get, fast, ev, notes)
-    if kill or not find: return log, notes
+    if kill or not find or c.get("turn") and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
     new = [m for m in discover(get) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
@@ -327,11 +333,17 @@ def follow(s, get, now):
     """Keeps the price of sold coins for an hour, only to show whether buying and selling were well timed."""
     todo = [r for r in s.get("done", []) if now - r["closed"] <= AFTER + 90 and not r.get("followed")]
     if not todo: return
+    if not any(not r.get("after") or now - r["after"][-1][0] >= 25 or now - r["closed"] >= AFTER for r in todo): return
     q = fresh(get, list(dict.fromkeys(r["mint"] for r in todo)))
     for r in todo:
         a = r.setdefault("after", [])
         if r["mint"] in q and (not a or now - a[-1][0] >= 25): a.append([now, q[r["mint"]]])
         if now - r["closed"] >= AFTER: r["followed"] = True; s.setdefault("out", []).append({"kind": "after", "name": r["name"], "mint": r["mint"], "closed": r["closed"], "exit": r["exit"], "after": a})
+
+
+def redraw(s, now):
+    """The charts right after a trade, without asking any website."""
+    for p in s["open"].values(): p["chart"] = history(p, now) + [[now, p["last"]]]
 
 
 def add_charts(s, get, now):
