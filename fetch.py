@@ -24,7 +24,7 @@ for s in w[:330]:
     time.sleep(1.1);t=None
     for v in range(3):
         try:
-            with U.urlopen(U.Request("https://api.mainnet-beta.solana.com",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[s["signature"],{"maxSupportedTransactionVersion":0,"encoding":"jsonParsed","commitment":"confirmed"}]}).encode(),headers=H),timeout=20) as r:j=json.load(r)
+            with U.urlopen(U.Request("https://api.mainnet-beta.solana.com",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[s["signature"],{"maxSupportedTransactionVersion":1,"encoding":"jsonParsed","commitment":"confirmed"}]}).encode(),headers=H),timeout=20) as r:j=json.load(r)
             if j.get("error"):C[str(j["error"])[:90]]+=1
             t=j.get("result");break
         except Exception as e:C[str(e)[:60]]+=1;time.sleep(6)
