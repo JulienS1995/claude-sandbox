@@ -1,148 +1,28 @@
-[('pumpswap', 'CFB6ZYXr2NxAagqnGz9Q25WnMMEsJxrjirMZgPijSrcx', 74749.66, '0.001255')]
-gecko 300 2026-12-24T04:42:35Z 2026-12-24T04:41:32Z
-signatures 25000 in window 143
-{'ok': 143}
-pool ratio at buy 1.9088367283399092e-05
-485252499 -1s -1.9% flow +0.00 SOL pool 593 4FJiQA
-485252501 -1s -1.9% flow -0.01 SOL pool 593 FkjQ21
-485252501 -1s -1.9% flow +0.00 SOL pool 593 E6KeaS
-485252502 -1s -1.5% flow +1.23 SOL pool 594 9zrn5Q
-485252503 -1s -1.5% flow -0.01 SOL pool 594 FkjQ21
-485252503 -1s -1.5% flow -0.03 SOL pool 594 1SFTo7
-485252504 +0s -1.5% flow -0.05 SOL pool 594 5ZQk6J
-485252504 +0s -1.5% flow +0.01 SOL pool 594 3QLBUP
-485252504 +0s -1.5% flow +0.02 SOL pool 594 Fx67NV
-485252504 +0s -0.5% flow +3.27 SOL pool 597 EQrwDr
-485252505 +0s -0.5% flow -0.00 SOL pool 597 7ToBnC
-485252505 +0s -0.5% flow +0.00 SOL pool 597 Fx67NV
-485252507 +0s -0.5% flow -0.01 SOL pool 597 4bT9Q7
-485252507 +0s -0.5% flow -0.04 SOL pool 597 7ToBnC
-485252507 +0s +0.0% flow +1.47 SOL pool 598 D6b4zP
-485252508 +0s -0.0% flow -0.05 SOL pool 598 5hYYpE
-485252508 +0s +0.0% flow -0.04 SOL pool 598 4bT9Q7
-485252509 +1s -0.0% flow +0.03 SOL pool 598 EwJ3G9
-485252509 +1s -0.0% flow +0.02 SOL pool 598 6zAfYd
-485252510 +1s +0.9% flow +2.66 SOL pool 601 4hptjK
-485252510 +1s +0.9% flow +0.02 SOL pool 601 6zAfYd
-485252512 +1s +0.9% flow -0.04 SOL pool 601 GhN7HV
-485252512 +1s +0.9% flow -0.04 SOL pool 601 D7ngvU
-485252513 +1s +1.1% flow -0.05 SOL pool 602 D7ngvU
-485252513 +1s +1.1% flow +0.02 SOL pool 602 HpuVKU
-485252513 +1s +1.1% flow +0.76 SOL pool 602 DVCWpx
-485252515 +2s +1.1% flow -0.04 SOL pool 602 gEb4wu
-485252515 +2s +1.1% flow -0.04 SOL pool 602 HvMpDi
-485252515 +2s +1.4% flow +0.86 SOL pool 602 6VqD27
-485252516 +2s +1.4% flow -0.01 SOL pool 602 71KxB4
-485252516 +2s +1.4% flow +0.00 SOL pool 602 A1GcCZ
-485252518 +2s -13.2% flow -45.32 SOL pool 557 GVjwUq
-485252518 +2s +1.4% flow +0.01 SOL pool 602 ErN61H
-485252518 +2s +1.4% flow +0.00 SOL pool 602 8zxG3F
-485252519 +3s -13.2% flow +0.04 SOL pool 557 ErN61H
-485252519 +3s -13.2% flow +0.00 SOL pool 557 8zxG3F
-485252521 +3s -13.2% flow +0.00 SOL pool 557 BkSEZv
-485252521 +3s -13.2% flow +0.00 SOL pool 557 5VzXxY
-485252522 +3s -12.7% flow -0.01 SOL pool 559 9Kqq9M
-485252522 +3s -12.7% flow +0.00 SOL pool 559 BkSEZv
-485252522 +3s -12.7% flow +1.39 SOL pool 559 13Mnxc
-485252523 +3s -12.7% flow +0.02 SOL pool 559 98RmfG
-485252523 +3s -12.7% flow +0.00 SOL pool 559 FU5aTa
-485252525 +4s -12.7% flow +0.00 SOL pool 559 98RmfG
-485252525 +4s -12.7% flow +0.01 SOL pool 559 FUTiBp
-485252526 +4s -12.7% flow +0.00 SOL pool 559 5JsKxw
-485252526 +4s -12.7% flow +0.01 SOL pool 559 FUTiBp
-485252528 +4s -12.7% flow -0.03 SOL pool 559 EtvshN
-485252528 +4s -12.7% flow +0.00 SOL pool 559 FUTiBp
-485252529 +5s -12.7% flow +0.00 SOL pool 559 EaLZc5
-485252529 +5s -12.7% flow +0.02 SOL pool 559 3s31bQ
-485252530 +5s -12.7% flow -0.02 SOL pool 559 FVJpNC
-485252530 +5s -12.7% flow +0.02 SOL pool 559 3s31bQ
-485252532 +5s -12.7% flow +0.00 SOL pool 559 MzDKZV
-485252532 +5s -12.7% flow +0.00 SOL pool 559 FNpNhw
-485252533 +5s -12.7% flow +0.00 SOL pool 559 MzDKZV
-485252533 +5s -12.7% flow +0.02 SOL pool 559 FNpNhw
-485252535 +6s -12.7% flow +0.00 SOL pool 559 CxfP2J
-485252535 +6s -12.7% flow +0.01 SOL pool 559 Be6V3G
-485252536 +6s -12.7% flow -0.04 SOL pool 559 xTQo2a
-485252536 +6s -12.7% flow +0.02 SOL pool 559 GAEiVU
-485252537 +6s -12.7% flow +0.02 SOL pool 559 GAEiVU
-485252539 +7s -12.7% flow +0.01 SOL pool 559 5FFb2w
-485252539 +7s -12.7% flow +0.01 SOL pool 559 72Lm9v
-485252539 +7s -12.0% flow +2.24 SOL pool 561 2L1h9v
-485252540 +7s -12.0% flow -0.00 SOL pool 561 6wCnnC
-485252540 +7s -12.0% flow +0.01 SOL pool 561 72Lm9v
-485252540 +7s -12.0% flow +0.03 SOL pool 561 AgmLJB
-485252541 +7s -12.0% flow -0.02 SOL pool 561 6wCnnC
-485252541 +7s -12.0% flow +0.01 SOL pool 561 6MDdTW
-485252541 +7s -12.0% flow +0.07 SOL pool 561 C5t9fi
-485252542 +7s -10.7% flow +4.07 SOL pool 565 FnfeeJ
-485252543 +8s -10.7% flow +0.05 SOL pool 565 F3eRE6
-485252543 +8s -10.7% flow +0.01 SOL pool 565 6MDdTW
-485252544 +8s -10.7% flow -0.01 SOL pool 565 BHLuGG
-485252544 +8s -10.7% flow +0.01 SOL pool 565 F3eRE6
-485252544 +8s -10.7% flow +0.10 SOL pool 565 FDPaiZ
-485252544 +8s -10.2% flow +1.37 SOL pool 567 DoEy3j
-485252545 +8s -10.2% flow -0.00 SOL pool 567 BHLuGG
-485252545 +8s -10.2% flow +0.01 SOL pool 567 7kCsCx
-485252546 +8s -10.2% flow +0.01 SOL pool 567 7kCsCx
-485252546 +8s -10.2% flow +0.04 SOL pool 567 8qbG1G
-485252547 +8s -10.0% flow +0.56 SOL pool 567 8KPoS1
-485252548 +9s -10.0% flow +0.00 SOL pool 567 jzV1B6
-485252548 +9s -10.0% flow -0.01 SOL pool 567 2UsAiB
-485252548 +9s -10.0% flow +0.01 SOL pool 567 8qbG1G
-485252549 +9s -10.0% flow -0.02 SOL pool 567 HG79v2
-485252549 +9s -10.0% flow +0.00 SOL pool 567 jzV1B6
-485252549 +9s -10.0% flow +0.03 SOL pool 567 AgmLJB
-485252551 +9s -10.0% flow -0.02 SOL pool 567 HG79v2
-485252551 +9s -10.0% flow +0.00 SOL pool 567 CaauaX
-485252552 +10s -24.8% flow -49.27 SOL pool 518 ANA1FJ
-485252552 +10s -10.0% flow +0.00 SOL pool 567 CaauaX
-485252552 +10s -10.0% flow +0.00 SOL pool 567 HG79v2
-485252553 +10s -24.8% flow +0.01 SOL pool 518 63usgg
-485252553 +10s -24.8% flow +0.00 SOL pool 518 HG79v2
-485252555 +10s -24.8% flow +0.01 SOL pool 518 HG79v2
-485252556 +10s -24.8% flow +0.02 SOL pool 518 HG79v2
-485252556 +10s -24.6% flow +1.00 SOL pool 519 EQrwDr
-485252557 +11s -24.6% flow -0.01 SOL pool 519 7ToBnC
-485252557 +11s -24.6% flow +0.01 SOL pool 519 Fx67NV
-485252559 +11s -24.6% flow -0.02 SOL pool 519 5hYYpE
-485252559 +11s -24.5% flow +0.01 SOL pool 519 Fx67NV
-485252560 +11s -24.6% flow +0.00 SOL pool 519 EwJ3G9
-485252562 +12s -24.6% flow -0.04 SOL pool 519 7ToBnC
-485252562 +12s -24.6% flow +0.01 SOL pool 519 5hYYpE
-485252563 +12s -24.6% flow +0.00 SOL pool 519 7ToBnC
-485252563 +12s -24.6% flow +0.01 SOL pool 519 5hYYpE
-485252564 +12s -24.6% flow +0.00 SOL pool 519 5hYYpE
-485252564 +12s -24.6% flow +0.02 SOL pool 519 7ToBnC
-485252565 +12s -24.6% flow +0.00 SOL pool 519 GVbvgu
-485252565 +12s -24.6% flow +0.00 SOL pool 519 HpuVKU
-485252566 +13s -24.5% flow +0.03 SOL pool 519 AgmLJB
-485252567 +13s -24.5% flow +0.01 SOL pool 519 GVbvgu
-485252567 +13s -24.5% flow +0.00 SOL pool 519 HpuVKU
-485252568 +13s -24.5% flow +0.01 SOL pool 519 FoVznC
-485252568 +13s -24.5% flow +0.01 SOL pool 519 GVbvgu
-485252570 +13s -24.5% flow -0.01 SOL pool 519 71KxB4
-485252570 +13s -24.5% flow +0.01 SOL pool 519 GVbvgu
-485252571 +14s -24.5% flow +0.02 SOL pool 519 5VzXxY
-485252571 +14s -24.5% flow +0.00 SOL pool 519 8hZjKX
-485252572 +14s -24.5% flow +0.00 SOL pool 519 71KxB4
-485252573 +14s -24.2% flow +1.00 SOL pool 520 13Mnxc
-485252574 +14s -24.3% flow -0.05 SOL pool 520 9Kqq9M
-485252574 +14s -24.2% flow +0.01 SOL pool 520 5VzXxY
-485252575 +14s -24.3% flow -0.01 SOL pool 520 9Kqq9M
-485252575 +14s -24.2% flow +0.01 SOL pool 520 5VzXxY
-485252577 +15s -24.3% flow -0.02 SOL pool 520 6yePvJ
-485252577 +15s -24.3% flow -0.04 SOL pool 520 75R5Ag
-485252578 +15s -24.3% flow +0.00 SOL pool 520 8FjxSg
-485252578 +15s -24.3% flow +0.00 SOL pool 520 5JsKxw
-485252579 +15s -23.3% flow +3.52 SOL pool 523 7kFjUh
-485252580 +15s -23.3% flow +0.00 SOL pool 523 EaLZc5
-485252580 +15s -23.3% flow +0.00 SOL pool 523 5JsKxw
-485252581 +16s -23.3% flow +0.00 SOL pool 523 EaLZc5
-485252581 +16s -23.3% flow +0.01 SOL pool 523 ECz4bz
-485252582 +16s -23.1% flow +0.60 SOL pool 524 GvUYyD
-485252583 +16s -23.1% flow +0.01 SOL pool 524 9R6WQS
-485252583 +16s -23.1% flow +0.01 SOL pool 524 989dTJ
-485252584 +16s -23.1% flow +0.01 SOL pool 524 FNpNhw
-485252584 +16s -23.1% flow +0.01 SOL pool 524 9R6WQS
-485252585 +16s -23.1% flow -0.00 SOL pool 524 FVJpNC
-485252585 +16s -23.1% flow +0.00 SOL pool 524 FNpNhw
+FAIL pump coin HTTP Error 404: Not Found 
+
+FAIL pump coin v2 HTTP Error 404: Not Found 
+
+FAIL replies HTTP Error 404: Not Found 
+
+FAIL replies2 HTTP Error 404: Not Found 
+
+OK   live 96476 [{"mint":"5T9YnDW64hib7tHBagDSZzW1EALswEX2qpG2d9GHpump","initialized":true,"name":"Afterparty","symbol":"PARTY","description":"A game everyone prompts. say words. watch the AI build.","image_uri":"https://ipfs.io/ipfs/bafkreihmksa223a2uqya2gpr7z7ykybz2b6344cjxhbz7d2d6r67dgiebm","metadata_uri":"https://ipfs.io/ipfs/bafkreiessx6t2qwmlthjh6oypdqo3mixprkqc3ysjqv3uweliw6iotg3ze","twitter":"https://x.com/afterpartyworld","bonding_curve":"cr6pyYdxgzU2D8AWtC9fYvuRh196GrvvmhiM3LpxPAU","associated_bonding_curve":"Ghz1k7DXidpQ1z1pwHACdi5xAitYpRpisXs4NiPxr2Qc","creator":"HX83fc7xavdgVt3pKdhD9YXwuoXeGgs5xTSEEBu3ush6","created_timestamp":1797367857000,"complete":true,"hidden":false,"total_supply":98011561 
+
+FAIL metas HTTP Error 404: Not Found 
+
+OK   dex metas 7760 [{"description":"pspspspspsp","icon":{"type":"emoji","value":"🐈"},"name":"Cat","slug":"cat","marketCap":317618730,"liquidity":37416580.65,"volume":6561654.94,"tokenCount":99,"marketCapChange":{"m5":0.00693175362376948,"h1":-0.02578883295711019,"h6":1.556965329458306,"h24":1.4657532662212376},"marketCapDelta":{"m5":22016.5478265456,"h1":-81910.16372019483,"h6":4945213.505965787,"h24":4655506.909105414}},{"description":"Established memes, enduring communities","icon":{"type":"emoji","value":"🏆"},"name":"Meme Hall of Fame","slug":"meme-hall-of-fame","marketCap":2816342321,"liquidity":107758877.08,"volume":7677543.39,"tokenCount":58,"marketCapChange":{"m5":0.003463585891948624,"h1":-0.2518986209 
+
+OK   dex orders 181 {"orders":[{"chainId":"solana","tokenAddress":"wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","type":"tokenProfile","status":"approved","paymentTimestamp":1797982943339}],"boosts":[]} 
+
+OK   takeovers 4890 [{"url":"https://dexscreener.com/solana/e4wbtd7swmys1nihtufkpjseb9rkw5bswfhvystvhjkq","chainId":"solana","tokenAddress":"E4wBTD7sWMYS1NihTuFkpJsEb9rKW5BswfhvystVhjKQ","icon":"https://cdn.dexscreener.com/cms/images/KfhpY48wm8qXIPuy?width=64&height=64&fit=crop&quality=95&format=auto","header":"https://cdn.dexscreener.com/cms/images/zMgYLBaj1ZlGZ1Gz?width=600&height=200&fit=crop&quality=95&format=auto","openGraph":"https://cdn.dexscreener.com/token-images/og/solana/E4wBTD7sWMYS1NihTuFkpJsEb9rKW5BswfhvystVhjKQ?timestamp=1798088700000","description":"Pledgy Inc. plans to operate a non-custodial platform on Solana where creators can earn fees by publishing peer-to-peer prediction markets tied to t 
+
+OK   biz 455093 [{"page":1,"threads":[{"no":62998107,"sticky":1,"closed":1,"now":"12\/01\/26(Tue)18:55:20","name":"Anonymous","sub":"Welcome to \/biz\/ - Business &amp; Finance","com":"This board is for the discussion of topics related to business, economics, financial markets, securities, currencies (including cryptocurrencies), commodities, etc -- as well as topics relating to starting and running a business.<br><br>Discussions of government policy must be strictly limited to economic policies (fiscal and monetary). Discussions of a political nature should be posted on <a href=\"\/\/boards.4chan.org\/pol\/\" class=\"quotelink\">&gt;&gt;&gt;\/pol\/<\/a>. Global Rule 3 is also obviously in effect.<br><br>No 
+
+FAIL reddit HTTP Error 403: Blocked 
+
+OK   stocktwits 123141 {"symbol":{"id":15770,"symbol":"SOL.X","symbol_mic":"SOL.X","symbol_display":"SOL","exchange":"CRYPTO","region":"X","logo_url":"https://logos.stocktwits-cdn.com/SOL.X.webp","title":"Solana","aliases":[],"deeplink":"coins/solana","external_id":"solana","is_following":false,"watchlist_count":89835,"has_pricing":true,"instrument_class":"CRYPTO","live_event":false},"cursor":{"more":true,"since":672360992,"max":672299640},"regions":[],"filters":[],"messages":[{"id":672360992,"body":"$SOL.X https://ladderx.lol\nStill early 🤣","tokenized_body":[{"type":"cashTag","data":{"text":"$SOL","symbol":"SOL.X","symbol_display":"SOL","logo_url":"https://logos.stocktwits-cdn.com/SOL.X.webp","deeplink":"coins/s 
+
+OK   gecko info 1530 {"data":{"id":"solana_wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","type":"token","attributes":{"address":"wK2cKsPdcZPsWeTpY1U4pjJMPrKCQ7EJPu8P5gmpump","name":"disastra","symbol":"disastra","decimals":6,"image_url":"https://assets.geckoterminal.com/3j0lkqyjil8js9l2c43f1ec99db4","image":{"thumb":"https://assets.geckoterminal.com/mbzeqp1f532gp232k85g4kegneg4","small":"https://assets.geckoterminal.com/eqwlrhraawkw9ee99ej0ylolxcej","large":"https://assets.geckoterminal.com/3j0lkqyjil8js9l2c43f1ec99db4"},"banner_image_url":null,"coingecko_coin_id":null,"websites":["https://disastra.fun"],"discord_url":null,"farcaster_url":null,"zora_url":null,"telegram_handle":null,"twitter_handle":"disastrafun/s 
+
+{'pump HTTP Error 404: Not Found': 337, 'rep HTTP Error 404: Not Found': 337}
+coins 460 with X 151 telegram 9 [['2 389 subscribers'], ['5 subscribers'], ['32 subscribers'], ['618 members, 202 online'], ['457 members, 55 online'], ['75 subscribers'], ['60 subscribers'], ['54 subscribers']]
