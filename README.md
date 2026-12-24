@@ -184,7 +184,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Leave** after 8 days if neither is hit.
 - Each trade uses 10% of the account, so one bad trade costs little.
 
-**Meme coin part, at every check.** Once a minute it looks at coins newly promoted on DexScreener, trending on GeckoTerminal, and in one of Jupiter's lists of 100 most traded, trending or most used coins (a different list each time), and puts a coin on its waiting list only if all of these pass:
+**Meme coin part, at every check.** Once a minute it looks at coins newly promoted on DexScreener, trending on GeckoTerminal, on Phantom's trending list (not an official data source, and places on it are sold), and in one of Jupiter's lists of 100 most traded, trending or most used coins (a different list each time), and puts a coin on its waiting list only if all of these pass:
 
 | Activity (DexScreener) | Safety (RugCheck) |
 |---|---|

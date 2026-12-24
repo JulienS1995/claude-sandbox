@@ -70,6 +70,13 @@ class M(unittest.TestCase):
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
 
+    def test_phantom_list(self):
+        """Phantom's trending coins are looked at, with their rank saved. Coins of other chains stay out, and a changed answer stops nothing."""
+        P = "E" * 36 + "pump"; I = {"items": [{"chainId": "eip155:1", "address": "D" * 40}, {"chainId": "solana:101", "address": P}]}; f = Feed([pair(P, pairCreatedAt=(T - 40 * 86400) * 1000), pair("D" * 40)], {P: report(), "D" * 40: report()}, [])
+        for ans, n in ((I, 1), ({"error": 1}, 0), ([], 0)):
+            s = meme.new_state(LIVE); log, _ = meme.step(s, dict(LIVE, turn=False, real_orders=False), T, lambda u: ans if "api.phantom.app" in u else f(u)); self.assertEqual([r["mint"] for r in log], [P] * n)
+            if n: self.assertEqual([o["phantom"] for o in s["out"] if o["kind"] == "look"], [2])
+
     def test_pause_is_shown_and_prices_are_followed(self):
         """After the daily loss limit nothing is bought, the page can say so, and waiting coins keep fresh prices."""
         import dashboard; px = [[T - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)]; c = dict(LIVE, real_orders=False); s = meme.new_state(c); s["day"] = T // 86400; s["day_start"] = s["cash"] * 2

@@ -25,6 +25,7 @@ DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 TREND = tuple(f"https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?duration=1h&page={i}" for i in (1, 2))
 PAGES = "toptraded/1h", "toptrending/5m", "toptraded/1h", "toporganicscore/1h", "toptraded/5m", "toptrending/1h"      # Jupiter's lists of 100 coins, one per look: its free access allows about 5 questions in 10 seconds, prices included
+PHANTOM = "https://api.phantom.app/explore/v2/trending-tokens?timeFrame={}&sortBy=rank&sortDirection=asc&limit=100&chainIds[]=solana%3A101"
 NOT_MEME = {"stable", "lst", "original-lst", "stocks", "rwa", "defi"}
 FEEDS = ("/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1")
 MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
@@ -38,7 +39,7 @@ def num(x):
 def clean(s): return re.sub(r"[^A-Za-z0-9 ]", "", str(s or ""))[:12].strip() or "unnamed"
 
 
-def discover(get, page=None, pads=None):
+def discover(get, page=None, pads=None, ranks=None):
     """Coins from every list. `page`: which of Jupiter's lists to read this time. `pads`: filled with the launchpad of each coin that has one."""
     out, errs = [], []
     if page is not None:
@@ -48,6 +49,14 @@ def discover(get, page=None, pads=None):
                 out.append(r["id"])
                 if r.get("launchpad") and pads is not None: pads[r["id"]] = clean(r["launchpad"])
         except Exception as e: print("jupiter list:", str(e)[:60], flush=True)
+        try:                                                               # Phantom's trending list. Not an official data source: it can change or stop, and places on it are sold
+            for i, r in enumerate(get(PHANTOM.format("1h" if page % 3 else "24h"))["items"], 1):
+                m = str(r.get("address"))
+                if r.get("chainId") != "solana:101" or not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", m): continue
+                out.append(m)
+                if ranks is not None: ranks[m] = i
+                if m.endswith("pump") and pads is not None: pads.setdefault(m, "pump.fun")
+        except Exception as e: print("phantom list:", str(e)[:60], flush=True)
     for f in FEEDS:
         try: out += [r["tokenAddress"] for r in get(DEX + f) if r.get("chainId") == "solana" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("tokenAddress")))]
         except Exception as e: errs.append(str(e))
@@ -342,8 +351,8 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     s["halted"] = halted                                                   # on the page: buys are paused until midnight UTC
     if buy and cand: wait(s, c, now, get, fast, ev, notes, halted)         # prices are followed during a pause too, so the list is fresh afterwards
     if kill or not find or c.get("turn") and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
-    s["page"] = page = s.get("page", -1) + 1; pads = {}
-    new = [m for m in discover(get, page, pads) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
+    s["page"] = page = s.get("page", -1) + 1; pads = {}; ranks = {}
+    new = [m for m in discover(get, page, pads, ranks) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
@@ -363,7 +372,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
                 if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
                 sf = sf + [("Momentum", False, "waiting for the price to turn up")]
             elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed", get): verdict = "bought"
-        if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
+        if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "phantom": ranks.get(m), "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
         remember(s, now, q["name"], m, verdict, mk + sf)
     # newly found coins first
     s["recent"].sort(key=lambda r: r.get("o", r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
