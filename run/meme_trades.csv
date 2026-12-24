@@ -38,3 +38,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-24 12:34 UTC,BUY,Honke,3hW85qbGH2b6niVUiMe67ffqQTBux45WuBEq8N6apump,7.233664130796243e-05,8.0993,0.0,passed all checks and turned up
 2026-12-24 12:34 UTC,SELL,Honke,3hW85qbGH2b6niVUiMe67ffqQTBux45WuBEq8N6apump,6.528129605831949e-05,7.3093,-0.79,stop
 2026-12-24 13:40 UTC,BUY,GOAT,6bctRewKLjwwx8GqeRB1iywLgQz2HZGVjKKMNouZpump,0.0001280608891931516,7.9413,0.0,passed all checks and turned up
+2026-12-24 13:46 UTC,SELL,GOAT,6bctRewKLjwwx8GqeRB1iywLgQz2HZGVjKKMNouZpump,0.00012892942608243044,7.9952,0.0539,sell line
