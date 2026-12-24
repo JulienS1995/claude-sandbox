@@ -75,3 +75,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-24 22:41 UTC,SELL,QSOLC,ToMBSVhfkq7xnkJRN4TfvHPBziq45AXizTwjxBcpump,0.00026650380050055296,3.8697,0.0514,sell line
 2026-12-24 22:45 UTC,BUY,SI,Fr6CqWt4HqAdCgEf3eR1Q7MAq3dzeua3Gr7PTCtppump,0.0008272743647380631,3.8247,0.0,passed all checks and turned up
 2026-12-24 22:55 UTC,SELL,SI,Fr6CqWt4HqAdCgEf3eR1Q7MAq3dzeua3Gr7PTCtppump,0.0008258571133901608,3.8181,-0.0066,sell line
+2026-12-24 23:04 UTC,BUY,wINU,7tW9WiH46yhgoUC17NsfUuwaJasdz54jzqp4Fuaypump,9.914637535757915e-05,3.8238,0.0,passed all checks and turned up
