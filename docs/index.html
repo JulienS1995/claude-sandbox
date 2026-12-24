@@ -217,7 +217,7 @@ async function minis(){
 }
 /* ---- money, tape, main coins ---- */
 const plan=c=>{const v=live[c.coin]?.v||c.price,n=c.votes.map((x,i)=>x?null:c.buys?.[i]).filter(Boolean);
-  if(c.model=="value"){const s=c.votes.map((x,i)=>x?c.sells[i]:null).filter(Boolean);return`<br>${(v/c.paid).toFixed(2)}x what holders paid (${px(c.paid)}). ${s.length?`Sells from ${px(Math.min(...s))}. `:""}${n.length?`Next buy at ${px(Math.max(...n))}.`:"All four parts bought."}`}
+  if(c.model=="value"){const s=c.votes.map((x,i)=>x?c.sells[i]:null).filter(Boolean);return`<br>${(v/c.holders).toFixed(2)}x what holders paid (${px(c.holders)}). ${s.length?`Sells from ${px(Math.min(...s))}. `:""}${n.length?`Next buy at ${px(Math.max(...n))}.`:"All four parts bought."}`}
   if(c.model=="momentum"){const f=c.fact==null?"":`${c.coin=="SOL"?"Network fees":"Public attention"} ${c.fact.toFixed(2)}x normal${c.ok?"":", so buys are on hold"}. `;return`<br>${f}${n.length?`${c.ok?"Next buy":"Buy level"} above ${px(Math.min(...n))}. `:""}${c.votes.some(Boolean)?`Sells at ${px(c.lo)}.`:""}`}return""};
 function money(){
   const m=d.main;$("desk").hidden=$("tape").hidden=$("arr").hidden=!m;if(!m){$("speak").textContent="I'm waiting for my first check.";return}

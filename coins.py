@@ -109,7 +109,7 @@ def view(s, px):
     m = s.get("model") or {}; out = {}
     for c, on in (m.get("on") or {}).items():
         L = m["levels"].get(c) or {}; n = {"votes": list(on)}
-        if c == "BTC" and L: n.update(model="value", paid=L["paid"], at=px[c] / L["paid"], buys=[x * L["paid"] for x in BUY], sells=[x * L["paid"] for x in SELL])
+        if c == "BTC" and L: n.update(model="value", holders=L["paid"], at=px[c] / L["paid"], buys=[x * L["paid"] for x in BUY], sells=[x * L["paid"] for x in SELL])
         elif L: n.update(model="momentum", buys=L["hi"], lo=L["lo"], ok=L["ok"], fact=L["fact"], what="Network fees, 7 days against 90" if c == "SOL" else "Public attention, 7 days against 90")
         out[c] = n
     return out

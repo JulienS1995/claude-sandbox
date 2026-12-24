@@ -446,7 +446,7 @@ def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     show = coins.view(s, px) if cfg["rule"] == "own" else {}; why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, (show.get(c) or {}).get("votes") or signals.lights(r, cfg)) for c, r in (daily or {}).items())}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px if c != engine.SHORT]
     v = s.get("value") or {}
-    if show.get("BTC", {}).get("paid"): L.append(f"- BTC is at {show['BTC']['at']:.2f}x what holders paid on average (${show['BTC']['paid']:,.0f})")
+    if show.get("BTC", {}).get("holders"): L.append(f"- BTC is at {show['BTC']['at']:.2f}x what holders paid on average (${show['BTC']['holders']:,.0f})")
     if cfg["value_size"] and not show: L.append(f"- BTC value buy: {'on' if v.get('on') else 'off'}" + (f", BTC is at {v['mvrv']:.2f}x what holders paid on average" if v.get("mvrv") else "") + (f" (data problem, using the last answer: {v['error']})" if v.get("error") else ""))
     if engine.SHORT in px: L.append(f"- BTC short: ${s['qty'][engine.SHORT] * px[engine.SHORT]:.2f}" + ("" if s.get("short_ready") else " (waiting for a fresh signal: BTC was already falling when shorts were added)"))
     L += [f"- Trades: {s['ntrades']}, simulated fees ${s['fees']:.2f}"] + [f"- Note: {n}" for n in notes] + ["", "Simulated money. No real orders are placed."]

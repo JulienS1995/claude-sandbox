@@ -239,7 +239,7 @@ class T(unittest.TestCase):
             f = lambda sec, p: bot.check(cfg, T * DAY + sec, lambda now: (dict(p), {c: mk(flat, T) for c in p}, [])); s, log = f(60, {"BTC": 95., "SOL": 102., "ZEC": 102.})
             self.assertEqual({r["coin"] for r in log}, {"BTC", "SOL"}); self.assertGreater(s["facts"]["fees"]["value"], 1.3); self.assertGreater(s["facts"]["attention"]["value"], K.HYPE); self.assertNotIn("history", s["facts"])      # ZEC: hype, no buy
             d = dashboard.build(bot.RUN, T * DAY + 60, s["view"], swing.DEFAULTS, meme.DEFAULTS); json.dumps(d); p = {x["coin"]: x for x in d["positions"]}; self.assertEqual(p["SOL"]["sell"], 100.); self.assertIn("a quarter", p["BTC"]["until"])
-            c = {x["coin"]: x for x in d["main"]["coins"]}; self.assertEqual((c["BTC"]["model"], c["ZEC"]["ok"], sum(c["SOL"]["votes"])), ("value", False, 4))
+            c = {x["coin"]: x for x in d["main"]["coins"]}; self.assertEqual(c["BTC"]["holders"], 100. if flat[-2] == 100 else 101.); self.assertEqual((c["BTC"]["model"], c["ZEC"]["ok"], sum(c["SOL"]["votes"])), ("value", False, 4))
             with open(bot.path("STATUS.md")) as h: self.assertIn("what holders paid on average", h.read())
             calls = []; w = bot.Minute(cfg, 0, 60, lambda: {"BTC": 95., "SOL": 99., "ZEC": 100.}, lambda c: calls.append(c) or {"BTC": 95., "SOL": 101.}[c]); w(); w.t.join(); self.assertFalse(w()); self.assertEqual(len(calls), 2)     # the second exchange disagrees: no sale
             w = bot.Minute(cfg, 0, 60, lambda: {"BTC": 95., "SOL": 99., "ZEC": 100.}, lambda c: {"BTC": 95., "SOL": 99.5}[c]); w(); w.t.join(); self.assertTrue(w())
