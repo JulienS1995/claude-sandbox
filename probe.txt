@@ -1,4 +1,11 @@
-dexes HTTP Error 400: Bad Request
-pools Counter({'pumpswap': 110, 'pump-fun': 34, 'raydium': 20, 'raydium-clmm': 7}) under 72h Counter({'pumpswap': 92, 'pump-fun': 34, 'raydium': 5}) pass size+volume Counter({'pumpswap': 32})
-race coins 31 Counter({'pumpswap': 32})
-calls Counter({'chain': 1500, 'jup': 747}) {'jup HTTP Error 429: Too Many Requests': 3} with history 0 trips 0
+Traceback (most recent call last):
+  File "/home/runner/work/claude-sandbox/claude-sandbox/fetch.py", line 24, in <module>
+    with gzip.open(f"m15/{c}.f32.gz","wb",6) as g:g.write(f.tobytes())
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/gzip.py", line 65, in open
+    binary_file = GzipFile(filename, gz_mode, compresslevel)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/gzip.py", line 201, in __init__
+    fileobj = self.myfileobj = builtins.open(filename, mode or 'rb')
+                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'm15/BTC.f32.gz'
