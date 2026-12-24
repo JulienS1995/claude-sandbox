@@ -1,11 +1,33 @@
-BTC 327358 2017-08-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 32 last 47067.71
-SOL 223179 2020-08-11 06:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 10 last 59.24
-ZEC 271899 2019-03-21 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 20 last 712.8
-ETH 327358 2017-08-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 32 last 1526.26
-XRP 302556 2018-05-04 08:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 26 last 0.7752
-LTC 316059 2017-12-13 03:30:00+00:00 2026-12-23 23:45:00+00:00 gaps 31 last 42.3
-ADA 304204 2018-04-17 04:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 26 last 0.1275
-LINK 277995 2019-01-16 10:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 21 last 7.716
-DOGE 261735 2019-07-05 12:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 18 last 0.0498
-BCH 247776 2019-11-28 10:00:00+00:00 2026-12-23 23:45:00+00:00 gaps 15 last 182.9
-AVAX 219145 2020-09-22 06:30:00+00:00 2026-12-23 23:45:00+00:00 gaps 10 last 5.852
+funding_BTC ok 7578
+funding_SOL ok 6883
+funding_ZEC ok 7475
+wiki_BTC ok 3644
+wiki_SOL ok 1931
+wiki_ZEC ok 3644
+sol_tvl ok 2109
+sol_stable ok 1689
+sol_dexs ok 1907
+sol_fees ok 1775
+btc 31 ['AdrActCnt', 'AdrBalCnt', 'AssetCompletionTime', 'AssetEODCompletionTime', 'BlkCnt', 'CapMVRVCur', 'CapMrktCurUSD', 'CapMrktEstUSD', 'FeeTotNtv', 'FlowInExNtv', 'FlowInExUSD', 'FlowOutExNtv', 'FlowOutExUSD', 'HashRate', 'IssTotNtv', 'IssTotUSD', 'PriceBTC', 'PriceUSD', 'ROI1yr', 'ROI30d', 'ReferenceRate', 'ReferenceRateETH', 'ReferenceRateEUR', 'ReferenceRateUSD', 'SplyCur', 'SplyExNtv', 'SplyExUSD', 'SplyExpFut10yr', 'TxCnt', 'TxTfrCnt', 'volume_reported_spot_usd_1d']
+cm_btc ok 3644
+sol 8 ['CapMrktEstUSD', 'PriceUSD', 'ReferenceRate', 'ReferenceRateBTC', 'ReferenceRateETH', 'ReferenceRateEUR', 'ReferenceRateUSD', 'volume_reported_spot_usd_1d']
+zec 26 ['AdrActCnt', 'AdrBalCnt', 'AssetCompletionTime', 'AssetEODCompletionTime', 'BlkCnt', 'CapMVRVCur', 'CapMrktCurUSD', 'CapMrktEstUSD', 'FeeTotNtv', 'HashRate', 'IssTotNtv', 'IssTotUSD', 'PriceBTC', 'PriceUSD', 'ROI1yr', 'ROI30d', 'ReferenceRate', 'ReferenceRateBTC', 'ReferenceRateETH', 'ReferenceRateEUR', 'ReferenceRateUSD', 'SplyCur', 'SplyExpFut10yr', 'TxCnt', 'TxTfrCnt', 'volume_reported_spot_usd_1d']
+cm_zec ok 3644
+zec_shielded_supply ok 1648
+zec_sprout_supply ok 10686
+zec_sapling_supply ok 9288
+zec_orchard_supply ok 5061
+zec_transaction_summary ok 2858
+fng ok 3245
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=bitcoin%20sourcelang%3Aenglish&mode=timelinevol&format=json&startdatet HTTP Error 429: Too Many Requests
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=bitcoin%20sourcelang%3Aenglish&mode=timelinevol&format=json&startdatet HTTP Error 429: Too Many Requests
+news_vol_BTC ok 2901
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=bitcoin%20sourcelang%3Aenglish&mode=timelinetone&format=json&startdate HTTP Error 429: Too Many Requests
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=bitcoin%20sourcelang%3Aenglish&mode=timelinetone&format=json&startdate HTTP Error 429: Too Many Requests
+news_tone_BTC ok 2864
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j Expecting value: line 1 column 1 (char 0)
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j HTTP Error 429: Too Many Requests
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j Expecting value: line 1 column 1 (char 0)
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j Expecting value: line 1 column 1 (char 0)
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j Expecting value: line 1 column 1 (char 0)
+  failed https://api.gdeltproject.org/api/v2/doc/doc?query=%28solana%20crypto%29%20sourcelang%3Aenglish&mode=timelinevol&format=j Expecting value: line 1 column 1 (char 0)
