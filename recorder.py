@@ -1,6 +1,6 @@
 """Records new Solana coins from the moment they are found: activity, safety report, then price and pool size every 30 seconds for 24 hours.
 Nothing is bought. While it runs it also starts the paper bot every 5 minutes."""
-import base64, gzip, json, os, queue, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
+import base64, gzip, json, os, queue, re, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 import meme
 HOURS = float(os.environ.get("HOURS", "5.6")); STEP = 30; DIR = "recorded"; REPO = os.environ.get("GITHUB_REPOSITORY"); TOK = os.environ.get("GH_TOKEN")
 LOOSE = {"liq": 5000, "vol": 5000, "trades": 30, "age": 72}; MAX = 400; FOLLOW = 24 * 3600
@@ -73,6 +73,49 @@ def start_bot(ref="main"):
     urllib.request.urlopen(q, timeout=15).read()
 
 
+def social(active, rows, now, get=get, page=None):
+    """What people see and do around each coin, every 10 minutes. ["x",t,{coin:[X link,Telegram link,website,paid boosts]}], ["l",t,{coin:[comments,livestream viewers]}] for coins live on pump.fun,
+    ["t",t,[[theme,coins,volume 24h,market value,change 1h %,change 24h %]]], ["g2",t,{coin:[Telegram members,online]}]. A source that does not answer is skipped."""
+    out, tg = {}, {}; ms = list(active)
+    for i in range(0, len(ms), 30):
+        try:
+            for p in get(f"{meme.DEX}/tokens/v1/solana/" + ",".join(ms[i:i + 30])) or []:
+                m = (p.get("baseToken") or {}).get("address"); f = p.get("info") or {}; so = {x.get("type"): x.get("url") for x in f.get("socials") or []}
+                if m not in active: continue
+                x = [int("twitter" in so), int("telegram" in so), int(bool(f.get("websites"))), (p.get("boosts") or {}).get("active") or 0]; out[m] = [max(a, b) for a, b in zip(x, out.get(m, x))]
+                if so.get("telegram"): tg[m] = so["telegram"]
+        except Exception as e: print("social:", str(e)[:80], flush=True)
+    if out: rows.append(["x", now, out])
+    try:
+        live = {x["mint"]: [x.get("reply_count"), x.get("num_participants")] for i in range(0, 200, 50) for x in get(f"https://frontend-api-v3.pump.fun/coins/currently-live?limit=50&offset={i}&includeNsfw=false")}
+        rows.append(["l", now, live])
+    except Exception as e: print("live:", str(e)[:80], flush=True)
+    try: rows.append(["t", now, [[x["slug"], x.get("tokenCount"), round(x.get("volume") or 0), round(x.get("marketCap") or 0), (x.get("marketCapChange") or {}).get("h1"), (x.get("marketCapChange") or {}).get("h24")] for x in get(meme.DEX + "/metas/trending/v1")]])
+    except Exception as e: print("themes:", str(e)[:80], flush=True)
+    seen = {}
+    for m, u in list(tg.items())[:40]:
+        a = re.fullmatch(r"https?://(?:www\.)?t\.me/(\+?[A-Za-z0-9_-]{3,64})/?", str(u))
+        if not a: continue
+        try: h = (page or text)("https://t.me/" + a.group(1)); n = re.findall(r"([\d ]+) (members|subscribers|online)", " ".join(re.findall(r'tgme_page_extra">([^<]*)', h))); d = {k: int(v.replace(" ", "") or 0) for v, k in n}
+        except Exception: continue
+        if d: seen[m] = [d.get("members", d.get("subscribers", 0)), d.get("online", 0)]
+    if seen: rows.append(["g2", now, seen])
+
+
+def text(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=8) as r: return r.read(200000).decode("utf8", "ignore")
+
+
+def beside(active, out):
+    """Runs the slow social look in the background; the price rows never wait for it."""
+    def work():
+        r = []
+        try: social(active, r, int(time.time()))
+        except Exception as e: print("social:", str(e)[:80], flush=True)
+        out.put(r)
+    t = threading.Thread(target=work, daemon=True); t.start(); return t
+
+
 def load():
     try:
         with open(f"{DIR}/active.json") as f: return json.load(f)
@@ -124,12 +167,14 @@ def tick(active, rows, now, get=get, find=True, market=True, budget=6):
 
 
 def main():
-    active, rows = load(), []; t0 = time.time(); n = 0; saved = t0; errs = 0; bot = 0; seen = 0
+    active, rows = load(), []; t0 = time.time(); n = 0; saved = t0; errs = 0; bot = 0; talk = queue.Queue(); job = None; asked = 0
     threading.Thread(target=listen, daemon=True).start()
     while time.time() - t0 < HOURS * 3600:
         now = int(time.time())
         try: tick(active, rows, now, find=n % 5 == 0, market=n % 4 == 0)
         except Exception as e: errs += 1; print("tick:", str(e)[:120], flush=True)
+        if now - asked >= 600 and not (job and job.is_alive()): asked = now; job = beside(dict(active), talk)
+        while not talk.empty(): rows += talk.get()
         if TOK and now - bot >= 300:
             bot = now
             try: waiting() or start_bot()
