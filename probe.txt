@@ -1,50 +1,26 @@
-m title AstroBot Trading Desk | Live. Bot checked 2 min ago | Dec 23, 11:45 PM  O 47,742 H 47,742 L 47,482 C 47,550 V 69.3 | 9-candle average
-21-candle average
-Candles from Kraken | overflow 0
-1D Dec 23, 5:00 PM  O 47,005 H 47,915 L 46,859 C 47,569 V 696.3
-trade QSOLC
-Closed
--6.0%
--$0.54 after costs Dec 23, 11:55 PM  O 0.0004351 H 0.0004407 L 0.0004012 C 0.0004064 V 2,264 9-candle average
-21-candle average
-Sell line
-Candles from GeckoTerminal
-open: In a trade now
-1 open, +$0.20
-BTC
-+0.8%
-$25.23 in, held 6.9 hours
-+$0.20
-Sells at 2x what holders paid
+ticker {'BTC': 49188.5, 'SOL': 60.77, 'ZEC': 776.0}
+fails 0 trades []
+facts {"mvrv": {"value": 0.9700363, "day": 20811, "tried": 1798135671, "error": ""}, "fees": {"value": 0.5640589193827192, "day": 20811, "tried": 1798135671, "error": ""}, "attention": {"value": 1.008229778025509, "day": 20811, "tried": 1798135671, "error": ""}}
+model {"day": 20811, "slot": 1997928, "on": {"BTC": [true, true, true, true], "SOL": [false, false, false, false], "ZEC": [false, false, false, false]}, "levels": {"BTC": {"paid": 49447.22171737284, "ts": 1798135671}, "SOL": {"hi": [62.34, 72.48, 75.11, 96.17], "lo": 54.15, "ok": false, "fact": 0.5640589193827192}, "ZEC": {"hi": [914.4, 943.35, 966.96, 1321.24], "lo": 608.85, "ok": true, "fact": 1.008229778025509}}, "short": 0}
+btc before/after {'BTC': 0.0005311123066449134, 'SOL': 0.0, 'ZEC': 0.0, 'BTC short': 0.0} {'BTC': 0.0005311123066449134, 'SOL': 0.0, 'ZEC': 0.0, 'BTC short': 0.0}
+[{"coin": "BTC", "price": 49188.2, "value": 26.124458361711326, "votes": [true, true, true, true], "model": "value", "paid": 47047.5, "at": 0.9947616527607285, "buys": [54391.94388911013, 49447.22171737284, 44502.49954563556, 39557.77737389828], "sells": [98894.44343474568, 108783.88777822026, 118673.33212169481, 128562.7764651694], "since": 1798070460}, {"coin": "SOL", "price": 60.77, "value": 0.0, "votes": [false, false, false, false], "model": "momentum", "buys": [62.34, 72.48, 75.11, 96.17], "lo": 54.15, "ok": false, "fact": 0.5640589193827192, "what": "Network fees, 7 days against 90"}, {"coin": "ZEC", "price": 776.0, "value": 0.0, "votes": [false, false, false, false], "model": "momentum", "buys": [914.4, 943.35, 966.96, 1321.24], "lo": 608.85, "ok": true, "fact": 1.008229778025509, "what": "Public attention, 7 days against 90"}]
+minute check ran 1 sale due False
+# Paper bot status
 
-Meme coins: 0 of 5 slots used. None held right now. bars 8
-[]
-[(200, 'https://juliens1995.github.io/claude-sandbox/lightweight-charts.js'), (200, 'https://raw.githubusercontent.com/juliens1995/claude-sandbox/HEAD/run/dashboard.json?t=59936511'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=15'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440'), (200, 'https://api.dexscreener.com/tokens/v1/solana/ToMBSVhfkq7xnkJRN4TfvHPBziq45AXizTwjxBcpump'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/9mh3zRJpb2W56ZZJPE58S9Z1akF2QuNMzxnLxw2gNArV/ohlcv/'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/9mh3zRJpb2W56ZZJPE58S9Z1akF2QuNMzxnLxw2gNArV/ohlcv/')]
-w title AstroBot Trading Desk | Live. Bot checked 2 min ago | Dec 23, 11:45 PM  O 47,742 H 47,742 L 47,482 C 47,569 V 69.5 | 9-candle average
-21-candle average
-Candles from Kraken | overflow 0
-1D Dec 23, 5:00 PM  O 47,005 H 47,915 L 46,859 C 47,576 V 696.4
-trade QSOLC
-Closed
--6.0%
--$0.54 after costs Dec 23, 11:56 PM  O 0.0004184 H 0.0004184 L 0.0004129 C 0.0004133 V 35.3 9-candle average
-21-candle average
-Sell line
-Candles from GeckoTerminal
-open: In a trade now
-1 open, +$0.21
-BTC
-+0.8%
-$25.23 in, held 6.9 hours
-+$0.21
-Sells at 2x what holders paid
+**$90.61** (-9.4%) vs holding half BTC, half SOL: **$104.32** (+4.3%)
 
-Meme coins: 0 of 5 slots used. None held right now. bars 8
-[]
-[(200, 'https://juliens1995.github.io/claude-sandbox/lightweight-charts.js'), (200, 'https://raw.githubusercontent.com/juliens1995/claude-sandbox/HEAD/run/dashboard.json?t=59936512'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=15'), (200, 'https://api.kraken.com/0/public/OHLC?pair=XBTUSD&interval=1440'), (200, 'https://api.dexscreener.com/tokens/v1/solana/ToMBSVhfkq7xnkJRN4TfvHPBziq45AXizTwjxBcpump'), (200, 'https://api.geckoterminal.com/api/v2/networks/solana/pools/9mh3zRJpb2W56ZZJPE58S9Z1akF2QuNMzxnLxw2gNArV/ohlcv/')]
-price feed: HTTP Error 429: Too Many Requests
-QSOLC trusted True pool/jupiter -0.0012 pool age 0.1 saved prices 60
-JUNE trusted True pool/jupiter 0.0014 pool age 0.1 saved prices 60
-Botfeed trusted True pool/jupiter 0.0125 pool age 0.1 saved prices 60
-SELFWARE trusted True pool/jupiter -0.0108 pool age 0.1 saved prices 60
-GOLDPHANT trusted True pool/jupiter 0.0036 pool age 0.1 saved prices 60
+- State: running
+- Started: 2026-12-23 21:38 UTC
+- Last check: 2026-12-24 18:07 UTC
+- Main coins (BTC, SOL, ZEC), drop from peak: -0.7% (everything pauses at -35%)
+- Cash: $24.98
+- Meme coin part: $39.51 (44% of the portfolio)
+- BTC: 0.000531 = $26.12 (price $49,188.20), signals on: 4 of 4
+- SOL: 0.000000 = $0.00 (price $60.77), signals on: 0 of 4
+- ZEC: 0.000000 = $0.00 (price $776.00), signals on: 0 of 4
+- BTC is at 0.99x what holders paid on average ($49,447)
+- BTC short: $0.00
+- Trades: 1, simulated fees $0.03
+
+Simulated money. No real orders are placed.
+
