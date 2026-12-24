@@ -294,6 +294,19 @@ def load(cfg, share=0.0):
 PORTFOLIO = ("state.json", "meme.json", "equity.csv", "trades.csv", "meme_equity.csv", "meme_trades.csv", "log")
 
 
+def new_count(number, now=None):
+    """Starts the 100-trade count again when `count` in config.json goes up, because a rule changed. The money, open coins and trade log stay as they are."""
+    try:
+        with open(path("round.json")) as f: r = json.load(f)
+    except FileNotFoundError: r = {"round": 1, "since": 0}
+    m = meme_state()
+    if number <= r.get("count", 1) or not m: return False
+    sol = [x["SOL"] for x in dashboard.rows(path("equity.csv")) if x.get("SOL")]
+    r.update(count=number, meme=round(meme.equity(m), 4), sol=float(sol[-1]) if sol else None, failed=(m.get("orders") or {}).get("failed", 0)); r["from"] = int(now or time.time())
+    with open(path("round.json"), "w") as f: json.dump(r, f)
+    print("started count", number); return True
+
+
 def new_round(cfg, mm, number, now=None):
     """Starts the portfolio again from its start money when `round` in config.json goes up. The old round moves to run/archive and is never deleted.
     Side tests go on. Kept: which coins were just looked at or sold, and that today's daily decision was already made."""
@@ -610,7 +623,7 @@ def main():
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     global PATIENT
-    new_round(cfg, mm, conf.get("round", 1)); PATIENT = patient; meme.FEED = meme.FEED or Feed()
+    new_round(cfg, mm, conf.get("round", 1)); new_count(conf.get("count", 1)); PATIENT = patient; meme.FEED = meme.FEED or Feed()
     if cmd == "once":
       while True:
         s = cycle(); looks = 0

@@ -3,7 +3,7 @@
 Prices and trading activity: DexScreener. Contract and holder safety: RugCheck. Both are public, no key.
 Missing safety data counts as a failed check. There is no wallet and no order code here.
 """
-import re, statistics, time
+import math, re, statistics, time
 DEFAULTS = {
     "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
     "start_cash": 20.0, "size": 0.20, "max_open": 5,
@@ -16,7 +16,7 @@ DEFAULTS = {
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0,   # a coin that passes is not bought yet: it waits until its price turns up
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
-    "land_seconds": 2.0, "buy_slip": 0.03, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
+    "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "rebuy_hours": 2.0, "control_hours": 24,
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
@@ -200,14 +200,16 @@ def quote(get, a, b, n):
             nap(1)
 
 
-def order(get, c, a, b, n, slip):
-    """One swap as it would go on chain: quoted now, filled at the quote a moment later. Returns (units received, price move while landing), or a word when it fails, or None without Jupiter."""
+def order(get, c, a, b, n, slip, low=None):
+    """One swap as it would go on chain: quoted now, filled at the quote a moment later. Returns (units received, price move while landing), or a word when it fails, or None without Jupiter.
+    `low(units)`: the fewest units to accept. A quote already under it is never sent, so it costs nothing."""
     x = quote(get, a, b, n)
     if x is None: return None
     if not x: return "no route"
+    if low and x < low(x): return "too dear"
     nap(c["land_seconds"]); y = quote(get, a, b, n)
     if y is None: return None
-    if y < x * (1 - slip): return "slipped"
+    if y < x * (1 - slip) or low and y < low(x): return "slipped"
     return y, y / x
 
 
@@ -219,7 +221,10 @@ def spend_on(s, c, now, m, q, ev, why, get=None):
     if len(s["open"]) >= c["max_open"] or spend < 1: return False
     px = fill(q["price"], spend, q["liq"], c, True); raw = dec = None; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
     if get and c.get("real_orders"):
-        o = order(get, c, USDC, m, (spend - c["tx_cost"]) * 1e6, c["buy_slip"])
+        def low(x):                                    # never pay more than `buy_over` above the price on screen, all costs included
+            ten = min(range(0, 13), key=lambda k: abs(math.log(x / 10 ** k * q["price"] / spend))); return spend / q["price"] / (1 + c["buy_over"]) * 10 ** ten / (1 - jup_fee(c, q.get("born"), now))
+        o = order(get, c, USDC, m, (spend - c["tx_cost"]) * 1e6, c["buy_slip"], low if c.get("buy_over") else None)
+        if o == "too dear": s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o}); return None
         if o is None: O["model"] += 1
         else:
             O["sent"] += 1
@@ -246,7 +251,9 @@ def wait(s, c, now, get, fast, ev, notes):
         old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
-            if spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get): verdict = "bought"; s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:]
+            did = spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get)
+            if did: verdict = "bought"; s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:]
+            elif did is None: verdict = "too dear"; k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
             else: verdict = "order failed"; k["no"] = now - 55                          # try again in a few seconds if it still turns up
         s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"], "slow_price": old, "market": {x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"]})
         remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf)

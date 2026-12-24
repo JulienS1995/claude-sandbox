@@ -231,6 +231,19 @@ class M(unittest.TestCase):
         d = dashboard.build(bot.RUN, t, None, swing.DEFAULTS, F); n = d["realized"]["n"]; self.assertGreater(n, 20); self.assertEqual(len(bot.meme_state()["done"]), 20)
         self.assertEqual(len(d["closed"]), n); self.assertAlmostEqual(sum(c["profit"] for c in d["closed"]), d["realized"]["profit"], 2); self.assertEqual([c["closed"] for c in d["closed"]], sorted((c["closed"] for c in d["closed"]), reverse=True))
 
+    def test_refuses_a_price_far_above_the_shown_one(self):
+        """The shown price is $0.001. A real quote up to 4% above it is fine, one beyond it is not bought and costs nothing."""
+        nap, meme.nap = meme.nap, lambda s: None
+        try:
+            for first, second, want in ((1.02, 1.02, True), (1.06, 1.06, None), (1.02, 1.045, False), (.99, .99, True), (1.117, 1.117, None)):
+                px = [first, second]; get = lambda u: {"outAmount": str(int(float(__import__("re").search(r"amount=(\d+)", u)[1]) / 1e6 / (.001 * px.pop(0)) * 1e6))}
+                s = meme.new_state(C); cash = s["cash"]; q = {"name": "A", "price": .001, "liq": 5e4, "pool": "P", "born": 0}
+                got = meme.spend_on(s, dict(C, real_orders=True, buy_slip=.03, buy_over=.04, tx_cost=.02, land_seconds=2, jup_fee=.001, jup_fee_new=.005), 1e9, "A", q, lambda **k: None, "", get)
+                self.assertIs(got, want, (first, second)); self.assertEqual("A" in s["open"], bool(want))
+                if want is None: self.assertEqual(s["cash"], cash)
+                if want: self.assertLess(s["open"]["A"]["spent"] / s["open"]["A"]["qty"], .00104)
+        finally: meme.nap = nap
+
     def test_scorecard(self):
         t = lambda *p: [{"pnl": x / 10, "spent": 10.0} for x in p]                      # percent per trade
         s = dashboard.scorecard(t(*[3] * 100), 30, 50, (100, 110)); self.assertTrue(s["proved"]); self.assertAlmostEqual(s["avg"], 3); self.assertAlmostEqual(s["gain"], 60); self.assertAlmostEqual(s["sol"], 10)
@@ -273,6 +286,19 @@ class M(unittest.TestCase):
         bot.watch(F, 235, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=shown.append)
         d = bot.meme_state()["done"][0]; self.assertEqual(len(shown), 1); self.assertLessEqual(d["closed"], T + 502); self.assertLessEqual(max(b - a for a, b in zip(at, at[1:])), 2)
         r = [json.loads(x) for n in os.listdir(bot.path("log")) if n.startswith("meme") for x in open(bot.path("log/" + n))]; r = [x for x in r if x["kind"] == "trade"][0]; self.assertLessEqual(r["gap"], 2)
+
+    def test_new_count(self):
+        """A changed rule restarts the 100-trade count only: money, open coins and old trades stay."""
+        old = bot.RUN
+        with tempfile.TemporaryDirectory() as r:
+            bot.RUN = r
+            try:
+                m = meme.new_state(C); m["cash"] = 80.; m["orders"] = {"sent": 3, "failed": 2, "model": 0}; bot.save_meme(m); before = open(os.path.join(r, "meme.json")).read()
+                with open(os.path.join(r, "round.json"), "w") as f: json.dump({"round": 2, "since": 5}, f)
+                self.assertFalse(bot.new_count(1)); self.assertTrue(bot.new_count(2, T)); self.assertFalse(bot.new_count(2, T + 9))
+                x = json.load(open(os.path.join(r, "round.json"))); self.assertEqual((x["round"], x["since"], x["count"], x["from"], x["meme"], x["failed"]), (2, 5, 2, T, 80., 2)); self.assertEqual(open(os.path.join(r, "meme.json")).read(), before)
+                self.assertTrue(bot.new_round(dict(bot.engine.DEFAULTS if hasattr(bot.engine, "DEFAULTS") else {}), C, 2) is False)
+            finally: bot.RUN = old
 
     def test_new_round(self):
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False, share=.5, start_cash=50); f = Feed([pair(A)], {A: report()}); s = bot.load(cfg, .5); s["last_day"] = 77; s["cash"] = 12; bot.save(s)

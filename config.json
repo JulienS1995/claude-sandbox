@@ -1,6 +1,7 @@
 {
   "mode": "paper",
   "round": 2,
+  "count": 2,
   "strategy": {
     "start_cash": 100.0,
     "rule": "breakout",

@@ -102,7 +102,11 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     if m:                                                      # transfers between the two halves are left out: only what trading made or lost counts
         now_sol = next((c["price"] for c in (main or {}).get("coins", []) if c["coin"] == "SOL"), None); was_sol = next((float(r["SOL"]) for r in eq if r.get("SOL")), None)
         gain = sum(p["pnl"] for p in all_) + sum(meme.profit(p, meme_cfg) for p in m["open"].values()) - (m.get("orders") or {}).get("failed", 0) * meme_cfg.get("tx_cost", 0)
-        d["score"] = scorecard(all_, gain, meme_cfg["start_cash"], (was_sol, now_sol), d["round"]["need"])
+        begin, start, mine = d["round"].get("from", 0), meme_cfg["start_cash"], all_
+        if begin:                                              # a rule changed: only coins bought since then count, against the meme money and the SOL price of that moment
+            mine = [p for p in all_ if p["ts"] >= begin]; start = d["round"]["meme"]; was_sol = d["round"]["sol"] or was_sol
+            gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, meme_cfg) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - d["round"]["failed"]) * meme_cfg.get("tx_cost", 0)
+        d["score"] = {**scorecard(mine, gain, start, (was_sol, now_sol), d["round"]["need"]), "from": begin, "before": len(all_) - len(mine)}
     bought = {}; real = [float(r["pnl"]) for r in rows(P("meme_trades.csv")) if r["side"] == "SELL"]
     for r in rows(P("trades.csv")):
         if r["side"] == "BUY": bought.setdefault(r["coin"], (ts(r["ts"]), r.get("coin_price"))); continue

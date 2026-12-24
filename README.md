@@ -196,7 +196,7 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 
 - A coin that was sold is not bought again for 2 hours.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
-- **Orders are simulated as on Jupiter.** Each buy and sale asks Jupiter for a real quote, waits 2 seconds as if the order is landing, and books the second quote. If a buy got more than 3% worse meanwhile, or a sale more than 10%, the order fails, costs 2 cents and is tried again. Jupiter's own fee (0.5% for coins under a day old, else 0.1%) and 2 cents per order for the network and a tip are added. A coin nobody buys for 30 minutes is a total loss.
+- **Orders are simulated as on Jupiter.** Each buy and sale asks Jupiter for a real quote, waits 2 seconds as if the order is landing, and books the second quote. If a buy got more than 3% worse meanwhile, or a sale more than 10%, the order fails. A buy is also refused when its real price, all costs included, is more than 4% above the price on screen: the coin is jumping, and the bot looks again a minute later, costs 2 cents and is tried again. Jupiter's own fee (0.5% for coins under a day old, else 0.1%) and 2 cents per order for the network and a tip are added. A coin nobody buys for 30 minutes is a total loss.
 - **Without an answer from Jupiter** the older estimate counts: 1.5% each way (2% until December 23, 2026), plus the effect of trading in a small pool. Real Jupiter quotes for $10 were about 2.4% for a buy and a sell together in pools of $15,000 to $30,000, and about 0.6% in pools over $60,000.
 - A coin that disappears for at least 3 checks and 30 minutes is booked as a total loss.
 - After losing 40% of the meme money in a day (UTC), it buys nothing until the next day.
