@@ -1,12 +1,34 @@
-import json,time,urllib.request,re
-import meme_live as meme
-src=open('bot_live.py').read();exec("import urllib.request, json, time\n"+src[src.index("def get(url):"):src.index("def kraken(c):")])
-C=json.load(open('quote_coins.json'))[:14];F=dict(meme.DEFAULTS,turn=False,share=.5,start_cash=50);now=int(time.time());Q=meme.quotes(get,C)
-s=meme.new_state(F);px=meme.fresh(get,C)
-for m in C:
-    if m not in Q or m not in px:continue
-    q=dict(Q[m],price=px[m]);s=meme.new_state(F);L=[];ok=meme.spend_on(s,F,now,m,q,lambda **k:L.append(k),"test",get);time.sleep(3)
-    if not ok:print(q["name"],"BUY failed",s["orders"],s.get("out"));continue
-    p=s["open"][m];o=meme.order(get,F,m,meme.USDC,p["raw"],.1);time.sleep(3)
-    if isinstance(o,tuple):g=o[0]/1e6*(1-meme.jup_fee(F,p["born"],now))-F["tx_cost"];mod=p["qty"]*meme.fill(p["entry"],p["qty"]*p["entry"],q["liq"],F,False);print(q["name"].ljust(12),"pool %d"%q["liq"],"spent %.2f qty*price %.2f"%(p["spent"],p["qty"]*p["entry"]),"back %.2f"%g,"real round trip %.1f%%"%(100*(g/p["spent"]-1)),s["orders"],flush=True)
-    else:print(q["name"],"SELL",o)
+import json,time,urllib.request as U
+J=json.load(open('june.json'));m=J['mint'];b=J['buy'];H={"User-Agent":"paper-bot","Accept":"application/json","Content-Type":"application/json"}
+def get(u,d=None):
+    for i in range(5):
+        try:
+            with U.urlopen(U.Request(u,data=json.dumps(d).encode() if d else None,headers=H),timeout=25) as r:return json.load(r)
+        except Exception as e:err=e;time.sleep(4*(i+1))
+    raise err
+P=[p for p in get("https://api.dexscreener.com/tokens/v1/solana/"+m)];P.sort(key=lambda p:-((p.get("liquidity") or {}).get("usd") or 0));print([(p["dexId"],p["pairAddress"],p["liquidity"]["usd"],p["priceUsd"]) for p in P][:3])
+R=lambda me,pa:get("https://api.mainnet-beta.solana.com",{"jsonrpc":"2.0","id":1,"method":me,"params":pa})["result"]
+pool=P[0]["pairAddress"]
+try:
+    t=get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/trades")["data"];x=[(a["attributes"]["block_timestamp"],a["attributes"]["kind"],a["attributes"]["volume_in_usd"]) for a in t];print("gecko",len(x),x[0][0],x[-1][0])
+except Exception as e:print("gecko",e)
+S=[];before=None
+for i in range(40):
+    s=R("getSignaturesForAddress",[pool,{"limit":1000,**({"before":before} if before else {})}]);S+=s
+    if not s or s[-1]["blockTime"]<b-40:break
+    before=s[-1]["signature"];time.sleep(1.2)
+w=[s for s in S if b-25<=s["blockTime"]<=b+45 and not s["err"]][::-1];print("signatures",len(S),"in window",len(w))
+wsol="So11111111111111111111111111111111111111112";out=[]
+for s in w[:260]:
+    time.sleep(.6)
+    try:t=R("getTransaction",[s["signature"],{"maxSupportedTransactionVersion":0,"encoding":"jsonParsed","commitment":"confirmed"}])
+    except Exception:continue
+    if not t:continue
+    f=lambda k:{(z["owner"],z["mint"]):float(z["uiTokenAmount"]["uiAmountString"]) for z in t["meta"][k] if z.get("owner")==pool}
+    a,z=f("preTokenBalances"),f("postTokenBalances");k=[q for q in z if q[1]==m];q=[y for y in z if y[1]!=m]
+    if k and q and z[k[0]]>0:out.append((s["slot"],s["blockTime"]-b,z[q[0]]/z[k[0]],z[q[0]]-a.get(q[0],0),z[q[0]],t["transaction"]["message"]["accountKeys"][0]["pubkey"][:6]))
+out.sort();json.dump(out,open("june_trades.json","w"));p0=None
+for o in out:
+    if o[1]<=0:p0=o[2]
+print("pool ratio at buy",p0)
+for o in out:print(o[0],"%+ds"%o[1],"%+.1f%%"%(100*(o[2]/(p0 or o[2])-1)),"flow %+.2f SOL"%o[3],"pool %.0f"%o[4],o[5])
