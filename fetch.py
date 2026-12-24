@@ -17,16 +17,23 @@ for i in range(40):
     s=R("getSignaturesForAddress",[pool,{"limit":1000,**({"before":before} if before else {})}]);S+=s
     if not s or s[-1]["blockTime"]<b-40:break
     before=s[-1]["signature"];time.sleep(1.2)
-w=[s for s in S if b-25<=s["blockTime"]<=b+45 and not s["err"]][::-1];print("signatures",len(S),"in window",len(w))
-wsol="So11111111111111111111111111111111111111112";out=[]
-for s in w[:260]:
-    time.sleep(.6)
-    try:t=R("getTransaction",[s["signature"],{"maxSupportedTransactionVersion":0,"encoding":"jsonParsed","commitment":"confirmed"}])
-    except Exception:continue
-    if not t:continue
-    f=lambda k:{(z["owner"],z["mint"]):float(z["uiTokenAmount"]["uiAmountString"]) for z in t["meta"][k] if z.get("owner")==pool}
-    a,z=f("preTokenBalances"),f("postTokenBalances");k=[q for q in z if q[1]==m];q=[y for y in z if y[1]!=m]
-    if k and q and z[k[0]]>0:out.append((s["slot"],s["blockTime"]-b,z[q[0]]/z[k[0]],z[q[0]]-a.get(q[0],0),z[q[0]],t["transaction"]["message"]["accountKeys"][0]["pubkey"][:6]))
+w=[s for s in S if b-1<=s["blockTime"]<=b+16 and not s["err"]][::-1];print("signatures",len(S),"in window",len(w))
+import collections
+C=collections.Counter();out=[]
+for s in w[:330]:
+    time.sleep(1.1);t=None
+    for v in range(3):
+        try:
+            with U.urlopen(U.Request("https://api.mainnet-beta.solana.com",data=json.dumps({"jsonrpc":"2.0","id":1,"method":"getTransaction","params":[s["signature"],{"maxSupportedTransactionVersion":0,"encoding":"jsonParsed","commitment":"confirmed"}]}).encode(),headers=H),timeout=20) as r:j=json.load(r)
+            if j.get("error"):C[str(j["error"])[:90]]+=1
+            t=j.get("result");break
+        except Exception as e:C[str(e)[:60]]+=1;time.sleep(6)
+    if not t:C["none"]+=1;continue
+    f=lambda k:{z["mint"]:float(z["uiTokenAmount"]["uiAmountString"] or 0) for z in t["meta"][k] if z.get("owner")==pool}
+    a,z=f("preTokenBalances"),f("postTokenBalances");q=[y for y in z if y!=m]
+    if m in z and q and z[m]>0:out.append((s["slot"],s["blockTime"]-b,z[q[0]]/z[m],z[q[0]]-a.get(q[0],0),z[q[0]],t["transaction"]["message"]["accountKeys"][0]["pubkey"][:6]));C["ok"]+=1
+    else:C["not a swap here"]+=1
+print(dict(C))
 out.sort();json.dump(out,open("june_trades.json","w"));p0=None
 for o in out:
     if o[1]<=0:p0=o[2]
