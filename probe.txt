@@ -1,14 +1,6 @@
-SYRUP        pool 14626 spent 10.00 qty*price 9.96 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
-Grinch       pool 27974 spent 10.00 qty*price 9.75 back 9.83 real round trip -1.7% {'sent': 1, 'failed': 0, 'model': 0}
-KNOTPAD      pool 15027 spent 10.00 qty*price 9.67 back 9.36 real round trip -6.4% {'sent': 1, 'failed': 0, 'model': 0}
-NOCLAUDE     pool 31170 spent 10.00 qty*price 9.78 back 9.65 real round trip -3.5% {'sent': 1, 'failed': 0, 'model': 0}
-LICET        pool 27980 spent 10.00 qty*price 9.74 back 9.72 real round trip -2.8% {'sent': 1, 'failed': 0, 'model': 0}
-Monkey       pool 24481 spent 10.00 qty*price 9.98 back 9.70 real round trip -3.0% {'sent': 1, 'failed': 0, 'model': 0}
-RYOSHI       pool 22476 spent 10.00 qty*price 9.70 back 9.71 real round trip -2.9% {'sent': 1, 'failed': 0, 'model': 0}
-OFFICENOUN   pool 20189 spent 10.00 qty*price 9.72 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
-ICEFROG      pool 19601 spent 10.00 qty*price 9.84 back 9.62 real round trip -3.8% {'sent': 1, 'failed': 0, 'model': 0}
-OBLIT        pool 27275 spent 10.00 qty*price 9.56 back 9.70 real round trip -3.0% {'sent': 1, 'failed': 0, 'model': 0}
-Ollie        pool 10970 spent 10.00 qty*price 10.93 back 9.69 real round trip -3.1% {'sent': 1, 'failed': 0, 'model': 0}
-Elephantidae pool 30786 spent 10.00 qty*price 10.55 back 9.66 real round trip -3.4% {'sent': 1, 'failed': 0, 'model': 0}
-Assthropic   pool 29444 spent 10.00 qty*price 12.34 back 9.63 real round trip -3.7% {'sent': 1, 'failed': 0, 'model': 0}
-Monkey       pool 33173 spent 10.00 qty*price 12.41 back 9.44 real round trip -5.6% {'sent': 1, 'failed': 0, 'model': 0}
+[('pumpswap', 'CFB6ZYXr2NxAagqnGz9Q25WnMMEsJxrjirMZgPijSrcx', 68141.64, '0.001046')]
+gecko 300 2026-12-24T04:31:49Z 2026-12-24T04:31:04Z
+signatures 21000 in window 530
+pool ratio at buy 1.879608941789351e-05
+485252402 -22s -3.8% flow +0.01 SOL pool 582 2UsAiB
+485252504 +0s +0.0% flow -0.05 SOL pool 594 5ZQk6J
