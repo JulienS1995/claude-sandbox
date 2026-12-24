@@ -70,7 +70,7 @@ def loop(n,g,every,end):
             with lock:rows.append([n,round(t,2),round(t2,2),o])
         except Exception as e:err[n+" "+str(e)[:60]]+=1
         time.sleep(max(.05,every-(time.time()-t)))
-end=time.time()+2400;T=[threading.Thread(target=loop,args=a) for a in(("jup",jup,2,end),("chain",chain,1,end))]
+end=time.time()+1500;T=[threading.Thread(target=loop,args=a) for a in(("jup",jup,2,end),("chain",chain,1,end))]
 [t.start() for t in T]
 # meanwhile: one-minute history and round-trip quotes
 def quote(a,b,n):
@@ -79,11 +79,15 @@ def quote(a,b,n):
 import itertools
 g1=[k for k in ok if "pump" in P[k]["dex"]];g2=[k for k in ok if "ray" in P[k]["dex"]];order=[k for x in itertools.zip_longest(g2,g1) for k in x if k]
 extra=[k for k in young if k not in ok and "ray" in P[k]["dex"] and P[k]["liq"]>=5000]
-for k in order[:190]+extra[:40]:
+for k in order[:190]+extra[:30]:
     if time.time()>end-60:break
     p=P[k]
     try:p["bars"]=[[int(x[0])]+[float(y) for y in x[1:6]] for x in G(f"/pools/{k}/ohlcv/minute?aggregate=1&limit=1000&currency=token&token=base")["data"]["attributes"]["ohlcv_list"]][::-1]
     except Exception as e:p["barerr"]=str(e)[:60]
+    if len(rows)//300!=globals().get('sv',0):
+        sv=len(rows)//300
+        with lock:json.dump({"rows":rows,"err":dict(err)},gzip.open("race.json.gz","wt"))
+        json.dump(O,gzip.open("venue.json.gz","wt"))
     if k in ok:
         try:
             x,l1=quote(SOL,p["mint"],100000000);time.sleep(1.5);y,l2=quote(p["mint"],SOL,x);p["trip"]=[y/1e8-1,l1,l2]

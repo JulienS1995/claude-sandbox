@@ -12,13 +12,14 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: python -u fetch.py 2>&1 | tee probe.txt
-      - run: |
+      - if: always()
+        run: |
           git config user.name research; git config user.email noreply@anthropic.com
           git add -A; git commit -qm data; git push
