@@ -1,7 +1,7 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, dashboard, meme
-LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5, wait=False)       # most tests count with five equal coins, bought as soon as the checks pass; LIVE holds the real rules
+meme.DEFAULTS["silence"] = 0; LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5, wait=False)       # most tests count with five equal coins, bought as soon as the checks pass; LIVE holds the real rules
 C = dict(meme.DEFAULTS, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_lp_locked=95, max_top10=25, max_one_wallet=8, max_risk=40, stop=.2, target=.5, trail=9, max_hours=12, daily_loss=.2, retry_hours=1.0)
 T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
@@ -443,6 +443,17 @@ class M(unittest.TestCase):
             tm.sleep(.4); px[D] = 1.12; log = go(62, buy=True); self.assertEqual([r["side"] for r in log], ["BUY"]); self.assertEqual((s["cand"], meme.SENT, s["recent"][0]["verdict"]), ({}, {}, "bought")); self.assertAlmostEqual(s["open"][D]["entry"], 1.1)
             px[D] = .9; self.assertEqual(go(64), []); self.assertEqual(go(65, kill=True)[0]["side"] if s["open"] else "", "SELL"); self.assertEqual(meme.SENT, {})      # a stop waits for the order
         finally: meme.nap = nap
+
+    def test_no_answer_from_jupiter(self):
+        """Without Jupiter nothing is bought, and a sale is tried again until it answers. After a minute the sale is worked out."""
+        F = dict(LIVE, wait=False, silence=60); f = Feed([pair(A)], {A: report()}); px = {A: 1.}; up = [False]; base = self.fast(f, px)
+        def g(url):
+            if "/quote?" not in url or not up[0]: return base(url)
+            q = dict(x.split("=") for x in url.split("?")[1].split("&")); return {"outAmount": str(int(int(q["amount"]) * px[A]))}
+        s = meme.new_state(F); self.assertEqual(meme.step(s, F, T, g)[0], []); self.assertEqual((s["cash"], s["recent"][0]["verdict"]), (100, "order failed"))
+        for back, t_, model in ((True, 20, 0), (False, 62, 1)):
+            up[0] = True; px[A] = 1.; s = meme.new_state(F); meme.step(s, F, T, g); up[0] = False; px[A] = .85; go = lambda t: meme.step(s, F, T + t, g, find=False)[0]
+            self.assertEqual(go(2) + go(10), []); self.assertIn(A, s["open"]); up[0] = back; self.assertEqual([r["side"] for r in go(t_)], ["SELL"]); self.assertEqual(s["orders"]["model"], model)
 
     def test_one_buy_at_a_time(self):
         """A buy takes about 3 seconds, so held coins are checked between two buys."""

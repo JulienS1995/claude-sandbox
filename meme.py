@@ -24,7 +24,7 @@ DEFAULTS = {
     "stop": 0.10, "trail": 0.10,  # sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "target": 4.0, "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
-    "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
+    "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
     "cost_per_side": 0.015,       # only without an answer from Jupiter: fees and slippage, before price impact
     # how often to look again
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300, "rebuy_hours": 0.5, "alt_rebuy_hours": 2.0,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -340,6 +340,7 @@ def book(s, c, now, m, q, ev, why, spend, o="paper"):
     """Books a buy. `o`: what became of the order, see `order`. True: bought, False: the order failed, None: too dear, never sent."""
     px = fill(q["price"], spend, q["liq"], c, True); raw = None; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
     if o == "too dear": s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o}); return None
+    if o is None and c["silence"]: s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": "no answer"}); return False
     if o is None: O["model"] += 1
     elif o != "paper":
         O["sent"] += 1
@@ -422,9 +423,12 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         p = s["open"][m]
         if m in sent:
             o = sent[m]; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
-            if o is None: O["model"] += 1
+            if o is None:
+                p["silent"] = p.get("silent") or now
+                if now - p["silent"] < c["silence"]: continue            # no answer from Jupiter, so a real order could not go out either: next try at the next check
+                O["model"] += 1
             else:
-                O["sent"] += 1
+                p["silent"] = 0; O["sent"] += 1
                 if isinstance(o, str):                                  # the sale did not go through: still holding, next try at the next check
                     O["failed"] += 1; s["cash"] -= c["tx_cost"]; p["stuck"] = p.get("stuck") or now; s.setdefault("out", []).append({"kind": "failed", "side": "SELL", "ts": now, "name": p["name"], "mint": m, "why": o})
                     if o == "no route" and now - p["stuck"] >= 1800: why, px, q = "nobody buys it any more", 0.0, None
@@ -502,7 +506,7 @@ def add_charts(s, get, now):
         try:
             size = 1 if now - p["ts"] < 6 * 3600 else 5
             u = f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{p['pool']}/ohlcv/minute?aggregate={size}&limit={480 if size == 1 else 320}&currency=usd&token={m}"
-            raw = sorted([int(r[0]), float(r[4])] for r in get(u)["data"]["attributes"]["ohlcv_list"] if int(r[0]) >= p["ts"] - 7200)
+            raw = [] if live(get) and not get.later([u]) else sorted([int(r[0]), float(r[4])] for r in get(u)["data"]["attributes"]["ohlcv_list"] if int(r[0]) >= p["ts"] - 7200)
             if len(raw) > 1 and 1 / 3 < raw[-1][1] / p["last"] < 3:
                 p["peak"] = max([p.get("peak", p["entry"])] + [v for t, v in raw if t >= p["ts"]])
                 c = [[t + size * 60, v] for t, v in raw if t + size * 60 <= now]        # a closing price belongs at the end of its candle; the unfinished candle is left out

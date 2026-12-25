@@ -317,7 +317,9 @@ class Scout:
     """Fetches everything a look for new coins needs in the background, so the price checks on held coins never wait for it.
     It works on a copy without held or waiting coins, so it can never trade. The real look then reads the saved answers."""
     def __init__(self, cfg, now, fetch=None):
-        self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET; s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
+        self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET
+        if hasattr(self.quick, "later"): self.later = lambda urls: all(u in self.saved for u in urls) or self.quick.later(urls)
+        s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
         for m in (*s["open"], *s["cand"]): s.setdefault("sold", {})[m] = now + 9e9            # left out of the search, as in the real look
         s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False, background=True), now), daemon=True); self.t.start()
 
@@ -334,7 +336,7 @@ class Scout:
         return x
 
     def ready(self): return not self.t.is_alive()
-    def get(self, url): return self.saved.pop(url) if url in self.saved else self.quick(url)
+    def __call__(self, url): return self.saved.pop(url) if url in self.saved else self.quick(url)
 
 
 def newer(conf):
@@ -377,7 +379,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
         if (show or due) and (wanted.yes if isinstance(wanted, Ear) else wanted()): print("a stop, a resume or a new version is waiting", flush=True); break
         go, src = due and find, fetch
         if go and (held() or cand()) and not scout: scout = Scout(cfg, clock(), fetch)
-        if scout: go = scout.ready(); src = scout.get if go else fetch
+        if scout: go = scout.ready(); src = scout if go else fetch
         if held() or cand() or go:
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
             s, log, notes = check(cfg, now=clock(), get=src, find=go, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
@@ -409,7 +411,7 @@ def main():
     def cycle():
         stop = load()["kill"]; m = meme_state() or {}; scout = Scout(c, time.time()) if (m.get("open") or m.get("cand")) and not stop else None
         while scout and not scout.ready(): time.sleep(.2); glance()
-        notes = check(c, stop, get=scout.get if scout else None, buy=not stop and left() > 900)[2]; quick.append(time.time()); px = beside(market); return account(c, notes, prices=px)
+        notes = check(c, stop, get=scout, buy=not stop and left() > 900)[2]; quick.append(time.time()); px = beside(market); return account(c, notes, prices=px)
     def publish():                                 # sends the results while the price checks go on
         if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     def lines(): return {k: meme.exit_price(p, c) / p["entry"] for k, p in meme_state()["open"].items()}
@@ -426,7 +428,7 @@ def main():
         if fast_held() and not ear.yes and left() > 0: show(time.time()); sold.clear(); continue      # never restart while a meme coin is held; alts move slowly enough for a break of some seconds
         break
     for p in saving: p.wait(60)
-    if looks or len(quick) > 1: m = meme_state(); meme.add_charts(m, NET, int(time.time())); save_meme(m); account(c)       # something was held or bought during this run: show how it stands now
+    if looks or len(quick) > 1: m = meme_state(); meme.add_charts(m, quick_get, int(time.time())); save_meme(m); account(c)       # something was held or bought during this run: show how it stands now
     print(open(path("STATUS.md")).read())
 
 
