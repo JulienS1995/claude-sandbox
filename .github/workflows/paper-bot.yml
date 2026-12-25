@@ -1,0 +1,24 @@
+name: paper-bot
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        type: string
+        default: once
+permissions:
+  contents: write
+concurrency:
+  group: research-probe
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -u fetch.py 2>&1 | tee probe.txt
+      - run: |
+          git config user.name research; git config user.email noreply@anthropic.com
+          git add -A; git commit -qm data; git push
