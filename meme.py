@@ -18,6 +18,8 @@ DEFAULTS = {
     "trail": 0.10,                     # moving sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0, "max_run": 0,   # max_run: 0 is off. 0.10 = not while it is more than 10% above its price of 30 minutes ago (on for a few hours on December 24, 2026). A coin that passes is not bought yet: it waits until its price turns up
+    "bottom": True, "brk_minutes": 10, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "fall": 0.05, "slows": 0.5,     # the buy moment for memes: see `bottomed`. False: `turned`
+    "min_trade": 20,              # dollars per trade in the last hour. Many tiny trades are bots that fake activity: in recordings those coins crashed in one step far more often
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -32,7 +34,7 @@ PAGES = "toptraded/1h", "toptrending/5m", "toptraded/1h", "toporganicscore/1h", 
 NOT_MEME = {"stable", "lst", "original-lst", "stocks", "rwa", "defi"}
 NOT_ALT = {"stable", "lst", "original-lst", "stocks", "rwa", "major"}
 FEEDS = ("/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1")
-MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
+MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Trade size", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
 
 
 def num(x):
@@ -139,7 +141,8 @@ def market_checks(q, now, c):
             ("Volume", q["vol"] >= c["min_volume_1h"], f"${q['vol']:,.0f} in 1 hour"),
             ("Buyers", n >= 50 and share >= c["min_buy_share"], f"{share:.0%} of {n:.0f} trades"),
             ("Momentum", q["h1"] is not None and c["min_move_1h"] <= q["h1"] <= c["max_move_1h"] and q["m5"] >= 0, "unknown" if q["h1"] is None else f"{q['h1']:+.0f}% in 1 hour")]
-    return x[:4] if c.get("turn") else x
+    if c.get("min_trade"): x.insert(4, ("Trade size", n > 0 and q["vol"] / n >= c["min_trade"], f"${q['vol'] / n:,.0f} on average, needs ${c['min_trade']}" if n else "none"))
+    return [r for r in x if r[0] != "Momentum"] if c.get("turn") else x
 
 
 def closes(px, now, n=45):
@@ -163,6 +166,35 @@ def turned(px, now, c):
     if low[-1]: return False, f"still falling, {(v[-1] / e - 1) * 100:.1f}% from its {n}-minute average"
     if not was: return False, "already rising for a while, waits for a dip"
     return up > c["turn_up"], f"{up * 100:+.1f}% in 2 minutes"
+
+
+def bottomed(px, now, c):
+    """Buy low after a confirmed breakout. 1: the price passes its highest of the last 10 minutes by 3%. 2: it falls at least 25% from the high after that, but not more than 10% under the level it broke.
+    3: the fall loses speed: the minute before lost over 5%, the last minute less than half of that. Prices are read every 30 seconds, as in the study of December 25, 2026."""
+    t, x = [], []; i = len(px) - 1
+    for k in range(120):
+        u = now - 30 * k
+        while i >= 0 and px[i][0] > u: i -= 1
+        if i < 0: break
+        t.append(u); x.append(px[i][1])
+    t, x = t[::-1], x[::-1]; n = len(x); w = int(c["brk_minutes"] * 2)
+    if n < w: return False, f"watched for {n // 2} minutes, needs {c['brk_minutes']}"
+    st = None; hit = None
+    for i in range(12, n):
+        if st is None:
+            if i >= w - 2 and x[i] > (H := max(x[max(0, i - w):max(1, i - 1)])) * (1 + c["brk_by"]): st = [H, x[i], i, None]
+            continue
+        H, top, at, low = st
+        if i - at > c["dip_minutes"] * 2 or x[i] < H * (1 - c["dip_floor"]): st = None; continue
+        if x[i] > top: st = [H, x[i], i, None]; continue
+        low = st[3] = x[i] if low is None else min(low, x[i])
+        if low > top * (1 - c["dip"]) or x[i] >= top * (1 - c["dip"] / 2) or i < 6: continue
+        a, b = x[i] / x[i - 2] - 1, x[i - 2] / x[i - 4] - 1
+        if b < -c["fall"] and a > b * c["slows"]: hit = i, x[i] / top - 1; st = None
+    if hit and hit[0] >= n - 2: return True, f"broke out, fell {-hit[1]:.0%} from its high, and the fall slows down"
+    if st is None: return False, "no breakout yet" if not hit else f"its low was {(n - 1 - hit[0]) / 2:.0f} minutes ago, waits for a new breakout"
+    d = 1 - x[-1] / st[1]
+    return False, f"broke out, {d:.0%} under its high, waits for a dip of {c['dip']:.0%}" if st[3] is None or st[3] > st[1] * (1 - c["dip"]) else f"broke out and fell {d:.0%}, waits until the fall slows down"
 
 
 def climbed(px, now):
@@ -313,7 +345,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
-        alt = k.get("alt"); good, k["say"] = turned(k["px"], now, {**c, "turn_up": c["alt_turn_up"]} if alt else c)
+        alt = k.get("alt"); good, k["say"] = bottomed(k["px"], now, c) if c.get("bottom") and not alt else turned(k["px"], now, {**c, "turn_up": c["alt_turn_up"]} if alt else c)
         if halted or not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"] or alt and sum("alt" in p for p in s["open"].values()) >= c["alt_max_open"]: continue
         if c.get("max_run"):
             run = climbed(k["px"], now)
@@ -328,7 +360,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c, alt); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now)
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
-            did = spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get)
+            did = spend_on(s, c, now, m, q, ev, "passed all checks and turned up" if alt or not c.get("bottom") else k["say"], get)
             if did: verdict = "bought"; s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:]
             elif did is None: verdict = "too dear"; k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
             else: verdict = "order failed"; k["no"] = now - 55                          # try again in a few seconds if it still turns up

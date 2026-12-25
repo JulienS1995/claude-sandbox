@@ -1,7 +1,7 @@
 import copy, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, dashboard, engine, meme, swing
-LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5, max_run=0)       # the older tests count with five equal coins; the live sizes and the 30-minute rule have their own tests
+LIVE = dict(meme.DEFAULTS); meme.DEFAULTS.update(size=.20, max_open=5, max_run=0, bottom=False)       # the older tests count with five equal coins; the live sizes and the 30-minute rule have their own tests
 C = dict(meme.DEFAULTS, turn=False, start_cash=100.0, size=.10, min_liquidity=30000, min_age_hours=.5, min_volume_1h=20000, min_buy_share=.55, min_move_1h=5, max_move_1h=150, min_lp_locked=95, max_top10=25,
          max_one_wallet=8, max_risk=40, max_insiders=0, stop=.2, target=.5, trail=None, max_hours=12, daily_loss=.2, retry_hours=1.0); T = 1790000000; A, B, D = "A" * 40, "B" * 40, "D" * 40
 
@@ -72,7 +72,7 @@ class M(unittest.TestCase):
 
     def test_pause_is_shown_and_prices_are_followed(self):
         """After the daily loss limit nothing is bought, the page can say so, and waiting coins keep fresh prices."""
-        import dashboard; px = [[T - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)]; c = dict(LIVE, real_orders=False); s = meme.new_state(c); s["day"] = T // 86400; s["day_start"] = s["cash"] * 2
+        import dashboard; px = [[T - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)]; c = dict(LIVE, bottom=False, real_orders=False); s = meme.new_state(c); s["day"] = T // 86400; s["day_start"] = s["cash"] * 2
         s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": ""}}; f = Feed([pair(A, 1.0)], {A: report()}, [])
         log, _ = meme.step(s, c, T, self.fast(f, {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertTrue(s["halted"]); self.assertEqual(s["cand"][A]["px"][-1], [T, 1.03])
         with tempfile.TemporaryDirectory() as d:
@@ -82,22 +82,22 @@ class M(unittest.TestCase):
 
     def test_flagged_creator_stays_blocked(self):
         """RugCheck's flag on the creator can disappear. The coin stays blocked, new or already waiting."""
-        bad = report(); bad["risks"] = [{"name": "Creator history of rugged tokens", "level": "danger"}]; c = dict(LIVE, turn=False, real_orders=False); s = meme.new_state(c)
+        bad = report(); bad["risks"] = [{"name": "Creator history of rugged tokens", "level": "danger"}]; c = dict(LIVE, bottom=False, turn=False, real_orders=False); s = meme.new_state(c)
         log, _ = meme.step(s, c, T, Feed([pair(A)], {A: bad})); self.assertEqual(log, []); self.assertIn(A, s["rugs"])
         log, _ = meme.step(s, c, T + 1900, Feed([pair(A, t=T + 1900) if "t" in pair.__code__.co_varnames else pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("past rug pulls", str(s["recent"][0]["checks"]))
         log, _ = meme.step(meme.new_state(c), c, T + 1900, Feed([pair(A)], {A: report()})); self.assertEqual(len(log), 1)
         s["cand"] = {A: {"name": "coin", "ts": T, "at": T + 3000, "own": T, "px": [[T + 3000 - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)], "say": ""}}
-        log, _ = meme.step(s, dict(LIVE, real_orders=False), T + 3000, self.fast(Feed([pair(A, 1.0)], {A: report()}), {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertNotIn(A, s["cand"])
+        log, _ = meme.step(s, dict(LIVE, bottom=False, real_orders=False), T + 3000, self.fast(Feed([pair(A, 1.0)], {A: report()}), {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertNotIn(A, s["cand"])
 
     def test_young_climbing_coin_is_bought(self):
         """COOLMOON: 20 minutes old, up a lot, dipped and turned up again. Bought with the live rules, because the climb rule is off."""
-        self.assertFalse(LIVE["max_run"]); c = dict(LIVE, real_orders=False); s = meme.new_state(c)
+        self.assertFalse(LIVE["max_run"]); c = dict(LIVE, bottom=False, real_orders=False); s = meme.new_state(c)
         px = [[T - 60 * i, .4 if i > 12 else .85 if i < 5 else 1.] for i in range(20, 0, -1)]; s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T - 5, "own": T - 600, "px": px, "say": ""}}
         log, _ = meme.step(s, c, T, self.fast(Feed([pair(A, 1.0)], {A: report()}, []), {A: 1.03}), find=False, buy=True); self.assertEqual([r["side"] for r in log], ["BUY"])
 
     def test_no_buy_after_a_climb(self):
         """A coin that turns up is left alone while it is over 10% above its price of 30 minutes ago, or that price is unknown. It stays on the list and is bought once it is calm."""
-        c = dict(LIVE, real_orders=False, max_run=.10); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
+        c = dict(LIVE, bottom=False, real_orders=False, max_run=.10); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
         for old, buys, word in ((1.0, True, ""), (.5, False, "calms down"), (None, False, "30 minutes ago yet")):
             px = [[t, dip((T - t) / 60) if T - t < 1500 or old is None else old] for t, _ in q(dip) if old is not None or T - t < 1500]; s = meme.new_state(c); s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": ""}}
             f = Feed([pair(A, 1.0)], {A: report()}, []); g = self.fast(f, {A: 1.03}); log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(len(log), int(buys), old)
@@ -191,6 +191,18 @@ class M(unittest.TestCase):
         def nap(x): t[0] += max(x, 1); px[A] *= 1.002
         bot.watch(F, 60, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: None, longest=60, pulse=lambda n: seen.append(meme.exit_price(bot.meme_state()["open"][A], F)))
         self.assertGreater(len(seen), 20); self.assertEqual(seen, sorted(seen)); self.assertGreater(seen[-1], seen[0] * 1.03)
+
+    def test_buys_low_after_a_breakout(self):
+        """Breakout, dip of 25% or more, and the fall slows down: bought. Not before, not without a breakout, not when it breaks down through the level, not when it falls at full speed."""
+        c = dict(LIVE, real_orders=False); f = lambda v: [[T - 30 * (len(v) - 1 - i), x] for i, x in enumerate(v)]; flat = [1 + .01 * (i % 2) for i in range(30)]; up = flat + [1.1, 1.2, 1.3, 1.4, 1.5]
+        ok = lambda v: meme.bottomed(f(v), T, c); good = up + [1.42, 1.32, 1.18, 1.11, 1.10]
+        self.assertEqual(ok(good), (True, "broke out, fell 27% from its high, and the fall slows down"))
+        for v, say in ((flat, "no breakout yet"), (up, "waits for a dip"), (up + [1.45, 1.4], "waits for a dip"), (good[:-1], "waits until the fall slows"), (flat + [.95, .85, .75, .74], "no breakout"), (up + [1.3, 1.1, .85, .84], "no breakout"), (up[:6], "watched for")):
+            got = ok(v); self.assertFalse(got[0], v[-6:]); self.assertIn(say, got[1])
+        self.assertIn("2 minutes ago", ok(good + [1.1, 1.11, 1.12, 1.13])[1])
+        s = meme.new_state(c); s["cand"] = {A: {"name": "coin", "ts": T - 900, "at": T - 5, "own": T - 900, "px": f(good)[:-1], "say": ""}}; P = pair(A, 1.10); g = self.fast(Feed([P], {A: report()}, []), {A: 1.10})
+        log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(log[0]["why"], "broke out, fell 27% from its high, and the fall slows down")
+        for vol, n in ((90000, True), (8000, False)): self.assertEqual(dict((r[0], r[1]) for r in meme.market_checks(dict(liq=8e4, born=(T - 9000) * 1000, vol=vol, buys=300, sells=150, h1=40, m5=2), T, c))["Trade size"], n)
 
     def test_alt_coins(self):
         """Verified, established coins of the right size: bought when they rise and turn up, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
