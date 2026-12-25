@@ -1,53 +1,5 @@
-== https://api.phantom.app/explore/v2/trending-tokens?timeFrame=24h&sortBy=rank&sortDirection=asc&limit=100&rankAlgo=default&chainIds[]=solana%3A101 200 63339
-{"items":[{"chainId":"solana:101","address":"EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump","name":"Imagine Game Studio","symbol":"Imagine","logoUrl":"https://cdn.simplehash.com/assets/80ae63e00bddac9d5977cc2255e83e51a50e5deeddd415c930fbdcd89aa71109.png","marketCap":1583676.0253252925,"volume":0,"volumeChange":0,"price":0.0016708724286221138,"priceChange":105.83430034618712,"spamStatus":"NOT_VERIFIED","extraMetadata":{"extensions":[{"extension":"metadataPointer","state":{"authority":null,"metadataAddress":"EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump"}},{"extension":"tokenMetadata","state":{"additionalMetadata":[],"mint":"EpFTb2XcGiMyGLykZ9VYmyPWz2AHEwAggqSbwJpypump","name":"Imagine Game Studio","symbol":"Imagine","updateAuthority":null,"uri":"https://ipfs.io/ipfs/bafkreib52s55po4zhit6e57waiyxsn5qgom3m7qbv7jcopfjpae4k7h52u"}}]}},{"chainId":"solana:101","address":"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn","name":"Pump","symbol":"PUMP","logoUrl":"https://cdn.simplehash.com/assets/380ece26fcc65d4707b14b292bb2d27b242bb5249de2f7376ef9bdc267cfb64b.png","marketCap":1104816331.7109745,"volume":0,"volumeChange":0,"price":0.0031791067824026107,"priceChange":14.048396040667813,"spamStatus":"VERIFIED","extraMetadata":{"extensions":[{"extension":"transferHook","state":{"authority":"DMdBa812dBW1CHVhmTyUyVcrBnSbZbfoFC7U14k4riH1","programId":null}},{"extension":"metadataPointer","state":{"authority":null,"metadataAddress":"pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn"}},{"extension":"tokenM
-== https://api.phantom.app/explore/v2/trending-tokens?timeFrame=1h&sortBy=rank&sortDirection=asc&limit=50&chainIds[]=solana%3A101 200 32804
-{"items":[{"chainId":"solana:101","address":"5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump","name":"Pilly","symbol":"Pilly","logoUrl":"https://cdn.simplehash.com/assets/53934fc67fca7d16bc8985e16ed1ee848d7e9bc4971b5c5713557c88bbd5d70d.png","marketCap":1102288.8723857368,"volume":0,"volumeChange":0,"price":0.0011436431803222805,"priceChange":162.90708474131065,"spamStatus":"NOT_VERIFIED","extraMetadata":{"extensions":[{"extension":"metadataPointer","state":{"authority":null,"metadataAddress":"5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump"}},{"extension":"tokenMetadata","state":{"additionalMetadata":[],"mint":"5b5prUum7FHfEhbsAkv2Y5SLxNu8xsg9p6PNhJ2kpump","name":"Pilly","symbol":"Pilly","updateAuthority":null,"uri":"https://ipfs.io/ipfs/bafkreicxk74rdti3kgjv34ubri4yludzxlc2xvd5gop4ayhhodjbymni7m"}}]}},{"chainId":"solana:101","address":"A7bdiYdS5GjqGFtxf17ppRHtDKPkkRqbKtR27dxvQXaS","name":"Zcash","symbol":"ZEC","logoUrl":"https://cdn.simplehash.com/assets/e87b0735273fecd9098811e562a848aa36c52ec31fe3af90d24b0db3bea820ba.png","marketCap":13876871698.469004,"volume":0,"volumeChange":0,"price":811.4775341414022,"priceChange":13.640796499315483,"spamStatus":"VERIFIED","extraMetadata":{"extensions":[]}},{"chainId":"solana:101","address":"9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC","name":"Solana Classic","symbol":"SOLC","logoUrl":"https://cdn.simplehash.com/assets/780c6c25957fdc85b753e7f40a983664097aeca4a382edd0b7352b2725ac12b2.png","marketCap":2387561.8946498716,"volume":0,"volumeChan
-== https://api.phantom.app/explore/v2/trending-tokens ERR HTTP Error 400: Bad Request
-== https://api.phantom.app/explore/v1/trending-tokens ERR HTTP Error 404: Not Found
-== https://api.phantom.app/robots.txt ERR HTTP Error 403: Forbidden
-== https://trending.phantom.com/ ERR <urlopen error [Errno -2] Name or service not known>
-== https://trending.phantom.com/robots.txt ERR <urlopen error [Errno -2] Name or service not known>
-== https://phantom.com/robots.txt 200 911
-# AdsBot-Google
-User-agent: AdsBot-Google
-Disallow: /ul/
-Disallow: /user/
-Disallow: /share/
-
-# Twitterbot
-User-agent: Twitterbot
-Allow: /
-Disallow: /user/
-
-# LinkedInBot
-User-agent: LinkedInBot
-Allow: /
-Disallow: /user/
-
-# facebookexternalhit
-User-agent: facebookexternalhit
-Allow: /
-Disallow: /user/
-
-# *
-# /ul/ stays crawlable so Google can read its noindex and drop the URLs it
-# already has; a Disallow would hide the noindex and keep them indexed.
-User-agent: *
-Allow: /
-Disallow: /user/
-Disallow: /perps
-Disallow: /explore/perps
-Disallow: /explore/trending-perps
-Disallow: /en-GB/perps
-Disallow: /en-GB/explore/perps
-Disallow: /en-GB/explore/trending-perps
-
-# Host
-Host: https://phantom.com
-
-# Sitemap
-Sitemap: https://phantom.com/sitemap.xml
-# Noindex token pages, so crawlers revisit them and drop them; remove once Search Console shows them gone.
-Sitemap: https://phantom.com/tokens/noindex-sitemap.xml
-== https://phantom.com/tokens ERR HTTP Error 404: Not Found
-== https://phantom.com/explore/trending ERR HTTP Error 404: Not Found
+paper-bot 1h ERR HTTP Error 403: Forbidden
+paper-bot 24h ERR HTTP Error 403: Forbidden
+Mozilla/5.0 paper-bot 1h 99 ['Pilly', 'ZEC', 'PUMP', 'SOLC', 'OPENAI', 'SKYNET', 'KLED', 'STONK', 'MET', 'RAY', 'Imagine', 'xBTC', 'USELESS', 'CARDS', 'CHILLGUY', 'BIRB', 'TRUMP', 'META', 'JUP', 'NOS', 'ZCAT', 'AgenC', 'BP', 'CLAUDIA', 'NEAR', 'LIT', 'RENDER', 'TDCCP', 'MPLX', 'TWO', 'ETCHY', 'TROLL', 'mihao', 'JTO', 'GTR', 'GEOD', 'ANTHROPIC', 'BTC', 'PENGU', 'neet', 'ORE', 'MSTRx', 'CRCLx', 'Fartcoin ', 'SI', 'ORCA', 'arc', 'ANSEM', 'PINO', 'CBUCKS', 'Buttcoin', 'INF', 'Bonk', 'FLOAT', 'Ban', 'MASK', 'wXRP', 'Jimothy', 'Cupsey', 'ALCH']
+Mozilla/5.0 paper-bot 24h 99 ['Pilly', 'PUMP', 'MET', 'META', 'ZEC', 'SKYNET', 'Imagine', 'USELESS', 'OPENAI', 'BIRB', 'STONK', 'NEAR', 'RAY', 'SOLC', 'GTR', 'CARDS', 'CLAUDIA', 'JUP', 'ZCAT', 'TROLL', 'MSTRx', 'xBTC', 'BP', 'ETCHY', 'MPLX', 'AgenC', 'LIT', 'STRK', 'mihao', 'neet', 'JTO', 'TDCCP', 'ORCA', 'Bonk', 'TWO', 'RENDER', 'TRUMP', 'ANTHROPIC', 'ORE', 'Fartcoin ', 'PENGU', 'MEW', 'KLED', '$WIF', 'BTC', 'SI', 'CRCLx', 'SPX', 'ANSEM', 'PYTH', 'PINO', 'CHILLGUY', 'Jimothy', 'FLOAT', 'MASK', 'Buttcoin', 'NOS', 'GEOD', 'wXRP', 'INF']
+distinct 109 busy enough 10 [('Pilly', 72.2, 128853, 90528, True), ('PUMP', 12679.2, 20485456, 95867, False), ('STONK', 3229.3, 415003, 22161, False), ('RAY', 20682.8, 1219806, 11196, False), ('Imagine', 3173.2, 116470, 55421, True), ('BIRB', 7933.3, 1729867, 42884, False), ('META', 11909.7, 237543, 11550, False), ('NOS', 9491.7, 480943, 21151, False), ('LIT', 7671.7, 344182, 19476, False), ('GTR', 2554.2, 1855591, 15155, False)]
