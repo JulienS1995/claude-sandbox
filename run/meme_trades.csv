@@ -9,3 +9,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 02:37 UTC,SELL,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,8.651745342835209e-05,5.3569,-0.9132,sell line
 2026-12-25 02:57 UTC,BUY,QSOLC,ToMBSVhfkq7xnkJRN4TfvHPBziq45AXizTwjxBcpump,0.00010811223776384633,6.1534,0.0,passed all checks and turned up
 2026-12-25 02:58 UTC,SELL,QSOLC,ToMBSVhfkq7xnkJRN4TfvHPBziq45AXizTwjxBcpump,9.477186755998401e-05,5.3941,-0.7593,sell line
+2026-12-25 03:31 UTC,BUY,Kekius,38FtKxpwW6tezp5GgSZaBFE5bHGLAN4QdfnMrWCEpump,0.00010126527981925364,6.0585,0.0,passed all checks and turned up
