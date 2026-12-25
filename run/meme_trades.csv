@@ -13,3 +13,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 03:37 UTC,SELL,Kekius,38FtKxpwW6tezp5GgSZaBFE5bHGLAN4QdfnMrWCEpump,8.914222108677583e-05,5.3332,-0.7253,sell line
 2026-12-25 04:46 UTC,BUY,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,4.437491041069259e-05,12.211,0.0,passed all checks and turned up
 2026-12-25 04:57 UTC,SELL,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,3.589396877704959e-05,9.8772,-2.3338,stop
+2026-12-25 05:14 UTC,BUY,KLED,1zJX5gRnjLgmTpq5sVwkq69mNDQkCemqoasyjaPW6jm,0.01571045480425151,11.9193,0.0,passed all checks and turned up
