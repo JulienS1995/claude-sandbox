@@ -16,15 +16,15 @@
  "halted_until": 0,
  "kill": false,
  "last_day": 0,
- "fees": 0.024970272361600116,
- "realized": -0.05469791076148489,
+ "fees": 0.0,
+ "realized": 0.0,
  "bench": {
-  "BTC": 0.001012633617005764,
-  "SOL": 0.8155276463872125
+  "BTC": 0.001005316111598131,
+  "SOL": 0.8091924259588931
  },
- "started": 1798160651,
+ "started": 1798180100,
  "fails": 0,
- "ntrades": 2,
+ "ntrades": 0,
  "value": {
   "on": true,
   "mvrv": 0.9700363,
@@ -35,211 +35,53 @@
  "short_ready": true,
  "noted": 20812,
  "short": {
-  "ref": 49686.8,
-  "t0": 1798179860
+  "ref": 49735.6,
+  "t0": 1798180100
  },
  "month": "2026-12",
  "share": 1,
- "facts": {
-  "mvrv": {
-   "value": 0.9467618,
-   "day": 20812,
-   "tried": 1798160651,
-   "error": ""
-  },
-  "fees": {
-   "value": 0.5734526464724137,
-   "day": 20812,
-   "tried": 1798160651,
-   "error": ""
-  },
-  "attention": {
-   "value": 1.3896762643592422,
-   "day": 20812,
-   "tried": 1798160651,
-   "error": ""
-  }
- },
- "model": {
-  "day": 20812,
-  "slot": 1997965,
-  "on": {
-   "BTC": [
-    false,
-    false,
-    false,
-    false
-   ],
-   "SOL": [
-    false,
-    false,
-    false,
-    false
-   ],
-   "ZEC": [
-    false,
-    false,
-    false,
-    false
-   ]
-  },
-  "levels": {
-   "BTC": {
-    "paid": 49647.75722890383,
-    "ts": 1798169244,
-    "run": 43027.7,
-    "lo": 43980.8,
-    "hi": [
-     50430.0,
-     60499.2,
-     65314.6,
-     80440.8
-    ],
-    "y": [
-     49183.0,
-     43027.7,
-     43980.8,
-     [
-      50430.0,
-      60499.2,
-      65314.6,
-      80440.8
-     ]
-    ],
-    "avg": 68511.006
-   },
-   "SOL": {
-    "hi": [
-     62.34,
-     72.48,
-     75.11,
-     95.53
-    ],
-    "lo": 54.15,
-    "ok": false,
-    "fact": 0.5734526464724137
-   },
-   "ZEC": {
-    "hi": [
-     826.65,
-     943.35,
-     966.96,
-     1321.24
-    ],
-    "lo": 608.85,
-    "ok": false,
-    "fact": 1.3896762643592422
-   }
-  },
-  "short": 0,
-  "extra": 0.0,
-  "hot": [
-   false,
-   false,
-   false,
-   false
-  ],
-  "back": [
-   false,
-   false,
-   false,
-   false
-  ]
- },
- "top": 100.87098286803591,
+ "top": 100.0,
  "hour": 499494,
  "view": {
-  "value": 82.23925251336226,
-  "meme": 82.23925251336226,
+  "value": 100.0,
+  "meme": 100.0,
   "share": 1.0,
-  "hold": 100.59180340121364,
+  "hold": 100.0,
   "start": 100.0,
   "cash": 0.0,
-  "started": 1798160651,
+  "started": 1798180100,
   "state": "running",
-  "drop": -0.18470852394735304,
+  "drop": 0.0,
   "coins": [
    {
     "coin": "BTC",
-    "price": 49686.8,
+    "price": 49735.6,
     "value": 0.0,
     "votes": [
      false,
      false,
-     false,
      false
-    ],
-    "model": "value",
-    "holders": 49647.75722890383,
-    "at": 1.0007863954642737,
-    "buys": [
-     54612.532951794215,
-     49647.75722890383,
-     44682.98150601345,
-     39718.20578312306
-    ],
-    "sells": [
-     99295.51445780766,
-     109225.06590358843,
-     119154.61734936919,
-     129084.16879514996
-    ],
-    "hot": [
-     false,
-     false,
-     false,
-     false
-    ],
-    "back": 0,
-    "extra": 0.0,
-    "run": 43027.7,
-    "low": 43980.8,
-    "again": 50430.0,
-    "avg": 68511.006
+    ]
    },
    {
     "coin": "SOL",
-    "price": 61.65,
+    "price": 61.79,
     "value": 0.0,
     "votes": [
      false,
      false,
-     false,
-     false
-    ],
-    "model": "momentum",
-    "buys": [
-     62.34,
-     72.48,
-     75.11,
-     95.53
-    ],
-    "lo": 54.15,
-    "ok": false,
-    "fact": 0.5734526464724137,
-    "what": "Network fees, 7 days against 90"
+     true
+    ]
    },
    {
     "coin": "ZEC",
-    "price": 814.69,
+    "price": 813.88,
     "value": 0.0,
     "votes": [
      false,
      false,
-     false,
-     false
-    ],
-    "model": "momentum",
-    "buys": [
-     826.65,
-     943.35,
-     966.96,
-     1321.24
-    ],
-    "lo": 608.85,
-    "ok": false,
-    "fact": 1.3896762643592422,
-    "what": "Public attention, 7 days against 90"
+     true
+    ]
    }
   ],
   "value_buy": null,
@@ -247,8 +89,8 @@
   "short": {
    "value": 0.0,
    "price": 1.0,
-   "btc": 49686.8,
-   "ref": 49686.8,
+   "btc": 49735.6,
+   "ref": 49735.6,
    "ready": true,
    "on": 0
   }
