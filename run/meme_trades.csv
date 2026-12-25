@@ -15,3 +15,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 04:57 UTC,SELL,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,3.589396877704959e-05,9.8772,-2.3338,stop
 2026-12-25 05:14 UTC,BUY,KLED,1zJX5gRnjLgmTpq5sVwkq69mNDQkCemqoasyjaPW6jm,0.01571045480425151,11.9193,0.0,passed all checks and turned up
 2026-12-25 05:27 UTC,BUY,Stake,BwKdUCs92f9rhXBhp6P9EHAhvpSeC9EjQMn4Rh6Vpump,8.651462403440662e-05,11.9173,0.0,passed all checks and turned up
+2026-12-25 05:31 UTC,SELL,Stake,BwKdUCs92f9rhXBhp6P9EHAhvpSeC9EjQMn4Rh6Vpump,1.009041168395093e-06,0.139,-11.7783,crashed past the sell line between checks
