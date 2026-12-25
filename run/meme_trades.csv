@@ -55,3 +55,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 21:25 UTC,BUY,PERPUP,q3ZhjidUVi9eDkqEfBSuk1c3atNJvmov6G89rperpup,0.00011163112820191019,8.6233,0.0,"broke out, fell 30% from its high, and the fall slows down"
 2026-12-25 21:31 UTC,SELL,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,3.77809321898721e-05,8.0659,-0.6695,sell line
 2026-12-25 21:33 UTC,SELL,PERPUP,q3ZhjidUVi9eDkqEfBSuk1c3atNJvmov6G89rperpup,0.00010744566700302624,8.3,-0.3233,sell line
+2026-12-25 21:56 UTC,BUY,PINO,6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump,0.0014120092073814205,8.4993,0.0,fell 19% and turned up
