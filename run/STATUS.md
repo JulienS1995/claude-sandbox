@@ -10,6 +10,6 @@
 - Coins looked at: 1138, bought: 30
 - Holding CLAW: -4.5%
 - Holding PUMPCADE: +2.3%
-- Holding PINO: +2.8%
+- Holding PINO: +2.9%
 
 Simulated money. No real orders are placed.
