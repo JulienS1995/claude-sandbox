@@ -539,3 +539,6 @@ def sell_line(p, c):
 
 def profit(p, c): return p["qty"] * fill(p["last"], p["qty"] * p["last"], p["liq"], c, False) - p["spent"]
 
+
+def worth(s, c): return s["cash"] + sum(p["spent"] + profit(p, c) for p in s["open"].values())      # the whole account if every coin were sold now, costs included
+

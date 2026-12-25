@@ -83,7 +83,7 @@ def build(run, now, main, c, notes=()):
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
     d["score"] = {**scorecard(mine, gain, start, (d["round"].get("sol") or was_sol, (main or {}).get("sol")), d["round"]["need"]), "from": begin, "before": len(all_) - len(mine)}
     w = m.get("cand") or {}
-    d["meme"] = {"value": meme.equity(m), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"],
+    d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"],
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,
                  "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"]} for i, k in w.items()], "falling": m.get("falling", []),
                  "recent": [{**x, "checks": x["checks"][:-1] + [["Buy moment", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in m["recent"][:30]]}

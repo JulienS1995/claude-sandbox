@@ -289,7 +289,7 @@ def account(c, notes=(), now=None, prices=None):
     """What everything is worth, against simply holding half Bitcoin and half SOL. Written for the page and the status file."""
     now = int(now or time.time()); s, m = load(), meme_state() or meme.new_state(c); s["px"].update(prices or {}); px = s["px"]
     if not s["bench"] and px: s["bench"] = {k: c["start_cash"] / 2 / px[k] for k in ("BTC", "SOL")}
-    s["started"] = s["started"] or now; v = meme.equity(m); s["top"] = max(s["top"], v); hold = c["start_cash"] if not s["bench"] else sum(q * px[k] for k, q in s["bench"].items()) if set(s["bench"]) <= set(px) else (s["view"] or {}).get("hold", c["start_cash"])
+    s["started"] = s["started"] or now; v = meme.worth(m, c); s["top"] = max(s["top"], v); hold = c["start_cash"] if not s["bench"] else sum(q * px[k] for k, q in s["bench"].items()) if set(s["bench"]) <= set(px) else (s["view"] or {}).get("hold", c["start_cash"])
     if prices and s["hour"] != now // 3600: s["hour"] = now // 3600; append("equity.csv", {"time": when(now), "equity": round(v, 4), "hold": round(hold, 4), **px})
     s["view"] = {"value": v, "hold": hold, "start": c["start_cash"], "started": s["started"], "state": "stopped by you" if s["kill"] else "running", "drop": v / s["top"] - 1 if s["top"] else 0, "sol": px.get("SOL"), "share": 1, "coins": []}; save(s)
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
