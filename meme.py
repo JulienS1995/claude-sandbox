@@ -16,10 +16,10 @@ DEFAULTS = {
     "min_trade": 20,              # dollars per trade in the last hour. Many tiny trades are bots that fake activity: in recordings those coins crashed in one step far more often
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50,
     # when to buy a meme: see `bottomed`. "wait": False buys as soon as the checks pass (only used by tests)
-    "wait": True, "brk_minutes": 10, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "fall": 0.05, "slows": 0.5, "wait_hours": 3.0,
+    "wait": True, "look_every": 30, "brk_minutes": 20, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "wait_hours": 3.0,
     # which alts, and when; the score is Jupiter's measure of real trading, 0 to 100
-    "alt_min_cap": 1e6, "alt_max_cap": 1e10, "alt_score": 30, "alt_age_hours": 72, "alt_liquidity": 50000, "alt_volume_1h": 1000,
-    "alt_fall_6h": 10, "alt_fall_24h": 15, "alt_rise_1h": 1, "alt_max_open": 5,
+    "alt_min_cap": 1e6, "alt_max_cap": 1e10, "alt_score": 30, "alt_age_hours": 72, "alt_liquidity": 200000, "alt_pool": 50000, "alt_volume_1h": 1000,
+    "alt_fall_6h": 10, "alt_fall_24h": 15, "alt_rise_1h": 3, "alt_max_open": 5,
     # when to sell
     "stop": 0.10, "trail": 0.10,  # sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "target": 4.0, "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
@@ -134,9 +134,9 @@ def fresh(get, mints):
 
 
 def alt_checks(q, now, c):
-    """An established coin that fell far and turns up. On 11 large alts since June 2021, with the 10-point sell line, 24 hours at most and 1% costs, this made +2.2% per trade (270 trades on 71 days, every year above zero), a random moment -1.0%."""
+    """An established coin that fell far and turns up. With the 10-point sell line and 24 hours at most: +2.8% per trade on 11 large alts since June 2021 (156 trades on 40 days, 1% costs), +1.3% on 45 Solana coins with $200,000 or more in their pools (210 trades in 40 days, 1.2% costs). A random moment lost 1.0% in both."""
     a = q["alt"]; age = (now - a["born"] / 1000) / 86400; t = lambda v: "unknown" if v is None else f"{v:+.0f}%"
-    return [("Liquidity", q["liq"] >= c["alt_liquidity"], f"${q['liq']:,.0f}"), ("Age", age * 24 >= c["alt_age_hours"], f"{age:.0f} days" if age < 730 else f"{age / 365:.1f} years"),
+    return [("Liquidity", a["liq"] >= c["alt_liquidity"] and q["liq"] >= c["alt_pool"], f"${a['liq']:,.0f} in all its pools"), ("Age", age * 24 >= c["alt_age_hours"], f"{age:.0f} days" if age < 730 else f"{age / 365:.1f} years"),
             ("Volume", a["vol"] >= c["alt_volume_1h"], f"${a['vol']:,.0f} in 1 hour"), ("Fell", fell(a, c), f"{t(a['h6'])} in 6 hours, {t(a['h24'])} in 24"),
             ("Turned up", a["h1"] is not None and a["h1"] >= c["alt_rise_1h"], "unknown" if a["h1"] is None else f"{a['h1']:+.1f}% in 1 hour")]
 
@@ -160,8 +160,8 @@ def market_checks(q, now, c):
 
 
 def bottomed(px, now, c):
-    """Buy low after a confirmed breakout. 1: the price passes its highest of the last 10 minutes by 3%. 2: it falls at least 25% from the high after that, but not more than 10% under the level it broke.
-    3: the fall loses speed: the minute before lost over 5%, the last minute less than half of that. Prices are read every 30 seconds, as in the study of December 25, 2026."""
+    """Buy low after a confirmed breakout. 1: the price passes its highest of the last 20 minutes by 3%. 2: within 30 minutes of its new high it is down 25% or more from that high, but not more than 10% under the level it broke.
+    3: it was already falling a minute earlier, so a crash is not bought in its first minute. Waiting for a recovery made every test worse. Prices are read every 30 seconds, as in the study of December 25, 2026."""
     t, x = [], []; i = len(px) - 1
     for k in range(120):
         u = now - 30 * k
@@ -173,19 +173,15 @@ def bottomed(px, now, c):
     st = None; hit = None
     for i in range(12, n):
         if st is None:
-            if i >= w - 2 and x[i] > (H := max(x[max(0, i - w):max(1, i - 1)])) * (1 + c["brk_by"]): st = [H, x[i], i, None]
+            if i >= w - 2 and x[i] > (H := max(x[max(0, i - w):max(1, i - 1)])) * (1 + c["brk_by"]): st = [H, x[i], i]
             continue
-        H, top, at, low = st
+        H, top, at = st
         if i - at > c["dip_minutes"] * 2 or x[i] < H * (1 - c["dip_floor"]): st = None; continue
-        if x[i] > top: st = [H, x[i], i, None]; continue
-        low = st[3] = x[i] if low is None else min(low, x[i])
-        if low > top * (1 - c["dip"]) or x[i] >= top * (1 - c["dip"] / 2) or i < 6: continue
-        a, b = x[i] / x[i - 2] - 1, x[i - 2] / x[i - 4] - 1
-        if b < -c["fall"] and a > b * c["slows"]: hit = i, x[i] / top - 1; st = None
-    if hit and hit[0] >= n - 2: return True, f"broke out, fell {-hit[1]:.0%} from its high, and the fall slows down"
-    if st is None: return False, "no breakout yet" if not hit else f"its low was {(n - 1 - hit[0]) / 2:.0f} minutes ago, waits for a new breakout"
-    d = 1 - x[-1] / st[1]
-    return False, f"broke out, {d:.0%} under its high, waits for a dip of {c['dip']:.0%}" if st[3] is None or st[3] > st[1] * (1 - c["dip"]) else f"broke out and fell {d:.0%}, waits until the fall slows down"
+        if x[i] > top: st = [H, x[i], i]; continue
+        if x[i] <= top * (1 - c["dip"]) and x[i - 2] < x[i - 4]: hit = i, 1 - x[i] / top; st = None
+    if hit and hit[0] >= n - 2: return True, f"broke out, then fell {hit[1]:.0%} from its high"
+    if st is None: return False, "no breakout yet" if not hit else f"its dip was {(n - 1 - hit[0]) / 2:.0f} minutes ago, waits for a new breakout"
+    return False, f"broke out, {1 - x[-1] / st[1]:.0%} under its high, waits for a dip of {c['dip']:.0%}"
 
 
 def safety_checks(r, c):
@@ -376,8 +372,8 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
-        good, k["say"] = bottomed(k["px"], now, c)
-        if halted or not good or "buy" in SENT or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        if now - k.get("looked", 0) >= c["look_every"] - .5: k["looked"] = now; good, k["say"] = bottomed(k["px"], now, c); k["go"] = now if good else 0      # every 30 seconds, as in the study: looking all the time buys earlier in the fall, at a higher price
+        if halted or now - (k.get("go") or 0) > 15 or "buy" in SENT or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
         if live(get) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue

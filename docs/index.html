@@ -209,7 +209,7 @@ function stage(){
 const box=new Map;
 function cards(h,O){
   const P0=$("pos"),ids=O.map(id);P0.classList.toggle("many",O.length>2);for(const[k,c]of box)if(!ids.includes(k)){c.c?.ch.remove();c.el.remove();box.delete(k)}
-  const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing open. The bot buys when a coin has broken out, dipped and stops falling.</p>';return}e?.remove();
+  const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing open. The bot buys when a coin has broken out and then dipped.</p>';return}e?.remove();
   O.forEach((p,i)=>{let c=box.get(ids[i]);if(!c){c={el:document.createElement("div")};c.el.className="tc";c.el.innerHTML='<div></div><div class="mini"></div><div class="cap"></div>';box.set(ids[i],c)}
     const t=c.el.firstElementChild;if(c.h!==h[i]){t.innerHTML=h[i];c.h=h[i]}if(P0.children[i]!==c.el)P0.insertBefore(c.el,P0.children[i]||null)});
 }
@@ -264,7 +264,7 @@ function radar(){
   const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
   html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}${worth(r.mint)?`<small>${worth(r.mint)}</small>`:""}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
   const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
-  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +1%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
+  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +3%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
 }
 
 /* ---- bot against holding ---- */

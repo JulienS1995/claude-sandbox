@@ -35,17 +35,19 @@ All numbers are at the top of `meme.py`. Put changes in `"rules"` in `config.jso
 
 **Buy moment.** All three have to happen within 30 minutes:
 
-1. The price breaks more than 3% above its highest price of the 10 minutes before.
+1. The price breaks more than 3% above its highest price of the 20 minutes before.
 2. It then falls at least 25% from its new high, but not more than 10% under the level it broke.
-3. The fall slows down: over 5% in one minute, then less than half of that in the next.
+3. It was already falling a minute earlier, so a crash is not bought in its first minute.
+
+The bot looks at each waiting coin every 30 seconds. Looking all the time bought earlier in the fall, at a higher price.
 
 A coin that passes the checks is followed for up to 3 hours. All checks are done again right before buying.
 
 ### Alts
 
-Verified by Jupiter, worth $1 million to $10 billion, older than 72 hours, $50,000 or more in the pool. No stablecoins, staked SOL, tokenized stocks, or wrapped Bitcoin and Ether.
+Verified by Jupiter, worth $1 million to $10 billion, older than 72 hours, $200,000 or more in all its pools together. No stablecoins, staked SOL, tokenized stocks, or wrapped Bitcoin and Ether.
 
-**Bought** when it fell 10% or more in 6 hours, or 15% or more in 24 hours, and is up 1% or more in the last hour.
+**Bought** when it fell 10% or more in 6 hours, or 15% or more in 24 hours, and is up 3% or more in the last hour.
 
 ### Selling
 

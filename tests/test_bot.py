@@ -71,7 +71,7 @@ class M(unittest.TestCase):
         s = meme.new_state(C); s["day"] = T // 86400; s["cash"] = 79.0; log, n = meme.step(s, C, T, Feed([pair(A)], {A: report()})); self.assertEqual(log, []); self.assertIn("Down 20%", n[0])
         s = self.buy(); before = copy.deepcopy(s["funnel"]); meme.step(s, C, T + 900, Feed([pair(A)], {A: report()})); self.assertEqual(before, s["funnel"])
 
-    LOW = [1 + .01 * (i % 2) for i in range(30)] + [1.1, 1.2, 1.3, 1.4, 1.5, 1.42, 1.32, 1.18, 1.11, 1.10]                 # a breakout, a dip of 27%, and the fall slows down at the last price
+    LOW = [1 + .01 * (i % 2) for i in range(50)] + [1.1, 1.2, 1.3, 1.4, 1.5, 1.42, 1.32, 1.18, 1.11, 1.10]                 # 25 quiet minutes, a breakout, and a dip of 26%
 
     def waiting(self, v=LOW, t=T): return {A: {"name": "coin", "ts": t - 1200, "at": t - 5, "own": t - 1200, "px": [[t - 30 * (len(v) - 1 - i), x] for i, x in enumerate(v)][:-1], "say": ""}}
 
@@ -176,28 +176,28 @@ class M(unittest.TestCase):
         self.assertGreater(len(seen), 20); self.assertEqual(seen, sorted(seen)); self.assertGreater(seen[-1], seen[0] * 1.03)
 
     def test_buys_low_after_a_breakout(self):
-        """Breakout, dip of 25% or more, and the fall slows down: bought. Not before, not without a breakout, not when it breaks down through the level, not when it falls at full speed."""
-        c = dict(LIVE, real_orders=False); f = lambda v: [[T - 30 * (len(v) - 1 - i), x] for i, x in enumerate(v)]; flat = [1 + .01 * (i % 2) for i in range(30)]; up = flat + [1.1, 1.2, 1.3, 1.4, 1.5]
+        """Breakout, then a dip of 25% or more: bought. Not before, not without a breakout, not when it breaks down through the level, not in the first minute of a crash."""
+        c = dict(LIVE, real_orders=False); f = lambda v: [[T - 30 * (len(v) - 1 - i), x] for i, x in enumerate(v)]; flat = [1 + .01 * (i % 2) for i in range(50)]; up = flat + [1.1, 1.2, 1.3, 1.4, 1.5]
         ok = lambda v: meme.bottomed(f(v), T, c); good = up + [1.42, 1.32, 1.18, 1.11, 1.10]
-        self.assertEqual(ok(good), (True, "broke out, fell 27% from its high, and the fall slows down"))
-        for v, say in ((flat, "no breakout yet"), (up, "waits for a dip"), (up + [1.45, 1.4], "waits for a dip"), (good[:-1], "waits until the fall slows"), (flat + [.95, .85, .75, .74], "no breakout"), (up + [1.3, 1.1, .85, .84], "no breakout"), (up[:6], "watched for")):
+        why = "broke out, then fell 26% from its high"; self.assertEqual((ok(good), ok(good[:-1]), ok(up + [1.1, 1.1, 1.1])[0]), ((True, why), (True, why), True))
+        for v, say in ((flat, "no breakout yet"), (up, "waits for a dip"), (up + [1.45, 1.4], "waits for a dip"), (good[:-2], "waits for a dip"), (up + [1.1], "waits for a dip"), (up + [1.1, 1.1], "waits for a dip"), (up[25:] + [1.42, 1.32, 1.18, 1.11], "watched for 17 minutes, needs 20"), (flat + [.95, .85, .75, .74], "no breakout"), (up + [1.3, 1.1, .85, .84], "no breakout"), (up[:6], "watched for")):
             got = ok(v); self.assertFalse(got[0], v[-6:]); self.assertIn(say, got[1])
         self.assertIn("2 minutes ago", ok(good + [1.1, 1.11, 1.12, 1.13])[1])
         s = meme.new_state(c); s["cand"] = {A: {"name": "coin", "ts": T - 900, "at": T - 5, "own": T - 900, "px": f(good)[:-1], "say": ""}}; P = pair(A, 1.10); g = self.fast(Feed([P], {A: report()}, []), {A: 1.10})
-        log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(log[0]["why"], "broke out, fell 27% from its high, and the fall slows down")
+        log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(log[0]["why"], why)
         for vol, n in ((90000, True), (8000, False)): self.assertEqual(dict((r[0], r[1]) for r in meme.market_checks(dict(liq=8e4, born=(T - 9000) * 1000, vol=vol, buys=300, sells=150, h1=40, m5=2), T, c))["Trade size"], n)
 
     def test_alt_coins(self):
         """Verified, established coins of the right size that fell far and turn up: bought at once, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
         c = dict(LIVE, real_orders=False); st = lambda v: {"priceChange": v, "buyVolume": 9000, "sellVolume": 5000}
-        def rec(m, **k): return {"id": m, "symbol": "ALT", "mcap": 5e8, "liquidity": 9e5, "isVerified": True, "organicScore": 90, "tags": ["verified", "defi"], "audit": {"mintAuthorityDisabled": True, "freezeAuthorityDisabled": True}, "firstPool": {"createdAt": "2024-01-31T00:00:00Z"}, "stats1h": st(1.5), "stats6h": st(-12), "stats24h": st(-3), **k}
+        def rec(m, **k): return {"id": m, "symbol": "ALT", "mcap": 5e8, "liquidity": 9e5, "isVerified": True, "organicScore": 90, "tags": ["verified", "defi"], "audit": {"mintAuthorityDisabled": True, "freezeAuthorityDisabled": True}, "firstPool": {"createdAt": "2024-01-31T00:00:00Z"}, "stats1h": st(3.5), "stats6h": st(-12), "stats24h": st(-3), **k}
         ok = lambda **k: bool(meme.alt_info(rec(A, **k), T, c)); self.assertTrue(ok()); self.assertTrue(ok(tags=[])); self.assertTrue(ok(launchpad="met-dbc"))
         for bad in ({"mcap": 5e5}, {"mcap": 2e10}, {"mcap": None}, {"isVerified": None}, {"organicScore": 20}, {"tags": ["stocks"]}, {"tags": ["major"]}, {"tags": ["lst"]}, {"audit": {"freezeAuthorityDisabled": True}}, {"audit": {"mintAuthorityDisabled": True}}, {"firstPool": {}},
                     {"firstPool": {"createdAt": meme.datetime.fromtimestamp(T - 7200).astimezone().isoformat()}}): self.assertFalse(ok(**bad), bad)
         self.assertEqual([meme.cap_word(v) for v in (5e6, 5e8, 5e9)], ["micro cap", "low cap", "mid cap"])
         find = lambda **k: meme.alts(lambda u: [rec(A, **k)], T, c); self.assertEqual(list(find()[0]), [A]); self.assertEqual(list(find(stats6h=st(-4), stats24h=st(-16))[0]), [A])
-        up, wait = find(stats1h=st(.4)); self.assertEqual((up, wait[0]["name"], wait[0]["h6"]), ({}, "ALT", -12))                                                  # fell, not up yet: only shown
-        for k in (dict(stats6h=st(-9), stats24h=st(-14)), dict(liquidity=2e4), dict(stats6h=None, stats24h=None)): self.assertEqual(find(**k), ({}, []), k)
+        up, wait = find(stats1h=st(2.4)); self.assertEqual((up, wait[0]["name"], wait[0]["h6"]), ({}, "ALT", -12))                                                  # fell, not up yet: only shown
+        for k in (dict(stats6h=st(-9), stats24h=st(-14)), dict(liquidity=1.5e5), dict(stats6h=None, stats24h=None)): self.assertEqual(find(**k), ({}, []), k)
         rows = [rec(A)]; loose = report(markets=[], topHolders=[], score_normalised=70); f = Feed([pair(A, 1.0)], {A: loose}, []); now = {A: 1.0}; base = self.fast(f, now); g = lambda u: rows if u == meme.VERIFIED else [] if "/tokens/v2/" in u else base(u)
         s = meme.new_state(c); s["seen"][A] = T; log, _ = meme.step(s, c, T, g); self.assertEqual([(r["side"], r["why"]) for r in log], [("BUY", "fell 12% and turned up")]); self.assertEqual((s["open"][A]["alt"], s["cand"]), (5e8, {}))
         self.assertIn(["Size", True, "low cap, $500 million"], s["recent"][0]["checks"]); self.assertEqual((s["recent"][0]["alt"], s["recent"][0]["verdict"], len(s["recent"][0]["checks"])), (1, "bought", 11)); self.assertAlmostEqual(meme.exit_price(s["open"][A], c), .9)
@@ -261,12 +261,14 @@ class M(unittest.TestCase):
         return g
 
     def test_buys_only_at_the_moment(self):
-        """A coin that passes is followed first. It is bought at the fresh price once it broke out, fell 25% and the fall slows down."""
+        """A coin that passes is followed first. It is bought at the fresh price once it broke out and fell 25%. The bot looks every 30 seconds."""
         F = dict(LIVE); s = meme.new_state(F); f = Feed([pair(A, .99)], {A: report()}); px = {A: 1.0}; g = self.fast(f, px); out = []
         log, _ = meme.step(s, F, T, g); self.assertEqual(log, []); self.assertEqual((list(s["cand"]), s["recent"][0]["verdict"], s["recent"][0]["checks"][-1][0]), ([A], "waiting", "Buy moment"))
-        path = lambda t: 1.0 if t < 600 else 1 + (t - 600) / 300 * .5 if t < 900 else 1.5 - (t - 900) / 120 * .42 if t < 1020 else 1.08
-        for t in range(5, 1300, 5): px[A] = path(t); out += [(t, r) for r in meme.step(s, F, T + t, g, find=False, buy=True)[0]]
-        self.assertEqual([r["side"] for _, r in out], ["BUY"]); t, b = out[0]; self.assertTrue(1020 <= t <= 1080, t); self.assertRegex(b["why"], "fell 2[78]% from its high"); self.assertAlmostEqual(s["open"][A]["entry"], 1.08); self.assertEqual((s["cand"], s["recent"][0]["verdict"]), ({}, "bought"))
+        path = lambda t: 1.0 if t < 1500 else 1 + (t - 1500) / 300 * .5 if t < 1800 else 1.5 - (t - 1800) / 120 * .42 if t < 1920 else 1.08; looks = []; real = meme.bottomed; self.addCleanup(setattr, meme, "bottomed", real)
+        meme.bottomed = lambda x, now, c: looks.append(now) or real(x, now, c)
+        for t in range(5, 2200, 5): px[A] = path(t); out += [(t, r) for r in meme.step(s, F, T + t, g, find=False, buy=True)[0]]
+        self.assertGreater(len(looks), 60); self.assertEqual({b - a for a, b in zip(looks, looks[1:])}, {30})
+        self.assertEqual([r["side"] for _, r in out], ["BUY"]); t, b = out[0]; self.assertTrue(1905 <= t <= 1940, t); self.assertRegex(b["why"], "then fell 2[5-8]% from its high"); self.assertAlmostEqual(s["open"][A]["entry"], path(t)); self.assertEqual((s["cand"], s["recent"][0]["verdict"]), ({}, "bought"))
         self.assertEqual([x["kind"] for x in s["out"]], ["look", "turn"]); self.assertEqual(s["out"][1]["slow_price"], .99)
 
     def test_checks_again_before_buying(self):
