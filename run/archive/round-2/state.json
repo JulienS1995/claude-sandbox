@@ -1,0 +1,256 @@
+{
+ "cash": 51.163378148085215,
+ "qty": {
+  "BTC": 0.0,
+  "SOL": 0.0,
+  "ZEC": 0.0,
+  "BTC short": 0.0
+ },
+ "cost": {
+  "BTC": 0.0,
+  "SOL": 0.0,
+  "ZEC": 0.0,
+  "BTC short": 0.0
+ },
+ "peak": 51.441441575959985,
+ "halted_until": 0,
+ "kill": true,
+ "last_day": 20811,
+ "fees": 0.05121459274082604,
+ "realized": 1.163378148085215,
+ "bench": {
+  "BTC": 0.001066958017335934,
+  "SOL": 0.8529512111907199
+ },
+ "started": 1798061939,
+ "fails": 0,
+ "ntrades": 2,
+ "value": {
+  "on": true,
+  "mvrv": 0.9700363,
+  "day": 20811,
+  "tried": 1798070487,
+  "error": ""
+ },
+ "short_ready": true,
+ "noted": 20812,
+ "short": {
+  "ref": 49382.6,
+  "t0": 1798160647
+ },
+ "month": "2026-12",
+ "share": 0.5,
+ "top": 100.64510309202498,
+ "hour": 499489,
+ "view": {
+  "value": 80.78847584116058,
+  "meme": 29.625097693075357,
+  "share": 0.5,
+  "hold": 104.96654072077271,
+  "start": 100.0,
+  "cash": 51.163378148085215,
+  "started": 1798061939,
+  "state": "stopped by you",
+  "drop": -0.19729352587287308,
+  "coins": [
+   {
+    "coin": "BTC",
+    "price": 49382.6,
+    "value": 0.0,
+    "votes": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "model": "value",
+    "holders": 49647.75722890383,
+    "at": 0.9946592304727622,
+    "buys": [
+     54612.532951794215,
+     49647.75722890383,
+     44682.98150601345,
+     39718.20578312306
+    ],
+    "sells": [
+     99295.51445780766,
+     109225.06590358843,
+     119154.61734936919,
+     129084.16879514996
+    ],
+    "hot": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "back": 0,
+    "extra": 0.0,
+    "run": 43027.7,
+    "low": 43980.8,
+    "again": 50430.0,
+    "avg": 68511.006
+   },
+   {
+    "coin": "SOL",
+    "price": 61.29,
+    "value": 0.0,
+    "votes": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "model": "momentum",
+    "buys": [
+     62.34,
+     72.48,
+     75.11,
+     95.53
+    ],
+    "lo": 54.15,
+    "ok": false,
+    "fact": 0.5734526464724137,
+    "what": "Network fees, 7 days against 90"
+   },
+   {
+    "coin": "ZEC",
+    "price": 811.71,
+    "value": 0.0,
+    "votes": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "model": "momentum",
+    "buys": [
+     826.65,
+     943.35,
+     966.96,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": false,
+    "fact": 1.3896762643592422,
+    "what": "Public attention, 7 days against 90"
+   }
+  ],
+  "value_buy": null,
+  "own": true,
+  "short": {
+   "value": 0.0,
+   "price": 1.0,
+   "btc": 49382.6,
+   "ref": 49382.6,
+   "ready": true,
+   "on": 0
+  }
+ },
+ "facts": {
+  "mvrv": {
+   "value": 0.9467618,
+   "day": 20812,
+   "tried": 1798156967,
+   "error": ""
+  },
+  "fees": {
+   "value": 0.5734526464724137,
+   "day": 20812,
+   "tried": 1798156967,
+   "error": ""
+  },
+  "attention": {
+   "value": 1.3896762643592422,
+   "day": 20812,
+   "tried": 1798156967,
+   "error": ""
+  }
+ },
+ "model": {
+  "day": 20812,
+  "slot": 1997956,
+  "on": {
+   "BTC": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "SOL": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "ZEC": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "levels": {
+   "BTC": {
+    "paid": 49647.75722890383,
+    "ts": 1798160647,
+    "run": 43027.7,
+    "lo": 43980.8,
+    "hi": [
+     50430.0,
+     60499.2,
+     65314.6,
+     80440.8
+    ],
+    "y": [
+     49183.0,
+     43027.7,
+     43980.8,
+     [
+      50430.0,
+      60499.2,
+      65314.6,
+      80440.8
+     ]
+    ],
+    "avg": 68511.006
+   },
+   "SOL": {
+    "hi": [
+     62.34,
+     72.48,
+     75.11,
+     95.53
+    ],
+    "lo": 54.15,
+    "ok": false,
+    "fact": 0.5734526464724137
+   },
+   "ZEC": {
+    "hi": [
+     826.65,
+     943.35,
+     966.96,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": false,
+    "fact": 1.3896762643592422
+   }
+  },
+  "short": 0,
+  "extra": 0.0,
+  "hot": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "back": [
+   false,
+   false,
+   false,
+   false
+  ]
+ }
+}
