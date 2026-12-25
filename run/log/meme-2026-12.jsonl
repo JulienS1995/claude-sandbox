@@ -786,3 +786,4 @@
 {"kind":"speed","ts":1798229154,"checks":307,"longest_gap":1.4,"rules":"b7eff515"}
 {"kind":"speed","ts":1798229413,"checks":312,"longest_gap":1.0,"rules":"b7eff515"}
 {"kind":"look","ts":1798229500,"name":"SOLC","mint":"9Dhqtqn6CbMobNBcEZVDD6MUNJjsxdx4RNrtKWAUSoLC","verdict":"blocked","market":{"price":0.001726,"liq":121155.82,"born":1797812908000.0,"vol":18267.82,"buys":139.0,"sells":106.0,"h1":-2.36,"m5":-0.2},"safety":{"Mint locked":[true,"yes"],"No freeze":[true,"yes"],"Pool locked":[false,"0%"],"Top 10":[true,"hold 16%"],"Biggest wallet":[true,"holds 2.1%"],"Risk score":[true,"1 of 100"]},"rules":"b7eff515"}
+{"kind":"speed","ts":1798229673,"checks":310,"longest_gap":2.4,"rules":"b7eff515"}
