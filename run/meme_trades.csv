@@ -26,3 +26,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 14:33 UTC,BUY,JELLYPAY,FTd7eGndbcfKzSdqMZNjmv7waeoLQHr7evQm7LXMpump,6.51605400387762e-05,9.2881,0.0,"broke out, fell 25% from its high, and the fall slows down"
 2026-12-25 14:34 UTC,SELL,JELLYPAY,FTd7eGndbcfKzSdqMZNjmv7waeoLQHr7evQm7LXMpump,6.118005922088988e-05,8.7207,-0.5674,sell line
 2026-12-25 15:08 UTC,BUY,ZECMAS,AbjVzjWDPUFUNfBDeJvRSgRtd4icV7n3MhRVC46pump,6.716696928287852e-05,9.2162,0.0,"broke out, fell 28% from its high, and the fall slows down"
+2026-12-25 15:09 UTC,SELL,ZECMAS,AbjVzjWDPUFUNfBDeJvRSgRtd4icV7n3MhRVC46pump,6.842681851874829e-05,9.3891,0.1729,sell line
