@@ -185,6 +185,13 @@ class M(unittest.TestCase):
         self.assertEqual(go(5, 1.05, 1.056) + go(6, 1.0, 1.05) + go(7, .958, 1.03), []); self.assertAlmostEqual(s["open"][A]["peak"], 1.056 * e)
         log = go(8, .954, 1.03); self.assertEqual(log[0]["why"], "sell line"); self.assertAlmostEqual(s["done"][0]["exit"], .954 * e)
 
+    def test_page_follows_while_holding(self):
+        """While a coin is held, every price check also offers the page an update."""
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS, turn=False, real_orders=False); f = Feed([pair(A)], {A: report()}); bot.check_meme(F, False, T, f); px = {A: 1.0}; g = self.fast(f, px); t = [T]; seen = []
+        def nap(x): t[0] += max(x, 1); px[A] *= 1.002
+        bot.watch(F, 60, fetch=g, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: None, longest=60, pulse=lambda n: seen.append(meme.exit_price(bot.meme_state()["open"][A], F)))
+        self.assertGreater(len(seen), 20); self.assertEqual(seen, sorted(seen)); self.assertGreater(seen[-1], seen[0] * 1.03)
+
     def test_alt_coins(self):
         """Verified, established coins of the right size: bought when they rise and turn up, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
         c = dict(LIVE, real_orders=False); day = "2024-01-31T00:00:00Z"

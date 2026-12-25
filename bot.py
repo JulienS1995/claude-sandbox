@@ -630,10 +630,15 @@ class Ear:
         return self.yes
 
 
+# Saves and sends the results while the price checks go on. When someone else changed the code meanwhile, both are joined on the server's side of git: no file in use here is touched.
+PUBLISH = """git add run && git commit -qm check; git push -q origin HEAD:main && exit
+git fetch -q origin main && T=$(git merge-tree --write-tree HEAD FETCH_HEAD) && C=$(git commit-tree "$T" -p FETCH_HEAD -p HEAD -m check) && git push -q origin "$C":main"""
+
+
 def fast_held(): return any("alt" not in p for p in ((meme_state() or {}).get("open") or {}).values())
 
 
-def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, tick=None):
+def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, tick=None, pulse=None):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
     With `show`, a trade is saved in the background and the checks go on; while a coin is held it stays here for up to `longest` seconds.
@@ -655,6 +660,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
             s, log, notes, _ = check_meme(cfg, now=clock(), fetch=src, find=go, row=False, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
             if log: done = not (show and s["open"]); show and not done and show(clock())
+            elif pulse and s["open"]: pulse(clock())                    # the page keeps up with the sell line while a coin is held
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"meme coins: {n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
@@ -713,7 +719,15 @@ def main():
     saving = []
     def publish():                                 # sends a trade to the dashboard while the price checks go on. Only commits and pushes, so it never touches the files in use
         if not os.environ.get("GITHUB_ACTIONS") or saving and saving[-1].poll() is None: return
-        saving.append(subprocess.Popen(["bash", "-c", "git add run && git commit -qm check && git push -q origin HEAD:main"], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    sent = {"at": 0, "lines": {}}
+    def lines(): return {k: meme.exit_price(p, mm) / p["entry"] for k, p in meme_state()["open"].items()}
+    def shown(now): refresh(int(now)); publish(); sent.update(at=now, lines=lines())
+    def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 4 minutes
+        if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
+        x = lines()
+        if now - sent["at"] < 240 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in x.items()): return
+        m = meme_state(); meme.redraw(m, int(now)); save_meme(m); shown(now)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     global PATIENT
@@ -721,7 +735,7 @@ def main():
     if cmd == "once":
       while True:
         s = cycle(); looks = 0
-        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], tick=minute, every=.5, show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
+        if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], tick=minute, every=.5, show=shown, pulse=pulse, look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
             if fast_held() and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a meme coin is held; alts move slowly enough for a break of some seconds
             for p in saving: p.wait(60)

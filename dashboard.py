@@ -82,7 +82,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     m = js(P("meme.json"))
     d["meme"] = m and {"value": meme.equity(m), "cash": m["cash"], "start": meme_cfg["start_cash"], "closed": m["closed"], "wins": m["wins"], "funnel": m["funnel"],
                            "open": [{"coin": p["name"], "change": (p["last"] / p["entry"] - 1) * 100, "value": p["qty"] * p["last"], "ts": p["ts"]} for p in m["open"].values()],
-                           "slots": meme_cfg["max_open"], "recent": m["recent"][:30], "control": {g: meme.summary(v) for g, v in m["control"].items()}, "waiting": len(m["watch"])}
+                           "slots": meme_cfg["max_open"], "trail": meme_cfg.get("trail"), "recent": m["recent"][:30], "control": {g: meme.summary(v) for g, v in m["control"].items()}, "waiting": len(m["watch"])}
     if m:
         d["meme"]["pause"] = {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None
         w = m.get("cand") or {}; d["meme"]["waiting_coins"] = [{"name": k["name"], "say": k["say"], "since": k["ts"]} for k in w.values()]
