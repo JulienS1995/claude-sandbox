@@ -1,98 +1,25 @@
 {
- "cash": 0.0,
- "qty": {
-  "BTC": 0.0,
-  "SOL": 0.0,
-  "ZEC": 0.0,
-  "BTC short": 0.0
- },
- "cost": {
-  "BTC": 0.0,
-  "SOL": 0.0,
-  "ZEC": 0.0,
-  "BTC short": 0.0
- },
- "peak": 0.0,
- "halted_until": 0,
  "kill": false,
- "last_day": 0,
- "fees": 0.0,
- "realized": 0.0,
  "bench": {
   "BTC": 0.001005316111598131,
   "SOL": 0.8091924259588931
  },
  "started": 1798180100,
- "fails": 0,
- "ntrades": 0,
- "value": {
-  "on": true,
-  "mvrv": 0.9700363,
-  "day": 20811,
-  "tried": 1798070487,
-  "error": ""
+ "px": {
+  "BTC": 49456.8,
+  "SOL": 61.36
  },
- "short_ready": true,
- "noted": 20812,
- "short": {
-  "ref": 49675.9,
-  "t0": 1798183488
- },
- "month": "2026-12",
- "share": 1,
  "top": 100.0,
  "hour": 499495,
  "view": {
-  "value": 100.0,
-  "meme": 100.0,
-  "share": 1.0,
-  "hold": 99.80241991572458,
+  "value": 99.84872148552722,
+  "hold": 99.37176512492412,
   "start": 100.0,
-  "cash": 0.0,
   "started": 1798180100,
   "state": "running",
-  "drop": 0.0,
-  "coins": [
-   {
-    "coin": "BTC",
-    "price": 49675.9,
-    "value": 0.0,
-    "votes": [
-     false,
-     false,
-     false
-    ]
-   },
-   {
-    "coin": "SOL",
-    "price": 61.62,
-    "value": 0.0,
-    "votes": [
-     false,
-     false,
-     true
-    ]
-   },
-   {
-    "coin": "ZEC",
-    "price": 815.59,
-    "value": 0.0,
-    "votes": [
-     false,
-     false,
-     true
-    ]
-   }
-  ],
-  "value_buy": null,
-  "own": true,
-  "short": {
-   "value": 0.0,
-   "price": 1.0,
-   "btc": 49675.9,
-   "ref": 49675.9,
-   "ready": true,
-   "on": 0
-  }
+  "drop": -0.0015127851447277463,
+  "sol": 61.36,
+  "share": 1,
+  "coins": []
  }
 }
