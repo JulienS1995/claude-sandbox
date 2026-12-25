@@ -203,17 +203,18 @@ The first version (levels, volume cluster and trend votes) is still in the code.
 - **Size:** an eighth of the meme money per coin, at most 8 coins.
 - **Second chance:** a coin that was too quiet or too small is looked at again after 5 minutes, one that failed a safety check after 30.
 - **Not earlier than 9 minutes.** On 716 coins recorded from their launch (December 23-24, 2026), every way of buying in the first two hours lost money. With the bot's own trigger, launches averaged -13% per trade with slow sales and -5% with fast ones; coins from the lists averaged -2% and +4%. Half of the launches had lost over 90% after one hour.
-- **Moving sell line.** It starts 10% below the buy price. Once a coin has been up 5%, the line keeps 70% of the best profit so far. It never moves down.
+- **Moving sell line.** Always 10 points under the best gain so far, starting 10% below the buy price. It never moves down.
 
-| Best price so far | Sell line | Distance below that best price |
-|---|---|---|
-| At the buy price | -10% | 10% |
-| Up 10% | +7% | 3% |
-| Up 20% | +14% | 5% |
-| Up 50% | +35% | 10% |
-| Up 100% | +70% | 15% |
-| Up 200% | +140% | 20% |
+| Best price so far | Sell line |
+|---|---|
+| At the buy price | -10% |
+| Up 5.6% | -4.4% |
+| Up 10% | 0% |
+| Up 20% | +10% |
+| Up 50% | +40% |
+| Up 100% | +90% |
 
+  The price can jump past the line within a second, and costs come on top, so a loss can be larger than 10%. Until December 24, 2026 the line only moved from +5% and then kept 70% of the best gain. In replays the two came out about even: +0.3 and -0.7 points per trade on recorded coins, -2.3 on 48 of the bot's own trades.
 - A coin that was sold is not bought again for 2 hours.
 - **It also sells** at +400%, after 24 hours, or if half the money leaves the pool.
 - **Orders are simulated as on Jupiter.** Each buy and sale asks Jupiter for a real quote, waits 2 seconds as if the order is landing, and books the second quote. If a buy got more than 3% worse meanwhile, or a sale more than 10%, the order fails. A buy is also refused when its real price, all costs included, is more than 4% above the price on screen: the coin is jumping, and the bot looks again a minute later, costs 2 cents and is tried again. Jupiter's own fee (0.5% for coins under a day old, else 0.1%) and 2 cents per order for the network and a tip are added. A coin nobody buys for 30 minutes is a total loss.

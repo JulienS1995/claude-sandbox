@@ -28,7 +28,7 @@ def reason(p):
     """Why a meme coin was sold, with the numbers."""
     if not p.get("line") or p["why"] not in ("stop", "sell line", "crashed past the sell line between checks"): return p["why"]
     g = lambda v: f"{(v / p['entry'] - 1) * 100:+.1f}%"; under = p["exit"] < p["line"] * 0.98
-    return (f"it had been up {g(p['peak'])[1:]}, so the sell line had moved up to {g(p['line'])}" if p["peak"] > p["entry"] * 1.0005 and p["line"] > p["entry"] else f"it hit the sell line at {g(p['line'])}") + (f", but the price fell past it to {g(p['exit'])} before the bot could sell" if under else "")
+    return (f"it had been up {g(p['peak'])[1:]}, so the sell line had moved up to {g(p['line'])}" if p["peak"] > p["entry"] * 1.0005 and p["line"] > p["entry"] * .901 else f"it hit the sell line at {g(p['line'])}") + (f", but the price fell past it to {g(p['exit'])} before the bot could sell" if under else "")
 
 
 def finished(run, done):
@@ -64,7 +64,8 @@ def until(c):
 def closed_line(p, cfg):
     """How the sell line moved until the sale. Left out for trades made under older sell rules, because it would be drawn wrong."""
     import meme
-    if not p.get("line") or abs(meme.exit_price(p, cfg) / p["line"] - 1) > .002: return []
+    cfg = next((c for c in (cfg, {**cfg, "trail": None, "keep_from": .05, "keep": .7}) if p.get("line") and abs(meme.exit_price(p, c) / p["line"] - 1) <= .002), None)
+    if not cfg: return []
     return meme.sell_line({**p, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, cfg)
 
 

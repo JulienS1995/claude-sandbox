@@ -13,7 +13,7 @@ DEFAULTS = {
     "min_buy_share": 0.50, "min_move_1h": 3, "max_move_1h": 400,
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50, "max_insiders": 10,
     "stop": 0.10, "target": 4.0,
-    "keep_from": 0.05, "keep": 0.70,   # moving sell line: once up by keep_from, never give back more than 30% of the best profit
+    "trail": 0.10,                     # moving sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0, "max_run": 0.10,   # max_run: not while it is more than 10% above its price of 30 minutes ago, or that price is not known; a coin that passes is not bought yet: it waits until its price turns up
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
@@ -305,7 +305,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; note(p, now, q["price"]); p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
-            elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) < p["entry"] else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
+            elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) <= p["entry"] * (1 - c["stop"] + .001) else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
             elif r >= c["target"]: why = "target"
             elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
             px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
@@ -406,9 +406,10 @@ def add_charts(s, get, now):
 
 
 def exit_price(p, c, peak=None):
-    """The moving sell line. It starts `stop` below the buy price, then keeps a share of the best profit. It never goes down."""
+    """The moving sell line. It starts `stop` below the buy price and follows the best price up, `trail` below the best gain. It never goes down."""
     line = p["entry"] * (1 - c["stop"]); best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1
-    return max(line, p["entry"] * (1 + c["keep"] * best)) if c["keep_from"] and best >= c["keep_from"] - 1e-9 else line
+    if c.get("trail"): return max(line, p["entry"] * (1 + best - c["trail"]))
+    return max(line, p["entry"] * (1 + c["keep"] * best)) if c.get("keep_from") and best >= c["keep_from"] - 1e-9 else line       # until December 24, 2026: kept 70% from +5%. Still used to draw older trades
 
 
 def note(p, now, price):
