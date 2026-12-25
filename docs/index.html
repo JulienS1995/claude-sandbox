@@ -116,7 +116,7 @@ function now(p){const l=live[key(p)],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.no
 const pos=()=>d.positions||[],shut=()=>d.closed||[];
 /* what the big chart shows: a trade, or a main coin that is not held */
 function item(){const a=[...pos(),...shut()];let p=a.find(q=>id(q)==sel);if(p)return p;const c=(d.main?.coins||[]).find(c=>c.coin==sel);if(c)return{coin:c.coin,mint:null,watch:1,now:c.price,chart:[]};const r=found(sel);if(r)return scan(r);
-  p=pos().slice().sort((a,b)=>(!!b.mint-!!a.mint)||b.spent-a.spent)[0];sel=p?id(p):(d.main?.coins[0]?.coin||null);return p||(sel?item():null)}
+  p=pos().slice().sort((a,b)=>(!!b.mint-!!a.mint)||b.spent-a.spent)[0];if(!p&&!d.main?.coins.length)return shut()[0]||null;sel=p?id(p):d.main.coins[0].coin;return p||item()}
 
 /* a coin from the launch scanner: the last one tapped is kept when it leaves the list */
 let kept=null;const found=m=>m&&(uniq().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,watch:1,scan:r,ts:r.ts,chart:[]});
@@ -366,10 +366,13 @@ let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)ret
 /* main coins: every trade on Kraken, pushed to the page */
 let ws;function stream(){if(EMBED||ws&&ws.readyState<2)return;try{ws=new WebSocket("wss://ws.kraken.com/v2");ws.onopen=()=>ws.send(JSON.stringify({method:"subscribe",params:{channel:"ticker",symbol:MAIN.map(c=>c+"/USD")}}));ws.onmessage=m=>{const j=JSON.parse(m.data);if(j.channel=="ticker")for(const x of j.data){const v=(x.bid+x.ask)/2||x.last;if(v>0)live[x.symbol.split("/")[0]]={v,t:Date.now()/1e3}}tick()};ws.onclose=()=>{for(const c of MAIN)delete live[c]}}catch{}}
 async function memes(){if(!d)return;const m=[...new Set(pos().filter(p=>p.mint).map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}tick()}
+/* all money in meme and alt coins: nothing about BTC, SOL and ZEC is shown, except the comparison with holding. Their old trades stay in the saved records */
+function only(j){if(!(j.main?.share>=1))return j;j.main.coins=[];j.main.short=null;const own=(j.closed||[]).filter(p=>!p.mint);j.closed=(j.closed||[]).filter(p=>p.mint);j.positions=(j.positions||[]).filter(p=>p.mint);j.trades=(j.trades||[]).filter(t=>t.who!="Main coins");
+  const z=j.realized;if(z&&own.length){z.n-=own.length;z.wins-=own.filter(p=>p.profit>0).length;z.profit-=own.reduce((a,p)=>a+p.profit,0)}for(const k of ["vote","sw"])$(k).closest("details").hidden=true;return j}
 async function load(){
-  if(EMBED){d=EMBED;return draw()}
+  if(EMBED){d=only(EMBED);return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;if(!same)draw();stream();memes();return 1}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=only(j);if(!same)draw();if(!(d.main?.share>=1))stream();memes();return 1}
   catch(e){if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Refresh in a minute."}}
 }
 $("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now());
