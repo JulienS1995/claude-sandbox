@@ -1,6 +1,6 @@
 # Paper bot status
 
-**$85.01** (-15.0%) vs holding half BTC, half SOL: **$100.43** (+0.4%)
+**$84.85** (-15.2%) vs holding half BTC, half SOL: **$100.39** (+0.4%)
 
 - State: running
 - Started: 2026-12-25 06:28 UTC
@@ -10,6 +10,6 @@
 - Coins looked at: 1138, bought: 30
 - Holding CLAW: -4.5%
 - Holding PUMPCADE: +2.3%
-- Holding PINO: +2.9%
+- Holding PINO: +0.9%
 
 Simulated money. No real orders are placed.
