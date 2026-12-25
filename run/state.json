@@ -6,19 +6,19 @@
  },
  "started": 1798239420,
  "px": {
-  "BTC": 49864.0,
-  "SOL": 61.28
+  "BTC": 49923.6,
+  "SOL": 61.38
  },
  "top": 100.0,
- "hour": 499510,
+ "hour": 499511,
  "view": {
   "value": 100.0,
-  "hold": 100.0,
+  "hold": 100.14135524344232,
   "start": 100.0,
   "started": 1798239420,
   "state": "stopped by you",
   "drop": 0.0,
-  "sol": 61.28,
+  "sol": 61.38,
   "share": 1,
   "coins": []
  }
