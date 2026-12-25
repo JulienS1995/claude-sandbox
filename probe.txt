@@ -1,5 +1,12 @@
-paper-bot 1h ERR HTTP Error 403: Forbidden
-paper-bot 24h ERR HTTP Error 403: Forbidden
-Mozilla/5.0 paper-bot 1h 99 ['Pilly', 'ZEC', 'PUMP', 'SOLC', 'OPENAI', 'SKYNET', 'KLED', 'STONK', 'MET', 'RAY', 'Imagine', 'xBTC', 'USELESS', 'CARDS', 'CHILLGUY', 'BIRB', 'TRUMP', 'META', 'JUP', 'NOS', 'ZCAT', 'AgenC', 'BP', 'CLAUDIA', 'NEAR', 'LIT', 'RENDER', 'TDCCP', 'MPLX', 'TWO', 'ETCHY', 'TROLL', 'mihao', 'JTO', 'GTR', 'GEOD', 'ANTHROPIC', 'BTC', 'PENGU', 'neet', 'ORE', 'MSTRx', 'CRCLx', 'Fartcoin ', 'SI', 'ORCA', 'arc', 'ANSEM', 'PINO', 'CBUCKS', 'Buttcoin', 'INF', 'Bonk', 'FLOAT', 'Ban', 'MASK', 'wXRP', 'Jimothy', 'Cupsey', 'ALCH']
-Mozilla/5.0 paper-bot 24h 99 ['Pilly', 'PUMP', 'MET', 'META', 'ZEC', 'SKYNET', 'Imagine', 'USELESS', 'OPENAI', 'BIRB', 'STONK', 'NEAR', 'RAY', 'SOLC', 'GTR', 'CARDS', 'CLAUDIA', 'JUP', 'ZCAT', 'TROLL', 'MSTRx', 'xBTC', 'BP', 'ETCHY', 'MPLX', 'AgenC', 'LIT', 'STRK', 'mihao', 'neet', 'JTO', 'TDCCP', 'ORCA', 'Bonk', 'TWO', 'RENDER', 'TRUMP', 'ANTHROPIC', 'ORE', 'Fartcoin ', 'PENGU', 'MEW', 'KLED', '$WIF', 'BTC', 'SI', 'CRCLx', 'SPX', 'ANSEM', 'PYTH', 'PINO', 'CHILLGUY', 'Jimothy', 'FLOAT', 'MASK', 'Buttcoin', 'NOS', 'GEOD', 'wXRP', 'INF']
-distinct 109 busy enough 10 [('Pilly', 72.2, 128853, 90528, True), ('PUMP', 12679.2, 20485456, 95867, False), ('STONK', 3229.3, 415003, 22161, False), ('RAY', 20682.8, 1219806, 11196, False), ('Imagine', 3173.2, 116470, 55421, True), ('BIRB', 7933.3, 1729867, 42884, False), ('META', 11909.7, 237543, 11550, False), ('NOS', 9491.7, 480943, 21151, False), ('LIT', 7671.7, 344182, 19476, False), ('GTR', 2554.2, 1855591, 15155, False)]
+pumpswap 244 208
+meteora-damm-v2 498 467
+raydium 653 701
+raydium-clmm 915 959
+meteora 986 1194
+orca 1038 1452
+pump-fun 1245 1698
+pools 1248 over 50k 1007
+0 1 429s 121 1830
+100 101 429s 204 3073
+time up at 155
+saved 155 with report 155 minutes 63
