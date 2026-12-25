@@ -1,12 +1,8 @@
-pumpswap 244 208
-meteora-damm-v2 498 467
-raydium 653 701
-raydium-clmm 915 959
-meteora 986 1194
-orca 1038 1452
-pump-fun 1245 1698
-pools 1248 over 50k 1007
-0 1 429s 121 1830
-100 101 429s 204 3073
-time up at 155
-saved 155 with report 155 minutes 63
+pumpswap 78 24
+meteora-damm-v2 178 103
+raydium 229 169
+meteora 278 235
+pools 284 over 50k 182
+0 1 429s 12 307
+100 101 429s 62 1510
+saved 182 with report 180 minutes 42
