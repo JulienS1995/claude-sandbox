@@ -365,13 +365,13 @@ def fast_held(): return any("alt" not in p for p in ((meme_state() or {}).get("o
 
 def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, pulse=None):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
-    Coins that wait for their buy moment are looked at every `wait` seconds.
+    Prices of coins that wait for their buy moment are read every `wait` seconds, and every second at the moment itself.
     With `show`, a trade is saved in the background and the checks go on; while a coin is held it stays here for up to `longest` seconds.
     Without it, and after the last coin is sold, a trade ends it so the main check can save. A waiting stop, resume or new version ends it too."""
-    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
+    end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand"); hot = lambda: "buy" in meme.SENT or any(clock() - (k.get("go") or 0) < 15 for k in cand().values())      # hot: a coin is at its buy moment
     start = clock(); done = False
     while not done and (clock() < end or show and fast_held() and clock() - start < longest):
-        sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
+        sleep(max(0, every if held() else min(1 if hot() else wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
         due = clock() - last >= look
         if due:
             last = clock()

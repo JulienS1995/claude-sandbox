@@ -271,6 +271,16 @@ class M(unittest.TestCase):
         self.assertEqual([r["side"] for _, r in out], ["BUY"]); t, b = out[0]; self.assertTrue(1905 <= t <= 1940, t); self.assertRegex(b["why"], "then fell 2[5-8]% from its high"); self.assertAlmostEqual(s["open"][A]["entry"], path(t)); self.assertEqual((s["cand"], s["recent"][0]["verdict"]), ({}, "bought"))
         self.assertEqual([x["kind"] for x in s["out"]], ["look", "turn"]); self.assertEqual(s["out"][1]["slow_price"], .99)
 
+    def test_steady_clock(self):
+        """The checks come at uneven moments, with pauses. The buy moment is still judged on a steady 30-second clock, so a dip that a steady clock sees is never stepped over."""
+        import random; R = random.Random(4); F = dict(LIVE, real_orders=False); level = lambda t: 1.0 if t < 1500 else 1 + (t - 1500) / 300 * .5 if t < 1800 else 1.5 - (t - 1800) / 120 * .33 if t < 1920 else 1.17
+        for run in range(40):
+            dip = R.uniform(1960, 2300); long = R.uniform(4, 40); path = lambda t: 1.10 if dip <= t < dip + long else level(t); s = meme.new_state(F); px = {A: 1.0}; g = self.fast(Feed([pair(A)], {A: report()}), px); meme.step(s, F, T, g); t, hist, got = 0., [], []
+            while t < 2500:
+                t += R.choice((5, 5, 5, 6, 5, 5, 11)); px[A] = path(t); own = s["cand"].get(A, {}).get("own", 0); got += [r for r in meme.step(s, F, T + t, g, find=False, buy=True)[0] if r["side"] == "BUY"]; hist.append([T + t, px[A]]) if own or not hist else None
+                if got: break
+            first = hist[0][0]; want = any(meme.bottomed([h for h in hist if h[0] <= first + 30 * i], first + 30 * i, F)[0] for i in range(6, int(t // 30) + 1) if first + 30 * i <= hist[-1][0]); self.assertEqual(bool(got), want, (run, dip, long))
+
     def test_checks_again_before_buying(self):
         F = dict(LIVE)
         def go(change, kill=False):
