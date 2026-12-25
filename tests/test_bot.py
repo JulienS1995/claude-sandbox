@@ -376,6 +376,8 @@ class M(unittest.TestCase):
         with open(bot.path("STATUS.md")) as f: t = f.read()
         s = bot.load(); s["px"] = {}; bot.save(s); self.assertAlmostEqual(bot.account(F, now=T + 3800)["view"]["hold"], 110)      # no price yet: the last known value, no crash
         self.assertIn("**$100.00** (+0.0%) vs holding half BTC, half SOL: **$110.00** (+10.0%)", t); self.assertEqual(bot.load()["view"]["state"], "running")
+        m = meme.new_state(F); meme.spend_on(m, F, T, A, {"name": "a", "price": 1., "liq": 8e4, "pool": "P", "born": 0}, lambda **k: None, ""); bot.save_meme(m); v = bot.account(F, now=T + 4000)["view"]["value"]
+        self.assertLess(v, 100); self.assertAlmostEqual(v, 100 + dashboard.build(bot.RUN, T, None, F)["positions"][0]["profit"])      # the total and the open trade show the same result
 
     def test_stop_and_start_again(self):
         """The real program: `kill` sells what is held and buys nothing, `resume` lets it trade again."""

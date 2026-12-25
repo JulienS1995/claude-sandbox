@@ -414,9 +414,9 @@ def main():
         if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     def lines(): return {k: meme.exit_price(p, c) / p["entry"] for k, p in meme_state()["open"].items()}
     def show(now): account(c, now=now); publish(); sent.update(at=now, lines=lines())
-    def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 4 minutes
+    def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 2 minutes
         if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
-        if now - sent["at"] < 240 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
+        if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
     new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed()
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
