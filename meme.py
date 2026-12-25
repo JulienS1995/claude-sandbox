@@ -15,7 +15,7 @@ DEFAULTS = {
     "stop": 0.10, "target": 4.0,
     "trail": 0.10,                     # moving sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
-    "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0, "max_run": 0.10,   # max_run: not while it is more than 10% above its price of 30 minutes ago, or that price is not known; a coin that passes is not bought yet: it waits until its price turns up
+    "turn": True, "turn_up": 0.02, "turn_avg": 9, "turn_window": 5, "wait_hours": 3.0, "max_run": 0,   # max_run: 0 is off. 0.10 = not while it is more than 10% above its price of 30 minutes ago (on for a few hours on December 24, 2026). A coin that passes is not bought yet: it waits until its price turns up
     "real_orders": True,          # book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300,        # a coin that was only too quiet or too small is looked at again after 5 minutes

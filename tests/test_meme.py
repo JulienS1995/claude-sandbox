@@ -89,9 +89,15 @@ class M(unittest.TestCase):
         s["cand"] = {A: {"name": "coin", "ts": T, "at": T + 3000, "own": T, "px": [[T + 3000 - 60 * i, .97 if i < 5 else 1.] for i in range(50, 0, -1)], "say": ""}}
         log, _ = meme.step(s, dict(LIVE, real_orders=False), T + 3000, self.fast(Feed([pair(A, 1.0)], {A: report()}), {A: 1.03}), find=False, buy=True); self.assertEqual(log, []); self.assertNotIn(A, s["cand"])
 
+    def test_young_climbing_coin_is_bought(self):
+        """COOLMOON: 20 minutes old, up a lot, dipped and turned up again. Bought with the live rules, because the climb rule is off."""
+        self.assertFalse(LIVE["max_run"]); c = dict(LIVE, real_orders=False); s = meme.new_state(c)
+        px = [[T - 60 * i, .4 if i > 12 else .85 if i < 5 else 1.] for i in range(20, 0, -1)]; s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T - 5, "own": T - 600, "px": px, "say": ""}}
+        log, _ = meme.step(s, c, T, self.fast(Feed([pair(A, 1.0)], {A: report()}, []), {A: 1.03}), find=False, buy=True); self.assertEqual([r["side"] for r in log], ["BUY"])
+
     def test_no_buy_after_a_climb(self):
         """A coin that turns up is left alone while it is over 10% above its price of 30 minutes ago, or that price is unknown. It stays on the list and is bought once it is calm."""
-        c = dict(LIVE, real_orders=False); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
+        c = dict(LIVE, real_orders=False, max_run=.10); q = lambda f: [[T - 60 * i, f(i)] for i in range(50, 0, -1)]; dip = lambda i: .97 if i < 5 else 1.
         for old, buys, word in ((1.0, True, ""), (.5, False, "calms down"), (None, False, "30 minutes ago yet")):
             px = [[t, dip((T - t) / 60) if T - t < 1500 or old is None else old] for t, _ in q(dip) if old is not None or T - t < 1500]; s = meme.new_state(c); s["cand"] = {A: {"name": "coin", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": ""}}
             f = Feed([pair(A, 1.0)], {A: report()}, []); g = self.fast(f, {A: 1.03}); log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(len(log), int(buys), old)
