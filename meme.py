@@ -1,9 +1,11 @@
-"""Meme coin part of the portfolio (paper only). New Solana coins, bought only when every check passes.
+"""Meme and alt coin part of the portfolio (paper only). Solana coins, bought only when every check passes.
+Memes: new coins and coins from a launchpad. Alts: verified coins of $1 million to $10 billion, older than 72 hours.
 
 Prices and trading activity: DexScreener. Contract and holder safety: RugCheck. Both are public, no key.
 Missing safety data counts as a failed check. There is no wallet and no order code here.
 """
 import math, re, statistics, time
+from datetime import datetime
 DEFAULTS = {
     "share": 0.20,                # part of the whole portfolio, reset to this once a month; 0 = no meme coins
     "start_cash": 20.0, "size": 0.125, "max_open": 8,
@@ -20,12 +22,15 @@ DEFAULTS = {
     "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300,        # a coin that was only too quiet or too small is looked at again after 5 minutes
     "rebuy_hours": 2.0, "control_hours": 24,
+    "alts": True, "alt_min_cap": 1e6, "alt_max_cap": 1e10, "alt_score": 50, "alt_age_hours": 72, "alt_liquidity": 50000,      # which coins count as alts; the score is Jupiter's measure of real trading, 0 to 100
+    "alt_turn_up": 0.005, "alt_max_open": 4,                                # alts move less, so 0.5% in 2 minutes is a turn; at most half of the places, because they are held longer
 }
 DEX = "https://api.dexscreener.com"; RUG = "https://api.rugcheck.xyz/v1/tokens"
 SOL = "So11111111111111111111111111111111111111112"; USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"
 TREND = tuple(f"https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?duration=1h&page={i}" for i in (1, 2))
 PAGES = "toptraded/1h", "toptrending/5m", "toptraded/1h", "toporganicscore/1h", "toptraded/5m", "toptrending/1h"      # Jupiter's lists of 100 coins, one per look: its free access allows about 5 questions in 10 seconds, prices included
 NOT_MEME = {"stable", "lst", "original-lst", "stocks", "rwa", "defi"}
+NOT_ALT = {"stable", "lst", "original-lst", "stocks", "rwa", "major"}
 FEEDS = ("/token-profiles/latest/v1", "/token-boosts/latest/v1", "/token-boosts/top/v1")
 MARKET = ("Liquidity", "Age", "Volume", "Buyers", "Momentum"); SAFETY = ("Mint locked", "No freeze", "Pool locked", "Top 10", "Biggest wallet", "Insiders", "Risk score")
 
@@ -38,13 +43,32 @@ def num(x):
 def clean(s): return re.sub(r"[^A-Za-z0-9 ]", "", str(s or ""))[:12].strip() or "unnamed"
 
 
-def discover(get, page=None, pads=None):
-    """Coins from every list. `page`: which of Jupiter's lists to read this time. `pads`: filled with the launchpad of each coin that has one."""
+def cap_word(v): return "mid cap" if v >= 1e9 else "low cap" if v >= 1e8 else "micro cap"
+
+
+def born_of(r):
+    try: return datetime.fromisoformat(str(r["firstPool"]["createdAt"]).replace("Z", "+00:00")).timestamp() * 1000
+    except (KeyError, TypeError, ValueError): return None
+
+
+def alt_info(r, now, c):
+    """Is this one of Jupiter's verified, established coins of the right size? Coins whose creator can print more or freeze wallets are left out: that also drops wrapped Bitcoin, Ether and the like."""
+    tags = set(r.get("tags") or []); a = r.get("audit") or {}; cap = num(r.get("mcap")) or 0; score = num(r.get("organicScore")) or 0; born = born_of(r)
+    ok = r.get("isVerified") is True and not NOT_ALT & tags and (not r.get("launchpad") or "defi" in tags) and a.get("mintAuthorityDisabled") is True and a.get("freezeAuthorityDisabled") is True
+    return {"cap": cap, "score": round(score), "born": born, "at": now} if ok and c["alt_min_cap"] <= cap <= c["alt_max_cap"] and score >= c["alt_score"] and born and now - born / 1000 >= c["alt_age_hours"] * 3600 else None
+
+
+def discover(get, page=None, pads=None, alts=None, now=0, c=DEFAULTS):
+    """Coins from every list. `page`: which of Jupiter's lists to read this time. `pads`: filled with the launchpad of each coin that has one. `alts`: filled with the established coins."""
     out, errs = [], []
     if page is not None:
         try:
             for r in get(f"https://lite-api.jup.ag/tokens/v2/{PAGES[page % len(PAGES)]}?limit=100"):
-                if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("id"))) or NOT_MEME & set(r.get("tags") or []): continue
+                if not re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(r.get("id"))): continue
+                info = alt_info(r, now, c) if alts is not None else None
+                if info: alts[r["id"]] = info; out.append(r["id"]); continue
+                if alts is not None: alts.pop(r["id"], None)                   # no longer verified, too small or too big
+                if NOT_MEME & set(r.get("tags") or []): continue
                 out.append(r["id"])
                 if r.get("launchpad") and pads is not None: pads[r["id"]] = clean(r["launchpad"])
         except Exception as e: print("jupiter list:", str(e)[:60], flush=True)
@@ -91,7 +115,24 @@ def fresh(get, mints):
     return {m: v for m in mints for v in [num((j.get(m) or {}).get("usdPrice"))] if v and v > 0}
 
 
+def alt_checks(q, now, c):
+    """An established coin: enough money and trading, and already up in the last hour. In a test on 11 large alts since 2021 that was the best simple moment to buy with the 10-point sell line: -0.4% per trade after costs, against -1.0% at a random moment."""
+    age = (now - q["alt"]["born"] / 1000) / 86400; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0; h = q["h1"]
+    return [("Liquidity", q["liq"] >= c["alt_liquidity"], f"${q['liq']:,.0f}"), ("Age", age * 24 >= c["alt_age_hours"], f"{age:.0f} days" if age < 730 else f"{age / 365:.1f} years"),
+            ("Volume", q["vol"] >= c["min_volume_1h"], f"${q['vol']:,.0f} in 1 hour"), ("Buyers", n >= 50 and share >= c["min_buy_share"], f"{share:.0%} of {n:.0f} trades"),
+            ("Rising", h is not None and c["min_move_1h"] <= h <= c["max_move_1h"], "unknown" if h is None else f"{h:+.1f}% in 1 hour, needs {c['min_move_1h']}%")]
+
+
+def alt_safety(r, alt):
+    t = r.get("token") or {}; known = "mintAuthority" in t and "freezeAuthority" in t; v = alt["cap"]
+    return [("Size", True, f"{cap_word(v)}, ${v / 1e9:.1f} billion" if v >= 1e9 else f"{cap_word(v)}, ${v / 1e6:,.0f} million"), ("Verified", True, f"by Jupiter, trading score {alt['score']} of 100"),
+            ("Mint locked", known and t["mintAuthority"] is None, "unknown" if not known else "yes" if t["mintAuthority"] is None else "creator can print more"),
+            ("No freeze", known and t["freezeAuthority"] is None, "unknown" if not known else "yes" if t["freezeAuthority"] is None else "creator can freeze wallets"),
+            ("Not rugged", known and not r.get("rugged"), "unknown" if not known else "marked as rugged" if r.get("rugged") else "yes")]
+
+
 def market_checks(q, now, c):
+    if q.get("alt"): return alt_checks(q, now, c)
     age = (now - q["born"] / 1000) / 3600 if q["born"] else None; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0
     x = [("Liquidity", q["liq"] >= c["min_liquidity"], f"${q['liq']:,.0f}"),
             ("Age", age is not None and c["min_age_hours"] <= age and (age <= c["max_age_hours"] or bool(q.get("pad"))), "unknown" if age is None else f"{age:.1f} hours" if age < 96 else f"{age / 24:.0f} days"),
@@ -201,15 +242,18 @@ def seed(get, pool, mint, now):
     return sorted([int(x[0]) + 60, float(x[4])] for x in rows if int(x[0]) + 60 <= now)
 
 
-def judge(get, m, c):
-    """The seven safety checks. No answer counts as failed."""
+def judge(get, m, c, alt=None):
+    """The seven safety checks, or the shorter list for an established coin. No answer counts as failed."""
+    if alt:
+        try: return alt_safety(get(f"{RUG}/{m}/report"), alt), None
+        except Exception as e: return [(n, False, "no data") for n in ("Mint locked", "No freeze", "Not rugged")], f"RugCheck: {e}"
     try: return safety_checks(get(f"{RUG}/{m}/report"), c), None
     except Exception as e: return [(n, False, "no data") for n in SAFETY], f"RugCheck: {e}"
 
 
-def remember(s, now, name, m, verdict, checks):
+def remember(s, now, name, m, verdict, checks, alt=None):
     first = s.setdefault("met", {}).setdefault(m, now)                    # the scanner shows newly found coins first; one that got through the market checks counts as 15 minutes newer
-    s["recent"] = ([{"ts": now, "o": (now if verdict in ("bought", "waiting") else first) + 900 * (len(checks) > 5), "name": name, "mint": m, "verdict": verdict, "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
+    s["recent"] = ([{"ts": now, "o": (now if verdict in ("bought", "waiting") else first) + 900 * (len(checks) > 5), "name": name, "mint": m, "verdict": verdict, **({"alt": 1} if alt else {}), "checks": [[n, bool(v), t] for n, v, t in checks]}] + [r for r in s["recent"] if r["mint"] != m])[:60]
 
 
 nap = time.sleep
@@ -258,7 +302,7 @@ def spend_on(s, c, now, m, q, ev, why, get=None):
             raw = o[0] * (1 - jup_fee(c, q.get("born"), now)); q["price"] /= o[1]          # the price moved while the order was landing
             dec = min(range(0, 13), key=lambda k: abs(raw / 10 ** k * q["price"] / spend - 1)); px = spend / (raw / 10 ** dec)
     s["cash"] -= spend; s["funnel"]["bought"] += 1
-    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born")}
+    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {})}
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
 
 
@@ -269,8 +313,8 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
-        good, k["say"] = turned(k["px"], now, c)
-        if halted or not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        alt = k.get("alt"); good, k["say"] = turned(k["px"], now, {**c, "turn_up": c["alt_turn_up"]} if alt else c)
+        if halted or not good or now - k["own"] < 180 or len(s["open"]) >= c["max_open"] or alt and sum("alt" in p for p in s["open"].values()) >= c["alt_max_open"]: continue
         if c.get("max_run"):
             run = climbed(k["px"], now)
             if run is None or run > c["max_run"]:
@@ -280,7 +324,8 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         q = quotes(get, [m]).get(m)
         if not q: continue
         if k.get("pad"): q["pad"] = k["pad"]
-        old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now)
+        if alt: q.update(alt=alt, born=alt["born"])
+        old = q["price"]; q["price"] = fast[m]; mk = market_checks(q, now, c); sf, err = judge(get, m, c, alt); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now)
         ok = all(x[1] for x in mk + sf); verdict = "blocked"
         if ok:
             did = spend_on(s, c, now, m, q, ev, "passed all checks and turned up", get)
@@ -288,8 +333,8 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
             elif did is None: verdict = "too dear"; k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
             else: verdict = "order failed"; k["no"] = now - 55                          # try again in a few seconds if it still turns up
         s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"], "slow_price": old, "market": {x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"]})
-        remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf)
-        if not all(x[1] for x in mk) or not ok and not err: s["seen"][m] = now; del C_[m]
+        remember(s, now, q["name"], m, verdict, mk + [("Momentum", True, k["say"])] + sf, alt)
+        if not all(x[1] for x in mk) or not ok and not err: s["seen"][m] = now if not alt else now - c["retry_hours"] * 3600 + c["retry_market"]; del C_[m]
         elif verdict == "bought": del C_[m]
 
 
@@ -325,7 +370,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if why:
             got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]; s.setdefault("sold", {})[m] = now
             end = q["price"] if q else 0.0
-            s["done"] = ([{"name": p["name"], "mint": m, "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
+            s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                            "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
             ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
             s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "ticks": FEED.ticks(m) if FEED else []})
@@ -343,28 +388,30 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if buy and cand: wait(s, c, now, get, fast, ev, notes, halted)         # prices are followed during a pause too, so the list is fresh afterwards
     if kill or not find or c.get("turn") and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
     s["page"] = page = s.get("page", -1) + 1; pads = {}
-    new = [m for m in discover(get, page, pads) if m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
+    A = s["alts"] = {m: a for m, a in s.get("alts", {}).items() if now - a["at"] < 7 * 86400}; known = list(A)       # alts stay on the list for a week, so each is looked at every 5 minutes
+    new = [m for m in dict.fromkeys(discover(get, page, pads, A if c.get("alts") else None, now, c) + known) if (m in A or m not in known) and m not in s["seen"] and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
-        q = Q[m]; q["pad"] = pads.get(m); mk = market_checks(q, now, c); good = all(x[1] for x in mk)
+        q = Q[m]; q["pad"] = pads.get(m); alt = A.get(m); q.update(alt=alt, born=alt["born"]) if alt else None; mk = market_checks(q, now, c); good = all(x[1] for x in mk)
         if good and looked >= c["safety_lookups"]: continue
         s["seen"][m] = now if good else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
+        if alt and not good: s.setdefault("met", {}).setdefault(m, now); continue                         # not rising now: nothing to show
         if good:
             s["funnel"]["market ok"] += 1; looked += 1
-            sf, err = judge(get, m, c); err and notes.append(err); sf = rugger(s, m, sf, now)
+            sf, err = judge(get, m, c, alt); err and notes.append(err); sf = rugger(s, m, sf, now)
             safe = all(x[1] for x in sf); g = "passed" if safe else "blocked"
-            if any(x[2] != "no data" for x in sf) and len(s["watch"]) < 600: s["watch"].append({"m": m, "g": g, "p": q["price"], "ts": now})
+            if any(x[2] != "no data" for x in sf) and len(s["watch"]) < 600 and not alt: s["watch"].append({"m": m, "g": g, "p": q["price"], "ts": now})
         ok = good and safe; verdict = "blocked"
         if ok:
             s["funnel"]["safety ok"] += 1; verdict = "passed, no room"
             if c.get("turn"):
                 verdict = "waiting"
-                if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
+                if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], **({"alt": alt} if alt else {}), "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
                 sf = sf + [("Momentum", False, "waiting for the price to turn up")]
             elif not halted and spend_on(s, c, now, m, q, ev, "all 12 checks passed", get): verdict = "bought"
         if good: s.setdefault("out", []).append({"kind": "look", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "market": {k: q[k] for k in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, "safety": {n: [bool(v), t] for n, v, t in sf}})
-        remember(s, now, q["name"], m, verdict, mk + sf)
+        remember(s, now, q["name"], m, verdict, mk + sf, alt)
     # newly found coins first
     s["recent"].sort(key=lambda r: r.get("o", r["ts"]), reverse=True); s["recent"] = s["recent"][:40]
     return log, notes

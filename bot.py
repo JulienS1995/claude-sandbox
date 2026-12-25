@@ -449,11 +449,28 @@ def rebalance(s, m, cfg, share, px, now):
     return log
 
 
+def all_in(s, m, cfg, px, now):
+    """`share` 1: sells what the main coins still hold and gives all the money to the meme and alt coins."""
+    log = []
+    for c in [c for c in s["qty"] if s["qty"][c] > 0]: engine.trade(s, {**cfg, "min_trade": 0}, now, c, -s["qty"][c] * px[c], px[c], "all money goes to meme and alt coins", log)
+    if s["cash"] > 0:
+        d = s["cash"]; m["cash"] += d; m["day_start"] += d; s["cash"] = 0.0
+        try:                                       # the 100-trade count compares against the money it has now
+            with open(path("round.json")) as f: r = json.load(f)
+            if r.get("meme"):
+                r["meme"] = round(r["meme"] + d, 4)
+                with open(path("round.json"), "w") as f: json.dump(r, f)
+        except FileNotFoundError: pass
+    coins.reset(s); s["peak"] = 0.0; s["month"] = when(now)[:7]; s["share"] = 1
+    for x in log: x["equity"] = engine.equity(s, px); x["coin_price"] = px["BTC"] if x["coin"] == engine.SHORT else x["coin_price"]
+    return log
+
+
 def status(s, cfg, px, now, notes=(), daily=None, side=0.0):
     eq = engine.equity(s, px) + side; b = sum(q * px[c] for c, q in s["bench"].items()); a = cfg["start_cash"]
     st = "KILLED (cash)" if s["kill"] else f"PAUSED until {when(s['halted_until'])}" if s["halted_until"] > 0 else "HALTED, needs resume" if s["halted_until"] else "running"
     L = ["# Paper bot status", "", f"**${eq:.2f}** ({eq/a-1:+.1%}) vs holding half BTC, half SOL: **${b:.2f}** ({b/a-1:+.1%})", "",
-         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(c for c in px if c != engine.SHORT)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})",
+         f"- State: {st}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Main coins ({", ".join(c for c in px if c != engine.SHORT)}), drop from peak: {engine.equity(s, px)/s['peak']-1:.1%} (everything pauses at -{cfg['max_drawdown']:.0%})" if s["peak"] else "- Main coins (BTC, SOL, ZEC): off, all money is in meme and alt coins",
          f"- Cash: ${s['cash']:.2f}"] + ([f"- Meme coin part: ${side:.2f} ({side/eq:.0%} of the portfolio)"] if side else [])
     show = coins.view(s, px) if cfg["rule"] == "own" else {}; why = {c: f", signals on: {sum(x)} of {len(x)}" for c, x in ((c, (show.get(c) or {}).get("votes") or signals.lights(r, cfg)) for c, r in (daily or {}).items())}
     L += [f"- {c}: {s['qty'][c]:.6f} = ${s['qty'][c]*px[c]:.2f} (price ${px[c]:,.2f}){why.get(c, '')}" for c in px if c != engine.SHORT]
@@ -495,13 +512,14 @@ def check(cfg, now=None, mk=market, share=0.0):
         s["bench"] = {c: cfg["start_cash"] / 2 / px[c] for c in ("BTC", "SOL")}; s["started"] = now
     was = s["halted_until"]; m = meme_state(); engine.mark(s, cfg, now, px)
     if cfg["short_size"] and not any(signals.breakdowns(daily["BTC"], cfg)): s["short_ready"] = True      # no fall under way: the next signal is a fresh one
-    log = rebalance(s, m, cfg, share, px, now) if m else []
+    alone = share >= 1 and bool(m); log = all_in(s, m, cfg, px, now) if alone else rebalance(s, m, cfg, share, px, now) if m else []
     if m: save_meme(m)
     own = cfg["rule"] == "own"
-    if own: coins.learn(s, now, daily, update_facts(s, now))
+    if alone: pass                                 # everything is in meme and alt coins: the main coins are only priced, never traded
+    elif own: coins.learn(s, now, daily, update_facts(s, now))
     else: update_value(s, cfg, now)
-    log += engine.step(s, cfg, now, px, daily)
-    if own:
+    if not alone: log += engine.step(s, cfg, now, px, daily)
+    if own and not alone:
         if s["kill"] or s["halted_until"]: coins.reset(s)
         else: coins.step(s, cfg, now, px, log, breaks=sum(signals.breakdowns(daily["BTC"], {**cfg, "entry_days": coins.ENTRY, "exit_days": coins.EXIT})) if cfg["short_size"] else 0)
         for r in log:
@@ -612,6 +630,9 @@ class Ear:
         return self.yes
 
 
+def fast_held(): return any("alt" not in p for p in ((meme_state() or {}).get("open") or {}).values())
+
+
 def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, tick=None):
     """Between two full checks: look for new coins every `look` seconds, and while any is held check its price every `every` seconds.
     Coins that passed every check and wait for their price to turn up are looked at every `wait` seconds.
@@ -619,7 +640,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
     Without it, and after the last coin is sold, a trade ends it so the main check can save. A waiting stop or resume ends it too."""
     end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand")
     start = clock(); done = False
-    while not done and (clock() < end or show and held() and clock() - start < longest):
+    while not done and (clock() < end or show and fast_held() and clock() - start < longest):
         sleep(max(0, every if held() else min(wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
         if tick and tick(): print("a main coin reached its selling level", flush=True); break
         due = clock() - last >= look
@@ -702,7 +723,7 @@ def main():
         s = cycle(); looks = 0
         if conf.get("watch_seconds") and (not sold or (meme_state() or {}).get("open")): looks = watch(mm, conf["watch_seconds"], tick=minute, every=.5, show=lambda now: (refresh(int(now)), publish()), look=conf.get("look_seconds", 60), wanted=ear, find=left() > 900 and bool(share) and not s["kill"] and not s["halted_until"])[0]
         if looks or len(quick) > 1:                         # something was held during this run: show how it stands now
-            if (meme_state() or {}).get("open") and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a coin is held
+            if fast_held() and not ear.yes and left() > 0: refresh(int(time.time())); publish(); sold.clear(); continue      # never restart while a meme coin is held; alts move slowly enough for a break of some seconds
             for p in saving: p.wait(60)
             m = meme_state(); now = int(time.time()); meme.add_charts(m, NET, now); save_meme(m); refresh(now)
         break

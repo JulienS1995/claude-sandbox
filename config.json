@@ -1,7 +1,7 @@
 {
   "mode": "paper",
   "round": 3,
-  "count": 5,
+  "count": 6,
   "strategy": {
     "start_cash": 100.0,
     "rule": "own",
@@ -31,7 +31,7 @@
     "enabled": true
   },
   "meme": {
-    "share": 0.5
+    "share": 1.0
   },
   "watch_seconds": 235,
   "look_seconds": 60,

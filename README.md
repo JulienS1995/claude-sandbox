@@ -5,7 +5,20 @@ Version 4, December 2026. **Simulated money only.** There is no exchange login, 
 **Runs in the cloud.** Everything runs on GitHub's servers. Nothing is installed, stored or running on your laptop. Running it on your phone is optional (end of section 2).
 
 
-## The three main coins (since December 24, 2026)
+## All the money is in meme and alt coins (since December 24, 2026)
+
+`meme.share` is 1.0, so Bitcoin, SOL and Zcash are only priced for the comparison and never traded. The section below about the three main coins applies again when the share is set under 1.
+
+**Alt coins** are established Solana coins next to the memes, traded on Jupiter with the same sell line:
+
+- Verified by Jupiter, a trading score of at least 50 of 100, older than 72 hours, worth $1 million to $10 billion: micro cap under $100 million, low cap up to $1 billion, mid cap above.
+- The creator cannot print more coins or freeze wallets. No stablecoins, staked SOL, tokenized stocks, or wrapped Bitcoin and Ether. RugCheck must not mark it as rugged.
+- At least $50,000 in the pool, $10,000 traded in the last hour, 50 trades with half of them buys, and up at least 3% in the last hour. In a test on 11 large alts since June 2021, buying after a rise of 3% to 5% in one hour with the 10-point line and 24 hours at most made -0.4% to -0.1% per trade after 1% costs, a random moment -1.0%. That is about break-even, not a proven profit.
+- Bought when the price turns up, as with memes, but 0.5% in 2 minutes is enough. At most 4 of the 8 places hold alts.
+
+There is no 35% brake on this part. The limit is a loss of 40% in one day (UTC), which stops new buys until the next day.
+
+## The three main coins (off while the meme share is 1.0)
 
 Each coin has its own model in `coins.py`, with four signals. Each signal holds a quarter of that coin's limit (50% of the main money).
 
@@ -44,7 +57,7 @@ One bot runs one $100 paper portfolio, split in two parts:
 
 | | Main coins | Meme coins |
 |---|---|---|
-| Share of the portfolio | 50% | 50% |
+| Share of the portfolio | 0% (off) | 100%, with alt coins |
 | Trades | BTC, SOL, Zcash (ZEC) or cash | New Solana coins or cash |
 | How often | About 4 trades a month | Unknown until it runs |
 | Holds for | Days to weeks | Up to 24 hours |
@@ -146,7 +159,7 @@ To stop everything, open Actions > paper-bot > the `...` menu > **Disable workfl
 | `consensus.enabled` | true | Turns the Bitcoin vote test on or off |
 | `consensus.need` | 10 | Votes needed to hold Bitcoin, out of 19 |
 | `swing.enabled` | true | Turns the swing experiment on or off |
-| `meme.share` | 0.50 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next check. |
+| `meme.share` | 1.00 | Part of the portfolio for meme coins. 0 turns them off. A new share applies at the next check. |
 
 The meme coin limits are at the top of `meme.py`. Any of them can be added inside `"meme"` in `config.json`.
 

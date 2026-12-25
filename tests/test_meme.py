@@ -177,6 +177,39 @@ class M(unittest.TestCase):
         self.assertEqual(go(.95, 1), []); self.assertEqual(go(2.0, 2), []); self.assertEqual(go(1.92, 3), [])
         log = go(1.85, 4); self.assertEqual(log[0]["why"], "sell line"); self.assertEqual(meme.step(s, F, T + 5000, f)[0], []); self.assertGreater(log[0]["pnl"], 0)
 
+    def test_alt_coins(self):
+        """Verified, established coins of the right size: bought when they rise and turn up, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
+        c = dict(LIVE, real_orders=False); day = "2024-01-31T00:00:00Z"
+        def rec(m, **k): return {"id": m, "symbol": "ALT", "mcap": 5e8, "isVerified": True, "organicScore": 90, "tags": ["verified", "defi"], "audit": {"mintAuthorityDisabled": True, "freezeAuthorityDisabled": True}, "firstPool": {"createdAt": day}, **k}
+        ok = lambda **k: bool(meme.alt_info(rec(A, **k), T, c)); self.assertTrue(ok()); self.assertTrue(ok(tags=[])); self.assertTrue(ok(launchpad="met-dbc"))
+        for bad in ({"mcap": 5e5}, {"mcap": 2e10}, {"mcap": None}, {"isVerified": None}, {"organicScore": 20}, {"tags": ["stocks"]}, {"tags": ["major"]}, {"tags": ["lst"]}, {"audit": {"freezeAuthorityDisabled": True}}, {"audit": {"mintAuthorityDisabled": True}}, {"firstPool": {}}, {"tags": ["meme"], "launchpad": "pump.fun"},
+                    {"firstPool": {"createdAt": meme.datetime.fromtimestamp(T - 7200).astimezone().isoformat()}}): self.assertFalse(ok(**bad), bad)
+        self.assertEqual([meme.cap_word(v) for v in (5e6, 5e8, 5e9)], ["micro cap", "low cap", "mid cap"])
+        px = [[T - 60 * i, .99 if i < 5 else 1.] for i in range(50, 0, -1)]; loose = report(markets=[], topHolders=[], score_normalised=70); rows = [rec(A)]; now = {A: 1.0}; P = pair(A, 1.0, priceChange={"h1": 5, "m5": 0}); base = self.fast(Feed([P], {A: loose}, []), now)
+        g = lambda u: rows if "/tokens/v2/" in u else base(u)
+        s = meme.new_state(c); meme.step(s, c, T - 600, g); k = s["cand"][A]; self.assertEqual((k["alt"]["cap"], s["recent"][0]["alt"], len(s["recent"][0]["checks"])), (5e8, 1, 11)); self.assertIn(["Size", True, "low cap, $500 million"], s["recent"][0]["checks"]); self.assertEqual(s["watch"], [])
+        k.update(px=px, own=T - 600); now[A] = .997; log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual([r["side"] for r in log], ["BUY"]); self.assertEqual(s["open"][A]["alt"], 5e8)         # up 0.7% in 2 minutes: enough for an alt, not for a meme
+        self.assertFalse(meme.turned(px + [[T, .997]], T, c)[0]); self.assertAlmostEqual(meme.exit_price(s["open"][A], c), .9 * s["open"][A]["entry"])
+        now[A] = .88; log, _ = meme.step(s, c, T + 30, g, find=False); self.assertEqual((log[0]["side"], s["done"][0]["alt"]), ("SELL", 5e8))
+        s = meme.new_state(c); P["priceChange"]["h1"] = 1; meme.step(s, c, T, g); self.assertEqual((s["cand"], s["recent"], list(s["alts"])), ({}, [], [A])); rows.clear(); P["priceChange"]["h1"] = 6; meme.step(s, c, T + 60, g); self.assertEqual(s["cand"], {}); meme.step(s, c, T + 310, g); self.assertIn(A, s["cand"])      # not rising: asked again 5 minutes later, also when no list names it
+        s = meme.new_state(c); s["open"] = {f"x{i}": {"alt": 1e8, "name": "x", "qty": 1., "spent": 1., "entry": 1., "last": 1., "liq": 1e6, "liq0": 1e6, "pool": "p", "ts": T, "miss": 0, "fast": T} for i in range(4)}; s["cand"] = {A: {"name": "a", "ts": T - 600, "at": T, "own": T - 600, "px": px, "say": "", "alt": k["alt"]}}; now[A] = .997
+        meme.wait(s, c, T, g, {A: .997}, lambda **k: None, []); self.assertNotIn(A, s["open"])                 # four alts are held already
+
+    def test_all_money_in_meme_and_alt_coins(self):
+        """Share 1: the bot sells its Bitcoin once, moves everything over and never trades the main coins again, also right after a stop. Going back to a share gives the main coins their money again."""
+        import swing
+        old = bot.KRAKEN; bot.KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD", "ZEC": "ZECUSD"}; self.addCleanup(lambda: setattr(bot, "KRAKEN", old)); bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS, rule="own", max_coin=.5, short_size=.5, min_trade=1.); F = dict(meme.DEFAULTS, turn=False, share=1., start_cash=100.); px = {"BTC": 100.0, "SOL": 10.0, "ZEC": 50.}
+        mk = lambda now: (dict(px), {c: [(now // 86400 - 1 - i, px[c], 1.0, px[c], px[c]) for i in range(150)][::-1] for c in px}, [])
+        s = bot.load(cfg, .5); s["cash"] = 37.5; s["qty"]["BTC"] = .125; s["cost"]["BTC"] = 12.5; s["month"] = "2026-12"; s["share"] = .5; s["model"] = {"day": 1, "slot": 0, "on": {"BTC": [True, True, False, False]}, "levels": {}}; bot.save(s); m = meme.new_state(dict(F, start_cash=50.)); bot.save_meme(m)
+        with open(bot.path("round.json"), "w") as f: json.dump({"round": 3, "since": 1, "count": 6, "meme": 50., "from": 1, "sol": 10., "failed": 0}, f)
+        s, log = bot.check(cfg, T, mk, 1.); m = bot.meme_state(); self.assertEqual([(r["side"], r["coin"]) for r in log], [("SELL", "BTC")]); self.assertEqual((s["cash"], sum(s["qty"].values())), (0, 0)); self.assertAlmostEqual(m["cash"], 100, 1); self.assertAlmostEqual(m["day_start"], m["cash"]); self.assertAlmostEqual(s["view"]["value"], 100, 1)
+        with open(bot.path("round.json")) as f: self.assertAlmostEqual(json.load(f)["meme"], 100, 1)
+        with open(bot.path("STATUS.md")) as f: self.assertIn("all money is in meme and alt coins", f.read())
+        px["BTC"] = 40.
+        for i in range(1, 4): s, log = bot.check(cfg, T + 86400 * 20 * i, mk, 1.); self.assertEqual((log, s["cash"], s["halted_until"], s["kill"]), ([], 0, 0, False))
+        d = dashboard.build(bot.RUN, T, s["view"], swing.DEFAULTS, F); self.assertEqual((d["main"]["share"], d["positions"]), (1, []))
+        s, log = bot.check(cfg, T + 86400 * 80, mk, .5); m = bot.meme_state(); self.assertAlmostEqual(s["cash"], 50, 0); self.assertAlmostEqual(m["cash"], 50, 0); self.assertEqual(s["halted_until"], 0)
+
     def test_one_portfolio(self):
         coins = bot.KRAKEN; bot.KRAKEN = {"BTC": "XBTUSD", "SOL": "SOLUSD"}; self.addCleanup(lambda: setattr(bot, "KRAKEN", coins))
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False); px = {"BTC": 100.0, "SOL": 10.0}

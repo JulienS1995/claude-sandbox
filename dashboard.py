@@ -92,7 +92,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     T = [{"ts": ts(r["ts"]), "who": "Main coins", "what": word(r), "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("trades.csv"))[-40:]]
     T += [{"ts": ts(r["closed"]), "who": "Swing test", "what": f"Closed {r['side'].lower()} {r['coin']}", "why": r["why"], "pct": float(r["move_pct"])} for r in rows(P("swing_trades.csv"))[-40:]]
     T += [{"ts": ts(r["time"]), "who": "Meme coins", "what": ("Bought " if r["side"] == "BUY" else "Sold ") + r["coin"], "why": r["why"], "amount": float(r["value"]), "pnl": None if r["side"] == "BUY" else float(r["pnl"])} for r in rows(P("meme_trades.csv"))[-40:]]
-    P_ = d["positions"] = [{"coin": p["name"], "kind": "Meme coin", "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, meme_cfg), "line": meme.sell_line(p, meme_cfg), "spent": p["spent"], "profit": meme.profit(p, meme_cfg),
+    P_ = d["positions"] = [{"coin": p["name"], "kind": "Alt coin" if p.get("alt") else "Meme coin", "cap": p.get("alt"), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, meme_cfg), "line": meme.sell_line(p, meme_cfg), "spent": p["spent"], "profit": meme.profit(p, meme_cfg),
                             "ts": p["ts"], "chart": p.get("chart", [])} for k, p in (m or {"open": {}})["open"].items()]
     st = js(P("state.json")) or {"qty": {}}; eq = rows(P("equity.csv")); buys = {r["coin"]: ts(r["ts"]) for r in rows(P("trades.csv")) if r["side"] == "BUY"}
     for c in (main or {}).get("coins", []):
@@ -108,7 +108,7 @@ def build(run, now, main, swing_cfg, meme_cfg, notes=()):
     d["round"] = {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}
     early = js(P("log/after-earlier.json")) or {}             # trades closed before the bot followed coins after a sale
     all_ = finished(run, (m or {}).get("done", []))
-    C_ = [{"coin": p["name"], "kind": "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "ticks": [[r[0], r[1]] for r in p.get("ticks") or []], "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in all_]
+    C_ = [{"coin": p["name"], "kind": "Alt coin" if p.get("alt") else "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], "chart": p["chart"], "line": closed_line(p, meme_cfg), "ticks": [[r[0], r[1]] for r in p.get("ticks") or []], "after": p.get("after") or early.get(f"{p['mint']}-{p['closed']}", [])} for p in all_]
     if m:                                                      # transfers between the two halves are left out: only what trading made or lost counts
         now_sol = next((c["price"] for c in (main or {}).get("coins", []) if c["coin"] == "SOL"), None); was_sol = next((float(r["SOL"]) for r in eq if r.get("SOL")), None)
         gain = sum(p["pnl"] for p in all_) + sum(meme.profit(p, meme_cfg) for p in m["open"].values()) - (m.get("orders") or {}).get("failed", 0) * meme_cfg.get("tx_cost", 0)
