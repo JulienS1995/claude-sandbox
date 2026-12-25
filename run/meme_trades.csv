@@ -51,3 +51,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 21:07 UTC,SELL,SKYNET,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,0.005002136666133309,10.0494,1.2152,sell line
 2026-12-25 21:16 UTC,BUY,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,4.091668281584396e-05,8.7354,0.0,"broke out, fell 29% from its high, and the fall slows down"
 2026-12-25 21:17 UTC,BUY,GOAT,tWptfEUbftiQCSF54P1XErzXadDVYFvwZ43iQDgpump,0.00032957581263694003,8.774,0.0,"broke out, fell 18% from its high, and the fall slows down"
+2026-12-25 21:19 UTC,SELL,GOAT,tWptfEUbftiQCSF54P1XErzXadDVYFvwZ43iQDgpump,0.00027394248325493217,7.293,-1.4811,sell line
