@@ -24,7 +24,7 @@ header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid
 #speak{grid-column:1/-1;border-left:2px solid var(--gold);padding:3px 0 3px 10px;color:var(--ink);min-height:26px}
 @media(min-width:900px){header.top{grid-template-columns:1fr auto 170px}.money{grid-column:2;grid-row:1;text-align:right}.money .val{margin-top:0}#pet{grid-column:3;grid-row:1}#speak{grid-row:2}}
 @media(max-width:899px){.money{grid-column:1/-1;grid-row:2}}
-@media(max-width:520px){.nums b{font-size:12.5px}}
+td button small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 .note{padding:10px 12px;border-top:1px solid var(--rule);font-size:13px;color:var(--dim)}
 /* trades: green block = win, red block = loss */
 .pick{padding:12px 12px 0}.pick select{width:100%;min-height:48px;border:1px solid var(--rule);border-radius:4px;background:var(--hi);padding:0 12px;font-size:16px}
@@ -43,7 +43,8 @@ header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid
 #ohlc{padding:5px 12px;min-height:44px;font-size:12.5px;color:var(--dim)}#ohlc b{color:var(--ink);font-weight:500}
 #tc{height:370px;touch-action:pan-y}#eq{height:260px}@media(min-width:1000px){#tc{height:460px}}
 .lg{display:flex;flex-wrap:wrap;gap:4px 15px;padding:8px 12px;font-size:12.5px;color:var(--dim)}.lg i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule);border-block:1px solid var(--rule)}.nums div{background:var(--pan);padding:9px 12px}.nums b{display:block;overflow-wrap:anywhere}.nums span{font-size:12px;color:var(--dim)}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border-block:1px solid var(--rule)}.nums div{background:var(--pan);padding:9px 12px}.nums b{display:block;overflow-wrap:anywhere}.nums span{font-size:12px;color:var(--dim)}
+@media(max-width:520px){.nums{grid-template-columns:1fr 1fr}}
 .radar svg{display:block;width:100%;max-width:560px;margin:auto}.radar text{font-family:"JetBrains Mono",monospace}.coin{cursor:pointer}.sweep{animation:sw 9s linear infinite;transform-origin:220px 220px}@keyframes sw{to{transform:rotate(360deg)}}
 .why{display:grid;gap:5px;padding:12px;border-top:1px solid var(--rule)}.why div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:13px}.why h3{font-size:17px}#sc{border-top:1px solid var(--rule);scroll-margin-top:8px}#sc .ph{flex-wrap:wrap}#sc .ph h2{flex:1 0 auto;max-width:100%}#sc .ph{gap:6px 10px}.big{border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:0 12px;min-height:44px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--dim);text-align:right;padding:8px 6px;font-size:12px}td{padding:0 6px;height:42px;text-align:right;border-top:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:12px}th:last-child,td:last-child{padding-right:12px}tr[data-c]{cursor:pointer}tr.sel td{background:var(--hi)}td button{font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}
@@ -95,7 +96,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
 <section data-box="scan" data-name="Coin scanner" class="p c5 radar"><div class="ph"><h2>Coin scanner</h2><span id="rn"></span></div><div class="pb" id="radar"></div><div class="fun" id="fun"></div><div id="sc" hidden><div id="sch"></div><div id="scc"></div></div><div id="why"></div></section>
 <section data-box="wait" data-name="Watch list" class="p c7" id="waitb"><div class="ph"><h2>Watch list</h2><span id="wn"></span></div><div id="wait"></div></section>
-<section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin</th><th>Volume 1h</th><th>Passed</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
+<section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin, cap</th><th>Volume 1h</th><th>Passed</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
 <section data-box="hold" data-name="Bot against holding" class="p c7"><div class="ph"><h2>Bot against holding</h2><div class="tf" id="er" style="padding:0"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="0" aria-pressed="true">All</button></div></div><div class="lg"><span><i style="color:var(--gold)"></i>Bot</span><span><i style="color:var(--vio)"></i>Just keeping BTC and SOL</span></div><div id="eq"></div><p class="note" id="eqt"></p></section>
 <section data-box="score" data-name="Scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div></section>
 </main>
@@ -122,6 +123,16 @@ let kept=null;const listed=()=>[...uniq(),...(d.meme?.waiting_coins||[]).map(k=>
 const found=m=>m&&(listed().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,scan:r,ts:r.ts,chart:[]});
 const trade=r=>r.verdict=="bought"&&(pos().find(p=>p.mint==r.mint)||shut().filter(p=>p.mint==r.mint).sort((a,b)=>Math.abs(a.ts-r.ts)-Math.abs(b.ts-r.ts))[0])||null;
 const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Passed, waiting for the buy moment":r.verdict=="falling"?"Fell far, waiting to turn up":"Not bought";
+
+/* ---- market cap: coins in existence x price. DexScreener gives both, so older trades have it too ---- */
+const coins={},big_=v=>v>=1e9?"$"+(v/1e9).toFixed(1)+"B":v>=1e6?"$"+(v/1e6).toFixed(v>=1e8?0:1)+"M":"$"+Math.max(1,Math.round(v/1e3))+"K";
+const worth=(m,v)=>{const c=coins[m];return c?.n?big_(c.n*(v||live[m]?.v||c.v)):""};
+let asking=0;async function caps(){
+  if(EMBED||asking||!d)return;const t=Date.now(),m=[...new Set([...pos(),item()].filter(Boolean).map(p=>p.mint).concat(coin||[],listed().map(r=>r.mint)))].filter(k=>k&&t-(coins[k]?.t||0)>(coins[k]?.n?6e5:6e4));if(!m.length)return;asking=1;
+  try{for(let i=0;i<m.length;i+=30){const k=m.slice(i,i+30),j=await J("https://api.dexscreener.com/tokens/v1/solana/"+k.join(",")),best={};for(const x of k)coins[x]={...coins[x],t};
+    for(const q of j||[]){const a=q.baseToken?.address,v=+q.priceUsd,c=q.marketCap||q.fdv,l=q.liquidity?.usd||0;if(k.includes(a)&&v>0&&c>0&&!(best[a]>l)){best[a]=l;coins[a]={n:c/v,v,t}}}}
+    money();stage();radar();scanned()}catch{}finally{asking=0}
+}
 
 /* ---- candles ---- */
 const store={},TZ=-new Date().getTimezoneOffset()*60;
@@ -187,10 +198,10 @@ const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}
 function stage(){
   const p=item();if(!p){html("chh","<h2>No trades yet</h2>");return}tabs();const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   if(p.scan){const r=p.scan,l=live[p.mint],n=r.checks.length;html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">${state(r)}</span></div><div class="r"><b>${l?px(l.v):""}</b><span class="dim">${l?"Live price":""}</span></div>`);
-    html("nums",n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour"):"");html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
+    html("nums",n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour")+box(worth(p.mint)||"-","Market cap"):box(worth(p.mint)||"-","Market cap"));html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
   const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),span=lasted(((p.closed||Date.now()/1e3)-p.ts)/3600),A=(p.after||[]).filter(r=>r[0]>p.closed),low=!p.closed&&n.v<=p.sell;
   html("chh",`<div><h2>${E(p.coin)}</h2><span class="${p.closed?K(p.profit):low?"dn":"up"}">${p.closed?(p.profit<0?"Loss":"Win")+(p.round?", before the reset":""):low?"Below the sell line, selling":"Holding now"}</span></div><div class="r"><b class="${K(n.pr)}">${P(n.pc)}</b><span class="${K(n.pr)}">${S(n.pr)} after costs</span></div>`);
-  html("nums",box(px(p.entry),"Bought at")+box(p.closed?p.exit?px(p.exit):"$0":px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(px(p.sell),p.sell>=p.entry?"Sell line, in profit":"Sell line")));
+  html("nums",box(px(p.entry),"Bought at")+box(p.closed?p.exit?px(p.exit):"$0":px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(px(p.sell),p.sell>=p.entry?"Sell line, in profit":"Sell line"))+box(worth(p.mint,p.closed?p.entry:n.v)||"-",p.closed?"Market cap when bought":"Market cap"));
   html("tnote",(p.closed?`Sold ${D(p.closed)}: ${E(p.why)}.${A.length?` After the sale: best ${P((Math.max(...A.map(r=>r[1]))/p.exit-1)*100)}, lowest ${P((Math.min(...A.map(r=>r[1]))/p.exit-1)*100)}.`:""}`:`${M(p.spent)} bought ${D(p.ts)}, held ${span} so far.`)+" "+page_(p.mint))
 }
 
@@ -221,7 +232,7 @@ function money(){
   html("vs",`<b class="${K(t)}">${S(t)}</b> today, ${T.length?many(T.length,"trade")+" closed":"no trades closed"}<br><b class="${K(g)}">${M(Math.abs(g))} ${g<0?"behind":"ahead of"}</b> just keeping BTC and SOL`);
   html("opn",`${O.length} of ${slots}${O.length?`, <b class="${K(all)}">${S(all)}</b>`:", all cash"}`);
   cards(O.map(p=>{const n=now(p),top=Math.max(p.peak||0,n.v,p.entry),lo=Math.min(p.sell,n.v),f=v=>Math.max(0,Math.min(100,(v-lo)/(top-lo||1)*100)).toFixed(1);
-    return`<button data-s="${E(id(p))}" class="${n.pr<0?"l":""}"><b>${E(p.coin)}</b><b class="${K(n.pr)}">${P(n.pc)}</b><span>${M(n.worth)} in, held ${lasted((Date.now()/1e3-p.ts)/3600)}</span><span class="${K(n.pr)}">${S(n.pr)}</span><span class="meter" aria-hidden="true"><i style="width:${f(n.v)}%"></i>${p.entry>=lo?`<u style="left:${f(p.entry)}%"></u>`:""}</span><small>${n.v>p.sell?`${((1-p.sell/n.v)*100).toFixed(1)}% above its sell line`:"Below its sell line, selling"}</small></button>`}),O);
+    return`<button data-s="${E(id(p))}" class="${n.pr<0?"l":""}"><b>${E(p.coin)}</b><b class="${K(n.pr)}">${P(n.pc)}</b><span>${M(n.worth)} in, held ${lasted((Date.now()/1e3-p.ts)/3600)}</span><span class="${K(n.pr)}">${S(n.pr)}</span><span class="meter" aria-hidden="true"><i style="width:${f(n.v)}%"></i>${p.entry>=lo?`<u style="left:${f(p.entry)}%"></u>`:""}</span><small>${n.v>p.sell?`${((1-p.sell/n.v)*100).toFixed(1)}% above its sell line`:"Below its sell line, selling"}${worth(p.mint)?`. Market cap ${worth(p.mint,n.v)}`:""}</small></button>`}),O);
   pet()
 }
 
@@ -231,7 +242,7 @@ function scanned(){
   const r=found(coin);$("sc").hidden=!r;if(!r){sc?.c?.ch.remove();sc=null;html("scc","");return}kept=r;
   const p=trade(r)||scan(r),k=id(p)+(p.scan?"":"t"),l=live[r.mint];
   if(sc?.k!=k){sc?.c?.ch.remove();$("scc").innerHTML='<div class="tc"><div></div><div class="mini"></div><div class="cap">Loading candles</div></div>';$("scc")._h=null;sc={k,scan:1,el:$("scc").firstElementChild}}
-  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
+  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}${worth(r.mint)?`. Market cap <b>${worth(r.mint)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
   const c=sc;if(window.LightweightCharts&&!document.body.classList.contains("moving"))small(c,p,()=>sc==c)
 }
 
@@ -251,9 +262,9 @@ function radar(){
   html("radar",`<svg viewBox="0 0 440 440" aria-label="How many of the checks each coin passed">${s}</svg><div class="lg" style="padding:10px 0 0"><span><i style="color:#68729a"></i>Stopped</span><span><i style="color:${C.cy}"></i>Waiting</span><span><i style="color:${C.gold}"></i>Outer ring: bought</span></div>`);
   const F=d.meme.funnel;html("fun",[["looked at","Looked at"],["market ok","Busy enough"],["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
   const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
-  html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
+  html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}${worth(r.mint)?`<small>${worth(r.mint)}</small>`:""}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
   const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
-  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>Meme, passed all checks</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>Alt, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +1%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
+  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +1%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
 }
 
 /* ---- bot against holding ---- */
@@ -312,8 +323,8 @@ const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
 function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
 document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]");
-  if(b){sel=b.dataset.s;tf=1;stage();plot();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
-  if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
+  if(b){sel=b.dataset.s;tf=1;stage();plot();caps();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
+  if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();caps();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
   if(m){tf=+m.dataset.m;plot()}
   if(r){days=+r.dataset.d;document.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x==r));equity()}};
 /* boxes: the order is kept on this device */
@@ -334,7 +345,7 @@ async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).co
 async function load(){
   if(EMBED){d=EMBED;return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();return 1}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();caps();return 1}
   catch(e){if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Refresh in a minute."}}
 }
 $("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now());

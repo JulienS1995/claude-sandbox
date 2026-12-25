@@ -109,7 +109,7 @@ def quotes(get, mints):
             if (p.get("quoteToken") or {}).get("address") not in (SOL, USDC) or not price or liq is None: continue
             if m not in out or liq > out[m]["liq"]:
                 t = (p.get("txns") or {}).get("h1") or {}
-                out[m] = {"pool": p.get("pairAddress"), "name": clean(p["baseToken"].get("symbol")), "price": price, "liq": liq, "born": num(p.get("pairCreatedAt")),
+                out[m] = {"pool": p.get("pairAddress"), "name": clean(p["baseToken"].get("symbol")), "price": price, "liq": liq, "cap": num(p.get("marketCap")) or num(p.get("fdv")), "born": num(p.get("pairCreatedAt")),
                           "vol": num((p.get("volume") or {}).get("h1")) or 0, "buys": num(t.get("buys")) or 0, "sells": num(t.get("sells")) or 0,
                           "h1": num((p.get("priceChange") or {}).get("h1")), "m5": num((p.get("priceChange") or {}).get("m5")) or 0}
     return out
@@ -390,7 +390,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if s["open"].get(m): break                          # held coins are checked again before the next buy
 
 
-def facts(q): return {**{x: q[x] for x in ("price", "liq", "born", "vol", "buys", "sells", "h1", "m5")}, **({"alt": q["alt"]} if q.get("alt") else {})}
+def facts(q): return {**{x: q.get(x) for x in ("price", "liq", "cap", "born", "vol", "buys", "sells", "h1", "m5")}, **({"alt": q["alt"]} if q.get("alt") else {})}
 
 
 def step(s, c, now, get, kill=False, find=True, buy=None):
