@@ -24,9 +24,19 @@ header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid
 #speak{grid-column:1/-1;border-left:2px solid var(--gold);padding:3px 0 3px 10px;color:var(--ink);min-height:26px}
 @media(min-width:900px){header.top{grid-template-columns:1fr auto 170px}.money{grid-column:2;grid-row:1;text-align:right}.money .val{margin-top:0}#pet{grid-column:3;grid-row:1}#speak{grid-row:2}}
 @media(max-width:899px){.money{grid-column:1/-1;grid-row:2}}
-.tape{border-block:1px solid var(--rule);background:var(--pan);overflow:hidden;white-space:nowrap;margin-bottom:10px}.tape div{display:inline-block;padding:9px 0;animation:tp 60s linear infinite}.tape:hover div{animation-play-state:paused}.tape span{margin-right:30px}.tape b{margin-right:8px}@keyframes tp{to{transform:translateX(-50%)}}
-.kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--rule)}.kpi div{background:var(--pan);padding:10px 12px}.kpi b{display:block;font:700 23px/1.15 "Chakra Petch",sans-serif}.kpi span{font-size:12px;color:var(--dim)}@media(min-width:700px){.kpi{grid-template-columns:repeat(6,1fr)}}
-.open{border-color:var(--gold)}.tc{background:var(--pan);display:flex;flex-direction:column}.tc button{width:100%}.tc .mini{height:230px}.tc .cap{padding:4px 12px 10px;font-size:12.5px;color:var(--dim)}@media(min-width:1000px){.pos:has(.tc:only-child) .mini{height:300px}}.st{display:inline-block;border-radius:3px;padding:0 6px;font:700 12px/18px "JetBrains Mono",monospace;margin-left:7px;vertical-align:2px;background:var(--hi);color:var(--dim)}.st.o{background:var(--gold);color:#1c1300}.open .ph{background:#ffb93b14}.pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1px;background:var(--rule)}.pos button{background:var(--pan);padding:13px 12px 13px 15px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;box-shadow:inset 4px 0 0 var(--up)}.pos button.l{box-shadow:inset 4px 0 0 var(--dn)}.pos b{font:700 25px/1.1 "Chakra Petch",sans-serif}.pos b:nth-of-type(2){text-align:right}.pos span{font-size:13px;color:var(--dim)}.pos span:nth-of-type(2){text-align:right}.pos .meter{grid-column:1/-1;margin-top:7px;height:7px;border-radius:2px;background:var(--hi);position:relative}.pos .meter i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--up)}.pos .l .meter i{background:var(--dn)}.pos .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.pos small{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
+@media(max-width:520px){.nums b{font-size:12.5px}}
+.note{padding:10px 12px;border-top:1px solid var(--rule);font-size:13px;color:var(--dim)}
+/* trades: green block = win, red block = loss */
+.pick{padding:12px 12px 0}.pick select{width:100%;min-height:48px;border:1px solid var(--rule);border-radius:4px;background:var(--hi);padding:0 12px;font-size:16px}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;align-items:center;padding:12px}.sum>b{font:700 38px/1 "Chakra Petch",sans-serif}.sum p{font-size:13px;color:var(--dim)}.strip{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px;margin-top:9px}.strip i{width:14px;height:14px;border-radius:2px;background:var(--up)}.strip i.l{background:var(--dn)}
+.bar{display:grid;grid-template-columns:50px minmax(74px,96px) 1fr auto;gap:0 10px;width:100%;align-items:center;padding:9px 12px 9px 14px;min-height:56px;border-top:1px solid var(--pan);background:#3ddc841a;box-shadow:inset 5px 0 0 var(--up)}.bar.l{background:#ff62591c;box-shadow:inset 5px 0 0 var(--dn)}.bar.o{background:#ffb93b14;box-shadow:inset 5px 0 0 var(--gold)}
+.res{border-radius:3px;text-align:center;font:700 12px/22px "JetBrains Mono",monospace;background:var(--up);color:#03180b}.l .res{background:var(--dn);color:#210200}.o .res{background:var(--gold);color:#1c1300}
+.bar>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.25}.bar>b small{display:block;font-weight:400;font-size:12px;color:var(--dim)}.bar>strong{text-align:right;font-size:16px;line-height:1.25}.bar>strong small{display:block;font-size:12.5px;font-weight:500}
+.trk{position:relative;height:16px}.trk:before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--dim);opacity:.6}.trk i{position:absolute;left:50%;top:0;bottom:0;background:var(--up);border-radius:0 3px 3px 0}.trk i.l{left:auto;right:50%;background:var(--dn);border-radius:3px 0 0 3px}
+.more{width:100%;min-height:46px;text-align:center;border-top:1px solid var(--rule);color:var(--gold)}
+.wl{display:grid;grid-template-columns:1fr auto;gap:1px 12px;width:100%;padding:10px 12px;border-top:1px solid var(--rule);align-items:baseline}.wl small{grid-column:1/-1;font-size:12.5px;color:var(--dim)}.wl span{font-size:13px;color:var(--dim)}
+.fun{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--rule);border-top:1px solid var(--rule)}.fun div{background:var(--pan);padding:9px 6px 9px 12px}.fun b{display:block;font:700 20px/1.2 "Chakra Petch",sans-serif}.fun span{font-size:12px;color:var(--dim)}
+.open{border-color:var(--gold)}.tc{background:var(--pan);display:flex;flex-direction:column}.tc button{width:100%}.tc .mini{height:220px}.tc .cap{padding:4px 12px 10px;font-size:12.5px;color:var(--dim)}@media(min-width:1000px){.pos:has(.tc:only-child) .mini{height:300px}}.pos.many .mini{height:150px}.open .ph{background:#ffb93b14}.pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1px;background:var(--pan)}.tc{outline:1px solid var(--rule)}.pos button{background:var(--pan);padding:13px 12px 13px 15px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;box-shadow:inset 4px 0 0 var(--up)}.pos button.l{box-shadow:inset 4px 0 0 var(--dn)}.pos b{font:700 25px/1.1 "Chakra Petch",sans-serif}.pos b:nth-of-type(2){text-align:right}.pos span{font-size:13px;color:var(--dim)}.pos span:nth-of-type(2){text-align:right}.pos .meter{grid-column:1/-1;margin-top:7px;height:7px;border-radius:2px;background:var(--hi);position:relative}.pos .meter i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--up)}.pos .l .meter i{background:var(--dn)}.pos .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.pos small{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;min-height:44px;padding:4px 12px;border:1px solid var(--rule);border-radius:4px;line-height:1.25}.tabs small{display:block;font-size:12px}.tabs button[aria-pressed=true]{background:var(--hi);border-color:var(--gold)}
 .ch{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:4px 12px 8px}.ch h2{font-size:25px}.ch .r{text-align:right;flex:none}.ch .r b{font:700 24px/1.1 "Chakra Petch",sans-serif;display:block}
 .tf{display:flex;padding:0 12px;gap:4px;align-items:center;flex-wrap:wrap}.tf button{min-height:40px;min-width:44px;text-align:center;color:var(--dim);border-radius:4px}.tf button[aria-pressed=true]{color:var(--ink);background:var(--hi);font-weight:700}
@@ -37,17 +47,12 @@ header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid
 .radar svg{display:block;width:100%;max-width:560px;margin:auto}.radar text{font-family:"JetBrains Mono",monospace}.coin{cursor:pointer}.sweep{animation:sw 9s linear infinite;transform-origin:220px 220px}@keyframes sw{to{transform:rotate(360deg)}}
 .why{display:grid;gap:5px;padding:12px;border-top:1px solid var(--rule)}.why div{display:grid;grid-template-columns:18px 1fr auto;gap:8px;font-size:13px}.why h3{font-size:17px}#sc{border-top:1px solid var(--rule);scroll-margin-top:8px}#sc .ph{flex-wrap:wrap}#sc .ph h2{flex:1 0 auto;max-width:100%}#sc .ph{gap:6px 10px}.big{border:1px solid var(--gold);color:var(--gold);border-radius:4px;padding:0 12px;min-height:44px;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--dim);text-align:right;padding:8px 6px;font-size:12px}td{padding:0 6px;height:42px;text-align:right;border-top:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:12px}th:last-child,td:last-child{padding-right:12px}tr[data-c]{cursor:pointer}tr.sel td{background:var(--hi)}td button{font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}
-.log button,.log .li{display:grid;grid-template-columns:auto auto 1fr auto;gap:2px 9px;width:100%;padding:9px 12px;border-top:1px solid var(--rule);align-items:center}.log :first-child{border-top-color:transparent}.log small{grid-column:1/-1;color:var(--dim);font-size:12.5px}.log time{color:var(--dim);font-size:13px}.pill{font-size:12px;font-weight:700;border-radius:3px;padding:2px 7px;background:var(--cy);color:#04141f}.pill.s{background:var(--up);color:#03180b}.pill.b{background:var(--hi);color:var(--dim)}.pill.x{background:var(--dn);color:#210200}.log b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.log button.bar{grid-template-columns:86px 1fr 66px;gap:3px 10px;padding:11px 12px}.bar b small{display:block;font-weight:400}.bar b .st{margin:3px 0 0;font-style:normal}.bar strong{text-align:right;font-size:15px}.trk{position:relative;height:34px}.trk:before{content:"";position:absolute;left:50%;top:-5px;bottom:-5px;width:1px;background:var(--dim);opacity:.6}.trk i{position:absolute;left:50%;top:17px;bottom:0;background:var(--up);border-radius:0 3px 3px 0}.trk i.l{left:auto;right:50%;background:var(--dn);border-radius:3px 0 0 3px}.trk em{position:absolute;top:-1px;left:calc(50% + 7px);font-style:normal;font-size:13px;font-weight:700}.trk em.l{left:auto;right:calc(50% + 7px)}
-.pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px}.pick select{min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--hi);padding:0 12px;font-size:16px}.more{width:100%;min-height:46px;text-align:center;border-top:1px solid var(--rule);color:var(--gold)}
 .sc{display:grid;grid-template-columns:22px 1fr auto;gap:1px 8px;padding:10px 12px;border-top:1px solid var(--rule)}.sc span{grid-column:2/-1;font-size:12.5px;color:var(--dim)}.sc em{font-style:normal;font-weight:700}
 .prog{height:8px;background:var(--hi);margin:12px;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold)}
-.maj{display:grid;grid-template-columns:1fr;gap:1px;background:var(--rule)}.maj button{background:var(--pan);padding:11px 12px;display:grid;grid-template-columns:54px 1fr auto;gap:4px 10px;align-items:center;min-height:62px}.maj b{font:700 19px "Chakra Petch",sans-serif}.lamps{display:flex;gap:4px}.lamps i{flex:1;height:9px;border-radius:1px;background:var(--hi);box-shadow:inset 0 0 0 1px var(--rule)}.lamps i.y{background:var(--gold);box-shadow:none}.maj small{grid-column:1/-1;color:var(--dim);font-size:12.5px}.note{padding:10px 12px;border-top:1px solid var(--rule);font-size:13px;color:var(--dim)}
-details{border-top:1px solid var(--rule)}details:first-child{border:0}summary{min-height:50px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;cursor:pointer;list-style:none;font:600 16px "Chakra Petch",sans-serif}summary::-webkit-details-marker{display:none}summary:after{content:"+";color:var(--gold);font-size:22px}details[open] summary:after{content:"–"}.in{padding:0 12px 14px}.row{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:8px 0;border-top:1px solid var(--rule)}.row small{grid-column:1/-1;color:var(--dim);font-size:12.5px}
 .arr{max-width:1440px;margin:0 auto 10px;padding:0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.arr button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;color:var(--gold);background:var(--pan)}.arr button[aria-pressed=true]{background:var(--gold);color:#1c1300;font-weight:700}.arr span{font-size:13px;color:var(--dim)}
 .grip{display:none}.moving .desk{grid-template-columns:1fr;max-width:640px}.moving [data-box]{grid-column:1/-1!important;display:block}.moving [data-box]>*:not(.grip){display:none!important}.moving .grip{display:grid;grid-template-columns:1fr 48px 48px;align-items:center;background:var(--pan)}.grip span{padding:0 12px;min-height:52px;display:flex;align-items:center;gap:12px;font:600 16px "Chakra Petch",sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.grip span:before{content:"";width:18px;height:12px;border-block:2px solid var(--dim);box-shadow:0 -3px 0 -1px var(--pan)}.grip button{min-height:52px;text-align:center;border-left:1px solid var(--rule);font-size:18px}.grip button:disabled{opacity:.25}.moving .drag{border-color:var(--gold);background:var(--hi);box-shadow:0 8px 24px #000a}
 footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-size:13px}footer a{display:inline-block;padding:12px 16px 12px 0}
-@media(min-width:1000px){.desk{grid-template-columns:repeat(12,1fr);align-items:start;grid-auto-flow:row dense}.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}}
+@media(min-width:1000px){.desk{grid-template-columns:repeat(12,1fr);align-items:start;grid-auto-flow:row dense}[data-box=scan]{grid-row:span 2}.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}}
 #pet{--lamp:#ffb93b;--s:.52s;touch-action:manipulation}#pet svg{display:block;width:100%;overflow:visible}#pet g,#pet circle,#pet path,#pet rect{transform-box:fill-box}
 .run{animation:up calc(var(--s)*3) linear infinite}@keyframes up{to{transform:translate(-120px,42px)}}.cf .run{animation-name:fw}@keyframes fw{to{transform:translate(-120px,0)}}.cd .run{animation-name:dw}.bad .body,.loss .body{animation-name:bd}@keyframes bd{0%,100%{transform:translateY(2px) rotate(-7deg)}45%{transform:translateY(-9px) rotate(-3deg)}}@keyframes dw{to{transform:translate(-120px,-42px)}}
 .cu,.cf,.cd{display:none}.good .cu,.win .cu,.idle .cf,.sleep .cf,.stop .cf,.bad .cd,.loss .cd{display:inline}
@@ -65,7 +70,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 #pet.gulp svg{animation:gp .8s}@keyframes gp{25%{transform:translateX(10px) scale(.94,1.05)}55%{transform:translateX(-16px) scale(1.12,.94)}}
 @media(prefers-reduced-motion:reduce){.zz text{opacity:.8}}
 
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.tape{overflow-x:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <div id="say" hidden></div>
 <header class="top"><div><h1>AstroBot Trading Desk</h1><div class="sub"><span><i class="beat" id="beat"></i><span id="age">Loading</span></span><span id="clock"></span><span class="tag">Simulated money</span></div></div>
@@ -83,202 +88,172 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <g clip-path="url(#vc)"><g id="pup" fill="none" stroke="var(--lamp)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="vu" pathLength="100" d="M103 54L112 46L118 50L134 34"/><path class="vd" pathLength="100" d="M105 35L114 44L120 40L136 54"/><path class="vf" pathLength="100" d="M103 46H111L115 40L121 51L125 46H138"/></g><path d="M104 40Q106 29 119 28" stroke="#fff" stroke-width="3.500" stroke-linecap="round" fill="none" opacity=".6"/></g></g>
 <g class="ua a1"><path d="M103 86v17" stroke="#93aaa4" stroke-width="17.5" stroke-linecap="round"/><path d="M103 86v17" stroke="#f4f7f5" stroke-width="14" stroke-linecap="round"/><path d="M95.500 95h15" stroke="#ffb93b" stroke-width="4"/><g class="fa"><path d="M103 105v13" stroke="#93aaa4" stroke-width="16" stroke-linecap="round"/><path d="M103 105v13" stroke="#f4f7f5" stroke-width="12.5" stroke-linecap="round"/><path d="M96 119h14" stroke="#5d7671" stroke-width="4.500"/><path d="M96.500 121h13v7a6.500 6.500 0 0 1 -13 0z" fill="#cfdbd7"/><path d="M109 122q6 1 4 7" stroke="#cfdbd7" stroke-width="4.500" stroke-linecap="round" fill="none"/></g></g></g>
 <g class="zz" fill="#a0a9ca" font-weight="800" font-family="inherit"><text x="152" y="32" font-size="22">z</text><text x="170" y="16" font-size="28">z</text></g></svg></button><p id="speak" aria-live="polite"></p></header>
-<div class="tape" id="tape" hidden><div></div></div>
 <div class="arr" id="arr" hidden><button id="arrb" aria-pressed="false">Arrange boxes</button><button id="arrr" hidden>Reset order</button><span id="arrs" role="status"></span></div>
 <main class="desk" id="desk" hidden>
-<section data-box="open" data-name="In a trade now" class="p c12 open" id="openp"><div class="ph"><h2>In a trade now</h2><span id="opn"></span></div><div class="pos" id="pos"></div><p class="note" id="slots"></p></section>
-<section data-box="scan" data-name="Launch scanner" class="p c5 radar"><div class="ph"><h2>Launch scanner</h2><span id="rn"></span></div><div class="pb" id="radar"></div><div id="sc" hidden><div id="sch"></div><div id="scc"></div></div><div id="why"></div></section>
-<section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin</th><th>Volume 1h</th><th>Buys</th><th>Reached</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
-<section data-box="wait" data-name="Waiting to buy" class="p c12" id="waitb" hidden><div id="wait"></div></section>
-<section data-box="kpi" data-name="Totals" class="p c12" aria-label="Totals"><div class="kpi" id="kpi"></div></section>
-<section data-box="chart" data-name="Chart" class="p c8" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><div class="lg" id="tlg"></div><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
-<section data-box="main" data-name="Main coins" class="p c4"><div class="ph"><h2>Main coins</h2><span>Buys every 15 min, sells every minute</span></div><div class="maj" id="maj"></div><p class="note" id="vbuy" hidden></p><p class="note" id="short" hidden></p></section>
+<section data-box="open" data-name="Open trades" class="p c12 open" id="openp"><div class="ph"><h2>Open trades</h2><span id="opn"></span></div><div class="pos" id="pos"></div></section>
+<section data-box="log" data-name="Trades by day" class="p c5"><div class="ph"><h2>Trades by day</h2><span id="tot"></span></div><div class="pick"><select id="day" aria-label="Day"></select></div><div class="sum" id="dsum"></div><div id="trs"></div><button id="moreb" class="more" hidden></button></section>
+<section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
+<section data-box="scan" data-name="Coin scanner" class="p c5 radar"><div class="ph"><h2>Coin scanner</h2><span id="rn"></span></div><div class="pb" id="radar"></div><div class="fun" id="fun"></div><div id="sc" hidden><div id="sch"></div><div id="scc"></div></div><div id="why"></div></section>
+<section data-box="wait" data-name="Watch list" class="p c7" id="waitb"><div class="ph"><h2>Watch list</h2><span id="wn"></span></div><div id="wait"></div></section>
+<section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin</th><th>Volume 1h</th><th>Passed</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
 <section data-box="hold" data-name="Bot against holding" class="p c7"><div class="ph"><h2>Bot against holding</h2><div class="tf" id="er" style="padding:0"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="0" aria-pressed="true">All</button></div></div><div class="lg"><span><i style="color:var(--gold)"></i>Bot</span><span><i style="color:var(--vio)"></i>Just keeping BTC and SOL</span></div><div id="eq"></div><p class="note" id="eqt"></p></section>
-<section data-box="score" data-name="Meme scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Meme and alt scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div></section>
-<section data-box="log" data-name="Trade log" class="p c7 log" id="done" hidden><div class="ph"><h2>Trade log</h2><span id="tot"></span></div><div class="pick"><select id="day" aria-label="Day"></select><span id="dsum"></span></div><div id="stat" class="nums"></div><div id="trs"></div><p class="note">Tap a trade to see its chart and why it was sold.</p><button id="moreb" class="more" hidden></button></section>
-<section data-box="sig" data-name="Signal log" class="p c5 log"><div class="ph"><h2>Signal log</h2><span>Newest first</span></div><div id="sig"></div></section>
-<section data-box="tests" data-name="Side tests" class="p c12"><details><summary>Do the safety checks help?</summary><div class="in" id="ctl"></div></details><details><summary>Bitcoin vote test</summary><div class="in" id="vote"></div></details><details><summary>Swing test</summary><div class="in" id="sw"></div></details></section>
+<section data-box="score" data-name="Scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div></section>
 </main>
 <footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><a href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
 <script src="lightweight-charts.js"></script>
 <script>{
 const EMBED=/*DATA*/null;
 const $=i=>document.getElementById(i),E=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const M=v=>(v<-.004?"-$":"$")+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,","),S=v=>(v>.004?"+":"")+M(v),P=v=>(v>0?"+":"")+v.toFixed(Math.abs(v)>=100?0:1)+"%",K=v=>v<0?"dn":"up",cap=s=>s[0].toUpperCase()+s.slice(1);
+const M=v=>(v<-.004?"-$":"$")+Math.abs(v).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,","),S=v=>(v>.004?"+":"")+M(v),P=v=>(v>0?"+":"")+v.toFixed(Math.abs(v)>=100?0:1)+"%",K=v=>v<-.004?"dn":v>.004?"up":"",cap=s=>s[0].toUpperCase()+s.slice(1),many=(n,w)=>n+" "+w+(n==1?"":"s");
 const px=v=>"$"+v.toLocaleString("en-US",v>=1?{minimumFractionDigits:2,maximumFractionDigits:2}:{maximumSignificantDigits:4,maximumFractionDigits:20});
 const D=t=>new Date(t*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}),H=t=>new Date(t*1e3).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",hour12:false}),ago=t=>{const m=Math.max(0,Math.round((Date.now()/1e3-t)/60));return m<1?"just now":m<90?m+" min ago":m<2880?Math.round(m/60)+" hours ago":Math.round(m/1440)+" days ago"};
-const names=a=>a.length<2?a[0]:a.length<4?a.slice(0,-1).join(", ")+" and "+a.at(-1):a.slice(0,2).join(", ")+" and "+(a.length-2)+" more";
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),C={cy:css("--cy"),up:css("--up"),dn:css("--dn"),gold:css("--gold"),vio:css("--vio"),dim:css("--dim"),rule:css("--rule"),ink:css("--ink"),pan:css("--pan"),hi:css("--hi")};
-const MAIN=["BTC","SOL","ZEC"],KR={BTC:"XBTUSD",SOL:"SOLUSD",ZEC:"ZECUSD"},html=(id,h)=>{const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}};   // only touch the page when something changed
-let d,days=0,sel=null,coin=null,tf=0;const live={},trail={};
-const id=p=>(p.mint||p.coin)+(p.closed||""),key=p=>p.src||p.mint||p.coin;
-function now(p){const l=live[key(p)],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(p.per?(p.now-v)*p.per:(v/p.now-1)*g):p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
-const pos=()=>d.positions||[],shut=()=>d.closed||[];
-/* what the big chart shows: a trade, or a main coin that is not held */
-function item(){const a=[...pos(),...shut()];let p=a.find(q=>id(q)==sel);if(p)return p;const c=(d.main?.coins||[]).find(c=>c.coin==sel);if(c)return{coin:c.coin,mint:null,watch:1,now:c.price,chart:[]};const r=found(sel);if(r)return scan(r);
-  p=pos().slice().sort((a,b)=>(!!b.mint-!!a.mint)||b.spent-a.spent)[0];if(!p&&!d.main?.coins.length)return shut()[0]||null;sel=p?id(p):d.main.coins[0].coin;return p||item()}
+const html=(id,h)=>{const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}};   // only touch the page when something changed
+let d,days=0,sel=null,coin=null,tf=1;const live={},trail={};
+const id=p=>p.mint+(p.closed||"");
+function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
+const pos=()=>d.positions||[],shut=()=>d.closed||[],past=()=>d.past||[];
+/* what the big chart shows: a trade, or a coin from the scanner */
+function item(){const p=[...pos(),...shut(),...past()].find(q=>id(q)==sel);if(p)return p;const r=found(sel);if(r)return scan(r);
+  const q=pos().slice().sort((a,b)=>b.ts-a.ts)[0]||shut()[0];if(q){sel=id(q);return q}const w=d.meme?.waiting_coins?.[0];return w?scan(found(w.mint)):past()[0]||null}
 
-/* a coin from the launch scanner: the last one tapped is kept when it leaves the list */
-let kept=null;const found=m=>m&&(uniq().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,watch:1,scan:r,ts:r.ts,chart:[]});
+/* a coin the scanner knows: the last one tapped is kept when it leaves the list */
+let kept=null;const listed=()=>[...uniq(),...(d.meme?.waiting_coins||[]).map(k=>({mint:k.mint,name:k.name,ts:k.since,verdict:"waiting",checks:[]})),...(d.meme?.falling||[]).filter(k=>k.mint).map(k=>({mint:k.mint,name:k.name,ts:d.updated,verdict:"falling",alt:1,checks:[]}))];
+const found=m=>m&&(listed().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,scan:r,ts:r.ts,chart:[]});
 const trade=r=>r.verdict=="bought"&&(pos().find(p=>p.mint==r.mint)||shut().filter(p=>p.mint==r.mint).sort((a,b)=>Math.abs(a.ts-r.ts)-Math.abs(b.ts-r.ts))[0])||null;
-const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Waiting for its price to turn up":"Not bought";
+const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Passed, waiting for the buy moment":r.verdict=="falling"?"Fell far, waiting to turn up":"Not bought";
 
 /* ---- candles ---- */
 const store={},TZ=-new Date().getTimezoneOffset()*60;
 const J=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
 const bucket=(pts,m)=>{const o=new Map;let q=null;for(const[t,v]of pts){const k=Math.floor(t/60/m)*60*m,b=o.get(k);if(b){b[2]=Math.max(b[2],v);b[3]=Math.min(b[3],v);b[4]=v}else o.set(k,[k,q??v,Math.max(q??v,v),Math.min(q??v,v),v,0]);q=v}return[...o.values()]};
-const join=(rows,m)=>{const o=new Map;for(const r of rows){const k=Math.floor(r[0]/60/m)*60*m,b=o.get(k);if(b){b[2]=Math.max(b[2],r[2]);b[3]=Math.min(b[3],r[3]);b[4]=r[4];b[5]+=r[5]}else o.set(k,[k,...r.slice(1)])}return[...o.values()]};
-async function mainBars(c,m){
-  try{const j=await J(`https://api.kraken.com/0/public/OHLC?pair=${KR[c]}&interval=${m}`);if(j.error?.length)throw 0;const k=Object.keys(j.result).find(k=>k!="last");return{src:"Kraken",rows:j.result[k].map(r=>[+r[0],+r[1],+r[2],+r[3],+r[4],+r[6]])}}
-  catch{const j=await J(`https://api.exchange.coinbase.com/products/${c}-USD/candles?granularity=${m*60}`);return{src:"Coinbase",rows:j.map(r=>[r[0],r[3],r[2],r[1],r[4],r[5]]).sort((a,b)=>a[0]-b[0])}}
-}
 const pools={};
-async function memeBars(p,m){
+async function market(p,m){
   let pool=p.pool||pools[p.mint];if(!pool){const q=(await J("https://api.dexscreener.com/tokens/v1/solana/"+p.mint)).sort((a,b)=>(b.liquidity?.usd||0)-(a.liquidity?.usd||0))[0];pool=pools[p.mint]=q.pairAddress}
-  const a=m>=60?["hour",1]:m>=15?["minute",15]:m>=5?["minute",5]:["minute",1],end=p.closed?`&before_timestamp=${Math.min(Math.floor(Date.now()/1e3),p.closed+(m<5?5400:m*60*80))}`:"";
+  const a=m>=60?["hour",1]:["minute",m],end=p.closed?`&before_timestamp=${Math.min(Math.floor(Date.now()/1e3),p.closed+(m<5?5400:m*60*80))}`:"";
   const j=await J(`https://api.geckoterminal.com/api/v2/networks/solana/pools/${encodeURIComponent(pool)}/ohlcv/${a[0]}?aggregate=${a[1]}&limit=${m<5?400:300}&currency=usd&token=${encodeURIComponent(p.mint)}${end}`);
   const rows=j.data.attributes.ohlcv_list.map(r=>r.map(Number)).sort((a,b)=>a[0]-b[0]);
   const near=p.closed?rows.filter(r=>r[0]<=p.ts).at(-1):rows.at(-1),ref=p.closed?p.entry:p.now;if(!near||ref&&!(near[4]/ref<4&&near[4]/ref>.25))throw 0;      // another coin's price, or no data around the trade
-  return{src:"GeckoTerminal",rows}
+  return rows
 }
-const going={},miss={};
-function bars(p,m){const k=key(p)+(p.closed||"")+m;return going[k]=going[k]||bars_(p,m,k).finally(()=>{delete going[k]})}      // one request at a time for the same candles
+const going={},miss={},stale=m=>Math.max(m<5?25e3:6e4,pos().length*8e3);          // many open coins: each chart is refreshed less often, so the free candle service keeps answering
+function bars(p,m){const k=id(p)+"/"+m;return going[k]=going[k]||bars_(p,m,k).finally(()=>{delete going[k]})}      // one request at a time for the same candles
 async function bars_(p,m,k){
-  const s=store[k];if(s&&(p.closed||Date.now()-s.t<(m<5?25e3:6e4)))return s;
-  let r;try{if(EMBED||m<1||Date.now()-(miss[k]||0)<2e4)throw 0;miss[k]=Date.now();r=p.mint?await memeBars(p,m):await mainBars(key(p),m);miss[k]=0}
-  catch{if(s)return s;const own=[...(m<1&&p.ticks||p.chart||[]),...(p.after||[]),...(p.closed?[]:(trail[key(p)]||[]).filter(z=>z[0]>d.updated))].filter(z=>m>=1||z[0]>=p.ts-1200&&z[0]<=(p.closed||1e12)+1200).sort((a,b)=>a[0]-b[0]);const c=!own.length&&!p.mint&&d.main?.coins.find(c=>c.coin==p.coin);r={src:"",rows:bucket(own.length?own:(c?.chart||[]),m)}}
+  const s=store[k];if(s&&(p.closed||Date.now()-s.t<stale(m)))return s;
+  let r;try{if(EMBED||m<1||Date.now()-(miss[k]||0)<2e4)throw 0;miss[k]=Date.now();r={src:"GeckoTerminal",rows:await market(p,m)};miss[k]=0}
+  catch{if(s)return s;const own=[...(m<1&&p.ticks||p.chart||[]),...(p.after||[]),...(p.closed?[]:(trail[p.mint]||[]).filter(z=>z[0]>d.updated))].filter(z=>m>=1||z[0]>=p.ts-1200&&z[0]<=(p.closed||1e12)+1200).sort((a,b)=>a[0]-b[0]);r={src:"",rows:bucket(own,m)}}
   r.t=Date.now();return r.rows.length?store[k]=r:r
 }
-let chart,cs,vs,e1,e2,sl,lines=[],shown="",rows=[],busy=0,legend=null;
 const fmt=v=>v>=1000?v.toLocaleString("en-US",{maximumFractionDigits:v>=1e4?0:1}):v>=1?v.toFixed(2):v<1e-9?"0":v.toLocaleString("en-US",{maximumSignificantDigits:4,maximumFractionDigits:20});
 const base=()=>({autoSize:true,layout:{background:{color:"transparent"},textColor:C.dim,fontFamily:'"JetBrains Mono",monospace',fontSize:12},grid:{vertLines:{color:"#151a2c"},horzLines:{color:"#151a2c"}},rightPriceScale:{borderColor:C.rule},timeScale:{borderColor:C.rule,timeVisible:true,secondsVisible:false,rightOffset:4},crosshair:{mode:0,vertLine:{color:C.dim,labelBackgroundColor:C.hi},horzLine:{color:C.dim,labelBackgroundColor:C.hi}},handleScroll:{vertTouchDrag:false},localization:{timeFormatter:t=>D(t-TZ)}});
+/* one price chart, small or big: candles, the buy price and the sell line. `near`: prices that must stay in view */
+function candles(el,o,near){const ch=LightweightCharts.createChart(el,o),s=ch.addCandlestickSeries({upColor:C.up,downColor:C.dn,wickUpColor:C.up,wickDownColor:C.dn,borderVisible:false,priceFormat:{type:"custom",formatter:fmt,minMove:1e-12},
+    autoscaleInfoProvider:f=>{const r=f(),a=r?.priceRange;if(a)for(const v of near())if(v>a.minValue*.6&&v<a.maxValue*1.6){a.minValue=Math.min(a.minValue,v);a.maxValue=Math.max(a.maxValue,v)}return r}});
+  return{ch,s,g:ch.addLineSeries({color:C.gold,lineWidth:2,lineType:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false}),lines:[]}}
+/* candles with the live price on top */
+function fill(p,r,m){const R=r.rows.map(b=>b.slice()),l=!p.closed&&live[p.mint]?.v,q=Math.floor(Date.now()/6e4/m)*60*m;if(l&&R.length){const b=R.at(-1);if(q>b[0])R.push([q,b[4],Math.max(b[4],l),Math.min(b[4],l),l,0]);else{b[4]=l;b[2]=Math.max(b[2],l);b[3]=Math.min(b[3],l)}}return R}
+function paint(c,p,R,m){
+  c.s.setData(R.map(b=>({time:b[0]+TZ,open:b[1],high:b[2],low:b[3],close:b[4]})));const Ls=p.line||[],end=p.closed||1e12,at=t=>{let a=R[0][0];for(const b of R)if(b[0]<=t)a=b[0];else break;return a+TZ};
+  c.g.setData(Ls.length?R.filter(b=>b[0]+m*60>p.ts&&b[0]<=end).map(b=>{let v=Ls[0][1];for(const z of Ls)if(z[0]<b[0]+m*60)v=z[1];return{time:b[0]+TZ,value:v}}):[]);
+  for(const z of c.lines)c.s.removePriceLine(z);c.lines=[];const add=(v,title,color,s=2)=>v&&c.lines.push(c.s.createPriceLine({price:v,title,color,lineStyle:s,lineWidth:1,axisLabelVisible:true}));
+  if(!p.scan)add(p.entry,"Bought",C.ink);add(p.sell,"Sell line",C.gold,0);
+  const sell=q=>[q.closed,{position:"aboveBar",color:q.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(q.profit)}],buy=q=>[q.ts,{position:"belowBar",color:C.cy,shape:"arrowUp",text:"Buy"}];
+  const mk=p.scan?[...shut().filter(q=>q.mint==p.mint).flatMap(q=>[buy(q),sell(q)]),[p.ts,{position:"aboveBar",color:C.gold,shape:"circle",text:"Checked"}]]:[buy(p),...(p.closed?[sell(p)]:[])];
+  c.s.setMarkers(mk.filter(z=>z[0]>=R[0][0]).sort((a,b)=>a[0]-b[0]).map(z=>({time:at(z[0]),...z[1]})))
+}
+let big,vs,shown="",rows=[],busy=0;
 function make(){
-  if(chart||!window.LightweightCharts)return;const L=LightweightCharts;chart=L.createChart($("tc"),base());
-  vs=chart.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});chart.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});
-  cs=chart.addCandlestickSeries({upColor:C.up,downColor:C.dn,wickUpColor:C.up,wickDownColor:C.dn,borderVisible:false,priceFormat:{type:"custom",formatter:fmt,minMove:1e-12},
-    autoscaleInfoProvider:f=>{const r=f();if(r?.priceRange)for(const l of lines){const v=l.v,a=r.priceRange;if(v>a.minValue*.6&&v<a.maxValue*1.6){a.minValue=Math.min(a.minValue,v);a.maxValue=Math.max(a.maxValue,v)}}return r}});
-  chart.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});const o={lineWidth:1.5,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false};
-  e1=chart.addLineSeries({...o,color:C.ink});e2=chart.addLineSeries({...o,color:C.vio});sl=chart.addLineSeries({...o,color:C.gold,lineWidth:2,lineType:1});
-  chart.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
+  if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?0:p.entry,p.sell]:[]});
+  vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});
+  big.ch.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
 }
-const ema=(r,n)=>{let e=null;const k=2/(n+1);return r.map((b,i)=>{e=e==null?b[4]:e+k*(b[4]-e);return i>=n-1?{time:b[0]+TZ,value:e}:null}).filter(Boolean)};
-const read=b=>{if(b)$("ohlc").innerHTML=`${D(b[0])} &nbsp;O <b>${fmt(b[1])}</b> H <b>${fmt(b[2])}</b> L <b>${fmt(b[3])}</b> C <b class="${b[4]<b[1]?"dn":"up"}">${fmt(b[4])}</b>${b[5]?` V <b>${b[5]>=1e3?Math.round(b[5]).toLocaleString():b[5].toFixed(1)}</b>`:""}`};
-const minutes=p=>tf||(p.mint?1:15);
+const read=b=>{if(b)html("ohlc",`${D(b[0])} &nbsp;Open <b>${fmt(b[1])}</b> High <b>${fmt(b[2])}</b> Low <b>${fmt(b[3])}</b> Close <b class="${b[4]<b[1]?"dn":"up"}">${fmt(b[4])}</b>`)};
 async function plot(){
-  const p=item();if(!p)return;make();if(!chart){html("ohlc","The chart could not load. Refresh to try again.");return}
-  const m=minutes(p),w=id(p)+m,my=++busy;html("tf",[...(p.mint&&!p.watch?[[1/6,"10s"]]:[]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"],...(p.mint?[]:[[1440,"1D"]])].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join(""));
-  if(w!=shown)$("ohlc").textContent="Loading candles";const r=await bars(p,m);if(my!=busy)return;
-  rows=r.rows.map(b=>b.slice());const l=!p.closed&&(live[key(p)]?.v||p.now),q=Math.floor(Date.now()/6e4/m)*60*m;
-  if(l&&rows.length){const b=rows.at(-1);if(q>b[0]&&live[key(p)])rows.push([q,b[4],Math.max(b[4],l),Math.min(b[4],l),l,0]);else if(live[key(p)]){b[4]=l;b[2]=Math.max(b[2],l);b[3]=Math.min(b[3],l)}}
-  if(rows.length<2){cs.setData([]);vs.setData([]);e1.setData([]);e2.setData([]);sl.setData([]);cs.setMarkers([]);$("ohlc").textContent=p.scan?"No candles for this coin right now. Trying again shortly.":"The chart appears after the next check.";shown="";return}
-  cs.setData(rows.map(b=>({time:b[0]+TZ,open:b[1],high:b[2],low:b[3],close:b[4]})));vs.setData(rows.map(b=>({time:b[0]+TZ,value:b[5],color:b[4]<b[1]?C.dn+"88":C.up+"77"})));e1.setData(ema(rows,9));e2.setData(ema(rows,21));
-  const at=t=>{let k=rows[0][0];for(const b of rows)if(b[0]<=t)k=b[0];else break;return k+TZ},Ls=p.line||[];
-  const until=p.closed||1e12;sl.setData(Ls.length?rows.filter(b=>b[0]+m*60>p.ts&&b[0]<=until).map(b=>{let v=Ls[0][1];for(const z of Ls)if(z[0]<b[0]+m*60)v=z[1];return{time:b[0]+TZ,value:v}}):[]);
-  for(const z of lines)cs.removePriceLine(z.o);lines=[];const add=(v,title,color,style=2)=>v&&lines.push({v,o:cs.createPriceLine({price:v,title,color,lineStyle:style,lineWidth:1,axisLabelVisible:true})});
-  if(!p.watch)add(p.entry,p.src?"Short":"Bought",C.ink);if(p.sell)add(p.sell,"Sell line",C.gold,0);
-  if(!p.mint&&m==1440&&rows.length>56){const c=rows.slice(0,-1).map(b=>b[4]);const q=d.main.coins.find(x=>x.coin==p.coin);if(q?.buys){q.buys.filter((v,i,a)=>a.indexOf(v)==i).forEach(v=>add(v,"Buy",C.cy));if(q.model=="value"){add(q.sells[0],"Expensive from",C.gold);if(q.hot?.some(Boolean))add(q.run,"Sell",C.gold,0);else if(q.back)add(q.low,"Sell",C.gold,0)}else if(!p.sell)add(q.lo,"Sell",C.gold)}else{add(Math.max(...c.slice(-20)),"20-day high",C.cy);add(Math.min(...c.slice(-10)),"10-day low",C.dim)}}
-  const mk=[];if(!p.watch&&p.ts>=rows[0][0])mk.push({time:at(p.ts),position:p.src?"aboveBar":"belowBar",color:C.cy,shape:p.src?"arrowDown":"arrowUp",text:p.src?"Short":"Buy"});
-  if(p.closed)mk.push({time:at(p.closed),position:"aboveBar",color:p.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(p.profit)});if(p.scan)mk.push(...marks_(p,rows[0][0],at));cs.setMarkers(mk);
+  const p=item();if(!p)return;make();if(!big){html("ohlc","The chart could not load. Refresh to try again.");return}
+  const m=p.scan&&tf<1?1:tf,w=id(p)+m,my=++busy;html("tf",[...(p.scan?[]:[[1/6,"10s"]]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"]].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join(""));
+  if(w!=shown)html("ohlc","Loading candles");const r=await bars(p,m);if(my!=busy)return;rows=fill(p,r,m);
+  $("tc").hidden=rows.length<2;if(rows.length<2){big.s.setData([]);big.s.setMarkers([]);big.g.setData([]);vs.setData([]);for(const z of big.lines)big.s.removePriceLine(z);big.lines=[];html("ohlc",p.closed?"No candles left for this trade.":"No candles for this coin right now. Trying again shortly.");shown="";return}
+  paint(big,p,rows,m);vs.setData(rows.map(b=>({time:b[0]+TZ,value:b[5],color:b[4]<b[1]?C.dn+"88":C.up+"77"})));
   if(w!=shown){const i=t=>rows.findIndex(b=>b[0]+m*60>t),n=rows.length;let a=n-(innerWidth<700?70:130),b=n+3;
-    if(p.mint&&!p.scan){const s=Math.max(0,i(p.ts)),z=p.closed?i(p.closed):n-1,e=z<0?n-1:z,pad=Math.max(18,(e-s)*.7);a=s-pad;b=Math.min(n+3,e+pad)}chart.timeScale().setVisibleLogicalRange({from:a,to:b});shown=w}
-  read(rows.at(-1));html("tlg",`<span><i style="color:${C.ink}"></i>9-candle average</span><span><i style="color:${C.vio}"></i>21-candle average</span>${Ls.length?`<span><i style="color:${C.gold}"></i>Sell line</span>`:""}<span>${r.src?"Candles from "+r.src:"Built from the prices the bot saved"}</span>`)
+    if(!p.scan){const s=Math.max(0,i(p.ts)),z=p.closed?i(p.closed):n-1,e=z<0?n-1:z,pad=Math.max(18,(e-s)*.7);a=s-pad;b=Math.min(n+3,e+pad)}big.ch.timeScale().setVisibleLogicalRange({from:a,to:b});shown=w}
+  read(rows.at(-1))
 }
-/* on a scanned coin: when the bot checked it, and its own earlier trades in it */
-const marks_=(p,from,at)=>[...shut().filter(q=>q.mint==p.mint).flatMap(q=>[[q.ts,{position:"belowBar",color:C.cy,shape:"arrowUp",text:"Buy"}],[q.closed,{position:"aboveBar",color:q.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(q.profit)}]]),[p.ts,{position:"aboveBar",color:C.gold,shape:"circle",text:"Checked"}]].filter(z=>z[0]>=from).sort((a,b)=>a[0]-b[0]).map(z=>({time:at(z[0]),...z[1]}));
 function tabs(){
-  const a=[...pos().filter(p=>p.mint||p.src).map(p=>[id(p),p.coin,now(p).pc,"held"]),...(d.main?.coins||[]).map(c=>{const p=pos().find(p=>p.coin==c.coin&&!p.mint);return[c.coin,c.coin,p?now(p).pc:null,px(live[c.coin]?.v||c.price)]})];
-  const s=shut().find(p=>id(p)==sel);if(s)a.unshift([id(s),s.coin,s.profit/s.spent*100,"closed"]);else if(!a.some(z=>z[0]==sel)){const r=found(sel);if(r)a.unshift([r.mint,r.name,null,"scanned"])}
-  html("tabs",a.map(([k,n,c,t])=>`<button data-s="${E(k)}" aria-pressed="${k==sel}"><span class="f"><b>${E(n)}</b></span> ${c==null?"":`<span class="${K(c)}">${P(c)}</span>`}<small class="dim">${E(t)}</small></button>`).join(""))
+  const a=pos().map(p=>[id(p),p.coin,now(p).pc,"open"]),s=[...shut(),...past()].find(p=>id(p)==sel);
+  if(s)a.unshift([id(s),s.coin,s.profit/s.spent*100,s.profit<0?"loss":"win"]);else if(!a.some(z=>z[0]==sel)){const r=found(sel);if(r)a.unshift([r.mint,r.name,null,"scanned"])}
+  $("tabs").hidden=a.length<2;html("tabs",a.map(([k,n,c,t])=>`<button data-s="${E(k)}" aria-pressed="${k==sel}"><span class="f"><b>${E(n)}</b></span> ${c==null?"":`<span class="${K(c)}">${P(c)}</span>`}<small class="dim">${E(t)}</small></button>`).join(""))
 }
+const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}" target="_blank" rel="noopener">Market page</a>`,lasted=h=>h<1?Math.max(1,Math.round(h*60))+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
 function stage(){
-  const p=item();if(!p){html("chh","<h2>No trades yet</h2>");return}tabs();
-  const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
-  if(p.scan){const r=p.scan,k=step(r),l=live[p.mint];html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">${state(r)}</span></div><div class="r"><b>${l?px(l.v):""}</b><span class="dim">${l?"Live price":""}</span></div>`);html("nums",box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(k<12?E(gate(r)):"None","Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour"));html("tnote",`Checked ${D(r.ts)}. <a href="https://dexscreener.com/solana/${encodeURIComponent(p.mint)}" target="_blank" rel="noopener">Market page</a>`);return}
-  if(p.watch){const c=d.main.coins.find(c=>c.coin==p.coin),v=c.votes.filter(Boolean).length,l=live[p.coin];html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">Not held</span></div><div class="r"><b>${px(l?l.v:c.price)}</b><span class="dim">${l?"Live price":"Price at last check"}</span></div>`);html("nums",box(`${v} of ${c.votes.length}`,"Buy signals on")+box(c.buys?px(c.model=="value"?Math.max(...c.buys):Math.min(...c.buys)):"20-day high",c.model=="value"?"First buy, under":"First buy, above")+box(c.model=="value"?px(c.sells[0]):c.lo?px(c.lo):"10-day low",c.model=="value"?"Expensive from":"Sells at"));html("tnote",c.model=="momentum"&&!c.ok?`Buys are on hold: ${c.coin=="SOL"?"people use Solana less than usual":"Zcash is getting unusual public attention"}.`:"Pick 1D to see the levels the bot waits for.");return}
-  const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),h=((p.closed||Date.now()/1e3)-p.ts)/3600,span=h<1?Math.max(1,Math.round(h*60))+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
-  const A=p.closed?(p.after||[]).filter(r=>r[0]>p.closed):[];
-  html("chh",`<div><h2>${E(p.coin)}</h2><span class="${p.closed?"dim":p.sell&&n.v<=p.sell?"dn":"up"}">${p.closed?"Closed":p.sell&&n.v<=p.sell?"Below the sell line, selling":"Holding now"}</span></div><div class="r"><b class="${K(n.pr)}">${P(n.pc)}</b><span class="${K(n.pr)}">${S(n.pr)} after costs</span></div>`);
-  html("nums",box(px(p.entry),p.src?"Shorted at":"Bought at")+box(p.closed?(p.exit?px(p.exit):"$0"):px(n.v),p.closed?p.src?"Closed at":"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(p.sell?px(p.sell):p.until?cap(p.until):"Signals turn",p.sell?p.sell>=p.entry?"Sell line, in profit":"Sell line":p.src?"Closes when":"Sells when")));
-  html("tnote",(p.closed?`Sold ${D(p.closed)}: ${E(p.why)}.${A.length?` After the sale: best ${P((Math.max(...A.map(r=>r[1]))/p.exit-1)*100)}, lowest ${P((Math.min(...A.map(r=>r[1]))/p.exit-1)*100)}.`:""}`:`${M(p.spent)} ${p.src?"shorted":"bought"} ${D(p.ts)}, held ${span} so far.${p.src?" This trade gains when BTC falls.":""}`)+(p.mint?` <a href="https://dexscreener.com/solana/${encodeURIComponent(p.mint)}" target="_blank" rel="noopener">Market page</a>`:""))
+  const p=item();if(!p){html("chh","<h2>No trades yet</h2>");return}tabs();const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
+  if(p.scan){const r=p.scan,l=live[p.mint],n=r.checks.length;html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">${state(r)}</span></div><div class="r"><b>${l?px(l.v):""}</b><span class="dim">${l?"Live price":""}</span></div>`);
+    html("nums",n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour"):"");html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
+  const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),span=lasted(((p.closed||Date.now()/1e3)-p.ts)/3600),A=(p.after||[]).filter(r=>r[0]>p.closed),low=!p.closed&&n.v<=p.sell;
+  html("chh",`<div><h2>${E(p.coin)}</h2><span class="${p.closed?K(p.profit):low?"dn":"up"}">${p.closed?(p.profit<0?"Loss":"Win")+(p.round?", before the reset":""):low?"Below the sell line, selling":"Holding now"}</span></div><div class="r"><b class="${K(n.pr)}">${P(n.pc)}</b><span class="${K(n.pr)}">${S(n.pr)} after costs</span></div>`);
+  html("nums",box(px(p.entry),"Bought at")+box(p.closed?p.exit?px(p.exit):"$0":px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(px(p.sell),p.sell>=p.entry?"Sell line, in profit":"Sell line")));
+  html("tnote",(p.closed?`Sold ${D(p.closed)}: ${E(p.why)}.${A.length?` After the sale: best ${P((Math.max(...A.map(r=>r[1]))/p.exit-1)*100)}, lowest ${P((Math.min(...A.map(r=>r[1]))/p.exit-1)*100)}.`:""}`:`${M(p.spent)} bought ${D(p.ts)}, held ${span} so far.`)+" "+page_(p.mint))
 }
 
 /* ---- one box with its own chart per open trade ---- */
 const box=new Map;
 function cards(h,O){
-  const P0=$("pos"),ids=O.map(id);for(const[k,c]of box)if(!ids.includes(k)){c.ch?.remove();c.el.remove();box.delete(k)}
-  let e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing. The bot is waiting in cash.</p>';return}e?.remove();
+  const P0=$("pos"),ids=O.map(id);P0.classList.toggle("many",O.length>2);for(const[k,c]of box)if(!ids.includes(k)){c.c?.ch.remove();c.el.remove();box.delete(k)}
+  const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing open. The bot buys when a coin has broken out, dipped and stops falling.</p>';return}e?.remove();
   O.forEach((p,i)=>{let c=box.get(ids[i]);if(!c){c={el:document.createElement("div")};c.el.className="tc";c.el.innerHTML='<div></div><div class="mini"></div><div class="cap"></div>';box.set(ids[i],c)}
     const t=c.el.firstElementChild;if(c.h!==h[i]){t.innerHTML=h[i];c.h=h[i]}if(P0.children[i]!==c.el)P0.insertBefore(c.el,P0.children[i]||null)});
 }
-async function minis(){
-  if(!window.LightweightCharts||document.body.classList.contains("moving"))return;
-  for(const p of pos()){const c=box.get(id(p));if(c)await small(c,p,()=>box.has(id(p)))}
+async function minis(){if(!window.LightweightCharts||document.body.classList.contains("moving"))return;for(const p of pos()){const c=box.get(id(p));if(c)await small(c,p,()=>box.has(id(p)))}}
+async function small(o,p,still){
+  let r;try{r=await bars(p,1)}catch{return}if(!still())return;const R=fill(p,r,1),say=w=>{if(o.w!==w)o.el.lastElementChild.textContent=o.w=w};if(R.length<2)return say("No candles for this coin right now. Trying again shortly.");
+  if(!o.c){const b=base();b.handleScroll=b.handleScale=false;b.layout.fontSize=11;o.c=candles(o.el.children[1],b,()=>o.near||[])}
+  o.near=p.scan?[]:[p.entry,p.sell].filter(Boolean);paint(o.c,p,R,1);
+  if(!o.fit){const n=p.closed?Math.min(R.length,R.findLastIndex(b=>b[0]<=p.closed)+12):R.length,s=p.scan?n-60:Math.max(0,R.findIndex(b=>b[0]+60>p.ts));o.c.ch.timeScale().setVisibleLogicalRange(p.scan?{from:s,to:n+3}:{from:Math.max(0,Math.min(s-Math.max(12,(n-s)*.4),n-40)),to:n+2});o.fit=1}
+  say(`1-minute candles${r.src?" from "+r.src:""}`)
 }
-async function small(c,p,still){{
-    const m=p.mint?1:Date.now()/1e3-p.ts<2*86400?15:60;let r;try{r=await bars(p,m)}catch{return}if(!still())return;
-    const R=r.rows.map(b=>b.slice()),l=p.closed?p.exit:live[key(p)]?.v||p.now,q=Math.floor(Date.now()/6e4/m)*60*m;if(R.length&&!p.closed&&live[key(p)]){const b=R.at(-1);if(q>b[0])R.push([q,b[4],Math.max(b[4],l),Math.min(b[4],l),l,0]);else{b[4]=l;b[2]=Math.max(b[2],l);b[3]=Math.min(b[3],l)}}
-    if(R.length<2){c.el.lastElementChild.textContent=c.w=p.scan?"No candles for this coin right now. Trying again shortly.":"The chart appears after the next check.";return}
-    if(!c.ch){const o=base();o.handleScroll=o.handleScale=false;o.layout.fontSize=11;c.ch=LightweightCharts.createChart(c.el.children[1],o);c.lines=[];
-      c.s=c.ch.addCandlestickSeries({upColor:C.up,downColor:C.dn,wickUpColor:C.up,wickDownColor:C.dn,borderVisible:false,priceFormat:{type:"custom",formatter:fmt,minMove:1e-12},autoscaleInfoProvider:f=>{const z=f();if(z?.priceRange)for(const v of c.near||[]){z.priceRange.minValue=Math.min(z.priceRange.minValue,v);z.priceRange.maxValue=Math.max(z.priceRange.maxValue,v)}return z}});
-      c.g=c.ch.addLineSeries({color:C.gold,lineWidth:2,lineType:1,priceLineVisible:false,lastValueVisible:false,crosshairMarkerVisible:false})}
-    c.near=[p.entry,p.sell].filter(v=>v&&v>l*.6&&v<l*1.6);c.s.setData(R.map(b=>({time:b[0]+TZ,open:b[1],high:b[2],low:b[3],close:b[4]})));const Ls=p.line||[],end=p.closed||1e12;
-    c.g.setData(Ls.length?R.filter(b=>b[0]+m*60>p.ts&&b[0]<=end).map(b=>{let v=Ls[0][1];for(const z of Ls)if(z[0]<b[0]+m*60)v=z[1];return{time:b[0]+TZ,value:v}}):[]);
-    for(const z of c.lines)c.s.removePriceLine(z);c.lines=[];const add=(v,t,k,s=2)=>v&&c.lines.push(c.s.createPriceLine({price:v,title:t,color:k,lineStyle:s,lineWidth:1,axisLabelVisible:true}));add(p.entry,p.src?"Short":"Bought",C.ink);add(p.sell,"Sell line",C.gold,0);
-    const at=t=>{let a=R[0][0];for(const b of R)if(b[0]<=t)a=b[0];return a+TZ};c.s.setMarkers(p.scan?marks_(p,R[0][0],at):[...(p.ts>=R[0][0]?[{time:at(p.ts),position:p.src?"aboveBar":"belowBar",color:C.cy,shape:p.src?"arrowDown":"arrowUp",text:p.src?"Short":"Buy"}]:[]),...(p.closed?[{time:at(p.closed),position:"aboveBar",color:p.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(p.profit)}]:[])]);
-    if(!c.fit&&p.scan){c.ch.timeScale().setVisibleLogicalRange({from:R.length-60,to:R.length+3});c.fit=1}
-    if(!c.fit){const s=Math.max(0,R.findIndex(b=>b[0]+m*60>p.ts)),n=p.closed?Math.min(R.length,R.findLastIndex(b=>b[0]<=p.closed)+12):R.length;c.ch.timeScale().setVisibleLogicalRange({from:Math.max(0,Math.min(s-Math.max(12,(n-s)*.4),n-40)),to:n+2});c.fit=1}
-    const w=`${m<60?m+"-minute":"1-hour"} candles${r.src?" from "+r.src:""}. ${c.scan?"":"Tap the numbers for the big chart."}`;if(c.w!==w)c.el.lastElementChild.textContent=c.w=w}
-}
-/* ---- money, tape, main coins ---- */
-const plan=c=>{const v=live[c.coin]?.v||c.price,n=c.votes.map((x,i)=>x?null:c.buys?.[i]).filter(Boolean);
-  if(c.model=="value"){const s=c.votes.map((x,i)=>x?c.sells[i]:null).filter(Boolean);return`<br>${(v/c.holders).toFixed(2)}x what holders paid (${px(c.holders)}). ${n.length?`Next buy at ${px(Math.max(...n))}. `:"All four parts bought. "}${c.hot?.some(Boolean)?`Letting the pump run, sells at its 50-day low, now ${px(c.run)}.`:s.length?`Keeps running past ${px(Math.min(...s))}, then sells at its 50-day low.`:""}${c.back?` Bought back at half size, sells at its 10-day low, now ${px(c.low)}.`:""}`}
-  if(c.model=="momentum"){const f=c.fact==null?"":`${c.coin=="SOL"?"Network fees":"Public attention"} ${c.fact.toFixed(2)}x normal${c.ok?"":", so buys are on hold"}. `;return`<br>${f}${n.length?`${c.ok?"Next buy":"Buy level"} above ${px(Math.min(...n))}. `:""}${c.votes.some(Boolean)?`Sells at ${px(c.lo)}.`:""}`}return""};
+
+/* ---- money and open trades ---- */
+const dk=t=>{const q=new Date(t*1e3);return q.getFullYear()+"-"+String(q.getMonth()+1).padStart(2,"0")+"-"+String(q.getDate()).padStart(2,"0")},today=()=>dk(Date.now()/1e3),dn=k=>k==today()?"Today":k==dk(Date.now()/1e3-86400)?"Yesterday":new Date(k+"T12:00").toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
+const total=a=>a.reduce((s,p)=>s+p.profit,0);
 function money(){
-  const m=d.main;$("desk").hidden=$("tape").hidden=$("arr").hidden=!m;if(!m){$("speak").textContent="I'm waiting for my first check.";return}
-  let gain=0;for(const p of pos())gain+=now(p).pr-p.profit;const val=m.value+gain,held=pos().reduce((a,p)=>a+Math.max(0,now(p).worth),0),any=pos().some(p=>live[key(p)])||live.BTC,g=val-m.hold;
-  $("beat").className="beat"+(any?" l":"");$("age").textContent=(any?"Live. ":"")+"Bot checked "+ago(d.updated);$("val").textContent=M(val);html("vs",`<b class="${K(g)}">${M(Math.abs(g))} ${g<0?"behind":"ahead of"}</b> just keeping BTC and SOL`);
-  const O=pos().slice().sort((a,b)=>!!b.mint-!!a.mint),tot=O.reduce((a,p)=>a+now(p).pr,0),used=O.filter(p=>p.mint).length;html("opn",O.length?`${O.length} open, <b class="${K(tot)}">${S(tot)}</b>`:"All cash");
-  cards(O.map(p=>{const n=now(p),h=(Date.now()/1e3-p.ts)/60,t=h<60?Math.max(1,Math.round(h))+" min":h<2880?(h/60).toFixed(1)+" hours":Math.round(h/1440)+" days",top=Math.max(p.peak||0,n.v,p.entry),lo=p.sell&&Math.min(p.sell,n.v),f=v=>Math.max(0,Math.min(100,(v-lo)/(top-lo||1)*100)).toFixed(1);
-    return`<button data-s="${E(id(p))}" class="${n.pr<0?"l":""}"><b>${E(p.coin)}</b><b class="${K(n.pr)}">${P(n.pc)}</b><span>${M(n.worth)} in, held ${t}</span><span class="${K(n.pr)}">${S(n.pr)}</span>${p.sell?`<span class="meter" aria-hidden="true"><i style="width:${f(n.v)}%"></i>${p.entry>=lo?`<u style="left:${f(p.entry)}%"></u>`:""}</span><small>${n.v>p.sell?`${((1-p.sell/n.v)*100).toFixed(1)}% above its sell line`:"Below its sell line, selling"}. White mark: buy price.</small>`:`<small>${p.src?"Gains when BTC falls":p.until?"Sells "+E(/^(at|once)/.test(p.until)?p.until:"at "+p.until.replace("BTC at ","")):"Sells when its signals turn off"}</small>`}</button>`}),O);
-  $("slots").hidden=!d.meme;$("slots").textContent=`Meme and alt coins: ${used} of ${d.meme?.slots||5} slots used.${used?"":" None held right now."}`;
-  const q=d.meme,z=d.realized||{n:0,wins:0},k=(v,l,c="")=>`<div><b class="${c}">${v}</b><span>${l}</span></div>`;
-  html("kpi",(q?k(q.funnel["looked at"].toLocaleString(),"Looked at")+k((q.funnel["market ok"]||0).toLocaleString(),"Busy enough")+k(q.funnel["safety ok"]||0,"Passed safety")+k(q.funnel.bought,"Bought","gold"):"")+k(`${z.wins} / ${z.n}`,"Trades won")+k(M(Math.max(0,val-held)),"Cash"));
-  const t=m.coins.map(c=>`<span><b>${c.coin}</b>${px(live[c.coin]?.v||c.price)}</span>`).concat(pos().map(p=>`<span><b class="gold">Holding ${E(p.coin)}</b><span class="${K(now(p).pr)}">${P(now(p).pc)}</span></span>`),shut().slice(0,8).map(p=>`<span><b>Sold ${E(p.coin)}</b><span class="${K(p.profit)}">${S(p.profit)}</span></span>`)).join("");
-  const T=$("tape").firstElementChild;if(T._h!==t){T.innerHTML=t+t;T._h=t}
-  document.querySelector('[data-box="main"]').hidden=m.share>=1;{const c=document.querySelector('[data-box="chart"]').classList;c.toggle('c12',m.share>=1);c.toggle('c8',!(m.share>=1))}
-  html("maj",m.coins.map(c=>{const p=pos().find(z=>z.coin==c.coin&&!z.mint),v=c.votes.filter(Boolean).length;return`<button data-s="${E(c.coin)}"><b>${E(c.coin)}</b><span class="lamps" role="img" aria-label="${v} of ${c.votes.length} buy signals on">${c.votes.map(z=>`<i class="${z?"y":""}"></i>`).join("")}</span><span>${px(live[c.coin]?.v||c.price)}</span><small>${p?`Holding ${M(now(p).worth)}, ${S(now(p).pr)}`:"Not held"}, ${v} of ${c.votes.length} signals on${plan(c)}</small></button>`}).join(""));
-  const vb=m.value_buy;$("vbuy").hidden=!vb;if(vb)html("vbuy",`<b class="gold">BTC value buy ${vb.on?"on":"off"}.</b> ${vb.mvrv?`BTC is at ${vb.mvrv.toFixed(2)}x what holders paid on average. `:""}${vb.on?`Up to ${Math.round(vb.size*100)}% of the main money stays in BTC until ${vb.until}x.`:"Buys below 1x."}`);
-  const sh=m.short,sp=pos().find(p=>p.src);$("short").hidden=!sh;if(sh)html("short",sp?`<b class="gold">BTC short</b> with ${M(sp.spent)}: <b class="${K(now(sp).pr)}">${S(now(sp).pr)}</b>`:`<b class="gold">BTC short:</b> none open. ${sh.ready?"Opens if a new downtrend starts.":"Waits for a fresh signal."}`);
+  const m=d.main;$("desk").hidden=$("arr").hidden=!m;if(!m){$("speak").textContent="I'm waiting for my first check.";return}
+  const O=pos().slice().sort((a,b)=>b.ts-a.ts),all=O.reduce((a,p)=>a+now(p).pr,0),val=m.value+all-total(O),any=O.some(p=>live[p.mint]),g=val-m.hold,T=shut().filter(p=>dk(p.closed)==today()),t=total(T),slots=d.meme?.slots||10;
+  $("beat").className="beat"+(Date.now()/1e3-d.updated<900?" l":"");$("age").textContent=(any?"Live prices. ":"")+"Bot checked "+ago(d.updated);$("val").textContent=M(val);
+  html("vs",`<b class="${K(t)}">${S(t)}</b> today, ${T.length?many(T.length,"trade")+" closed":"no trades closed"}<br><b class="${K(g)}">${M(Math.abs(g))} ${g<0?"behind":"ahead of"}</b> just keeping BTC and SOL`);
+  html("opn",`${O.length} of ${slots}${O.length?`, <b class="${K(all)}">${S(all)}</b>`:", all cash"}`);
+  cards(O.map(p=>{const n=now(p),top=Math.max(p.peak||0,n.v,p.entry),lo=Math.min(p.sell,n.v),f=v=>Math.max(0,Math.min(100,(v-lo)/(top-lo||1)*100)).toFixed(1);
+    return`<button data-s="${E(id(p))}" class="${n.pr<0?"l":""}"><b>${E(p.coin)}</b><b class="${K(n.pr)}">${P(n.pc)}</b><span>${M(n.worth)} in, held ${lasted((Date.now()/1e3-p.ts)/3600)}</span><span class="${K(n.pr)}">${S(n.pr)}</span><span class="meter" aria-hidden="true"><i style="width:${f(n.v)}%"></i>${p.entry>=lo?`<u style="left:${f(p.entry)}%"></u>`:""}</span><small>${n.v>p.sell?`${((1-p.sell/n.v)*100).toFixed(1)}% above its sell line`:"Below its sell line, selling"}</small></button>`}),O);
   pet()
 }
 
-/* ---- the chart of the coin tapped in the launch scanner ---- */
+/* ---- the chart of the coin tapped in the scanner ---- */
 let sc=null;
 function scanned(){
-  const r=found(coin);$("sc").hidden=!r;if(!r){sc?.ch?.remove();sc=null;html("scc","");return}kept=r;
+  const r=found(coin);$("sc").hidden=!r;if(!r){sc?.c?.ch.remove();sc=null;html("scc","");return}kept=r;
   const p=trade(r)||scan(r),k=id(p)+(p.scan?"":"t"),l=live[r.mint];
-  if(sc?.k!=k){sc?.ch?.remove();$("scc").innerHTML='<div class="tc"><div></div><div class="mini"></div><div class="cap">Loading candles</div></div>';$("scc")._h=null;sc={k,scan:1,el:$("scc").firstElementChild}}
+  if(sc?.k!=k){sc?.c?.ch.remove();$("scc").innerHTML='<div class="tc"><div></div><div class="mini"></div><div class="cap">Loading candles</div></div>';$("scc")._h=null;sc={k,scan:1,el:$("scc").firstElementChild}}
   html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
   const c=sc;if(window.LightweightCharts&&!document.body.classList.contains("moving"))small(c,p,()=>sc==c)
 }
 
-/* ---- launch scanner: how far each coin got ---- */
-const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Insiders","Risk score","Momentum"],ALTG=["Liquidity","Age","Volume","Buyers","Rising","Size","Verified","Mint locked","No freeze","Not rugged","Momentum"],gates=r=>r.alt?ALTG:GATES,
+/* ---- scanner: how far each coin got ---- */
+const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],gates=r=>r.alt?ALTG:GATES,
   got=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]])),i=gates(r).findIndex(g=>f.get(g)!==true);return i<0?gates(r).length:i},gate=r=>gates(r)[got(r)];
-const rk=r=>r.mint,step=r=>got(r)==gates(r).length?12:Math.min(11,Math.round(got(r)*12/gates(r).length)),uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
+const step=r=>got(r)==gates(r).length?12:Math.min(11,Math.round(got(r)*12/gates(r).length)),uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
 const txt=(r,g)=>(r.checks.find(c=>c[0]==g)||[])[2];
 function radar(){
-  const q=uniq().slice(0,24),n=q.length;if(!d.meme)return;const c=220,R=i=>46+i*11.6,xy=(r,a)=>[c+r*Math.sin(a),c-r*Math.cos(a)],in_=q.filter(r=>r.verdict=="bought").length;$("rn").textContent=`Last ${n} coins, ${in_} bought`;
-  let s="";for(const[a,b,o]of[[0,4,"#5cc8ff10"],[4,11,"#a78bff12"],[11,12,"#ffb93b14"]])s+=`<circle cx="${c}" cy="${c}" r="${(R(a)+R(b))/2}" fill="none" stroke="${o}" stroke-width="${R(b)-R(a)}"/>`;
-  for(const i of[4,11,12])s+=`<circle cx="${c}" cy="${c}" r="${R(i)}" fill="none" stroke="${i==12?C.gold:C.rule}" stroke-width="${i==12?1.6:1}" ${i==12?"":'stroke-dasharray="2 4"'}/>`;
+  const q=uniq().slice(0,24),n=q.length;if(!d.meme)return;const c=220,R=i=>46+i*11.6,xy=(r,a)=>[c+r*Math.sin(a),c-r*Math.cos(a)];html("rn",`Last ${n} coins`);
+  let s="";for(const[a,b,o]of[[0,5,"#5cc8ff10"],[5,11,"#a78bff12"],[11,12,"#ffb93b14"]])s+=`<circle cx="${c}" cy="${c}" r="${(R(a)+R(b))/2}" fill="none" stroke="${o}" stroke-width="${R(b)-R(a)}"/>`;
+  for(const i of[5,11,12])s+=`<circle cx="${c}" cy="${c}" r="${R(i)}" fill="none" stroke="${i==12?C.gold:C.rule}" stroke-width="${i==12?1.6:1}" ${i==12?"":'stroke-dasharray="2 4"'}/>`;
   s+=`<g class="sweep"><path d="M${c} ${c}L${xy(R(12),0)}A${R(12)} ${R(12)} 0 0 1 ${xy(R(12),.6)}Z" fill="${C.cy}" opacity=".07"/><path d="M${c} ${c}L${xy(R(12),.6)}" stroke="${C.cy}" opacity=".55"/></g>`;
-  q.forEach((r,i)=>{const a=(i+.5)/n*2*Math.PI,k=step(r),ok=r.verdict=="bought",col=ok?C.gold:r.verdict=="waiting"?C.cy:"#68729a",[x,y]=xy(R(k),a),[x0,y0]=xy(38,a),on=coin==rk(r);
-    s+=`<g class="coin" data-c="${E(rk(r))}" tabindex="0" role="button" aria-label="${E(r.name)}, passed ${got(r)} of ${gates(r).length}"><path d="M${x0} ${y0}L${x} ${y}" stroke="${col}" stroke-width="${on?2.4:1.2}" opacity="${on?1:.5}"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?14:12}" fill="${on?C.ink:C.pan}" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?C.pan:C.ink}">${E(r.name.slice(0,2).toUpperCase())}</text></g>`});
+  q.forEach((r,i)=>{const a=(i+.5)/n*2*Math.PI,k=step(r),ok=r.verdict=="bought",col=ok?C.gold:r.verdict=="waiting"?C.cy:"#68729a",[x,y]=xy(R(k),a),[x0,y0]=xy(38,a),on=coin==r.mint;
+    s+=`<g class="coin" data-c="${E(r.mint)}" tabindex="0" role="button" aria-label="${E(r.name)}, passed ${got(r)} of ${gates(r).length}"><path d="M${x0} ${y0}L${x} ${y}" stroke="${col}" stroke-width="${on?2.4:1.2}" opacity="${on?1:.5}"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?14:12}" fill="${on?C.ink:C.pan}" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?C.pan:C.ink}">${E(r.name.slice(0,2).toUpperCase())}</text></g>`});
   s+=`<circle cx="${c}" cy="${c}" r="34" fill="${C.hi}" stroke="${C.rule}"/><g transform="translate(${c-38} ${c-27}) scale(.66)"><circle cx="58" cy="42" r="30" fill="#f4f7f5"/><rect x="38" y="20" width="50" height="43" rx="20" fill="${C.gold}"/><rect x="42" y="24" width="42" height="35" rx="16" fill="#101a35"/><path d="M50 47l8-8 6 4 12-12" fill="none" stroke="${C.up}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  html("radar",`<svg viewBox="0 0 440 440" aria-label="How many of the checks each coin passed">${s}</svg><div class="lg" style="padding:10px 0 0"><span><i style="color:#68729a"></i>Stopped</span><span><i style="color:${C.cy}"></i>Waiting for the buy moment</span><span><i style="color:${C.gold}"></i>Reached orbit: bought</span></div><p class="dim" style="font-size:12.5px;margin-top:6px">Coins start at the center. The first zone is market checks, the wide zone is safety, and the outer ring is price timing.</p>`);
-  const r=found(coin);html("why",r?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"":"gold"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
-  html("rank",uniq().slice(0,9).map(r=>{const k=step(r),v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,"");return`<tr data-c="${E(rk(r))}" class="${coin==rk(r)?"sel":""}"><td><button>${E(r.name)}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${(txt(r,"Buyers")||"-").split(" ")[0]}</td><td class="${k==12?"gold":""}">${got(r)}/${gates(r).length}</td><td class="${r.verdict=="bought"?"gold":"dim"}">${r.verdict=="bought"?"Bought":E(gate(r)||r.verdict)}</td></tr>`}).join(""));
-  const w=d.meme.waiting_coins||[];$("waitb").hidden=!w.length;html("wait",w.length?`<div class="ph"><h2>Waiting to buy</h2><span>${w.length} passed the checks</span></div>`+w.slice(0,8).map(k=>`<div class="note"><b style="color:${C.ink}">${E(k.name)}</b><br>${E(k.say)}</div>`).join(""):"")
+  html("radar",`<svg viewBox="0 0 440 440" aria-label="How many of the checks each coin passed">${s}</svg><div class="lg" style="padding:10px 0 0"><span><i style="color:#68729a"></i>Stopped</span><span><i style="color:${C.cy}"></i>Waiting</span><span><i style="color:${C.gold}"></i>Outer ring: bought</span></div>`);
+  const F=d.meme.funnel;html("fun",[["looked at","Looked at"],["market ok","Busy enough"],["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
+  const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
+  html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
+  const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
+  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>Meme, passed all checks</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>Alt, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +1%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
 }
 
 /* ---- bot against holding ---- */
@@ -289,96 +264,81 @@ function equity(){
     eqc.subscribeCrosshairMove(x=>{const a=x.seriesData?.get(ea),b=x.seriesData?.get(eb);sum(a&&b?`${D(x.time-TZ)}: bot ${M(a.value)}, just keeping ${M(b.value)}.`:"")})}
   const u=[...new Map(c.map(r=>[r[0],r])).values()];ea.setData(u.map(r=>({time:r[0]+TZ,value:r[1]})));eb.setData(u.map(r=>({time:r[0]+TZ,value:r[2]})));if(edays!=days+u.length){eqc.timeScale().fitContent();edays=days+u.length}sum("")
 }
-function sum(t){const R=d.round,z=d.realized||{n:0};$("eqt").textContent=t||(R?`${z.n} trades closed.${R.since?` Started ${D(R.since)} with $100.`:""} Touch the chart to read a moment.`:"")}
+function sum(t){const R=d.round;$("eqt").textContent=t||(R?.since?`Started ${D(R.since)} with $100. Touch the chart to read a moment.`:"")}
 
-/* ---- logs ---- */
+/* ---- trades by day ---- */
 let whole=false,pick="";
-const dk=t=>{const q=new Date(t*1e3);return q.getFullYear()+"-"+String(q.getMonth()+1).padStart(2,"0")+"-"+String(q.getDate()).padStart(2,"0")},dn=t=>dk(t)==dk(Date.now()/1e3)?"Today":dk(t)==dk(Date.now()/1e3-86400)?"Yesterday":new Date(t*1e3).toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
 function closed(){
-  const O=pos().map(p=>{const n=now(p);return{...p,open:1,profit:n.pr}}).sort((a,b)=>b.ts-a.ts),all=shut().slice().sort((a,b)=>b.closed-a.closed),g=new Map;for(const p of all){const k=dk(p.closed);g.has(k)?g.get(k).push(p):g.set(k,[p])}
-  if(pick!="all"&&!g.has(pick))pick="";const cur=pick||g.keys().next().value,c=cur=="all"?all:g.get(cur)||[];html("day",(g.size?"":'<option value="">No closed trades yet</option>')+[...g].map(([k,v])=>`<option value="${k}">${E(dn(v[0].closed))} (${v.length})</option>`).join("")+(g.size>1?`<option value="all">All days (${all.length})</option>`:""));$("day").value=cur||"";
-  const sum=c.reduce((a,p)=>a+p.profit,0),wn=c.filter(p=>p.profit>0),ls=c.filter(p=>p.profit<=0),av=x=>x.length?S(x.reduce((a,p)=>a+p.profit,0)/x.length):"-";html("dsum",`${O.length?`<b class="gold">${O.length} open</b>, `:""}${c.length} closed: <b class="${K(sum)}">${S(sum)}</b>, ${wn.length} won`);
-  html("stat",c.length?[[S(Math.max(...c.map(p=>p.profit))),"Best trade"],[av(wn),"Average win"],[av(ls),"Average loss"]].map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join(""):"");$("moreb").hidden=c.length<=8;$("moreb").textContent=whole?"Show fewer":`Show all ${c.length}`;
-  const mx=Math.max(.5,...[...O,...c].map(p=>Math.abs(p.profit)));html("trs",[...O,...(whole?c:c.slice(0,8))].map(p=>{const l=p.profit<0;return`<button class="bar" data-s="${E(id(p))}"><b>${E(p.coin)}<small>${p.open?dk(p.ts)==dk(Date.now()/1e3)?H(p.ts):D(p.ts).split(",")[0]:cur=="all"?D(p.closed):H(p.closed)}</small><small><i class="st ${p.open?"o":""}">${p.open?"Open":"Closed"}</i></small></b><span class="trk"><i class="${l?"l":""}" style="width:${Math.max(1,Math.abs(p.profit)/mx*50).toFixed(1)}%"></i><em class="${l?"l":""}">${P(p.profit/p.spent*100)}</em></span><strong class="${K(p.profit)}">${S(p.profit)}</strong></button>`}).join(""))
-}
-function signals(){
-  const T=d.trades.filter(t=>t.who!="Swing test").map(t=>({ts:t.ts,k:t.pnl==null?"Buy":"Sell",n:t.what.replace(/^(Bought|Sold) /,""),r:t.pnl==null?M(t.amount):S(t.pnl),w:t.why})),B=uniq().filter(r=>r.verdict!="bought").map(r=>({ts:r.ts,k:r.verdict=="waiting"?"Wait":"Block",n:r.name,r:"",w:r.verdict=="waiting"?txt(r,"Momentum"):`${gate(r)||"Check"}: ${txt(r,gate(r))??"failed"}`,c:rk(r)}));
-  html("sig",[...T,...B].sort((a,b)=>b.ts-a.ts).slice(0,9).map(x=>`<${x.c?`button data-c="${E(x.c)}"`:'div class="li"'}><time>${H(x.ts)}</time><span class="pill ${x.k=="Block"?"b":x.k=="Sell"?x.r[0]=="-"?"x":"s":""}">${x.k}</span><b>${E(x.n)}</b><span class="dim">${x.r}</span><small>${E(cap(String(x.w)))}</small></${x.c?"button":"div"}>`).join("")||'<p class="note">Nothing yet.</p>')
+  const O=pos().map(p=>({...p,open:1,profit:now(p).pr})).sort((a,b)=>b.ts-a.ts),by=(a,x)=>{const g=new Map;for(const p of a.slice().sort((a,b)=>b.closed-a.closed)){const k=x+dk(p.closed);g.has(k)?g.get(k).push(p):g.set(k,[p])}return g},A=by(shut(),""),B=by(past(),"old "),T=today();
+  if(!A.has(T))A.set(T,[]);const days_=[...A].sort((a,b)=>a[0]<b[0]?1:-1),old=[...B],every=new Map([...days_,...old]);if(shut().length&&days_.length>1)every.set("all",shut());if(old.length>1)every.set("old",past());
+  const cur=every.has(pick)?pick:T,c=every.get(cur),opt=(k,t)=>{const v=every.get(k);return`<option value="${k}">${E(t)}: ${v.length?`${S(total(v))}, ${many(v.length,"trade")}`:"no trades yet"}</option>`};
+  html("day",`<optgroup label="Since the reset">${days_.map(([k])=>opt(k,dn(k))).join("")}${every.has("all")?opt("all","All days"):""}</optgroup>`+(old.length?`<optgroup label="Before the reset">${old.map(([k])=>opt(k,"Earlier run, "+dn(k.slice(4)).replace(/^(Today|Yesterday)$/,x=>x.toLowerCase()))).join("")}${every.has("old")?opt("old","All earlier runs"):""}</optgroup>`:""));$("day").value=cur;
+  const t=total(c),W=c.filter(p=>p.profit>0),Z=c.filter(p=>p.profit<=0),av=x=>S(total(x)/x.length);
+  html("dsum",c.length?`<b class="${K(t)}">${S(t)}</b><p><b class="up">${W.length} won</b>, <b class="dn">${Z.length} lost</b><br>${[W.length&&`average win ${av(W)}`,Z.length&&`${W.length?"":"average "}loss ${av(Z)}`].filter(Boolean).join(", ")}</p><div class="strip" role="img" aria-label="${W.length} won, ${Z.length} lost, oldest first">${c.slice().reverse().map(p=>`<i class="${p.profit>0?"":"l"}"></i>`).join("")}</div>`:`<b>$0.00</b><p>No trades closed yet today.${past().length?"<br>Earlier days are in the menu above.":""}</p>`);
+  $("moreb").hidden=c.length<=8;$("moreb").textContent=whole?"Show fewer":`Show all ${c.length}`;const top=cur==T||cur=="all"?O:[],mx=Math.max(.5,...[...top,...c].map(p=>Math.abs(p.profit))),long=/^(all|old)$/.test(cur);
+  html("trs",[...top,...(whole?c:c.slice(0,8))].map(p=>{const l=p.profit<=0;return`<button class="bar ${p.open?"o":l?"l":""}" data-s="${E(id(p))}"><span class="res">${p.open?"OPEN":l?"LOSS":"WIN"}</span><b>${E(p.coin)}<small>${p.open?"since "+H(p.ts):long?D(p.closed).replace(/,.*/,"")+" "+H(p.closed):H(p.closed)}</small></b><span class="trk"><i class="${l?"l":""}" style="width:${Math.max(1,Math.abs(p.profit)/mx*50).toFixed(1)}%"></i></span><strong class="${K(p.profit)}">${S(p.profit)}<small>${P(p.profit/p.spent*100)}</small></strong></button>`}).join(""))
 }
 $("day").onchange=e=>{pick=e.target.value;whole=false;closed()};$("moreb").onclick=()=>{whole=!whole;closed()};
 function rest(){
-  const z=d.realized||{n:0,wins:0,profit:0};$("done").hidden=!shut().length&&!pos().length;html("tot",`<b class="${K(z.profit)}">${S(z.profit)}</b> in total`);closed();signals();
-  const q_=d.score;$("score").hidden=!q_;if(q_){const f=v=>v==null?"-":P(v),k=q_.ok.filter(Boolean).length,few=q_.n<q_.need;$("scn").textContent=`${k} of 4 met`;$("scp").style.width=Math.min(100,q_.n/q_.need*100)+"%";
-    $("scv").textContent=q_.proved?"All four checks are met. The meme trades have proved themselves in this test.":few?`Only meme and alt trades count here, after costs. Too early to judge before ${q_.need} trades.${q_.before?` Counting again since ${D(q_.from)}, when a buying rule changed. ${q_.before} earlier trades stay in the log.`:""}`:"Enough trades, but not all checks are met.";
-    html("scl",[["Enough trades",`${q_.n} of ${q_.need}`,"Under the same rules"],["Average per trade",f(q_.avg),`Needs +${q_.goal}% or more`],["Without the 3 best trades",f(q_.rest),"Must stay above 0%, so luck does not decide"],["Meme and alt money",f(q_.gain),q_.sol==null?"Must beat just holding SOL":`Must beat just holding SOL, now ${P(q_.sol)}`]].map(([a,b,c],i)=>`<div class="sc"><b class="${q_.ok[i]?"gold":"dim"}" aria-label="${q_.ok[i]?"met":"not met"}">${q_.ok[i]?"✓":"○"}</b><b>${a}</b><em>${b}</em><span>${c}</span></div>`).join(""))}
-  const q=d.meme?.control,n=(q?.passed?.n||0)+(q?.blocked?.n||0);html("ctl",n?`<p class="dim">Share of busy coins that lost 90% or more, or vanished, about a day later:</p>`+[["passed","Passed safety"],["blocked","Failed safety"]].filter(([k])=>q[k]).map(([k,t])=>`<div class="row"><span>${t} (${q[k].n} coins)</span><b>${q[k].dead}%</b><small>Typical change ${P(q[k].median)}</small></div>`).join(""):`<p class="dim">Each busy coin is checked again a day later. ${d.meme?.waiting||0} are being tracked.</p>`);
-  const v=d.vote,vs=v?.votes||[],yes=vs.filter(x=>x[2]).length;html("vote",v&&vs.length?`<p><b class="gold">${yes} of ${vs.length}</b> votes say hold Bitcoin. It needs ${v.need}, so it holds <b>${v.in?"Bitcoin":"cash"}</b>.</p>`+[...new Set(vs.map(x=>x[0]))].map(f=>{const g=vs.filter(x=>x[0]==f),y=g.filter(x=>x[2]);return`<div class="row"><span>${E(f)}</span><b>${y.length} of ${g.length}</b>${y.length?`<small>Yes: ${E(y.map(x=>x[1]).join("; "))}</small>`:""}</div>`}).join("")+`<div class="row"><span>Test value</span><b>${M(v.value)}</b><small>Holding Bitcoin instead: ${M(v.hold)}</small></div><p class="dim">Separate $100 of pretend money, not part of your portfolio.</p>`:'<p class="dim">Waiting for the first daily data.</p>');
-  const s=d.swing;html("sw",s?`<p class="dim">A side test on 10 large coins, not part of your portfolio. ${s.closed} closed, ${s.wins} won.</p>`+s.accounts.map(a=>`<div class="row"><span>${E(cap(a.name))}</span><b>${M(a.value)}</b><small>${a.cost}% per round trip, started at ${M(s.start)}</small></div>`).join("")+s.open.map(o=>`<div class="row"><span>${E(o.side)} ${E(o.coin)}</span><b>Open</b></div>`).join(""):"")
+  const z=d.realized||{n:0,wins:0,profit:0};html("tot",z.n?`<b class="${K(z.profit)}">${S(z.profit)}</b> since the reset`:"");closed();
+  const q=d.score;$("score").hidden=!q;if(!q)return;const f=v=>v==null?"-":P(v),k=q.ok.filter(Boolean).length;$("scn").textContent=`${k} of 4 met`;$("scp").style.width=Math.min(100,q.n/q.need*100)+"%";
+  $("scv").textContent=q.proved?"All four checks are met. The trades have proved themselves in this test.":q.n<q.need?`Is this good enough for real money? Too early to say before ${q.need} trades.${q.before?` Counting again since ${D(q.from)}, when a rule changed.`:""}`:"Enough trades, but not all checks are met.";
+  html("scl",[["Enough trades",`${q.n} of ${q.need}`,"Under the same rules"],["Average per trade",f(q.avg),`Needs +${q.goal}% or more`],["Without the 3 best trades",f(q.rest),"Must stay above 0%, so luck does not decide"],["Money made",f(q.gain),q.sol==null?"Must beat just holding SOL":`Must beat just holding SOL, now ${P(q.sol)}`]].map(([a,b,c],i)=>`<div class="sc"><b class="${q.ok[i]?"up":"dim"}" aria-label="${q.ok[i]?"met":"not met"}">${q.ok[i]?"✓":"○"}</b><b>${a}</b><em>${b}</em><span>${c}</span></div>`).join(""))
 }
 
 /* Orbit: every mood comes from the bot's real state */
 let turn=0,known=null;
 function pet(){
-  const e=$("pet"),m=d.main,pos=(d.positions||[]),age=(Date.now()/1e3-d.updated)/60,T=d.trades.find(t=>t.who!="Swing test"),fresh=T&&d.updated-T.ts<600?T:null,gain=pos.reduce((a,p)=>a+now(p).pr,0),q=d.meme,say=[],move=pos.reduce((a,p)=>a+(now(p).v/p.entry-1)*(p.src?-1:1)*p.spent,0)/(pos.reduce((a,p)=>a+p.spent,0)||1);let mood;
-  if(!m){$("speak").textContent="I'm waiting for my first check.";return}
+  const e=$("pet"),m=d.main,O=pos(),age=(Date.now()/1e3-d.updated)/60,last=[...O.map(p=>[p.ts,p]),...shut().slice(0,3).map(p=>[p.closed,p])].sort((a,b)=>b[0]-a[0])[0],new_=last&&d.updated-last[0]<600?last[1]:null,gain=O.reduce((a,p)=>a+now(p).pr,0),q=d.meme,say=[],move=O.reduce((a,p)=>a+(now(p).v/p.entry-1)*p.spent,0)/(O.reduce((a,p)=>a+p.spent,0)||1);let mood;
   if(age>20){mood="sleep";say.push(`I'm asleep. Nobody has woken me for ${age<90?Math.round(age)+" minutes":Math.round(age/60)+" hours"}, so I can't buy or sell.`)}
   else if(m.state!="running"){mood="stop";say.push(`I'm ${m.state}, and everything is in cash.`)}
   else{
-    if(fresh)say.push(fresh.pnl==null?`I just ${fresh.what.replace("Bought","bought").replace("Shorted","shorted")} for ${M(fresh.amount)}.`:`I just ${fresh.what.replace("Sold","sold").replace("Closed","closed my")}: ${S(fresh.pnl)}.`);
-    const near=pos.filter(p=>p.mint&&p.sell).map(p=>[(1-p.sell/now(p).v)*100,p.coin]).sort((a,b)=>a[0]-b[0])[0];
-    if(pos.length){say.push(`I'm holding ${pos.length==1?pos[0].coin:pos.length+" coins"}, ${gain<0?"down":"up"} ${M(Math.abs(gain))} after costs.`);if(near)say.push(near[0]<=0?`${near[1]} is at its sell line. I'll sell at my next check if it stays there.`:`${near[1]} is ${near[0].toFixed(0)}% above its sell line.`)}
+    if(new_)say.push(new_.closed?`I just sold ${new_.coin}: ${S(new_.profit)}.`:`I just bought ${new_.coin} for ${M(new_.spent)}.`);
+    const near=O.map(p=>[(1-p.sell/now(p).v)*100,p.coin]).sort((a,b)=>a[0]-b[0])[0];
+    if(O.length){say.push(`I'm holding ${O.length==1?O[0].coin:O.length+" coins"}, ${gain<0?"down":"up"} ${M(Math.abs(gain))} after costs.`);say.push(near[0]<=0?`${near[1]} is at its sell line. I'll sell at my next check if it stays there.`:`${near[1]} is ${near[0].toFixed(0)}% above its sell line.`)}
     else say.push("Nothing is worth buying right now, so I'm waiting in cash.");
-    if(q)say.push(`I've looked at ${q.funnel["looked at"].toLocaleString()} coins and bought ${q.funnel.bought}.`);
-    if(m.share<1){const on=m.coins.filter(c=>c.votes.some(Boolean)).map(c=>c.coin);say.push(on.length?`Buy signals are on for ${names(on)}.`:`No buy signals on ${names(m.coins.map(c=>c.coin))} yet.`)}
-    mood=fresh&&fresh.pnl!=null?fresh.pnl<0?"loss":"win":!pos.length||Math.abs(move)<.01?"idle":move<0?"bad":"good"}
+    if(q){const n=(q.waiting_coins||[]).length+(q.falling||[]).length;if(n)say.push(`I'm watching ${many(n,"coin")} for the right moment to buy.`);say.push(`I've looked at ${many(q.funnel["looked at"],"coin")} and bought ${q.funnel.bought}.`)}
+    mood=new_?.closed?new_.profit<0?"loss":"win":!O.length||Math.abs(move)<.01?"idle":move<0?"bad":"good"}
   if(!e.classList.contains(mood))e.className=mood;$("speak").textContent=say[turn%say.length];
-  const k=pos.map(p=>p.coin).join()+pos.map(p=>now(p).pr<0).join();
-  if(k!=e.dataset.k){e.dataset.k=k;const free=pos.filter(p=>p.mint);          /* 8 pads: the main coins, then the meme slots */
-    $("belly").innerHTML=Array.from({length:8},(_,i)=>{const n=m.share>=1?0:m.coins.length,p=i<n?pos.find(p=>!p.mint&&p.coin==m.coins[i].coin):free[i-n],c=!p?"#1c2444":now(p).pr<0?"#ff6259":p.mint?"#4fdbe6":"#ffb93b";return`<rect class="${p?"on":""}" style="animation-delay:${(i*-.17).toFixed(2)}s" x="${61+i%2*8.5}" y="${83+(i>>1)*8}" width="6.5" height="6" rx="1.5" fill="${c}"/>`}).join("")}
-  const id_=d.trades[0]?d.trades[0].ts+d.trades[0].what:"";if(known!==null&&id_!=known)gulp();known=id_;
+  const k=O.map(p=>p.coin+(now(p).pr<0)).join();
+  if(k!==e.dataset.k){e.dataset.k=k;$("belly").innerHTML=Array.from({length:10},(_,i)=>{const p=O[i];return`<rect class="${p?"on":""}" style="animation-delay:${(i*-.17).toFixed(2)}s" x="${61+i%2*8.5}" y="${82.5+(i>>1)*6.4}" width="6.5" height="5" rx="1.5" fill="${!p?"#1c2444":now(p).pr<0?"#ff6259":"#3ddc84"}"/>`}).join("")}      // 10 pads: one per slot
+  const id_=last?id(last[1]):"";if(known!==null&&id_!=known)gulp();known=id_;
 }
 function gulp(){const e=$("pet");e.classList.remove("gulp");void e.offsetWidth;e.classList.add("gulp");setTimeout(()=>e.classList.remove("gulp"),800)}
-$("pet").onclick=()=>{if(!d)return;turn++;pet();gulp()};
+$("pet").onclick=()=>{if(!d?.main)return;turn++;pet();gulp()};
 addEventListener("pointermove",e=>{const b=$("pet").getBoundingClientRect(),x=e.clientX-b.left-b.width*.4,y=e.clientY-b.top-b.height/2,l=Math.hypot(x,y)||1;$("pup").style.transform=`translate(${(x/l*6).toFixed(1)}px,${(y/l*5).toFixed(1)}px)`},{passive:true});
-
-
 
 const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null};
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
-function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Meme buys are paused until ${H(paused().until)}: the meme money is down ${Math.round(paused().lost*100)}% today.${d.main?.share>=1?"":" The main coins carry on."}`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
+function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
 document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]");
-  if(b){sel=b.dataset.s;const p=pos().find(p=>p.coin==sel&&!p.mint);if(p)sel=id(p);tf=0;stage();plot();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
-  if(c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();memes();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
+  if(b){sel=b.dataset.s;tf=1;stage();plot();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
+  if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
   if(m){tf=+m.dataset.m;plot()}
   if(r){days=+r.dataset.d;document.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x==r));equity()}};
 /* boxes: the order is kept on this device */
-const desk=$("desk"),boxes=()=>[...desk.querySelectorAll(":scope>[data-box]")],first=boxes().map(b=>b.dataset.box),keep=()=>{try{localStorage.setItem("astrobot-order",JSON.stringify(boxes().map(b=>b.dataset.box)))}catch{}marks()};
+const desk=$("desk"),boxes=()=>[...desk.querySelectorAll(":scope>[data-box]")],first=boxes().map(b=>b.dataset.box),keep=()=>{try{localStorage.setItem("astrobot-boxes",JSON.stringify(boxes().map(b=>b.dataset.box)))}catch{}marks()};
 const put=o=>{const m=new Map(boxes().map(b=>[b.dataset.box,b])),q=o.filter(k=>m.has(k));for(const k of first)if(!q.includes(k))q.splice(Math.max(0,q.indexOf(first[first.indexOf(k)-1])+1),0,k);for(const k of q)desk.append(m.get(k))};
 const shown_=()=>boxes().filter(b=>!b.hidden),marks=()=>{const v=shown_();v.forEach((b,i)=>{const[u,d]=b.querySelectorAll(".grip button");u.disabled=!i;d.disabled=i==v.length-1})};
 for(const b of boxes()){const g=document.createElement("div");g.className="grip";g.innerHTML=`<span>${E(b.dataset.name)}</span><button aria-label="Move ${E(b.dataset.name)} up">&#8593;</button><button aria-label="Move ${E(b.dataset.name)} down">&#8595;</button>`;b.prepend(g);
   const[u,w]=g.querySelectorAll("button"),h=g.firstElementChild;u.onclick=()=>{const v=shown_(),i=v.indexOf(b);if(i>0){v[i-1].before(b);keep();u.disabled?w.focus():u.focus()}};w.onclick=()=>{const v=shown_(),i=v.indexOf(b);if(i<v.length-1){v[i+1].after(b);keep();w.disabled?u.focus():w.focus()}};
   h.onpointerdown=e=>{if(e.button)return;e.preventDefault();b.classList.add("drag");const move=ev=>{for(const o of shown_()){if(o==b)continue;const r=o.getBoundingClientRect(),mid=r.top+r.height/2,before=o.compareDocumentPosition(b)&4;if(before&&ev.clientY<mid){o.before(b);break}if(!before&&ev.clientY>mid&&ev.clientY<r.bottom+r.height){o.after(b);break}}if(ev.clientY<70)scrollBy(0,-14);else if(ev.clientY>innerHeight-70)scrollBy(0,14)},end=()=>{b.classList.remove("drag");removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);keep()};addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end)}}
-try{const o=JSON.parse(localStorage.getItem("astrobot-order"));if(Array.isArray(o))put(o)}catch{}
+try{const o=JSON.parse(localStorage.getItem("astrobot-boxes"));if(Array.isArray(o))put(o)}catch{}
 $("arrb").onclick=()=>{const on=document.body.classList.toggle("moving");$("arrb").setAttribute("aria-pressed",on);$("arrb").textContent=on?"Done":"Arrange boxes";$("arrr").hidden=!on;$("arrs").textContent=on?"Drag a box, or use the arrows.":"";marks();if(!on){shown="";plot();scrollTo({top:0,behavior:"smooth"})}};
 $("arrr").onclick=()=>{put(first);keep();$("arrs").textContent="Back to the standard order."};
 document.onkeydown=e=>{if((e.key=="Enter"||e.key==" ")&&e.target.matches?.("g.coin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}};
-let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned()};
-/* main coins: every trade on Kraken, pushed to the page */
-let ws;function stream(){if(EMBED||ws&&ws.readyState<2)return;try{ws=new WebSocket("wss://ws.kraken.com/v2");ws.onopen=()=>ws.send(JSON.stringify({method:"subscribe",params:{channel:"ticker",symbol:MAIN.map(c=>c+"/USD")}}));ws.onmessage=m=>{const j=JSON.parse(m.data);if(j.channel=="ticker")for(const x of j.data){const v=(x.bid+x.ask)/2||x.last;if(v>0)live[x.symbol.split("/")[0]]={v,t:Date.now()/1e3}}tick()};ws.onclose=()=>{for(const c of MAIN)delete live[c]}}catch{}}
+let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned();closed()};
 /* the sell line follows the live price between two saves of the bot: same rule, same price source */
-function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())if(p.mint&&p.sell)for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
-async function memes(){if(!d)return;const m=[...new Set(pos().filter(p=>p.mint).map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
-/* all money in meme and alt coins: nothing about BTC, SOL and ZEC is shown, except the comparison with holding. Their old trades stay in the saved records */
-function only(j){if(!(j.main?.share>=1))return j;j.main.coins=[];j.main.short=null;const own=(j.closed||[]).filter(p=>!p.mint);j.closed=(j.closed||[]).filter(p=>p.mint);j.positions=(j.positions||[]).filter(p=>p.mint);j.trades=(j.trades||[]).filter(t=>t.who!="Main coins");
-  const z=j.realized;if(z&&own.length){z.n-=own.length;z.wins-=own.filter(p=>p.profit>0).length;z.profit-=own.reduce((a,p)=>a+p.profit,0)}for(const k of ["vote","sw"])$(k).closest("details").hidden=true;return j}
+function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
+async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
 async function load(){
-  if(EMBED){d=only(EMBED);return draw()}
+  if(EMBED){d=EMBED;return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=only(j);lift();if(!same)draw();if(!(d.main?.share>=1))stream();memes();return 1}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();return 1}
   catch(e){if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Refresh in a minute."}}
 }
 $("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now());
 setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString([],{hour12:false})},1e3);
-load();if(!EMBED){setInterval(load,6e4);setInterval(memes,4e3);setInterval(()=>{if(d?.main&&!document.hidden){plot();minis();scanned()}},1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
+load();if(!EMBED){setInterval(load,6e4);setInterval(prices,4e3);setInterval(()=>{if(d?.main&&!document.hidden){plot();minis();scanned()}},1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 }
 </script></body></html>
