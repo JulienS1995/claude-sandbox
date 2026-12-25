@@ -1,24 +1,24 @@
 {
- "kill": true,
+ "kill": false,
  "bench": {
   "BTC": 0.0010027274185785335,
   "SOL": 0.8159268929503917
  },
  "started": 1798239420,
  "px": {
-  "BTC": 49923.6,
-  "SOL": 61.38
+  "BTC": 49984.8,
+  "SOL": 61.43
  },
  "top": 100.0,
  "hour": 499511,
  "view": {
   "value": 100.0,
-  "hold": 100.14135524344232,
+  "hold": 100.24351850610685,
   "start": 100.0,
   "started": 1798239420,
-  "state": "stopped by you",
+  "state": "running",
   "drop": 0.0,
-  "sol": 61.38,
+  "sol": 61.43,
   "share": 1,
   "coins": []
  }
