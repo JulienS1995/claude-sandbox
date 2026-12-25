@@ -364,6 +364,7 @@ def new_round(cfg, mm, number, now=None):
     except FileNotFoundError: r = {"round": 1, "since": 0}
     if number <= r["round"]: return False
     now = int(now or time.time()); old, m = None, meme_state()
+    if m and m["open"]: print("round waits until the open meme coin is sold"); return False
     if os.path.exists(path("state.json")):
         with open(path("state.json")) as f: old = json.load(f)
     box = path(f"archive/round-{r['round']}"); os.makedirs(box, exist_ok=True)

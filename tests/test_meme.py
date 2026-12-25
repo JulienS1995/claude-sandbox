@@ -351,7 +351,7 @@ class M(unittest.TestCase):
 
     def test_new_round(self):
         bot.RUN = tempfile.mkdtemp(); cfg = dict(engine.DEFAULTS); F = dict(meme.DEFAULTS, turn=False, share=.5, start_cash=50); f = Feed([pair(A)], {A: report()}); s = bot.load(cfg, .5); s["last_day"] = 77; s["cash"] = 12; bot.save(s)
-        bot.check_meme(F, False, T, f); f.p = [pair(A, .5)]; bot.check_meme(F, False, T + 60, f)
+        bot.check_meme(F, False, T, f); self.assertFalse(bot.new_round(cfg, F, 2, T + 30)); self.assertIn(A, bot.meme_state()["open"]); f.p = [pair(A, .5)]; bot.check_meme(F, False, T + 60, f)
         self.assertFalse(bot.new_round(cfg, F, 1)); self.assertTrue(bot.new_round(cfg, F, 2, T + 90)); self.assertFalse(bot.new_round(cfg, F, 2))
         s, m = bot.load(cfg, .5), bot.meme_state(); self.assertEqual((s["cash"], s["last_day"], m["cash"], m["closed"], m["open"]), (50, 77, 50, 0, {})); self.assertIn(A, m["sold"])
         d = dashboard.build(bot.RUN, T + 100, None, swing.DEFAULTS, F); self.assertEqual((d["closed"], d["realized"]["n"], d["round"]["round"]), ([], 0, 2)); box = bot.path("archive/round-1")
