@@ -3,3 +3,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 08:25 UTC,BUY,RACCT,8RXajqePTQccu34s3pmD4BMnHh152xuEzZgoqrhKPDGt,7.193340470776047e-05,10.0127,0.0,"broke out, fell 28% from its high, and the fall slows down"
 2026-12-25 08:25 UTC,SELL,RACCT,8RXajqePTQccu34s3pmD4BMnHh152xuEzZgoqrhKPDGt,6.048748067080028e-05,8.4195,-1.5932,sell line
 2026-12-25 08:43 UTC,BUY,2099,GFDABgMvJvuaMujpUbegrWRwU9uu3iy8wXAStCgLpump,0.00019548352496914727,9.8614,0.0,"broke out, fell 26% from its high, and the fall slows down"
+2026-12-25 08:49 UTC,SELL,2099,GFDABgMvJvuaMujpUbegrWRwU9uu3iy8wXAStCgLpump,0.00017149339020400877,8.6512,-1.2102,sell line
