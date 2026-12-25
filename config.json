@@ -1,6 +1,6 @@
 {
   "mode": "paper",
-  "round": 3,
+  "round": 4,
   "count": 7,
   "strategy": {
     "start_cash": 100.0,

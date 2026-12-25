@@ -374,7 +374,7 @@ def new_round(cfg, mm, number, now=None):
     for k in ("last_day", "value", "short_ready", "noted", "kill"):
         if old and k in old: s[k] = old[k]
     save(s); x = meme.new_state(mm)
-    for k in ("seen", "sold", "watch", "control", "cand", "recent", "rugs"):
+    for k in ("seen", "sold", "watch", "control", "cand", "recent", "rugs", "alts"):
         if m and k in m: x[k] = m[k]
     save_meme(x)
     with open(path("round.json"), "w") as f: json.dump({"round": number, "since": now}, f)
