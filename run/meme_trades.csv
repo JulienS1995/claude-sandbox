@@ -45,3 +45,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 19:37 UTC,SELL,PINO,6d9fD5SxvN4DAG4SHQD8pebm8TM6XeSbYezPDjdapump,0.0013802691981855625,8.4238,-0.6,sell line
 2026-12-25 20:24 UTC,BUY,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,0.0010152834585241582,8.6984,0.0,"broke out, fell 23% from its high, and the fall slows down"
 2026-12-25 20:31 UTC,SELL,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,0.0010441304608531654,8.9456,0.2471,sell line
+2026-12-25 20:31 UTC,BUY,PUMPCADE,Eg2ymQ2aQqjMcibnmTt8erC6Tvk9PVpJZCxvVPJz2agu,0.012542432662932042,8.7161,0.0,fell 12% and turned up
