@@ -78,3 +78,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-24 23:04 UTC,BUY,wINU,7tW9WiH46yhgoUC17NsfUuwaJasdz54jzqp4Fuaypump,9.914637535757915e-05,3.8238,0.0,passed all checks and turned up
 2026-12-24 23:04 UTC,SELL,wINU,7tW9WiH46yhgoUC17NsfUuwaJasdz54jzqp4Fuaypump,7.906985164083957e-05,3.0495,-0.7743,stop
 2026-12-25 00:23 UTC,BUY,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,5.579855989722598e-05,3.7246,0.0,passed all checks and turned up
+2026-12-25 00:27 UTC,SELL,STACK,4qz4JjW7zv8mr1PT3o7szqSce72gFz8vuAaZMBQstack,5.617776304947392e-05,3.7499,0.0253,sell line
