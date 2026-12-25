@@ -140,8 +140,8 @@ class Feed:
     def ticks(self, m): p = self.path.pop(m, [[], []]); return p[0] + p[1]
 
     def prices(self, held, cand, get, now, stops=None):
-        """Jupiter's price of each coin, about 2 seconds old. The pool decides only when it is already under a coin's lowest stop (`stops`), or when Jupiter is silent:
-        in tests on 33 recorded coins, moving the sell line on the pool's price as well sold good coins on dips of a few seconds. Asks directly, at most every 2 seconds, only when a held coin has no price."""
+        """Jupiter's price of each coin, about 2 seconds old. The pool, read every second, decides when it is at or under a coin's sell line (`stops`), or when Jupiter is silent.
+        Only Jupiter's price moves the line up. On 35 of the bot's own trades with prices per second that sold a little better than waiting for Jupiter: -3.3% against -3.7% per trade. Asks directly, at most every 2 seconds, only when a held coin has no price."""
         self.follow(held, cand); out = {}
         for m in cand:
             if now - self.jup.get(m, (0,))[0] <= 6: out[m] = self.jup[m][1]

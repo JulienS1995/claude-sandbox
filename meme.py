@@ -343,7 +343,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
     buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {})
     if kill: cand.clear()
-    fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: p["entry"] * (1 - c["stop"]) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast)
+    fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast)
     for m, p in list(s["open"].items()):
         q = held.get(m); why = None
         if q:

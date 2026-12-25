@@ -177,6 +177,14 @@ class M(unittest.TestCase):
         self.assertEqual(go(.95, 1), []); self.assertEqual(go(2.0, 2), []); self.assertEqual(go(1.92, 3), [])
         log = go(1.85, 4); self.assertEqual(log[0]["why"], "sell line"); self.assertEqual(meme.step(s, F, T + 5000, f)[0], []); self.assertGreater(log[0]["pnl"], 0)
 
+    def test_pool_price_sells_at_the_moving_line(self):
+        """Best +5.6%, line at -4.4%. The pool, read every second, shows -4.6% while Jupiter still says +3%: sold now, at the pool's price. At -4.2% nothing happens."""
+        F = dict(meme.DEFAULTS, turn=False, real_orders=False); f = Feed([pair(A)], {A: report()}); px = {A: 1.0}; s = meme.new_state(F); g = self.fast(f, px); meme.step(s, F, T, g); e = s["open"][A]["entry"]; now = [T + 5]
+        fd = bot.Feed(lambda b: None, None, lambda: now[0]); fd.run = [1]; fd.good.add(A); old = meme.FEED; meme.FEED = fd; self.addCleanup(lambda: setattr(meme, "FEED", old))
+        def go(t, pool, jup): now[0] = T + t; fd.pool[A] = (now[0], e * pool); fd.jup[A] = (now[0], e * jup); fd.good.add(A); return meme.step(s, F, now[0], g, find=False)[0]
+        self.assertEqual(go(5, 1.05, 1.056) + go(6, 1.0, 1.05) + go(7, .958, 1.03), []); self.assertAlmostEqual(s["open"][A]["peak"], 1.056 * e)
+        log = go(8, .954, 1.03); self.assertEqual(log[0]["why"], "sell line"); self.assertAlmostEqual(s["done"][0]["exit"], .954 * e)
+
     def test_alt_coins(self):
         """Verified, established coins of the right size: bought when they rise and turn up, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
         c = dict(LIVE, real_orders=False); day = "2024-01-31T00:00:00Z"
