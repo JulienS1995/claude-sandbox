@@ -1,6 +1,6 @@
 # Paper bot status
 
-**$87.82** (-12.2%) vs holding half BTC, half SOL: **$98.75** (-1.2%)
+**$87.58** (-12.4%) vs holding half BTC, half SOL: **$98.87** (-1.1%)
 
 - State: running
 - Started: 2026-12-25 06:28 UTC
@@ -11,6 +11,6 @@
 - Holding CLAW: -6.3%
 - Holding LOAD: -3.3%
 - Holding PINO: -1.7%
-- Holding SKYNET: +0.1%
+- Holding SKYNET: -2.7%
 
 Simulated money. No real orders are placed.
