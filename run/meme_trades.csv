@@ -42,3 +42,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 22:41 UTC,BUY,Hako,89WGZBvXp3tkGsqcjccQTd4a4ptxgoSqPpLLJM5bpump,5.278423544384733e-05,5.0606,0.0,"new coin, broke out, then fell 32% from its high"
 2026-12-26 22:42 UTC,SELL,Hako,89WGZBvXp3tkGsqcjccQTd4a4ptxgoSqPpLLJM5bpump,5.8085351625002495e-05,5.5688,0.5082,sell line
 2026-12-26 23:31 UTC,BUY,FORK,5aXKxK2JM4cezktAzzwu6oSL1BtivLyJa1byCSeFfork,7.536139830860527e-05,10.1556,0.0,"broke out, then fell 29% from its high"
+2026-12-26 23:32 UTC,SELL,FORK,5aXKxK2JM4cezktAzzwu6oSL1BtivLyJa1byCSeFfork,6.717373043177271e-05,9.0522,-1.1034,sell line
