@@ -2,7 +2,7 @@
 
 **$99.70** (-0.3%) vs holding half BTC, half SOL: **$100.08** (+0.1%)
 
-- State: paused by you
+- State: running
 - Started: 2026-12-26 16:41 UTC
 - Last check: 2026-12-26 17:05 UTC
 - Cash: $99.70
