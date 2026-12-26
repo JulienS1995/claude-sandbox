@@ -23,3 +23,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 14:22 UTC,BUY,DEX,EbbzMssyRya4DK25vS7pGuSTg9VFVFhXVCNvErkoCgrP,0.00010970053521435891,9.5363,0.0,"broke out, then fell 31% from its high"
 2026-12-26 14:23 UTC,SELL,DEX,EbbzMssyRya4DK25vS7pGuSTg9VFVFhXVCNvErkoCgrP,0.00010185520084571265,8.8543,-0.682,sell line
 2026-12-26 14:49 UTC,BUY,Amagaeru,jaUo5KxgPCcvdJNsYhTQsYrytquXKUujX9VwvFPpump,4.4850456952037765e-05,4.733,0.0,"new coin, broke out, then fell 36% from its high"
+2026-12-26 14:50 UTC,SELL,Amagaeru,jaUo5KxgPCcvdJNsYhTQsYrytquXKUujX9VwvFPpump,4.1893290693564354e-05,4.421,-0.3121,sell line
