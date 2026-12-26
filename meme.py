@@ -25,7 +25,7 @@ DEFAULTS = {
     "alt_fall_6h": 10, "alt_fall_24h": 15, "alt_rise_1h": 3, "alt_max_open": 5,
     # when to sell
     "stop": 0.10, "trail": 0.10,  # sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
-    "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.40, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 40% under the best price, never below +4% (the buy price and all costs)
+    "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.25, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 25% under the best price, never below +4% (the buy price and all costs). It was 40% until December 26, 2026: on 12,399 recorded moments 25% made 0.2 points more per trade, and as much on coins that doubled
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used

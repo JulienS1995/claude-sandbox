@@ -233,7 +233,7 @@ class M(unittest.TestCase):
         self.assertEqual(go(5, 1.056) + go(9, 1.038) + go(12, 1.0) + go(15, .957), []); self.assertEqual(go(18, .955)[0]["why"], "sell line"); d = s["done"][0]; self.assertAlmostEqual(d["line"], .956); self.assertIn("up 5.6%, so the sell line had moved up to -4.4%", dashboard.reason(d))
 
     def test_mega_pump_runs(self):
-        """When the sell line is hit 15% or more in profit, 70% is sold. The rest runs for days, up 100 times, and is sold 40% under the top. It counts as one trade."""
+        """When the sell line is hit 15% or more in profit, 70% is sold. The rest runs for days, up 100 times, and is sold 25% under the top. It counts as one trade."""
         for real in (False, True):
             bot.RUN = tempfile.mkdtemp(); F = dict(LIVE, wait=False, real_orders=real, max_open=1); f = Feed([pair(A)], {A: report()}); s = meme.new_state(F); px = {A: 1.0, B: 1.0}; base = self.fast(f, px)
             def g(url):
@@ -242,10 +242,10 @@ class M(unittest.TestCase):
             go = lambda t, v, **k: (px.update({A: v}), meme.step(s, F, T + t, g, find=False, **k)[0])[1]
             meme.step(s, F, T, g); p = dict(s["open"][A]); self.assertEqual(go(5, 1.3), []); log = go(8, 1.199); self.assertEqual([r["side"] for r in log], ["SELL"]); r = s["open"][A]
             self.assertAlmostEqual(r["qty"], .3 * p["qty"]); self.assertAlmostEqual(r["spent"], .3 * p["spent"]); self.assertAlmostEqual(s["done"][0]["spent"], .7 * p["spent"]); self.assertAlmostEqual(r["raw"] or 0, .3 * (p["raw"] or 0)); self.assertEqual((s["closed"], s["wins"], meme.slots(s)), (1, 1, 0))
-            self.assertAlmostEqual(meme.exit_price(r, F), r["entry"] * 1.04); self.assertEqual(go(60, 1.06), []); self.assertEqual(go(3 * 86400, 50.0) + go(4 * 86400, 101.0) + go(4 * 86400 + 60, 61.0), [])
-            bot.save_meme(s); d = dashboard.build(bot.RUN, T + 4 * 86400, None, F); self.assertTrue(d["positions"][0]["run"]); self.assertAlmostEqual(d["positions"][0]["sell"], 60.6); self.assertAlmostEqual(d["positions"][0]["line"][-1][1], 60.6); self.assertEqual((d["realized"]["n"], d["closed"][0]["part"]), (1, .7))
-            log = go(4 * 86400 + 65, 60.0); self.assertEqual([r["why"] for r in log], ["sell line"]); self.assertEqual((s["open"], s["closed"], s["wins"]), ({}, 1, 1)); self.assertAlmostEqual(s["cash"], 100 + sum(r["pnl"] for r in s["done"]), 6); self.assertGreater(s["cash"], 250)
-            bot.save_meme(s); d = dashboard.build(bot.RUN, T + 5 * 86400, None, F); self.assertEqual((d["realized"]["n"], d["score"]["n"], len(d["closed"]), d["closed"][0]["run"]), (1, 1, 2, True)); self.assertAlmostEqual(d["realized"]["profit"], s["cash"] - 100, 6); self.assertAlmostEqual(d["closed"][0]["line"][-1][1], 60.6)
+            self.assertAlmostEqual(meme.exit_price(r, F), r["entry"] * 1.04); self.assertEqual(go(60, 1.06), []); self.assertEqual(go(3 * 86400, 50.0) + go(4 * 86400, 101.0) + go(4 * 86400 + 60, 76.0), [])
+            bot.save_meme(s); d = dashboard.build(bot.RUN, T + 4 * 86400, None, F); self.assertTrue(d["positions"][0]["run"]); self.assertAlmostEqual(d["positions"][0]["sell"], 75.75); self.assertAlmostEqual(d["positions"][0]["line"][-1][1], 75.75); self.assertEqual((d["realized"]["n"], d["closed"][0]["part"]), (1, .7))
+            log = go(4 * 86400 + 65, 75.0); self.assertEqual([r["why"] for r in log], ["sell line"]); self.assertEqual((s["open"], s["closed"], s["wins"]), ({}, 1, 1)); self.assertAlmostEqual(s["cash"], 100 + sum(r["pnl"] for r in s["done"]), 6); self.assertGreater(s["cash"], 250)
+            bot.save_meme(s); d = dashboard.build(bot.RUN, T + 5 * 86400, None, F); self.assertEqual((d["realized"]["n"], d["score"]["n"], len(d["closed"]), d["closed"][0]["run"]), (1, 1, 2, True)); self.assertAlmostEqual(d["realized"]["profit"], s["cash"] - 100, 6); self.assertAlmostEqual(d["closed"][0]["line"][-1][1], 75.75)
             for back, kill, why in ((1.03, False, "sell line"), (1.5, True, "bot stopped or paused")):      # it never becomes a loss, and a stop sells all of it
                 s = meme.new_state(F); px[A] = 1.0; meme.step(s, F, T, g); go(5, 1.3); go(8, 1.199); log = go(60, back, kill=kill); self.assertEqual((log[0]["why"], s["open"]), (why, {})); self.assertGreater(s["cash"], 100)
             s = meme.new_state(F); px[A] = 1.0; meme.step(s, F, T, g); self.assertEqual(go(5, 1.2) + go(30 * 3600, 1.25) + go(31 * 3600, 30.0), [])      # a winner has no time limit and no highest price
