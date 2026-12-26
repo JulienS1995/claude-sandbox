@@ -8,10 +8,10 @@ Everything runs on GitHub's servers. Nothing is installed or stored on your comp
 
 ## What it does
 
-1. **Looks** for coins once a minute, in Jupiter's, DexScreener's and GeckoTerminal's lists.
+1. **Looks** for coins once a minute, in Jupiter's, DexScreener's and GeckoTerminal's lists. New pump.fun coins are known the second they reach the exchange, from PumpPortal's free feed.
 2. **Checks** each one: is it busy enough, and is it safe?
 3. **Waits** for the buy moment.
-4. **Buys** with a tenth of the money, at most 10 coins at once, at most 5 of them alts.
+4. **Buys** with a tenth of the money (a twentieth for new coins), at most 10 coins at once, at most 5 of them alts.
 5. **Holds** and checks the price every second. The sell line only moves up.
 
 It starts with $100. After losing 40% in one day (UTC) it buys nothing until the next day.
@@ -42,6 +42,22 @@ All numbers are at the top of `meme.py`. Put changes in `"rules"` in `config.jso
 The bot looks at each waiting coin every 30 seconds. Looking all the time bought earlier in the fall, at a higher price.
 
 A coin that passes the checks is followed for up to 3 hours. All checks are done again right before buying.
+
+### New coins
+
+For a pump.fun coin the bot has known since its launch, during its first 30 minutes on the exchange. Everything is the same as for memes, except:
+
+| | Memes | New coins |
+|---|---|---|
+| Can be bought | from 9 minutes, in practice about 30 | from 12 to 30 minutes |
+| Pool | $15,000 | $6,000 |
+| Trades in the last hour | 50, 45% or more buys | 20 |
+| Breakout above the high of | 20 minutes | 5 minutes |
+| Dip of 25%, at most this far under the level it broke | 10% | 25% |
+| Time for the dip | 30 minutes | 15 minutes |
+| Money | a tenth | a twentieth, because these coins can fall 20% between two checks |
+
+A coin just as young that was found in a list keeps the usual rules: those had already risen, and lost 9% per trade in recordings.
 
 ### Alts
 
@@ -76,7 +92,7 @@ Every buy and sale uses Jupiter's real quote, taken 2 seconds after the decision
 ## Read the results
 
 - **Dashboard:** open trades, trades and profit per day, the scanner, the comparison with holding BTC and SOL, and the scorecard.
-- **Scorecard:** four checks before real money is worth discussing: 100 trades under the same rules, 2% or more per trade on average, still positive without the 3 best trades, and better than holding SOL.
+- **Scorecard:** the result per kind of coin, and four checks before real money is worth discussing: 100 trades under the same rules, 2% or more per trade on average, still positive without the 3 best trades, and better than holding SOL.
 - **`run/STATUS.md`:** the short version as text.
 - **`run/log/`:** the permanent record of every coin checked, every trade with its price path, the hour after each sale, and the rules used.
 - **`run/archive/`:** everything from before each reset.

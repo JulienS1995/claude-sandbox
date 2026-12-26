@@ -7,7 +7,7 @@ python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
 """
-import base64, copy, csv, gzip, hashlib, json, os, shutil, subprocess, sys, threading, time, urllib.request
+import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import dashboard, meme
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run"))
@@ -59,6 +59,47 @@ class Net:
 
 
 NET = Net()
+
+
+def messages(host="pumpportal.fun", path="/api/data", ask="subscribeMigration"):
+    """Reads PumpPortal's free feed (a websocket) of coins that move from pump.fun to the exchange: yields each message until the line drops."""
+    s = ssl.create_default_context().wrap_socket(socket.create_connection((host, 443), 15), server_hostname=host); s.settimeout(300)
+    def read_(n):
+        b = b""
+        while len(b) < n:
+            x = s.recv(n - len(b))
+            if not x: raise EOFError("closed")
+            b += x
+        return b
+    def send(d, op=1):
+        k = os.urandom(4); n = len(d); s.sendall(bytes([128 | op]) + (bytes([128 | n]) if n < 126 else bytes([254]) + struct.pack(">H", n)) + k + bytes(b ^ k[i % 4] for i, b in enumerate(d)))
+    with s:
+        s.sendall(f"GET {path} HTTP/1.1\r\nHost: {host}\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Key: {base64.b64encode(os.urandom(16)).decode()}\r\nSec-WebSocket-Version: 13\r\n\r\n".encode()); h = b""
+        while b"\r\n\r\n" not in h: h += read_(1)
+        if b" 101 " not in h.split(b"\r\n")[0]: raise OSError(h[:60])
+        send(json.dumps({"method": ask}).encode())
+        while True:
+            a, b = read_(2); n = b & 127; n = struct.unpack(">H", read_(2))[0] if n == 126 else struct.unpack(">Q", read_(8))[0] if n == 127 else n; d = read_(n); op = a & 15
+            if op == 9: send(d, 10)
+            elif op == 8: return
+            elif op == 1: yield d.decode()
+
+
+class Launches:
+    """The coins that reached the exchange while the bot was running. A dropped line is opened again; without it the bot still finds coins in the lists, only later."""
+    def __init__(self, source=messages, pause=10): self.new, self.source, self.pause = {}, source, pause; threading.Thread(target=self.listen, daemon=True).start()
+
+    def listen(self):
+        while True:
+            try:
+                for t in self.source():
+                    j = json.loads(t)
+                    if j.get("txType") == "migrate" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(j.get("mint"))): self.new[j["mint"]] = int(time.time())
+            except Exception as e: print("launch feed:", str(e)[:80], flush=True)
+            if self.pause is None: return
+            time.sleep(self.pause)
+
+    def __call__(self): return dict(self.new)
 
 
 class Feed:
@@ -242,7 +283,7 @@ def note(name, rows, rules, now):
 # ---- rounds
 
 PORTFOLIO = ("state.json", "meme.json", "equity.csv", "trades.csv", "meme_equity.csv", "meme_trades.csv", "log")
-KEPT = ("seen", "sold", "cand", "recent", "rugs", "met", "page")
+KEPT = ("seen", "sold", "cand", "recent", "rugs", "met", "page", "born")
 
 
 def new_count(number, now=None):
@@ -319,7 +360,7 @@ class Scout:
     def __init__(self, cfg, now, fetch=None):
         self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET
         if hasattr(self.quick, "later"): self.later = lambda urls: all(u in self.saved for u in urls) or self.quick.later(urls)
-        s = copy.deepcopy(meme_state()); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
+        s = copy.deepcopy(meme_state()); self.young = meme.newborn(s, now); s["young"] = list(self.young); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
         for m in (*s["open"], *s["cand"]): s.setdefault("sold", {})[m] = now + 9e9            # left out of the search, as in the real look
         s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False, background=True), now), daemon=True); self.t.start()
 
@@ -420,7 +461,7 @@ def main():
         if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed()
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches()
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0

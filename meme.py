@@ -1,6 +1,7 @@
 """Which coins to buy and when to sell them (paper only). Solana coins on Jupiter, bought only when every check passes.
 
-Memes: new coins and coins from a launchpad. Bought low after a breakout, see `bottomed`.
+Memes: coins from a launchpad. Bought low after a breakout, see `bottomed`.
+New coins: memes in their first half hour on the exchange. The same idea with shorter times and half the money, see `rules`.
 Alts:  verified, established coins worth $1 million to $10 billion. Bought when they have fallen far and turn up, see `alt_checks`.
 
 Prices and trading: Jupiter and DexScreener. Contract and holder safety: RugCheck. All public, no key.
@@ -17,6 +18,8 @@ DEFAULTS = {
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50,
     # when to buy a meme: see `bottomed`. "wait": False buys as soon as the checks pass (only used by tests)
     "wait": True, "look_every": 30, "brk_minutes": 20, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "wait_hours": 3.0,
+    # a coin's first half hour on the exchange: these numbers replace the ones above. Can be bought between `from` and `until` hours, with `part` of the usual money, because it can fall 20% between two checks
+    "young": {"from": 0.2, "until": 0.5, "part": 0.5, "min_age_hours": 0.05, "min_liquidity": 6000, "min_trades": 20, "min_buy_share": 0.0, "brk_minutes": 5, "dip_floor": 0.25, "dip_minutes": 15},
     # which alts, and when; the score is Jupiter's measure of real trading, 0 to 100
     "alt_min_cap": 1e6, "alt_max_cap": 1e10, "alt_score": 30, "alt_age_hours": 72, "alt_liquidity": 200000, "alt_pool": 50000, "alt_volume_1h": 1000,
     "alt_fall_6h": 10, "alt_fall_24h": 15, "alt_rise_1h": 3, "alt_max_open": 5,
@@ -134,6 +137,22 @@ def fresh(get, mints):
     return {m: v for m in mints for v in [num((j.get(m) or {}).get("usdPrice"))] if v and v > 0}
 
 
+BORN = None              # set by the running bot: {coin: when it reached the exchange}, see bot.Launches
+
+
+def rules(c, q, now):
+    """The rules for this coin: other numbers for one that the bot has known since its launch and that is less than half an hour old.
+    Before December 26, 2026 new coins were met in the lists, in the middle of the cases 21 minutes after their launch and 2.2 times as expensive. The usual rules also ask for $15,000 in the pool, which 9 of 10 new coins do not have.
+    This code on 57 hours of recordings: +4.3% per trade (63 trades), but -2.9% without the 3 best, so not proven. Coins just as young that were found in the lists: -9.0% (20 trades), so those keep the usual rules. In the first 6 minutes every idea lost 8% to 13%."""
+    y = c.get("young"); return {**c, **y, "is_young": True} if y and q.get("feed") and q.get("born") and now - q["born"] / 1000 < y["until"] * 3600 else c
+
+
+def newborn(s, now):
+    """Coins that reached the exchange 3 to 25 minutes ago."""
+    if BORN: s["born"] = {m: t for m, t in {**s.get("born", {}), **BORN()}.items() if now - t < 1800}
+    return [m for m, t in s.get("born", {}).items() if 180 <= now - t < 1500]
+
+
 def alt_checks(q, now, c):
     """An established coin that fell far and turns up. With the 10-point sell line and 24 hours at most: +2.8% per trade on 11 large alts since June 2021 (156 trades on 40 days, 1% costs), +1.3% on 45 Solana coins with $200,000 or more in their pools (210 trades in 40 days, 1.2% costs). A random moment lost 1.0% in both."""
     a = q["alt"]; age = (now - a["born"] / 1000) / 86400; t = lambda v: "unknown" if v is None else f"{v:+.0f}%"
@@ -152,9 +171,9 @@ def alt_safety(r, alt):
 
 def market_checks(q, now, c):
     if q.get("alt"): return alt_checks(q, now, c)
-    age = (now - q["born"] / 1000) / 3600 if q["born"] else None; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0; each = q["vol"] / n if n else 0
+    c = rules(c, q, now); age = (now - q["born"] / 1000) / 3600 if q["born"] else None; n = q["buys"] + q["sells"]; share = q["buys"] / n if n else 0; each = q["vol"] / n if n else 0
     return [("Liquidity", q["liq"] >= c["min_liquidity"], f"${q['liq']:,.0f}"),
-            ("Age", age is not None and c["min_age_hours"] <= age and (age <= c["max_age_hours"] or bool(q.get("pad"))), "unknown" if age is None else f"{age:.1f} hours" if age < 96 else f"{age / 24:.0f} days"),
+            ("Age", age is not None and c["min_age_hours"] <= age and (age <= c["max_age_hours"] or bool(q.get("pad"))), "unknown" if age is None else f"{age * 60:.0f} minutes" if age < 1 else f"{age:.1f} hours" if age < 96 else f"{age / 24:.0f} days"),
             ("Volume", q["vol"] >= c["min_volume_1h"], f"${q['vol']:,.0f} in 1 hour"),
             ("Buyers", n >= c["min_trades"] and share >= c["min_buy_share"], f"{share:.0%} of {n:.0f} trades"),
             ("Trade size", each >= c["min_trade"], f"${each:,.0f} on average, needs ${c['min_trade']}")]
@@ -170,7 +189,7 @@ def bottomed(px, now, c):
         if i < 0: break
         t.append(u); x.append(px[i][1])
     t, x = t[::-1], x[::-1]; n = len(x); w = int(c["brk_minutes"] * 2)
-    if n < w: return False, f"watched for {n // 2} minutes, needs {c['brk_minutes']}"
+    if n < max(w, 13): return False, f"watched for {n // 2} minutes, needs {c['brk_minutes']}"
     st = None; hit = None
     for i in range(12, n):
         if st is None:
@@ -329,7 +348,7 @@ def jup_fee(c, born, now): return c["jup_fee_new"] if born and now - born / 1000
 
 def plan(s, c, now, q, m, get):
     """How much to spend on a coin and the order for it. None: no room or no money."""
-    spend = min(equity(s) * c["size"], s["cash"])
+    r = rules(c, q, now); spend = min(equity(s) * c["size"] * (r["part"] if "is_young" in r else 1), s["cash"])
     if slots(s) >= c["max_open"] or spend < 1: return None
     def low(x):                                            # never pay more than `buy_over` above the price on screen, all costs included
         ten = min(range(0, 13), key=lambda k: abs(math.log(x / 10 ** k * q["price"] / spend))); return spend / q["price"] / (1 + c["buy_over"]) * 10 ** ten / (1 - jup_fee(c, q.get("born"), now))
@@ -348,7 +367,7 @@ def book(s, c, now, m, q, ev, why, spend, o="paper"):
         raw = o[0] * (1 - jup_fee(c, q.get("born"), now)); q["price"] /= o[1]          # the price moved while the order was landing
         dec = min(range(0, 13), key=lambda k: abs(raw / 10 ** k * q["price"] / spend - 1)); px = spend / (raw / 10 ** dec)
     s["cash"] -= spend; s["funnel"]["bought"] += 1
-    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {})}
+    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {"young": 1} if "is_young" in rules(c, q, now) else {})}
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
 
 
@@ -377,12 +396,18 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         tick = now - (now - k["own"]) % c["look_every"]      # each coin has its own steady 30-second clock, as in the study. Looking all the time buys earlier in the fall, at a higher price; a clock that drifts steps over short dips
-        if tick > k.get("looked", 0): k["looked"] = tick; good, k["say"] = bottomed(k["px"], tick, c); k["go"] = now if good else 0
+        if tick > k.get("looked", 0): 
+            k["looked"] = tick; r = rules(c, k, now); good, k["say"] = bottomed(k["px"], tick, r)
+            if "is_young" in r:
+                k["say"] = "new coin, " + k["say"]; t0 = k["born"] / 1000 + r["from"] * 3600
+                if now < t0: good = False; k["say"] = f"new coin, can be bought in {math.ceil((t0 - now) / 60)} min"
+            k["go"] = now if good else 0
         if halted or now - (k.get("go") or 0) > 15 or "buy" in SENT or now - k["own"] < 180 or slots(s) >= c["max_open"]: continue
         if live(get) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue
         if k.get("pad"): q["pad"] = k["pad"]
+        q["feed"] = k.get("feed")
         old = q["price"]; q["price"] = fast[m]; q["say"] = k["say"]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now); a = plan(s, c, now, q, m, get)
         if a and a[1] and all(x[1] for x in mk + sf):
             SENT["buy"] = Sent(a[1], (m, a[0], q, old, mk, sf, err))
@@ -439,7 +464,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if part < 1: rest.update({k: rest[k] * (1 - part) for k in ("qty", "spent", "raw") if rest.get(k)}, run=now)
         else: del s["open"][m]; s.setdefault("sold", {})[m] = now + 3600 * (c["alt_rebuy_hours"] if "alt" in p else c["rebuy_hours"])      # not bought again before then
         end = q["price"] if q else 0.0
-        s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
+        s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {"young": 1} if p.get("young") else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                        "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), **({"part": part} if part < 1 else {"run": p["run"], "part": c["run_keep"]} if p.get("run") else {}), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
         ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
         s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "ticks": FEED.ticks(m) if FEED else []})
@@ -454,14 +479,15 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if page % 5 == 0:
         try: up, s["falling"] = alts(get, now, c)
         except Exception as e: print("alts:", str(e)[:60], flush=True)
-    new = [m for m in dict.fromkeys(list(up) + discover(get, page, pads)) if (m in up or m not in s["seen"]) and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0; sent = False
+    young = get.young if hasattr(get, "young") else s.pop("young", None) or newborn(s, now); pads.update({m: "pump.fun" for m in young})
+    new = [m for m in dict.fromkeys(list(up) + discover(get, page, pads) + young) if (m in up or m not in s["seen"]) and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0; sent = False
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
         if m not in Q: continue
         if m in up and sent: s["page"] = page - 1; continue            # one alt per look; the list is read again in a minute
-        q = Q[m]; alt = up.get(m); q.update(pad=pads.get(m), alt=alt); mk = market_checks(q, now, c); good = all(x[1] for x in mk)
+        q = Q[m]; alt = up.get(m); q.update(pad=pads.get(m), alt=alt, feed=m in s.get("born", {})); mk = market_checks(q, now, c); good = all(x[1] for x in mk)
         if good and looked >= c["safety_lookups"]: continue
-        s["seen"][m] = now if good else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
+        s["seen"][m] = now if good and "is_young" not in rules(c, q, now) else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
         if good:
             s["funnel"]["market ok"] += 1; looked += 1
             if alt: q["born"] = alt["born"]
@@ -471,7 +497,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             s["funnel"]["safety ok"] += 1; room = not halted and buy and slots(s) < c["max_open"] and (not alt or slots(s, True) < c["alt_max_open"])
             if c["wait"] and not alt:
                 verdict = "waiting"
-                if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
+                if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "born": q["born"], "feed": q["feed"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
                 sf = sf + [("Buy moment", False, "waits for a breakout and a dip")]
             elif room: sent = c["wait"]; verdict = "bought" if spend_on(s, c, now, m, q, ev, f"fell {-min(alt['h6'] or 0, alt['h24'] or 0):.0f}% and turned up" if alt else "all checks passed", get) else "order failed"
             else: verdict = "passed, no room"

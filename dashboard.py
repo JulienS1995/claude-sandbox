@@ -65,7 +65,10 @@ def closed_line(p, c):
     return meme.sell_line({**p, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, c)
 
 
-def trade(p): return {"coin": p["name"], "kind": "Alt coin" if p.get("alt") else "Meme coin", "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
+def kind(p): return "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
+
+
+def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
 
 
 def past(run):
@@ -79,7 +82,7 @@ def build(run, now, main, c, notes=()):
     """Everything the page shows. `main`: what bot.account worked out."""
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
     d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
-    d["positions"] = [{"coin": p["name"], "kind": "Alt coin" if p.get("alt") else "Meme coin", "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "line": meme.sell_line(p, c),
+    d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "line": meme.sell_line(p, c),
                        "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
@@ -89,6 +92,9 @@ def build(run, now, main, c, notes=()):
     begin, start, failed = d["round"].get("from", 0), d["round"].get("meme") or c["start_cash"], d["round"].get("failed", 0); mine = [p for p in all_ if p["ts"] >= begin]
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
     d["score"] = {**scorecard(mine, gain, start, (d["round"].get("sol") or was_sol, (main or {}).get("sol")), d["round"]["need"]), "from": begin, "before": len(all_) - len(mine)}
+    d["setups"] = []                                              # the same count, for each kind of coin
+    for k, t in (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts")):
+        x = once([p for p in mine if kind(p) == k]); d["setups"].append({"name": t, "n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None, "profit": sum(a for a, _ in x)})
     w = m.get("cand") or {}
     d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"],
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,

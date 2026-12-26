@@ -11,6 +11,7 @@ B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 def one(mode, seed):
     run = tempfile.mkdtemp(); os.environ["BOT_DIR"] = run
     import bot, meme
+    meme.BORN = dict                                    # no launch feed here
     bot.RUN = run; R = random.Random(seed); T0 = time.time(); now = int(T0); name = lambda i: ("C%d" % i + "".join(R.choice(B58) for _ in range(44)))[:44].replace("0", "z")
     F = dict(meme.DEFAULTS)
     held = [name(i) for i in range(8)]; new = [name(i) for i in range(8, 17)]; crash = {m: T0 + R.uniform(3, 270) for m in held}; crash.update({m: crash[held[0]] for m in held[1:5]}); sent = {}; bought = {}; gap0 = T0 + R.uniform(20, 200)

@@ -291,6 +291,32 @@ class M(unittest.TestCase):
         self.assertEqual([r["side"] for _, r in out], ["BUY"]); t, b = out[0]; self.assertTrue(1905 <= t <= 1940, t); self.assertRegex(b["why"], "then fell 2[5-8]% from its high"); self.assertAlmostEqual(s["open"][A]["entry"], path(t)); self.assertEqual((s["cand"], s["recent"][0]["verdict"]), ({}, "bought"))
         self.assertEqual([x["kind"] for x in s["out"]], ["look", "turn"]); self.assertEqual(s["out"][1]["slow_price"], .99)
 
+    def test_new_coins(self):
+        """A coin the bot has known since its launch: looser pool check, bought between 12 and 30 minutes, half the money. The same coin from the lists keeps the usual rules."""
+        F = dict(LIVE, real_orders=False); born = T; P = pair(A, 1.0, 8000, pairCreatedAt=born * 1000, volume={"h1": 30000}, txns={"h1": {"buys": 200, "sells": 300}}); self.addCleanup(setattr, meme, "BORN", None)
+        def go(path, feed=True, until=2100, liq=8000):
+            meme.BORN = (lambda: {A: born}) if feed else None; s = meme.new_state(F); f = Feed([P], {A: report()}, [A]); px = {A: 1.0}; g = self.fast(f, px); P["liquidity"]["usd"] = liq; out = []
+            for t in range(60, until, 5):
+                px[A] = path(t); P["priceUsd"] = str(px[A]); find = t % 60 == 0; out += [(t, r) for r in meme.step(s, F, T + t, g, find=find, buy=True)[0]]
+                if out: break
+            return s, out
+        def pump(at, low=1.02):                                  # flat, up 40% in 2 minutes, then down 27% in 90 seconds
+            return lambda t: 1.0 if t < at else 1 + .4 * (t - at) / 120 if t < at + 120 else 1.4 - (1.4 - low) * (t - at - 120) / 90 if t < at + 210 else low
+        s, out = go(pump(700)); self.assertEqual(len(out), 1); t, b = out[0]; self.assertTrue(880 <= t <= 950, t); self.assertRegex(b["why"], "^new coin, broke out, then fell 2[5-7]%"); self.assertAlmostEqual(b["value"], 5); self.assertEqual(s["open"][A]["young"], 1)
+        s, out = go(pump(350)); self.assertEqual(out, [])                       # the dip came at 9 minutes: too early to buy
+        s = go(lambda t: 1.0, until=500)[0]; self.assertEqual(s["cand"][A]["say"], "new coin, can be bought in 4 min")
+        self.assertEqual(go(pump(1650))[1], [])                                  # past 30 minutes the usual rules count: the pool is too small
+        s, out = go(pump(700), False); self.assertEqual((out, list(s["cand"])), ([], []))      # not known since the launch
+        self.assertEqual(go(pump(700), liq=5000)[1], [])
+        s, out = go(pump(700)); bot.RUN = tempfile.mkdtemp(); bot.save_meme(s); log = meme.step(s, F, T + 1000, self.fast(Feed([P], {A: report()}, []), {A: .5}), find=False)[0]; self.assertEqual((log[0]["side"], s["done"][0]["young"]), ("SELL", 1))
+        bot.save_meme(s); d = dashboard.build(bot.RUN, T + 1100, None, F); self.assertEqual([(k["name"], k["n"]) for k in d["setups"]], [("New coins", 1), ("Older memes", 0), ("Alts", 0)]); self.assertEqual(d["closed"][0]["kind"], "New coin")
+
+    def test_launch_feed(self):
+        x = bot.Launches(lambda: iter([json.dumps({"txType": "migrate", "mint": A}), json.dumps({"txType": "create", "mint": B}), json.dumps({"txType": "migrate", "mint": "<b>"}), json.dumps({"message": "hello"}), "broken"]), None)
+        for _ in range(100): bot.time.sleep(.01) if A not in x() else None
+        self.assertEqual(list(x()), [A]); self.addCleanup(setattr, meme, "BORN", None); meme.BORN = lambda: {A: T - 200, B: T - 60, D: T - 1790}; s = {}
+        self.assertEqual((meme.newborn(s, T), len(s["born"])), ([A], 3)); meme.BORN = None; self.assertEqual(meme.newborn(s, T + 130), [A, B])      # remembered after a restart
+
     def test_steady_clock(self):
         """The checks come at uneven moments, with pauses. The buy moment is still judged on a steady 30-second clock, so a dip that a steady clock sees is never stepped over."""
         import random; R = random.Random(4); F = dict(LIVE, real_orders=False); level = lambda t: 1.0 if t < 1500 else 1 + (t - 1500) / 300 * .5 if t < 1800 else 1.5 - (t - 1800) / 120 * .33 if t < 1920 else 1.17
