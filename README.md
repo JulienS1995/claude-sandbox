@@ -59,7 +59,15 @@ The sell line is always the best gain so far minus 10 points of the buy price.
 | +5.6% | -4.4% |
 | +50% | +40% |
 
-Also sold: at +400%, after 24 hours, or when half the money leaves the pool. A fast crash can jump past the line, so a loss can be bigger than 10%.
+**Mega pumps run.** When the sell line is hit at 15% or more in profit, only 70% of the coins are sold. The other 30% stay until the price is 40% under its best, however high it goes. They are never kept below +4%, which covers the buy price and all costs.
+
+| Best gain | What the last 30% is sold at |
+|---|---|
+| +100% | +20% |
+| +1,000% | +560% |
+| +10,000% | +5,960% |
+
+Also sold: after 24 hours when the sell line is still under the buy price, or when half the money leaves the pool. A fast crash can jump past the line, so a loss can be bigger than 10%.
 
 ### Costs
 

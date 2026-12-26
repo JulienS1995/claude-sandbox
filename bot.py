@@ -360,7 +360,7 @@ PUBLISH = """git add run && git commit -qm check; git push -q origin HEAD:main &
 git fetch -q origin main && T=$(git merge-tree --write-tree HEAD FETCH_HEAD) && C=$(git commit-tree "$T" -p FETCH_HEAD -p HEAD -m check) && git push -q origin "$C":main"""
 
 
-def fast_held(): return any("alt" not in p for p in ((meme_state() or {}).get("open") or {}).values())
+def fast_held(): return any("alt" not in p and not p.get("run") for p in ((meme_state() or {}).get("open") or {}).values())
 
 
 def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=time.time, sleep=time.sleep, wanted=asked, show=None, longest=900, pulse=None):

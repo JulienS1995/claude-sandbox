@@ -22,7 +22,8 @@ DEFAULTS = {
     "alt_fall_6h": 10, "alt_fall_24h": 15, "alt_rise_1h": 3, "alt_max_open": 5,
     # when to sell
     "stop": 0.10, "trail": 0.10,  # sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
-    "target": 4.0, "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
+    "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.40, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 40% under the best price, never below +4% (the buy price and all costs)
+    "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
     "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
     "cost_per_side": 0.015,       # only without an answer from Jupiter: fees and slippage, before price impact
@@ -227,6 +228,9 @@ def fill(price, value, liq, c, buy):
     return price * (1 + c["cost_per_side"]) * k if buy else price * (1 - c["cost_per_side"]) / k
 
 
+def slots(s, alt=False): return sum(not p.get("run") and (not alt or "alt" in p) for p in s["open"].values())      # what is left of a pump takes no place of a new coin
+
+
 def equity(s): return s["cash"] + sum(p["qty"] * p["last"] for p in s["open"].values())
 
 
@@ -326,7 +330,7 @@ def jup_fee(c, born, now): return c["jup_fee_new"] if born and now - born / 1000
 def plan(s, c, now, q, m, get):
     """How much to spend on a coin and the order for it. None: no room or no money."""
     spend = min(equity(s) * c["size"], s["cash"])
-    if len(s["open"]) >= c["max_open"] or spend < 1: return None
+    if slots(s) >= c["max_open"] or spend < 1: return None
     def low(x):                                            # never pay more than `buy_over` above the price on screen, all costs included
         ten = min(range(0, 13), key=lambda k: abs(math.log(x / 10 ** k * q["price"] / spend))); return spend / q["price"] / (1 + c["buy_over"]) * 10 ** ten / (1 - jup_fee(c, q.get("born"), now))
     return spend, (lambda: order(get, c, USDC, m, (spend - c["tx_cost"]) * 1e6, c["buy_slip"], low if c.get("buy_over") else None)) if get and c.get("real_orders") else None
@@ -374,7 +378,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         tick = now - (now - k["own"]) % c["look_every"]      # each coin has its own steady 30-second clock, as in the study. Looking all the time buys earlier in the fall, at a higher price; a clock that drifts steps over short dips
         if tick > k.get("looked", 0): k["looked"] = tick; good, k["say"] = bottomed(k["px"], tick, c); k["go"] = now if good else 0
-        if halted or now - (k.get("go") or 0) > 15 or "buy" in SENT or now - k["own"] < 180 or len(s["open"]) >= c["max_open"]: continue
+        if halted or now - (k.get("go") or 0) > 15 or "buy" in SENT or now - k["own"] < 180 or slots(s) >= c["max_open"]: continue
         if live(get) and not get.later(quote_urls([m]) + [f"{RUG}/{m}/report"]): continue     # the second check runs beside the price checks
         q = quotes(get, [m]).get(m)
         if not q: continue
@@ -397,26 +401,26 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if kill: cand.clear()
     fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
     for m, p in s["open"].items():
-        q = held.get(m); why = None
+        q = held.get(m); why = None; part = 1
         if q:
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; note(p, now, q["price"]); p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) <= p["entry"] * (1 - c["stop"] + .001) else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
-            elif r >= c["target"]: why = "target"
-            elif now - p["ts"] >= c["max_hours"] * 3600: why = "time limit"
-            px = fill(q["price"], p["qty"] * q["price"], q["liq"], c, False)
+            elif now - p["ts"] >= c["max_hours"] * 3600 and exit_price(p, c) < p["entry"]: why = "time limit"      # a winner has no time limit
+            if why == "sell line" and r >= c["run_from"] and not p.get("run"): part = 1 - c["run_keep"]
+            px = fill(q["price"], p["qty"] * part * q["price"], q["liq"], c, False)
         else:
             p["miss"] += 1; p["gone"] = p.get("gone") or now        # by time as well, so a short outage is never booked as a loss
             if p["miss"] >= 3 and now - p["gone"] >= 1800: why, px = "coin disappeared", 0.0
-        if why: sell[m] = why, px, q
+        if why: sell[m] = why, px, q, part
     for m, x in sell.items():
-        if x[2] and s["open"][m].get("raw") and c.get("real_orders") and m not in SENT: SENT[m] = Sent(lambda a=(get, c, m, USDC, s["open"][m]["raw"], 1 if kill else c["sell_slip"]): order(*a), x)
+        if x[2] and s["open"][m].get("raw") and c.get("real_orders") and m not in SENT: SENT[m] = Sent(lambda a=(get, c, m, USDC, s["open"][m]["raw"] * x[3], 1 if kill else c["sell_slip"]): order(*a), x)
     sent = {}
     for m in [m for m in s["open"] if m in SENT]:           # all sales go out at the same time, and count once they have landed
         x = landed(m, kill or not live(get)); sell.pop(m, None)
         if x: sent[m], sell[m] = x.answer, x.keep
-    for m, (why, px, q) in sell.items():
+    for m, (why, px, q, part) in sell.items():
         p = s["open"][m]
         if m in sent:
             o = sent[m]; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
@@ -430,11 +434,13 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
                     O["failed"] += 1; s["cash"] -= c["tx_cost"]; p["stuck"] = p.get("stuck") or now; s.setdefault("out", []).append({"kind": "failed", "side": "SELL", "ts": now, "name": p["name"], "mint": m, "why": o})
                     if o == "no route" and now - p["stuck"] >= 1800: why, px, q = "nobody buys it any more", 0.0, None
                     else: continue
-                else: px = (o[0] / 1e6 * (1 - jup_fee(c, p.get("born"), now)) - c["tx_cost"]) / p["qty"]; q = {**q, "price": q["price"] * o[1]}
-        got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += 1; s["wins"] += pnl > 0; del s["open"][m]; s.setdefault("sold", {})[m] = now + 3600 * (c["alt_rebuy_hours"] if "alt" in p else c["rebuy_hours"])      # not bought again before then
+                else: px = (o[0] / 1e6 * (1 - jup_fee(c, p.get("born"), now)) - c["tx_cost"]) / (p["qty"] * part); q = {**q, "price": q["price"] * o[1]}
+        first = not p.get("run"); rest = p; p = {**p, **{k: p[k] * part for k in ("qty", "spent", "raw") if p.get(k)}}; got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += first; s["wins"] += first and pnl > 0      # a buy counts once, also when it is sold in two parts
+        if part < 1: rest.update({k: rest[k] * (1 - part) for k in ("qty", "spent", "raw") if rest.get(k)}, run=now)
+        else: del s["open"][m]; s.setdefault("sold", {})[m] = now + 3600 * (c["alt_rebuy_hours"] if "alt" in p else c["rebuy_hours"])      # not bought again before then
         end = q["price"] if q else 0.0
         s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
-                       "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
+                       "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), **({"part": part} if part < 1 else {"run": p["run"], "part": c["run_keep"]} if p.get("run") else {}), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
         ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
         s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "ticks": FEED.ticks(m) if FEED else []})
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
@@ -462,7 +468,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             sf, err = judge(get, m, c, alt); err and notes.append(err); sf = rugger(s, m, sf, now)
         verdict = "blocked"
         if good and all(x[1] for x in sf):
-            s["funnel"]["safety ok"] += 1; room = not halted and buy and len(s["open"]) < c["max_open"] and (not alt or sum("alt" in p for p in s["open"].values()) < c["alt_max_open"])
+            s["funnel"]["safety ok"] += 1; room = not halted and buy and slots(s) < c["max_open"] and (not alt or slots(s, True) < c["alt_max_open"])
             if c["wait"] and not alt:
                 verdict = "waiting"
                 if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
@@ -512,8 +518,9 @@ def add_charts(s, get, now):
         p["chart"] = history(p, now) + [[now, p["last"]]]
 
 
-def exit_price(p, c, peak=None):
-    """The moving sell line. It starts `stop` below the buy price and follows the best price up, `trail` below the best gain. It never goes down."""
+def exit_price(p, c, peak=None, run=None):
+    """The moving sell line. It starts `stop` below the buy price and follows the best price up, `trail` below the best gain. It never goes down. The part of a pump that keeps running has a line of its own, far under the best price."""
+    if p.get("run") if run is None else run: return max(p["entry"] * (1 + c["run_floor"]), (peak or p["peak"]) * (1 - c["run_gives"]))
     best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1; return p["entry"] * (1 + max(-c["stop"], best - c["trail"]))
 
 
@@ -532,9 +539,9 @@ def history(p, now, candles=None):
 
 def sell_line(p, c):
     """History of the sell line since the buy, for the chart."""
-    out = [[p["ts"], exit_price(p, c, p["entry"])]]; peak = p["entry"]
+    out = [[p["ts"], exit_price(p, c, p["entry"], False)]]; peak = p["entry"]
     for t, v in p.get("chart", []):
-        if t >= p["ts"]: peak = max(peak, v); out.append([t, exit_price(p, c, peak)])
+        if t >= p["ts"]: peak = max(peak, v); out.append([t, exit_price(p, c, peak, 0 < p.get("run", 0) <= t)])
     out[-1][1] = exit_price(p, c); return out
 
 

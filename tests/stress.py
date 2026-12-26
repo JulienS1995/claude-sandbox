@@ -61,7 +61,7 @@ def one(mode, seed):
     def done(e=None):
         sys.stdout = keep; m = bot.meme_state()
         late = [round(sent[h] - crash[h], 1) if h in sent else None for h in held]
-        print(json.dumps({"mode": mode, "seed": seed, "delay": late, "crash": [round(crash[h] - T0) for h in held], "in_outage": [mode == "outage" and gap0 - 1 <= crash[h] <= gap0 + 13 for h in held], "bought": sum(x in m["open"] or any(d["mint"] == x for d in m["done"]) for x in turn), "why": [k["say"] for k in m["cand"].values()] + [r["verdict"] + " " + next((str(z) for z in r["checks"] if not z[1]), "") for r in m["recent"] if r["mint"] in turn], "orders": m.get("orders"), "error": e, "log": sum(1 for _ in open(run + "/meme_trades.csv")) if os.path.exists(run + "/meme_trades.csv") else 0}), flush=True); os._exit(0)
+        print(json.dumps({"mode": mode, "seed": seed, "delay": late, "crash": [round(crash[h] - T0) for h in held], "gap": round(gap0 - T0), "in_outage": [mode == "outage" and gap0 - 5 <= crash[h] <= gap0 + 13 for h in held], "bought": sum(x in m["open"] or any(d["mint"] == x for d in m["done"]) for x in turn), "why": [k["say"] for k in m["cand"].values()] + [r["verdict"] + " " + next((str(z) for z in r["checks"] if not z[1]), "") for r in m["recent"] if r["mint"] in turn], "orders": m.get("orders"), "error": e, "log": sum(1 for _ in open(run + "/meme_trades.csv")) if os.path.exists(run + "/meme_trades.csv") else 0}), flush=True); os._exit(0)
     threading.Thread(target=stop, daemon=True).start()
     while True:                                                     # like cycle.sh: save, then start again
         try: bot.main()
