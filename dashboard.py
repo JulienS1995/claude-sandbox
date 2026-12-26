@@ -65,7 +65,7 @@ def closed_line(p, c):
     return meme.sell_line({**p, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, c)
 
 
-def kind(p): return "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
+def kind(p): return p["turn"] if p.get("turn") else "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
 
 
 def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
@@ -81,7 +81,7 @@ def past(run):
 def build(run, now, main, c, notes=()):
     """Everything the page shows. `main`: what bot.account worked out."""
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
-    d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "rules": {k: v for k, v in c.items() if k in meme.DEFAULTS}, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
+    d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "rules": {k: v for k, v in c.items() if k in meme.DEFAULTS or c.get("bottom")}, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
     d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "line": meme.sell_line(p, c),
                        "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
@@ -93,12 +93,16 @@ def build(run, now, main, c, notes=()):
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
     d["score"] = {**scorecard(mine, gain, start, (d["round"].get("sol") or was_sol, (main or {}).get("sol")), d["round"]["need"]), "from": begin, "before": len(all_) - len(mine)}
     d["setups"] = []                                              # the same count, for each kind of coin
-    for k, t in (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts")):
+    for k, t in (("Higher low", "Higher low"), ("Sweep", "Sweep")) if c.get("bottom") else (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts")):
         x = once([p for p in mine if kind(p) == k]); d["setups"].append({"name": t, "n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None, "profit": sum(a for a, _ in x)})
+    if c.get("bottom"):                                           # signals that were not bought, and what they would have made
+        x = [r for r in m.get("skipped", []) if r["ts"] >= begin]; g = {}
+        for r in x: g.setdefault(r["why"], []).append(r["would"])
+        d["skipped"] = {"n": len(x), "wins": sum(r["would"] > 0 for r in x), "avg": 100 * sum(r["would"] for r in x) / len(x) if x else None, "why": sorted(([k, len(v), 100 * sum(v) / len(v)] for k, v in g.items()), key=lambda r: -r[1])[:6]}
     w = m.get("cand") or {}
-    d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"], "paused": m.get("paused") or 0,
+    d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"], "paused": m.get("paused") or 0, "full": bool(m.get("full")), "rest": m["rest"] if m.get("rest", 0) > now else 0,
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,
-                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"]} for i, k in w.items()], "falling": m.get("falling", []),
+                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"]} for i, k in (sorted(w.items(), key=lambda x: -x[1].get("fall", 0)) if c.get("bottom") else w.items())], "falling": m.get("falling", []),
                  "recent": [{**x, "checks": x["checks"][:-1] + [["Buy moment", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in m["recent"][:30]]}
     return d
 

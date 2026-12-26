@@ -621,7 +621,7 @@ class M(unittest.TestCase):
         self.assertLessEqual(len(p["seen"]), 401)
 
     def test_no_order_code(self):
-        for n in ("bot.py", "meme.py", "dashboard.py"):
+        for n in ("bot.py", "meme.py", "bottom.py", "dashboard.py"):
             with open(os.path.join(dashboard.HERE, n)) as f: t = f.read().lower()
             for w in ("addorder", "private/", "sendtransaction", "secret_key", "privatekey"): self.assertNotIn(w, t)
 

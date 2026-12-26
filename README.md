@@ -4,6 +4,8 @@ A paper-trading bot for Solana meme and alt coins. **Simulated money only.** Pri
 
 Dashboard: https://juliens1995.github.io/claude-sandbox/
 
+Two bots run side by side, each with its own $100. The dashboard has a tab for each. This guide describes the **breakout bot**. The **bottom bot** has its own chapter below.
+
 Everything runs on GitHub's servers. Nothing is installed or stored on your computer.
 
 ## What it does
@@ -126,6 +128,16 @@ In `config.json`:
 
 **Alerts on your phone (optional):** install the free ntfy app, subscribe to a topic name that is hard to guess, and save that name in this repository as the Actions secret `NTFY_TOPIC`.
 
+## The bottom bot
+
+Started on December 26, 2026 to test one idea: buy a low, but only when the coin is safe, the selling is spent, the price has turned, and real buyers are back. All its rules are on its tab of the rules page and at the top of `bottom.py`. It has not shown a profit yet: on recordings the design without order flow lost 4.5% per trade.
+
+- **Separate in everything:** its own machine (**Actions > bottom-bot**), money, limits, orders and trade count. Its files are on the branch `bottom-data`, which only this bot writes to.
+- **Same engine:** finding coins, orders, prices, the sell line and the records are the code of the breakout bot.
+- **Its settings:** `config-bottom.json`, with the same `round`, `count` and `version` as above.
+- **Turns it skipped:** every completed turn that failed a check is followed for two hours. The scorecard shows what it would have made, so each filter can be judged.
+- **Orders:** its buttons send `bottom sell`, `bottom pause` and `bottom resume`. Each bot ignores the orders of the other.
+
 ## Before real money
 
 - The rules come from a few days of recorded prices. That is too little to prove they work.
@@ -137,6 +149,7 @@ In `config.json`:
 | File | What it is |
 |---|---|
 | `meme.py` | The rules: finding, checking, buying, selling |
+| `bottom.py`, `config-bottom.json`, `cycle-bottom.sh` | The bottom bot |
 | `bot.py` | Runs the rules, reads prices, saves the results |
 | `dashboard.py` | Collects the results for the page |
 | `docs/index.html`, `docs/rules.html` | The dashboard, and the page with the live rules |

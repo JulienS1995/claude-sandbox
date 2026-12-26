@@ -1,0 +1,10 @@
+{
+  "mode": "paper",
+  "strategy": "bottom",
+  "version": 1,
+  "round": 1,
+  "count": 1,
+  "rules": {},
+  "watch_seconds": 235,
+  "look_seconds": 60
+}

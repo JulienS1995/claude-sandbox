@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-hcKndn8esAsayzkWVZEmtHteiFWgoy3tkn0Vrcf9/xU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-/YGX60PzmbcnBCkjy7fkKTfe53ZQPO2Cn4oq0xmAYAY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@ button,select{font:inherit;color:inherit;background:none;border:0;padding:0;text
 .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:1px 7px;font-size:12px;font-weight:700}
 .beat{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:7px}.beat.l{background:var(--up);animation:b 2s infinite}@keyframes b{0%{box-shadow:0 0 0 0 #3ddc8499}70%,100%{box-shadow:0 0 0 9px #3ddc8400}}
 #say{background:var(--gold);color:#1c1300;font-weight:700;padding:10px 14px}
+.bots{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--rule)}.bots div{max-width:1440px;margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:0 10px}.bots button{min-height:56px;padding:7px 12px;border-bottom:3px solid transparent;line-height:1.3;color:var(--dim)}.bots b{display:block;font:700 16px/1.25 "Chakra Petch",sans-serif}.bots span{font-size:13px}.bots button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.bots button[aria-selected=true] b{color:var(--gold)}
 header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid-template-columns:1fr 128px;gap:4px 10px;align-items:center}
 .sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:13px;color:var(--dim)}
 .val{font-size:clamp(36px,10vw,54px);font-weight:700;line-height:1;margin-top:12px;color:var(--gold)}#vs{margin-top:7px;font-size:14px}
@@ -76,6 +77,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
+<nav class="bots" aria-label="Bots"><div role="tablist" id="bots"></div></nav>
 <div id="say" hidden></div>
 <header class="top"><div><h1>AstroBot Trading Desk</h1><div class="sub"><span><i class="beat" id="beat"></i><span id="age">Loading</span></span><span id="clock"></span><span class="tag">Simulated money</span></div></div>
 <div class="money"><div class="val f" id="val"></div><div id="vs"></div></div>
@@ -92,7 +94,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <g clip-path="url(#vc)"><g id="pup" fill="none" stroke="var(--lamp)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="vu" pathLength="100" d="M103 54L112 46L118 50L134 34"/><path class="vd" pathLength="100" d="M105 35L114 44L120 40L136 54"/><path class="vf" pathLength="100" d="M103 46H111L115 40L121 51L125 46H138"/></g><path d="M104 40Q106 29 119 28" stroke="#fff" stroke-width="3.500" stroke-linecap="round" fill="none" opacity=".6"/></g></g>
 <g class="ua a1"><path d="M103 86v17" stroke="#93aaa4" stroke-width="17.5" stroke-linecap="round"/><path d="M103 86v17" stroke="#f4f7f5" stroke-width="14" stroke-linecap="round"/><path d="M95.500 95h15" stroke="#ffb93b" stroke-width="4"/><g class="fa"><path d="M103 105v13" stroke="#93aaa4" stroke-width="16" stroke-linecap="round"/><path d="M103 105v13" stroke="#f4f7f5" stroke-width="12.5" stroke-linecap="round"/><path d="M96 119h14" stroke="#5d7671" stroke-width="4.500"/><path d="M96.500 121h13v7a6.500 6.500 0 0 1 -13 0z" fill="#cfdbd7"/><path d="M109 122q6 1 4 7" stroke="#cfdbd7" stroke-width="4.500" stroke-linecap="round" fill="none"/></g></g></g>
 <g class="zz" fill="#a0a9ca" font-weight="800" font-family="inherit"><text x="152" y="32" font-size="22">z</text><text x="170" y="16" font-size="28">z</text></g></svg></button><p id="speak" aria-live="polite"></p></header>
-<div class="arr" id="arr" hidden><button id="pauseb">Pause buying</button><a href="rules.html">Rules</a><button id="arrb" aria-pressed="false">Arrange boxes</button><button id="arrr" hidden>Reset order</button><span id="arrs" role="status"></span></div>
+<div class="arr" id="arr" hidden><button id="pauseb">Pause buying</button><a id="rulesa" href="rules.html">Rules</a><button id="arrb" aria-pressed="false">Arrange boxes</button><button id="arrr" hidden>Reset order</button><span id="arrs" role="status"></span></div>
 <div class="keyb" id="keyb" hidden><div><h2>One-tap orders</h2><div id="keyn">Without a key, each order opens GitHub, where you tap Create. With a key saved on this phone, the order goes straight from here.<ol><li><a id="keya" target="_blank" rel="noopener">Open GitHub's key page</a>. The right settings are filled in.</li><li>Under Repository access, choose "Only select repositories", then claude-sandbox. Tap Generate token and copy it.</li><li>Paste it here:</li></ol><input id="keyi" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key from GitHub"><div class="row"><button id="keys">Save on this phone</button></div></div><div id="keyy" hidden>On. Orders go to the bot straight from this page.<div class="row"><button id="keyr">Remove the key</button></div></div><p id="keyt" role="status">The key can only open issues in this one repository, and it stops working after 90 days. It is kept on this phone only. Never paste it in a chat.</p></div></div>
 <main class="desk" id="desk" hidden>
 <section data-box="open" data-name="Open trades" class="p c12 open" id="openp"><div class="ph"><h2>Open trades</h2><span id="opn"></span></div><div class="pos" id="pos"></div></section>
@@ -104,7 +106,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <section data-box="hold" data-name="Bot against holding" class="p c7"><div class="ph"><h2>Bot against holding</h2><div class="tf" id="er" style="padding:0"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="0" aria-pressed="true">All</button></div></div><div class="lg"><span><i style="color:var(--gold)"></i>Bot</span><span><i style="color:var(--vio)"></i>Just keeping BTC and SOL</span></div><div id="eq"></div><p class="note" id="eqt"></p></section>
 <section data-box="score" data-name="Scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div><div id="kinds"></div></section>
 </main>
-<footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><button id="keyo" style="min-height:44px;color:var(--gold);margin-right:18px">One-tap orders</button><a href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
+<footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><button id="keyo" style="min-height:44px;color:var(--gold);margin-right:18px">One-tap orders</button><a id="runa" href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
 <script src="lightweight-charts.js"></script>
 <script>{
 const EMBED=/*DATA*/null;
@@ -115,6 +117,16 @@ const D=t=>new Date(t*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),C={cy:css("--cy"),up:css("--up"),dn:css("--dn"),gold:css("--gold"),vio:css("--vio"),dim:css("--dim"),rule:css("--rule"),ink:css("--ink"),pan:css("--pan"),hi:css("--hi")};
 const html=(id,h)=>{const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}};   // only touch the page when something changed
 let d,days=0,sel=null,coin=null,tf=1;const live={},trail={};
+/* two bots, one page: each has its own money, files and orders. `d` is always the data of the tab that is open */
+const BOTS={breakout:{name:"Breakout bot",word:"",run:"paper-bot.yml",file:"HEAD/run",near:"../run",none:"Nothing open. The bot buys when a coin has broken out and then dipped.",wait:"Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day."},
+  bottom:{name:"Bottom bot",word:"bottom ",run:"bottom-bot.yml",file:"bottom-data",near:"../run-bottom",none:"Nothing open. The bot buys when a coin that fell 35% or more has clearly turned up and real buyers are back.",wait:"Empty. Coins come here after passing the safety checks. The ones that fell most come first."}};
+const all={};let bot="breakout";try{bot=localStorage.getItem("astrobot-bot")||bot}catch{}if(BOTS[location.hash.slice(1)])bot=location.hash.slice(1);if(!BOTS[bot])bot="breakout";
+const W=w=>BOTS[bot].word+w;                               // orders for the second bot start with its name
+function bots(){html("bots",Object.entries(BOTS).map(([k,b])=>{const m=all[k]?.main;return`<button role="tab" data-b="${k}" aria-selected="${k==bot}"><b>${b.name}</b><span>${m?`${M(m.value)} <span class="${K(m.value-m.start)}">${P((m.value/m.start-1)*100)}</span>`:"No results yet"}</span></button>`}).join(""));$("rulesa").href="rules.html#"+bot;$("runa").href=$("runa").href.replace(/[\w-]+\.yml$/,BOTS[bot].run)}
+function show(k){
+  if(k==bot||!BOTS[k])return;bot=k;try{localStorage.setItem("astrobot-bot",k)}catch{}history.replaceState(null,"","#"+k);
+  sc?.c?.ch.remove();sc=null;$("scc").innerHTML="";$("scc")._h=null;for(const c of box.values()){c.c?.ch.remove();c.el.remove()}box.clear();$("pos").innerHTML="";sel=coin=kept=known=null;shown=pick=armed="";whole=false;edays=-1;delete sent.bad;d=all[k];bots();fresh();load();scrollTo(0,0)}
+function fresh(){if(d){lift();draw();prices();caps();return}say("");$("desk").hidden=$("arr").hidden=true;$("beat").className="beat";$("val").textContent="";html("vs","");$("age").textContent="No results yet";$("speak").textContent="I have no results yet. My first check takes a few minutes."}
 const id=p=>p.mint+(p.closed||"");
 function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
 const pos=()=>d.positions||[],shut=()=>d.closed||[],past=()=>d.past||[];
@@ -213,7 +225,7 @@ function stage(){
 const box=new Map;
 function cards(h,O){
   const P0=$("pos"),ids=O.map(id);P0.classList.toggle("many",O.length>2);for(const[k,c]of box)if(!ids.includes(k)){c.c?.ch.remove();c.el.remove();box.delete(k)}
-  const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing open. The bot buys when a coin has broken out and then dipped.</p>';return}e?.remove();
+  const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML=`<p class="note" style="border:0">${BOTS[bot].none}</p>`;return}e?.remove();
   O.forEach((p,i)=>{let c=box.get(ids[i]);if(!c){c={el:document.createElement("div")};c.el.className="tc";c.el.innerHTML='<div></div><div class="act"><button class="sell"></button><span role="status"></span></div><div class="mini"></div><div class="cap"></div>';c.el.querySelector(".sell").onclick=()=>tapSell(p.mint);box.set(ids[i],c)}
     const t=c.el.firstElementChild;if(c.h!==h[i]){t.innerHTML=h[i];c.h=h[i]}if(P0.children[i]!==c.el)P0.insertBefore(c.el,P0.children[i]||null)});buttons()
 }
@@ -238,16 +250,16 @@ async function order(w){
   catch(e){delete sent[w];sent.bad=w;sent.why=e==401?"The key no longer works. Make a new one under One-tap orders.":e==403||e==404?"This key may not open issues here. Make a new one under One-tap orders.":"No connection. Nothing was sent, try again."}
   buttons();for(const s of[4,7,11,16,22,30,45,61])setTimeout(load,s*1e3)
 }
-function tapSell(m){const w="sell "+m;if(fresh_(w))return sent[w].web?order(w):0;delete sent.bad;if(armed==w){armed="";clearTimeout(disarm);return order(w)}armed=w;clearTimeout(disarm);disarm=setTimeout(()=>{armed="";buttons()},5e3);buttons()}
+function tapSell(m){const w=W("sell "+m);if(fresh_(w))return sent[w].web?order(w):0;delete sent.bad;if(armed==w){armed="";clearTimeout(disarm);return order(w)}armed=w;clearTimeout(disarm);disarm=setTimeout(()=>{armed="";buttons()},5e3);buttons()}
 function buttons(){
   if(!d?.main)return;const set=(e,k,v)=>{if(e[k]!==v)e[k]=v},late="The bot has not answered yet. You can try again.";
-  for(const k in sent)if(k.startsWith("sell ")&&!pos().some(p=>"sell "+p.mint==k))delete sent[k];
-  for(const p of pos()){const c=box.get(id(p));if(!c)continue;const[b,s]=c.el.querySelector(".act").children,w="sell "+p.mint,a=sent[w],go=fresh_(w);
+  for(const k in sent)if(k.startsWith(W("sell "))&&!pos().some(p=>W("sell "+p.mint)==k))delete sent[k];
+  for(const p of pos()){const c=box.get(id(p));if(!c)continue;const[b,s]=c.el.querySelector(".act").children,w=W("sell "+p.mint),a=sent[w],go=fresh_(w);
     set(b,"disabled",!!(p.ask||go&&!a.web));set(b,"className","sell"+(armed==w?" on":""));set(b,"textContent",p.ask||go&&!a.web?"Selling":go?"Open GitHub again":armed==w?"Tap again to sell":"Sell now");
     set(s,"textContent",p.ask?"The bot is selling it now.":go?a.web?"Tap Create on the GitHub page. The bot sells a few seconds later.":a.got?"Order sent. This takes a few seconds.":"Sending":armed==w?`All of it, at the market price. Now ${P(now(p).pc)}.`:sent.bad==w?sent.why:a?late:"")}
-  const on=!!d.meme?.paused||d.main.state=="stopped by you",w=on?"resume":"pause",o=on?"pause":"resume",b=$("pauseb"),go=fresh_(w),a=sent[w];if(sent[o])delete sent[o];
+  const on=!!d.meme?.paused||d.main.state=="stopped by you",w=W(on?"resume":"pause"),o=W(on?"pause":"resume"),b=$("pauseb"),go=fresh_(w),a=sent[w];if(sent[o])delete sent[o];
   set(b,"disabled",!!(go&&!a.web));set(b,"className",on?"on":"");set(b,"textContent",on?"Resume buying":"Pause buying");b.onclick=()=>{delete sent.bad;order(w)};
-  if(!document.body.classList.contains("moving"))set($("arrs"),"textContent",go?a.web?"Tap Create on the GitHub page.":a.got?"Order sent. This takes a few seconds.":"Sending":sent.bad==w?sent.why:a?late:on?d.meme?.paused?`Paused by you since ${H(d.meme.paused)}. Open trades keep their sell line.`:"Stopped by you.":"")
+  if(!document.body.classList.contains("moving"))set($("arrs"),"textContent",go?a.web?"Tap Create on the GitHub page.":a.got?"Order sent. This takes a few seconds.":"Sending":sent.bad==w?sent.why:a?late:on?d.meme?.paused?`Paused ${d.meme.full?"by the 15% limit":"by you"} since ${H(d.meme.paused)}. Open trades keep their sell line.`:"Stopped by you.":"")
 }
 const keyed=()=>{$("keyn").hidden=!!key;$("keyy").hidden=!key};
 $("keya").href=`https://github.com/settings/personal-access-tokens/new?name=AstroBot+phone&description=Sell+and+pause+buttons&target_name=${REPO.split("/")[0]}&expires_in=90&issues=write`;
@@ -283,7 +295,7 @@ function scanned(){
 }
 
 /* ---- scanner: how far each coin got ---- */
-const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],gates=r=>r.alt?ALTG:GATES,
+const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],GATEB=[...GATES,"Exhausted","Order flow","Pool kept","Creator","Stop distance"],gates=r=>r.alt?ALTG:bot=="bottom"?GATEB:GATES,
   got=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]])),i=gates(r).findIndex(g=>f.get(g)!==true);return i<0?gates(r).length:i},gate=r=>gates(r)[got(r)];
 const step=r=>got(r)==gates(r).length?12:Math.min(11,Math.round(got(r)*12/gates(r).length)),uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
 const txt=(r,g)=>(r.checks.find(c=>c[0]==g)||[])[2];
@@ -296,11 +308,11 @@ function radar(){
     s+=`<g class="coin" data-c="${E(r.mint)}" tabindex="0" role="button" aria-label="${E(r.name)}, passed ${got(r)} of ${gates(r).length}"><path d="M${x0} ${y0}L${x} ${y}" stroke="${col}" stroke-width="${on?2.4:1.2}" opacity="${on?1:.5}"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?14:12}" fill="${on?C.ink:C.pan}" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?C.pan:C.ink}">${E(r.name.slice(0,2).toUpperCase())}</text></g>`});
   s+=`<circle cx="${c}" cy="${c}" r="34" fill="${C.hi}" stroke="${C.rule}"/><g transform="translate(${c-38} ${c-27}) scale(.66)"><circle cx="58" cy="42" r="30" fill="#f4f7f5"/><rect x="38" y="20" width="50" height="43" rx="20" fill="${C.gold}"/><rect x="42" y="24" width="42" height="35" rx="16" fill="#101a35"/><path d="M50 47l8-8 6 4 12-12" fill="none" stroke="${C.up}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   html("radar",`<svg viewBox="0 0 440 440" aria-label="How many of the checks each coin passed">${s}</svg><div class="lg" style="padding:10px 0 0"><span><i style="color:#68729a"></i>Stopped</span><span><i style="color:${C.cy}"></i>Waiting</span><span><i style="color:${C.gold}"></i>Outer ring: bought</span></div>`);
-  const F=d.meme.funnel;html("fun",[["looked at","Looked at"],["market ok","Busy enough"],["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
+  const F=d.meme.funnel;html("fun",[["looked at","Looked at"],bot=="bottom"?["safety ok","Safe"]:["market ok","Busy enough"],bot=="bottom"?["turns","Turns seen"]:["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
   const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
   html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}${worth(r.mint)?`<small>${worth(r.mint)}</small>`:""}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
   const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
-  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +3%.</small></button>`).join(""))||'<p class="note" style="border:0">Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day.</p>')
+  html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +3%.</small></button>`).join(""))||`<p class="note" style="border:0">${BOTS[bot].wait}</p>`)
 }
 
 /* ---- bot against holding ---- */
@@ -331,7 +343,7 @@ function rest(){
   const q=d.score;$("score").hidden=!q;if(!q)return;const f=v=>v==null?"-":P(v),k=q.ok.filter(Boolean).length;$("scn").textContent=`${k} of 4 met`;$("scp").style.width=Math.min(100,q.n/q.need*100)+"%";
   $("scv").textContent=q.proved?"All four checks are met. The trades have proved themselves in this test.":q.n<q.need?`Is this good enough for real money? Too early to say before ${q.need} trades.${q.before?` Counting again since ${D(q.from)}, when a rule changed.`:""}`:"Enough trades, but not all checks are met.";
   html("scl",[["Enough trades",`${q.n} of ${q.need}`,"Under the same rules"],["Average per trade",f(q.avg),`Needs +${q.goal}% or more`],["Without the 3 best trades",f(q.rest),"Must stay above 0%, so luck does not decide"],["Money made",f(q.gain),q.sol==null?"Must beat just holding SOL":`Must beat just holding SOL, now ${P(q.sol)}`]].map(([a,b,c],i)=>`<div class="sc"><b class="${q.ok[i]?"up":"dim"}" aria-label="${q.ok[i]?"met":"not met"}">${q.ok[i]?"✓":"○"}</b><b>${a}</b><em>${b}</em><span>${c}</span></div>`).join(""));
-  html("kinds",(d.setups||[]).length?`<table><thead><tr><th>Kind of coin</th><th>Trades</th><th>Won</th><th>Average</th></tr></thead><tbody>${d.setups.map(k=>`<tr><td>${E(k.name)}</td><td>${k.n}</td><td>${k.n?k.wins:"-"}</td><td class="${k.n?K(k.avg):"dim"}">${f(k.avg)}</td></tr>`).join("")}</tbody></table>`:"")
+  html("kinds",(d.setups||[]).length?`<table><thead><tr><th>${bot=="bottom"?"Kind of turn":"Kind of coin"}</th><th>Trades</th><th>Won</th><th>Average</th></tr></thead><tbody>${d.setups.map(k=>`<tr><td>${E(k.name)}</td><td>${k.n}</td><td>${k.n?k.wins:"-"}</td><td class="${k.n?K(k.avg):"dim"}">${f(k.avg)}</td></tr>`).join("")}</tbody></table>`+(d.skipped?`<table><thead><tr><th>Turns it skipped, by reason</th><th>Turns</th><th>Would have made</th></tr></thead><tbody>${d.skipped.n?[["All",d.skipped.n,d.skipped.avg],...d.skipped.why].map(([a,n,v],i)=>`<tr><td>${i?E(a):"<b>All</b>"}</td><td>${n}</td><td class="${K(v)}">${P(v)}</td></tr>`).join(""):'<tr><td colspan="3" class="dim">None yet. Each one is judged two hours later.</td></tr>'}</tbody></table><p class="note">Average per turn with the same selling rules and 4% costs. A filter that skips turns that would have made money is a bad filter.</p>`:""):"")
 }
 
 /* Orbit: every mood comes from the bot's real state */
@@ -359,8 +371,9 @@ addEventListener("pointermove",e=>{const b=$("pet").getBoundingClientRect(),x=e.
 
 const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null};
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
-function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
-document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]");
+function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.meme?.full&&d.meme.paused?"The account fell 15% from its best, so this bot paused itself. Tap Resume buying to go on.":d.meme?.rest?`Four losses in a row, so nothing is bought until ${H(d.meme.rest)}.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
+document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]"),t=e.target.closest("[data-b]");
+  if(t)show(t.dataset.b);
   if(b){sel=b.dataset.s;tf=1;stage();plot();caps();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
   if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();caps();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
   if(m){tf=+m.dataset.m;plot()}
@@ -380,13 +393,17 @@ let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)ret
 /* the sell line follows the live price between two saves of the bot: same rule, same price source */
 function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=p.run?v*(1-d.meme.gives):v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
 async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
-async function load(){
-  if(EMBED){d=EMBED;return draw()}
-  const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+(still()?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();caps();return 1}
-  catch(e){if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Refresh in a minute."}}
+async function read_(k){
+  const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${BOTS[k].file}/dashboard.json`:BOTS[k].near+"/dashboard.json")+"?t="+(still()&&k==bot?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});
+  if(!x.ok)throw 0;const j=await x.json();for(const q of["positions","closed"])j[q]=(j[q]||[]).filter(p=>p.mint);return j
 }
-$("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now());
+async function load(){
+  if(EMBED){Object.assign(all,EMBED.bots||{breakout:EMBED});d=all[bot];bots();return fresh()}
+  const k=bot;read_(k=="bottom"?"breakout":"bottom").then(j=>{all[k=="bottom"?"breakout":"bottom"]=j;bots()}).catch(()=>{});      // the other tab, for its label and a quick switch
+  try{const j=await read_(k);if(k!=bot)return;const same=d&&d.updated==j.updated;all[k]=d=j;bots();lift();if(!same)draw();prices();caps();return 1}
+  catch(e){if(k!=bot)return;if(d)say("Could not refresh. Showing the last results.");else{bots();fresh();$("speak").textContent="I have no results yet. Refresh in a minute."}}
+}
+$("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now()+"#"+bot);
 setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString([],{hour12:false})},1e3);
 load();if(!EMBED){setInterval(load,6e4);setInterval(prices,4e3);setInterval(()=>{if(d?.main&&!document.hidden){plot();minis();scanned()}},1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 }

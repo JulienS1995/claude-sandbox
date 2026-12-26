@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot rules</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KXvgidxxV7R5L+bGKiaBgjmtNSiVSG1AJkM2U1or2FU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bMarHN2azfVGBi46c4cZOQKjswf3IjHe9LDBvLSM+Bk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,6 +12,7 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-ser
 a{color:var(--cy)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .w{max-width:760px;margin:auto;padding:14px 14px 40px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none}
+.two{display:grid;grid-template-columns:1fr 1fr;margin:4px 0 14px;border-bottom:1px solid var(--rule)}.two a{min-height:48px;display:flex;align-items:center;padding:0 12px;text-decoration:none;color:var(--dim);font:700 16px "Chakra Petch",sans-serif;border-bottom:3px solid transparent}.two a[aria-current]{color:var(--gold);border-color:var(--gold)}
 #when{color:var(--dim);font-size:13px;margin-top:6px}
 #off{background:var(--gold);color:#1c1300;font-weight:700;padding:10px 14px;margin-top:12px;border-radius:4px}
 section{margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}section>p{margin-top:8px;color:var(--dim)}section>p b{color:var(--ink)}
@@ -22,8 +23,9 @@ svg{display:block;width:100%;height:auto;margin-top:14px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px;font-size:13px;color:var(--dim)}.key i{display:inline-block;width:18px;border-top:3px solid;vertical-align:middle;margin-right:6px}
 #open div{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin-top:12px;font-size:14px}#open b{font-family:"Chakra Petch",sans-serif;font-size:17px}
 </style></head><body><div class="w">
-<a class="back" href="./">Back to the dashboard</a>
-<h1>What AstroBot does</h1><p id="when">Loading the rules from the bot</p><p id="off" role="status" hidden></p>
+<a class="back" id="back" href="./">Back to the dashboard</a>
+<nav class="two" aria-label="Bots"><a href="#breakout" id="t-breakout">Breakout bot</a><a href="#bottom" id="t-bottom">Bottom bot</a></nav>
+<h1 id="h">What this bot does</h1><p id="when">Loading the rules from the bot</p><p id="off" role="status" hidden></p>
 <main id="r"></main>
 </div>
 <script>
@@ -36,17 +38,59 @@ function drawing(c){                                        // a made-up pump: u
   P.forEach((v,i)=>{if(done)return;best=Math.max(best,v);if(!sold){const l=line(c,best);a.push([X(i),Y(l)]);if(v<=l&&v>=c.run_from)sold=[X(i),Y(v),v]}else{const l=last(c,best);b.push([X(i),Y(l)]);if(v<=l)done=[X(i),Y(v),v]}});
   const d=p=>"M"+p.map((q,i)=>i?`H${q[0].toFixed(1)}V${q[1].toFixed(1)}`:q.map(n=>n.toFixed(1)).join(" ")).join(""),dot=(q,t,x,y,an)=>q?`<circle cx="${q[0]}" cy="${q[1]}" r="4.5" fill="var(--dn)" stroke="var(--bg)" stroke-width="2"/><text x="${q[0]+x}" y="${q[1]+y}" text-anchor="${an}" fill="var(--ink)" font-size="11.5">${t}</text>`:"";
   return`<svg viewBox="0 0 340 214" role="img" aria-label="Example of a pump: ${pc(1-c.run_keep)} is sold at the first sell line, the rest at a second line far below the best price"><path d="M12 ${Y(0)}H328" stroke="var(--rule)"/><text x="328" y="${Y(0)+14}" text-anchor="end" fill="var(--dim)" font-size="11.5">buy price</text><path d="M${P.map((v,i)=>X(i).toFixed(1)+" "+Y(v).toFixed(1)).join("L")}" fill="none" stroke="var(--up)" stroke-width="2.5" stroke-linejoin="round"/><path d="${d(a)}" fill="none" stroke="var(--gold)" stroke-width="2"/>${b.length?`<path d="${d(b)}" fill="none" stroke="var(--cy)" stroke-width="2"/>`:""}${dot(sold,pc(1-c.run_keep)+" sold",-6,-12,"end")}${dot(done,"last "+pc(c.run_keep)+" sold",14,21,"end")}</svg><div class="key"><span><i style="color:var(--up)"></i>Price, made-up example</span><span><i style="color:var(--gold)"></i>Sell line</span><span><i style="color:var(--cy)"></i>Line of the last ${pc(c.run_keep)}</span></div>`}
+/* the parts that are the same for both bots */
+const table=(c,all,keep)=>`<table><thead><tr><th>Best gain</th><th>Sell line</th><th>Last ${keep}</th></tr></thead><tbody>${[0,.056,.25,.5,1,3,10,100].map(b=>`<tr><td>${b?sg(b):"0%"}</td><td>${sg(line(c,b))}</td><td>${b+1e-9<all?"sold too":sg(last(c,b))}</td></tr>`).join("")}</tbody></table>`;
+const openNow=(on,keep)=>on.length?`<h3>Open now</h3><div id="open">${on.map(p=>`<div><b>${E(p.coin)}</b><br>${p.run?`Last ${keep} running. `:""}Now ${sg(p.now/p.entry-1)}, best ${sg(p.peak/p.entry-1)}. Sold when it falls to ${sg(p.sell/p.entry-1)}.</div>`).join("")}</div>`:"";
+const orders=c=>`<section><h2>Orders and costs</h2><p>Every order uses Jupiter's real quote, taken ${c.land_seconds} seconds after the decision, as if it had to land.</p>
+${rows([["Buy fails",`When the price moves more than ${pc(c.buy_slip)} while the order is on its way`],["Sale fails",`When it moves more than ${pc(c.sell_slip)}. It is tried again at the next check`],["Jupiter's fee",`${pc(c.jup_fee_new)} in a coin's first day, ${pc(c.jup_fee)} after that`],["Network",`${M(c.tx_cost)} per try`],["Jupiter silent",`Nothing is bought. A sale is tried for ${c.silence} seconds, then booked at a worked-out price with ${pc(c.cost_per_side)} costs`]])}
+<p>The fee of the trading pool is already in the quote.</p></section>`;
+const proof=d=>`<section><h2>When is it good enough?</h2><p>All four, under the same rules:</p>
+<ol><li>${d.round?.need||100} trades.</li><li>${sg((d.score?.goal??2)/100)} or more per trade on average, after costs.</li><li>Still positive without the 3 best trades.</li><li>Better than just holding SOL.</li></ol></section>`;
+const safe=c=>`<section><h2>Safety checks</h2><p>Every coin has to pass all of them, and memes a second time right before the buy. Missing data counts as failed.</p>
+${rows([["Creator","Cannot print more coins or freeze wallets. No flag for past rug pulls"],["Pool lock",`${c.min_lp_locked}% or more locked${c.bottom?"":" (memes)"}`],["Top 10 holders",`${c.max_top10}% or less together${c.bottom?"":" (memes)"}`],["Biggest wallet",`${c.max_one_wallet}% or less${c.bottom?"":" (memes)"}`],["RugCheck risk score",`${c.max_risk} of 100 or less${c.bottom?"":" (memes)"}`]])}</section>`;
+function bottom(d){                                        // the page of the second bot
+  const c=d.rules,w=c.watch_rules,on=d.positions||[],usd=k=>"$"+((d.main?.value||0)*k).toFixed(2),all=c.run_from+c.trail,keep=pc(c.run_keep),sold=pc(1-c.run_keep),n=x=>N(x)+"%";
+  $("r").innerHTML=`
+<section><h2>The idea</h2><p>It buys a low, but only when <b>four kinds of evidence agree</b>: the coin is safe, the selling is spent, the price has turned, and real buyers are back. One failed check is enough to stay out.</p><p>It has <b>not shown a profit yet</b>. On recordings of December 23 to 26 the design lost 4.5% per trade without order flow, and order flow was never tested with everything else. This account is the test.</p></section>
+
+<section><h2>1. Safe and busy enough</h2>
+${rows([["Pool",M(c.min_liquidity)+" or more"],["Age on the exchange",`${T(c.min_age_hours)} or more, no upper limit`.replace("no upper limit",c.max_age_hours>5e4?"no upper limit":"up to "+T(c.max_age_hours))],["Volume, last hour",M(c.min_volume_1h)+" or more"],["Trades, last hour",`${c.min_trades} or more, ${pc(c.min_buy_share)} or more of them buys`],["Average trade",M(c.min_trade)+" or more"],["Pool kept",`At least ${pc(c.pool_kept)} of its value at the high, and ${pc(c.pool_since)} of its value at the low`],["Creator",`Has not sold ${c.creator_sells}% or more of all coins in the last 15 minutes`]])}
+<p>Coins are followed with looser numbers first: ${T(w.min_age_hours)} old, ${M(w.min_volume_1h)} volume, any share of buys, ${M(w.min_trade)} per trade. Up to ${c.watch_max} at once, for ${T(c.wait_hours)}.</p></section>
+${safe(c)}
+<section><h2>2. The selling is spent</h2><p>The low is <b>${pc(c.fall_min)} to ${pc(c.fall_max)}</b> under the high of the hour before it, and at least <b>${c.exhausted} of these 4</b> are true:</p>
+<ol><li>Flush: it fell 12% within a minute, or RSI (14 minutes) was 30 or less at the low.</li><li>Stretched: the low is 1.7 standard deviations or more under its 20-minute average.</li><li>Calmer: moves since the low are at most 0.8 times the moves of the 10 minutes before it.</li><li>High turnover: an hour of volume is at least twice the pool.</li></ol></section>
+
+<section><h2>3. The price has turned</h2><p>Only this starts a buy. The bot looks at each coin every ${c.look_every} seconds, and each low gets one try.</p>
+<ol><li><b>Higher low.</b> A bounce of ${n(c.bounce)} or more, a dip of ${n(c.dips)} or more that stays ${n(c.holds)} above the low, then a price over the middle of that dip. At most ${c.low_minutes} minutes after the low.</li><li><b>Sweep.</b> A new low, up to ${n(c.sweep_under)} under an older one, that is bought back within ${c.sweep_minutes} minutes.</li></ol>
+<p>Never more than ${n(c.reach)} above the low. When an earlier low that had bounced ${n(c.recount)} broke, only a sweep counts. When two broke, the coin is left alone for ${T(c.ignore_hours)}.</p></section>
+
+<section><h2>4. Real buyers are back</h2><p>At least <b>${c.votes} of these 5</b>, from Jupiter's numbers of the last 5 minutes, at most ${c.flow_age} seconds old:</p>
+${rows([["Selling fades",`Sales are at ${pc(c.vote_fade)} or less of their level at the low`],["Holders stay",`The number of holders changed by ${c.vote_holders}% or better`],["Spread out",`The top 10 hold ${c.vote_top10}% or less`],["Organic buying",`${pc(c.vote_organic)} or more of the buying comes from wallets Jupiter rates as real people`],["Two-way market",`Net buyers are 0 to ${pc(c.vote_net)} of all traders`]])}</section>
+
+<section><h2>Selling</h2><p>The stop goes <b>${n(c.under_low)} under the last low</b>. When that is more than ${pc(c.stop)} under the price, the coin is not bought. From there the sell line follows ${N(c.trail)} points under the best gain. It only moves up, and the price is checked about once a second.</p>
+<h3>Big winners keep running</h3><p style="margin-top:6px;color:var(--dim)">When the line is hit ${pc(c.run_from)} or more in profit, ${sold} is sold. The last ${keep} stays until the price is ${pc(c.run_gives)} under its best, but never below ${sg(c.run_floor)}.</p>
+${table(c,all,keep)}
+<p>The sell line starts higher than ${sg(-c.stop)} when the low is close.</p>
+${openNow(on,keep)}
+<h3>Also sold, all at once</h3>${rows([["Too slow",`Never up ${pc(c.quick_gain)} within ${c.quick_minutes} minutes, or under the buy price after ${T(c.max_hours)}`],["Pool drained",`${pc(1-c.liquidity_exit)} of the money has left the pool since the buy`],["Creator sells",`Their share falls by ${c.creator_sells} point or more`],["Sellers rush out",`Sales grow ${c.rush} times within 5 minutes while holders fall ${-c.rush_holders}% or more`],["No longer safe",`A safety check fails. They are repeated every ${c.safety_every/60} minutes`],["No price",`None from any source for ${c.gone_after} seconds`],["By you","With Sell now on the dashboard"]])}</section>
+
+<section><h2>Money limits</h2>
+${rows([["Per coin",`${pc(c.size)} of the account, now ${usd(c.size)}, and never more than ${pc(c.pool_part)} of the pool`],["Open at once",`${c.max_open} coins`],["Same coin again",`After ${T(c.rebuy_hours)}, at most ${c.tries} times in 24 hours`],["Losing streak",`${c.streak} losses in a row: nothing is bought for ${T(c.streak_hours)}`],["Bad day",`Down ${pc(c.daily_loss)} in one day (UTC): no more buys until the next day`],["Full stop",`Down ${pc(c.full_stop)} from its best: it pauses itself until you tap Resume`],["Price limit",`Never pays more than ${pc(c.buy_over)} above the price on screen, costs included`]])}</section>
+${orders(c)}
+${proof(d)}`}
+const PICK=()=>location.hash=="#bottom"?"bottom":"breakout";
 function show(d){
   const c=d.rules,y=c.young,R=d.round||{},on=(d.positions||[]);if(!c)throw 0;
   $("when").textContent=`Read from the running bot ${new Date(d.updated*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}. Same rules since ${new Date((R.from||R.since)*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}. Simulated money.`;
-  const off=d.main?.state=="stopped by you"?"Stopped by you: everything is in cash.":d.meme?.paused?"You paused buying. Only the selling rules are active.":d.meme?.pause?`Down ${pc(c.daily_loss)} today: nothing is bought until midnight UTC.`:"";$("off").hidden=!off;$("off").textContent=off;
-  const usd=k=>"$"+((d.main?.value||0)*k).toFixed(2),all=c.run_from+c.trail,G=[0,.056,...[.25,.5,1,3,10,100]],keep=pc(c.run_keep),sold=pc(1-c.run_keep),ev=c.look_every;
+  const off=d.main?.state=="stopped by you"?"Stopped by you: everything is in cash.":d.meme?.paused?(d.meme.full?`Down ${pc(c.full_stop)} from its best, so it paused itself.`:"You paused buying.")+" Only the selling rules are active.":d.meme?.pause?`Down ${pc(c.daily_loss)} today: nothing is bought until midnight UTC.`:"";$("off").hidden=!off;$("off").textContent=off;
+  if(c.bottom)return bottom(d);
+  const usd=k=>"$"+((d.main?.value||0)*k).toFixed(2),all=c.run_from+c.trail,keep=pc(c.run_keep),sold=pc(1-c.run_keep),ev=c.look_every;
   $("r").innerHTML=`
 <section><h2>Selling</h2><p>The price of every coin it holds is checked about once a second. The <b>sell line</b> stays ${N(c.trail)} points under the best gain so far, from the moment of the buy. It only moves up.</p>
 ${drawing(c)}
 <h3>Big winners keep running</h3><p style="margin-top:6px;color:var(--dim)">When the line is hit ${pc(c.run_from)} or more in profit, ${sold} is sold. The last ${keep} stays until the price is <b style="color:var(--ink)">${pc(c.run_gives)} under its best</b>, but never below ${sg(c.run_floor)}. It has no top and no time limit.</p>
-<table><thead><tr><th>Best gain</th><th>Sell line</th><th>Last ${keep}</th></tr></thead><tbody>${G.map(b=>`<tr><td>${b?sg(b):"0%"}</td><td>${sg(line(c,b))}</td><td>${b+1e-9<all?"sold too":sg(last(c,b))}</td></tr>`).join("")}</tbody></table>
-${on.length?`<h3>Open now</h3><div id="open">${on.map(p=>`<div><b>${E(p.coin)}</b><br>${p.run?`Last ${keep} running. `:""}Now ${sg(p.now/p.entry-1)}, best ${sg(p.peak/p.entry-1)}. Sold when it falls to ${sg(p.sell/p.entry-1)}.</div>`).join("")}</div>`:""}
+${table(c,all,keep)}
+${openNow(on,keep)}
 <h3>Also sold</h3>${rows([["Too slow",`After ${T(c.max_hours)}, when the sell line is still under the buy price`],["Pool drained",`When ${pc(1-c.liquidity_exit)} of the money has left the pool since the buy`],["Crash","When the price falls straight through the line, all of it is sold at once"],["Coin gone","No price for 30 minutes counts as a total loss"],["By you","With Sell now on the dashboard"]])}
 <p>In a crash a loss can be bigger than ${pc(c.stop)}.</p></section>
 
@@ -58,21 +102,18 @@ ${on.length?`<h3>Open now</h3><div id="open">${on.map(p=>`<div><b>${E(p.coin)}</
 <section><h2>Buying alts</h2><p>No breakout needed. Bought when an established coin has fallen far and turns up.</p>
 ${rows([["Fell",`${c.alt_fall_6h}% in 6 hours, or ${c.alt_fall_24h}% in 24 hours`],["Turned up",`${c.alt_rise_1h}% or more in the last hour`],["Size",`${M(c.alt_min_cap)} to ${M(c.alt_max_cap)}`],["Money in all its pools",`${M(c.alt_liquidity)} or more, ${M(c.alt_pool)} in the largest`],["Volume, last hour",M(c.alt_volume_1h)+" or more"],["Age",`${T(c.alt_age_hours)} or more`],["Trust",`Verified by Jupiter, trading score ${c.alt_score} of 100 or more`],["Money per coin",`${pc(c.size)}, now ${usd(c.size)}`],["Left out","Stablecoins, staked SOL, stocks, wrapped Bitcoin and Ether"]])}</section>
 
-<section><h2>Safety checks</h2><p>Every coin has to pass all of them, and memes a second time right before the buy. Missing data counts as failed.</p>
-${rows([["Creator","Cannot print more coins or freeze wallets. No flag for past rug pulls"],["Pool lock",`${c.min_lp_locked}% or more locked (memes)`],["Top 10 holders",`${c.max_top10}% or less together (memes)`],["Biggest wallet",`${c.max_one_wallet}% or less (memes)`],["RugCheck risk score",`${c.max_risk} of 100 or less (memes)`]])}</section>
+${safe(c)}
 
 <section><h2>Money limits</h2>
 ${rows([["Per coin",`${pc(c.size)} of the whole account at the moment of the buy, open coins included. New coins ${pc(c.size*y.part)}. It grows and shrinks with the account`],["Open at once",`${c.max_open} coins, at most ${c.alt_max_open} of them alts. A running last ${keep} takes no place`],["Bad day",`Down ${pc(c.daily_loss)} in one day (UTC): no more buys until the next day`],["Price limit",`Never pays more than ${pc(c.buy_over)} above the price on screen, costs included`],["Same coin again",`After ${T(c.rebuy_hours)}, alts after ${T(c.alt_rebuy_hours)}`]])}</section>
 
-<section><h2>Orders and costs</h2><p>Every order uses Jupiter's real quote, taken ${c.land_seconds} seconds after the decision, as if it had to land.</p>
-${rows([["Buy fails",`When the price moves more than ${pc(c.buy_slip)} while the order is on its way`],["Sale fails",`When it moves more than ${pc(c.sell_slip)}. It is tried again at the next check`],["Jupiter's fee",`${pc(c.jup_fee_new)} in a coin's first day, ${pc(c.jup_fee)} after that`],["Network",`${M(c.tx_cost)} per try`],["Jupiter silent",`Nothing is bought. A sale is tried for ${c.silence} seconds, then booked at a worked-out price with ${pc(c.cost_per_side)} costs`]])}
-<p>The fee of the trading pool is already in the quote.</p></section>
-
-<section><h2>When is it good enough?</h2><p>All four, under the same rules:</p>
-<ol><li>${R.need||100} trades.</li><li>${sg((d.score?.goal??2)/100)} or more per trade on average, after costs.</li><li>Still positive without the 3 best trades.</li><li>Better than just holding SOL.</li></ol></section>`}
-let shown=0;
-async function load(){const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();if(d.updated>shown){shown=d.updated;show(d)}}
-  catch{if(!shown)$("when").textContent="The rules could not be loaded. Trying again."}}
+${orders(c)}
+${proof(d)}`}
+let shown=0,which="";
+async function load(){const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],k=PICK();
+  if(k!=which){which=k;shown=0;for(const x of["breakout","bottom"])x==k?$("t-"+x).setAttribute("aria-current","page"):$("t-"+x).removeAttribute("aria-current");$("back").href="./#"+k;$("h").textContent=k=="bottom"?"What the bottom bot does":"What the breakout bot does";$("r").innerHTML="";$("off").hidden=true;$("when").textContent="Loading the rules from the bot"}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${k=="bottom"?"bottom-data":"HEAD/run"}/dashboard.json`:k=="bottom"?"../run-bottom/dashboard.json":"../run/dashboard.json")+"?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();if(k==PICK()&&d.updated>shown){shown=d.updated;show(d)}}
+  catch{if(!shown&&k==PICK())$("when").textContent="The rules could not be loaded. Trying again."}}
+addEventListener("hashchange",()=>{load();scrollTo(0,0)});
 load();setInterval(()=>{if(!document.hidden)load()},2e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});addEventListener("pageshow",e=>{if(e.persisted)load()});      // a page left open follows the bot
 </script></body></html>

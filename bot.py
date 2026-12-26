@@ -6,12 +6,14 @@ python bot.py kill      sell everything and stay in cash
 python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
+Two bots run from this code, each on its own machine with its own money and files. The first uses config.json. The second, started by cycle-bottom.sh, uses config-bottom.json and the buying rules in bottom.py.
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import urllib.error
-import dashboard, meme
+import bottom, dashboard, meme
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run"))
+CONFIG = os.environ.get("BOT_CONFIG", "config.json"); NAME = os.environ.get("BOT_NAME", ""); WORD = NAME + " " if NAME else ""      # the second bot only listens to orders and commands that start with its name
 
 
 # ---- websites
@@ -123,7 +125,7 @@ class Orders:
     def look(self):
         rows, self.tag = self.send(f"/issues?creator={self.owner}&state=open&per_page=30&sort=created&direction=desc", tag=self.tag)
         for x in rows or []:
-            m = self.WORDS.fullmatch(str(x.get("title")).strip())
+            t = str(x.get("title")).strip(); m = self.WORDS.fullmatch(t[len(WORD):]) if t.startswith(WORD) else None
             if not m or x.get("pull_request") or x["number"] in self.told or (x.get("user") or {}).get("login") != self.owner or x.get("author_association") != "OWNER": continue
             self.new[x["number"]] = {"n": x["number"], "do": m[1] or m[3], "mint": m[2], "ts": int(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")).timestamp())}
 
@@ -296,7 +298,7 @@ def append(name, row):
 
 
 def alert(msg):
-    print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    msg = f"{NAME.capitalize()} bot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
     if topic:
         try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
         except Exception as e: print("alert not sent:", e)
@@ -403,7 +405,7 @@ def asked(started=None, handled=None, fetch=None):
         with urllib.request.urlopen(urllib.request.Request(u, headers={"Authorization": "Bearer " + tok, "Accept": "application/vnd.github+json", "User-Agent": "paper-bot"}), timeout=10) as r: return json.load(r)
     try: runs = (fetch or ask)(f"https://api.github.com/repos/{repo}/actions/runs?event=workflow_dispatch&branch=main&created=%3E%3D{started}&per_page=50")["workflow_runs"]
     except Exception as e: print("could not look for a stop command:", e); return False
-    return any(r["display_title"] in ("kill", "resume") and str(r["id"]) not in handled for r in runs)
+    return any(r["display_title"] in (WORD + "kill", WORD + "resume") and str(r["id"]) not in handled for r in runs)
 
 
 class Scout:
@@ -412,7 +414,7 @@ class Scout:
     def __init__(self, cfg, now, fetch=None):
         self.saved, self.fetch, self.quick = {}, fetch or slow_get, fetch or NET
         if hasattr(self.quick, "later"): self.later = lambda urls: all(u in self.saved for u in urls) or self.quick.later(urls)
-        s = copy.deepcopy(meme_state()); self.young = meme.newborn(s, now); s["young"] = list(self.young); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
+        s = copy.deepcopy(meme_state()); self.young = meme.newborn(s, now, cfg); s["young"] = list(self.young); self.held = {"open": copy.deepcopy(s["open"]), "done": []}
         for m in (*s["open"], *s["cand"]): s.setdefault("sold", {})[m] = now + 9e9            # left out of the search, as in the real look
         s["open"], s["cand"] = {}, {}; self.t = threading.Thread(target=self.run, args=(s, dict(cfg, real_orders=False, background=True), now), daemon=True); self.t.start()
 
@@ -435,7 +437,7 @@ class Scout:
 def newer(conf):
     """Is there a newer version of the bot? Only then it starts again while a meme coin is held."""
     repo = os.environ.get("GITHUB_REPOSITORY")
-    try: return bool(repo) and fetch(f"https://raw.githubusercontent.com/{repo}/main/config.json?{int(time.time())}", 10).get("version", 0) > conf.get("version", 0)
+    try: return bool(repo) and fetch(f"https://raw.githubusercontent.com/{repo}/main/{CONFIG}?{int(time.time())}", 10).get("version", 0) > conf.get("version", 0)
     except Exception: return False
 
 
@@ -451,6 +453,7 @@ class Ear:
 # Saves and sends the results while the price checks go on. When someone else changed the code meanwhile, both are joined on the server's side of git: no file in use here is touched.
 PUBLISH = """git add run && git commit -qm check; git push -q origin HEAD:main && exit
 git fetch -q origin main && T=$(git merge-tree --write-tree HEAD FETCH_HEAD) && C=$(git commit-tree "$T" -p FETCH_HEAD -p HEAD -m check) && git push -q origin "$C":main"""
+if NAME: PUBLISH = f"git add -A && git commit -qm check; git push -q origin HEAD:{NAME}-data"      # the second bot's files are a branch of their own, which nobody else writes to
 
 
 def fast_held(): return any("alt" not in p and not p.get("run") for p in ((meme_state() or {}).get("open") or {}).values())
@@ -488,9 +491,9 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
 
 def main():
     global ORDERS
-    with open(os.path.join(HERE, "config.json")) as f: conf = json.load(f)
+    with open(os.path.join(HERE, CONFIG)) as f: conf = json.load(f)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
-    c = {**meme.DEFAULTS, **conf.get("rules", {})}; cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
+    c = {**meme.DEFAULTS, **(bottom.DEFAULTS if conf.get("strategy") == "bottom" else {}), **conf.get("rules", {})}; cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
     if cmd not in ("once", "kill", "resume"): return print(open(path("STATUS.md")).read() if cmd == "status" else __doc__)
     begun, ear = time.time(), Ear(lambda: asked() or newer(conf)); left = lambda: float(os.environ.get("ENDS") or begun + 1e9) - time.time()      # when this machine is switched off
     quick, sold, saving, sent = [], [], [], {"at": 0, "lines": {}}
@@ -510,14 +513,14 @@ def main():
         while scout and not scout.ready(): time.sleep(.2); glance()
         notes = check(c, stop, get=scout, buy=not stop and left() > 900)[2]; quick.append(time.time()); px = beside(market); return account(c, notes, prices=px)
     def publish():                                 # sends the results while the price checks go on
-        if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+        if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=RUN if NAME else HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     def lines(): return {k: meme.exit_price(p, c) / p["entry"] for k, p in meme_state()["open"].items()}
     def show(now): account(c, now=now); publish(); sent.update(at=now, lines=lines())
     def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 2 minutes
         if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0
