@@ -9,3 +9,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 09:20 UTC,BUY,Freenet,E7id4fruXvvXmkrKiFQ5a8yBs6xVxg1iasj1p86ZXbAL,2.0623454803367532e-05,4.8435,0.0,"new coin, broke out, then fell 25% from its high"
 2026-12-26 09:20 UTC,SELL,Freenet,E7id4fruXvvXmkrKiFQ5a8yBs6xVxg1iasj1p86ZXbAL,1.7872900973264305e-05,4.1975,-0.646,stop
 2026-12-26 10:40 UTC,BUY,GROK,FhyztwJ7MDiEHAhboYGCuKx1nabfCbjufrQNeDwwWieQ,9.810896433835622e-06,4.8192,0.0,"new coin, broke out, then fell 34% from its high"
+2026-12-26 10:40 UTC,SELL,GROK,FhyztwJ7MDiEHAhboYGCuKx1nabfCbjufrQNeDwwWieQ,8.110812922801665e-06,3.9841,-0.8351,sell line
