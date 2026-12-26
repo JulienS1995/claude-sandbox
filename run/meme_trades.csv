@@ -30,3 +30,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 20:00 UTC,SELL,FRIED,Ef15LCcLDPmu3UGDHpJC12ytnfKMWBuaTD3FtgmZpump,0.00012522715351149846,7.8876,0.9615,sell line
 2026-12-26 20:00 UTC,SELL,FRIED,Ef15LCcLDPmu3UGDHpJC12ytnfKMWBuaTD3FtgmZpump,9.858735913898617e-05,2.6613,-0.307,crashed past the sell line between checks
 2026-12-26 20:44 UTC,BUY,BLASTED,9DmmqVkxZwVo1wSgc9o6tvZoYcsC3eo3X8M8LJzWpump,4.903566985181701e-05,9.9598,0.0,"broke out, then fell 28% from its high"
+2026-12-26 20:45 UTC,BUY,Happyfeet,HhAzD3aDCJMjmtHmfFrtjxkj3dT2JBYDjNwnfyz8pump,6.702620700987256e-05,4.9585,0.0,"new coin, broke out, then fell 30% from its high"
