@@ -40,3 +40,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 22:29 UTC,SELL,ZAPP,BgHCnHmCWa9hsC9s9LaBuVCoLv36wNp2FRp57V3vpump,0.00044900339011302734,3.3307,0.3773,sell line
 2026-12-26 22:35 UTC,SELL,BBLX,FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump,0.00010539435562549035,8.795,-1.1056,sell line
 2026-12-26 22:41 UTC,BUY,Hako,89WGZBvXp3tkGsqcjccQTd4a4ptxgoSqPpLLJM5bpump,5.278423544384733e-05,5.0606,0.0,"new coin, broke out, then fell 32% from its high"
+2026-12-26 22:42 UTC,SELL,Hako,89WGZBvXp3tkGsqcjccQTd4a4ptxgoSqPpLLJM5bpump,5.8085351625002495e-05,5.5688,0.5082,sell line
