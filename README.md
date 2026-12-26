@@ -35,7 +35,7 @@ The page [rules](https://juliens1995.github.io/claude-sandbox/rules.html) shows 
 
 **Buy moment.** All three have to happen within 30 minutes:
 
-1. The price breaks more than 3% above its highest price of the 20 minutes before.
+1. The price breaks out: at least 10% above its highest price of the 20 minutes before. The bot starts to follow it at 3%.
 2. It then falls at least 25% from its new high, but not more than 10% under the level it broke.
 3. It was already falling a minute earlier, so a crash is not bought in its first minute.
 
