@@ -3,3 +3,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-25 23:53 UTC,SELL,Snape,qtcZi3ocLYfmYZGTTY75AiRgxwUTaS4PY55dPPspump,4.154906796338976e-05,9.0594,-0.9406,sell line
 2026-12-26 00:00 UTC,BUY,STUPIDINU,9YimK9GJTQFwXrG8riFg8VayK9BBQ1P4uPFRXSQRpump,7.872307497345553e-05,9.9059,0.0,"broke out, then fell 27% from its high"
 2026-12-26 00:01 UTC,SELL,STUPIDINU,9YimK9GJTQFwXrG8riFg8VayK9BBQ1P4uPFRXSQRpump,6.542004073362602e-05,8.232,-1.674,crashed past the sell line between checks
+2026-12-26 00:46 UTC,BUY,OOPS,D2EHj2NzKguGZFt8MKqoct46WQtFiM2gb68RbfamZHtH,0.00020449308293662088,9.7385,0.0,"broke out, then fell 28% from its high"
