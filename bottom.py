@@ -97,7 +97,7 @@ def signal(k, tick, c):
     lo, hi = lowest(p); fall = 1 - p[lo] / p[hi]; k["fall"] = round(1 - p[now] / max(p[-120:]), 3); up = p[now] / p[lo] - 1
     r = find_low(p, c)
     if not r:
-        k["say"] = f"{k['fall']:.0%} under its high of the last hour, waits for a fall of {c['fall_min']:.0%}" if fall < c["fall_min"] else f"fell {fall:.0%}, more than {c['fall_max']:.0%} counts as a collapse" if fall > c["fall_max"] else "making new lows right now" if now == lo else f"its low was {(now - lo) / 2:.0f} minutes ago, waits for a new one" if now - lo > c["low_minutes"] * 2 else f"already {up:.0%} above its low, too late"
+        k["say"] = f"fell {k['fall']:.0%}, but it was lower earlier this hour" if fall < c["fall_min"] <= k["fall"] else f"{k['fall']:.0%} under its high of the last hour, waits for a fall of {c['fall_min']:.0%}" if fall < c["fall_min"] else f"fell {fall:.0%}, more than {c['fall_max']:.0%} counts as a collapse" if fall > c["fall_max"] else "making new lows right now" if now == lo else f"its low was {(now - lo) / 2:.0f} minutes ago, waits for a new one" if now - lo > c["low_minutes"] * 2 else f"already {up:.0%} above its low, too late"
         return None
     t = turn(p, lo, hi, c); at = tick - 30 * (now - lo)
     if not t: k["say"] = f"fell {fall:.0%}, now {up:.0%} above the low, waits for a turn"; return None
@@ -268,7 +268,7 @@ def wait(s, c, now, get, fast, ev, notes, hold=False):
         x = meme.landed("buy", not meme.live(get))
         if x and time.time() - x.at < 60: m, spend, q, sig, checks = x.keep; done(m, q, sig, checks, meme.book(s, c, now, m, q, ev, q["say"], spend, x.answer))
     for m, k in list(C_.items()):
-        settle(s, k, m, now, c); f = (k.get("flow") or [None])[-1]; quiet = f and now - k["ts"] > 600 and ((f[11] or 0) < 2000 or (f[10] or 0) < 9000)
+        settle(s, k, m, now, c); f = (k.get("flow") or [None])[-1]; quiet = f and now - k["ts"] > 600 and ((f[11] or 0) < 2000 or (f[10] or 0) < 6000)
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600 or quiet and not k.get("skips"): settle(s, k, m, now, c, True); del C_[m]; s["seen"][m] = now; continue
         if m in s["open"] or not k.get("own"): continue
         tick = now - (now - k["own"]) % c["look_every"]
