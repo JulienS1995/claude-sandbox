@@ -25,3 +25,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 05:54 UTC,SELL,SKYNET,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,0.0037220944075928644,8.5325,-0.949,sell line
 2026-12-26 06:01 UTC,BUY,FlyTrader,8vNF7pyB33EyUn6fJVi2j6RimGtV7DUaDYojRzmLpump,7.631576960175482e-05,9.2883,0.0,"broke out, then fell 25% from its high"
 2026-12-26 06:02 UTC,SELL,FlyTrader,8vNF7pyB33EyUn6fJVi2j6RimGtV7DUaDYojRzmLpump,6.876382174707229e-05,8.3692,-0.9191,sell line
+2026-12-26 06:13 UTC,BUY,CTO,8UN2oSjtNjALbepuy9BvKnTr7dngSSKmgtZyr41hczAC,9.930637359817543e-05,9.1964,0.0,"broke out, then fell 27% from its high"
