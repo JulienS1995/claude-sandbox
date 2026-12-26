@@ -18,7 +18,7 @@ It starts with $100. After losing 40% in one day (UTC) it buys nothing until the
 
 ## The rules
 
-All numbers are at the top of `meme.py`. Put changes in `"rules"` in `config.json`, for example `{"size": 0.05}`.
+The page [rules](https://juliens1995.github.io/claude-sandbox/rules.html) shows the rules of the running bot, read from the bot itself. All numbers are at the top of `meme.py`. Put changes in `"rules"` in `config.json`, for example `{"size": 0.05}`.
 
 ### Memes
 
@@ -108,7 +108,7 @@ Each order is an issue in this repository, opened from the owner's GitHub accoun
 
 The first way to send one needs no setup: the button opens GitHub, where you tap Create. For orders straight from the page, tap **One-tap orders** at the bottom and save a GitHub key that can only open issues in this one repository. The key stays in the browser of that phone. Never put it in this repository or in a chat.
 
-After a change of the script in `docs/index.html`, run `python dashboard.py`. The page only runs the script whose fingerprint is written in it.
+After a change of the script in `docs/index.html` or `docs/rules.html`, run `python dashboard.py`. Each page only runs the script whose fingerprint is written in it.
 
 **On GitHub**
 
@@ -139,7 +139,7 @@ In `config.json`:
 | `meme.py` | The rules: finding, checking, buying, selling |
 | `bot.py` | Runs the rules, reads prices, saves the results |
 | `dashboard.py` | Collects the results for the page |
-| `docs/index.html` | The page |
+| `docs/index.html`, `docs/rules.html` | The dashboard, and the page with the live rules |
 | `cycle.sh`, `.github/workflows/paper-bot.yml` | Keep the bot running on GitHub |
 | `config.json` | Settings |
 | `tests/test_bot.py` | Tests of every rule |

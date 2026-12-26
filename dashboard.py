@@ -81,7 +81,7 @@ def past(run):
 def build(run, now, main, c, notes=()):
     """Everything the page shows. `main`: what bot.account worked out."""
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
-    d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
+    d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "rules": {k: v for k, v in c.items() if k in meme.DEFAULTS}, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
     d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "line": meme.sell_line(p, c),
                        "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
@@ -122,6 +122,7 @@ def page(text):
 
 
 if __name__ == "__main__":
-    p = os.path.join(HERE, "docs", "index.html")
-    with open(p, encoding="utf-8") as f: old = f.read()
-    with open(p, "w", encoding="utf-8") as f: f.write(seal(old))
+    for n in ("index.html", "rules.html"):
+        p = os.path.join(HERE, "docs", n)
+        with open(p, encoding="utf-8") as f: old = f.read()
+        with open(p, "w", encoding="utf-8") as f: f.write(seal(old))

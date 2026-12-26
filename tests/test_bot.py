@@ -419,8 +419,17 @@ class M(unittest.TestCase):
         bot.watch(F, 50, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: shown.append(n)); self.assertTrue(bot.meme_state()["paused"]); self.assertEqual(shown, [T + 7])
 
     def test_page_is_sealed(self):
-        with open(os.path.join(dashboard.HERE, "docs", "index.html"), encoding="utf-8") as f: h = f.read()
-        self.assertEqual(dashboard.seal(h), h, "the script changed: run python dashboard.py"); self.assertNotIn("'unsafe-inline'", h.split("script-src")[1].split(";")[0]); self.assertNotRegex(h.split("<script>")[0], r" on[a-z]+=")
+        for n in ("index.html", "rules.html"):
+            with open(os.path.join(dashboard.HERE, "docs", n), encoding="utf-8") as f: h = f.read()
+            self.assertEqual(dashboard.seal(h), h, "the script changed: run python dashboard.py"); self.assertNotIn("'unsafe-inline'", h.split("script-src")[1].split(";")[0]); self.assertNotRegex(h.split("<script>")[0], r" on[a-z]+=")
+
+    def test_rules_page_shows_every_rule(self):
+        """A new rule has to appear on the rules page too. Left out: settings that are not rules."""
+        with open(os.path.join(dashboard.HERE, "docs", "rules.html"), encoding="utf-8") as f: h = f.read()
+        inner = {"start_cash", "wait", "real_orders", "safety_lookups", "retry_hours", "retry_market", "young"}
+        for k in set(LIVE) - inner: self.assertIn("c." + k, h, k)
+        for k in LIVE["young"]: self.assertTrue("y." + k in h or k == "min_age_hours", k)
+        bot.RUN = tempfile.mkdtemp(); bot.save_meme(meme.new_state(LIVE)); self.assertEqual(dashboard.build(bot.RUN, T, None, {**LIVE, "topic": "x"})["rules"], LIVE)
 
     def test_scorecard(self):
         t = lambda *p: [{"pnl": x / 10, "spent": 10.0} for x in p]                      # percent per trade
