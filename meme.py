@@ -17,7 +17,7 @@ DEFAULTS = {
     "min_trade": 20,              # dollars per trade in the last hour. Many tiny trades are bots that fake activity: in recordings those coins crashed in one step far more often
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50,
     # when to buy a meme: see `bottomed`. "wait": False buys as soon as the checks pass (only used by tests)
-    "wait": True, "look_every": 30, "brk_minutes": 20, "brk_by": 0.03, "brk_min": 0.10, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "wait_hours": 3.0,
+    "wait": True, "look_every": 30, "brk_minutes": 20, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "wait_hours": 3.0,
     # a coin's first half hour on the exchange: these numbers replace the ones above. Can be bought between `from` and `until` hours, with `part` of the usual money, because it can fall 20% between two checks
     "young": {"from": 0.2, "until": 0.5, "part": 0.5, "min_age_hours": 0.05, "min_liquidity": 6000, "min_trades": 20, "min_buy_share": 0.0, "brk_minutes": 5, "dip_floor": 0.25, "dip_minutes": 15},
     # which alts, and when; the score is Jupiter's measure of real trading, 0 to 100
@@ -180,7 +180,7 @@ def market_checks(q, now, c):
 
 
 def bottomed(px, now, c):
-    """Buy low after a confirmed breakout. 1: the price passes its highest of the last 20 minutes. It is followed from 3% above that level, and counts as a breakout from 10%. 2: within 30 minutes of its new high it is down 25% or more from that high, but not more than 10% under the level it broke.
+    """Buy low after a confirmed breakout. 1: the price passes its highest of the last 20 minutes by 3%. 2: within 30 minutes of its new high it is down 25% or more from that high, but not more than 10% under the level it broke.
     3: it was already falling a minute earlier, so a crash is not bought in its first minute. Waiting for a recovery made every test worse. Prices are read every 30 seconds, as in the study of December 25, 2026."""
     t, x = [], []; i = len(px) - 1
     for k in range(120):
@@ -198,10 +198,9 @@ def bottomed(px, now, c):
         H, top, at = st
         if i - at > c["dip_minutes"] * 2 or x[i] < H * (1 - c["dip_floor"]): st = None; continue
         if x[i] > top: st = [H, x[i], i]; continue
-        if x[i] <= top * (1 - c["dip"]) and x[i - 2] < x[i - 4]: hit, st = (i, 1 - x[i] / top) if top >= H * (1 + c["brk_min"]) else hit, None
+        if x[i] <= top * (1 - c["dip"]) and x[i - 2] < x[i - 4]: hit = i, 1 - x[i] / top; st = None
     if hit and hit[0] >= n - 2: return True, f"broke out, then fell {hit[1]:.0%} from its high"
     if st is None: return False, "no breakout yet" if not hit else f"its dip was {(n - 1 - hit[0]) / 2:.0f} minutes ago, waits for a new breakout"
-    if st[1] < st[0] * (1 + c["brk_min"]): return False, f"{st[1] / st[0] - 1:.0%} above its old high, a breakout counts from {c['brk_min']:.0%}"
     return False, f"broke out, {1 - x[-1] / st[1]:.0%} under its high, waits for a dip of {c['dip']:.0%}"
 
 

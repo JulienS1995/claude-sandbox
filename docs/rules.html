@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot rules</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9p9jscineGVl9cj60zyF+PbGLVaBh87ag8MoT6gYYTc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-KXvgidxxV7R5L+bGKiaBgjmtNSiVSG1AJkM2U1or2FU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -51,7 +51,7 @@ ${on.length?`<h3>Open now</h3><div id="open">${on.map(p=>`<div><b>${E(p.coin)}</
 <p>In a crash a loss can be bigger than ${pc(c.stop)}.</p></section>
 
 <section><h2>Buying memes</h2><p>The bot looks at each waiting coin every ${ev} seconds. All three have to happen:</p>
-<ol><li>The price breaks out: at least ${pc(c.brk_min)} above its recent high. The bot starts to follow it at ${pc(c.brk_by)}.</li><li>It then dips at least ${pc(c.dip)} from its new high.</li><li>It was already falling a minute earlier, so a crash is not bought in its first minute.</li></ol>
+<ol><li>The price breaks ${pc(c.brk_by)} above its recent high.</li><li>It then dips at least ${pc(c.dip)} from its new high.</li><li>It was already falling a minute earlier, so a crash is not bought in its first minute.</li></ol>
 <table><thead><tr><th></th><th>New coins</th><th>Older memes</th></tr></thead><tbody>${[["Age",`${Math.round(y.from*60)} to ${Math.round(y.until*60)} min`,`over ${Math.round(c.min_age_hours*60)} min`],["Recent high of",y.brk_minutes+" min",c.brk_minutes+" min"],["Dips within",y.dip_minutes+" min",c.dip_minutes+" min"],["Not further under the high it broke than",pc(y.dip_floor),pc(c.dip_floor)],["Money per coin",pc(c.size*y.part)+"<br>now "+usd(c.size*y.part),pc(c.size)+"<br>now "+usd(c.size)],["Pool",M(y.min_liquidity),M(c.min_liquidity)],["Trades, last hour",y.min_trades+"+",c.min_trades+"+"],["Share of buys",y.min_buy_share?pc(y.min_buy_share)+"+":"any",pc(c.min_buy_share)+"+"],["Volume, last hour",M(y.min_volume_1h??c.min_volume_1h),M(c.min_volume_1h)],["Average trade",M(y.min_trade??c.min_trade)+"+",M(c.min_trade)+"+"]].map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody></table>
 <p>New coins are pump.fun coins the bot has known since they reached the exchange. Older than ${T(c.max_age_hours)}: only when they come from a known launchpad. A coin that passes is followed for up to ${T(c.wait_hours)}.</p></section>
 

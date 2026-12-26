@@ -187,13 +187,6 @@ class M(unittest.TestCase):
         log, _ = meme.step(s, c, T, g, find=False, buy=True); self.assertEqual(log[0]["why"], why)
         for vol, n in ((90000, True), (8000, False)): self.assertEqual(dict((r[0], r[1]) for r in meme.market_checks(dict(liq=8e4, born=(T - 9000) * 1000, vol=vol, buys=300, sells=150, h1=40, m5=2), T, c))["Trade size"], n)
 
-    def test_breakout_counts_from_ten_percent(self):
-        """The top has to be 10% or more above the old high. A new coin that only got 8% above it is not bought in the dip, one that got 12% above it is."""
-        c = {**LIVE, **LIVE["young"]}; f = lambda v: [[T - 30 * (len(v) - 1 - i), x] for i, x in enumerate(v)]
-        for top, ok in ((1.08, False), (1.09, False), (1.12, True), (1.5, True)):
-            v = [1.0] * 40 + [1 + (top - 1) * .5, top, top * .92, top * .84, top * .79, top * .74]; self.assertEqual(meme.bottomed(f(v), T, c)[0], ok, top)
-        self.assertEqual(meme.bottomed(f([1.0] * 40 + [1.05]), T, c)[1], "5% above its old high, a breakout counts from 10%")
-
     def test_alt_coins(self):
         """Verified, established coins of the right size that fell far and turn up: bought at once, without the pool lock a new coin needs. Wrapped, stock, stable, printable, tiny, huge, unverified and young ones are left out."""
         c = dict(LIVE, real_orders=False); st = lambda v: {"priceChange": v, "buyVolume": 9000, "sellVolume": 5000}
