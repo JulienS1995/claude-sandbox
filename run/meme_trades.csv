@@ -10,3 +10,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 18:01 UTC,SELL,BLASTED,9DmmqVkxZwVo1wSgc9o6tvZoYcsC3eo3X8M8LJzWpump,0.0001503943479794116,2.984,1.5036,sell line
 2026-12-26 18:02 UTC,BUY,WIN,6o71azzd6dZCiFyjkzb9CbSwBeEQEMa3qy9SDPCfpump,7.73971729881465e-05,5.1323,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-26 18:03 UTC,SELL,WIN,6o71azzd6dZCiFyjkzb9CbSwBeEQEMa3qy9SDPCfpump,6.727058820131914e-05,4.4608,-0.6715,sell line
+2026-12-26 18:19 UTC,BUY,didi,FK8PvXJdhqNUGmSUJ36XVNwAS9xmS1fAT5ZFuq4kpump,8.647931329007046e-05,10.1975,0.0,"broke out, then fell 26% from its high"
