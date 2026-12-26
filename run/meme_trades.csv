@@ -15,3 +15,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 02:47 UTC,SELL,REVERIE,EGaDffs3h9HhDGAftGhJ1J36uEzA7CMcG7RL9jVa3Mud,5.314542265086109e-05,9.0087,-0.635,sell line
 2026-12-26 03:05 UTC,BUY,OOPS,D2EHj2NzKguGZFt8MKqoct46WQtFiM2gb68RbfamZHtH,0.0003447402419068527,9.5802,0.0,"broke out, then fell 30% from its high"
 2026-12-26 03:10 UTC,SELL,OOPS,D2EHj2NzKguGZFt8MKqoct46WQtFiM2gb68RbfamZHtH,0.00031983151980490796,8.888,-0.6922,crashed past the sell line between checks
+2026-12-26 03:11 UTC,BUY,Scanny,FLweqpDc9sFvPTksDo5kcotVfSvBovADH4bGQGFHpump,0.00011556292561467536,9.511,0.0,"broke out, then fell 25% from its high"
