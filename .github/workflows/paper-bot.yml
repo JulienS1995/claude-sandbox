@@ -11,7 +11,7 @@ permissions:
   contents: write
   actions: write
 concurrency:
-  group: research
+  group: research-curve
   cancel-in-progress: false
 jobs:
   run:
@@ -20,11 +20,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: research-exits          # always the latest results, even when an old run is re-run
+          ref: research-curve          # always the latest results, even when an old run is re-run
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -u recorder.py
+      - run: python -u curve.py
         env:
           CMD: ${{ github.event.inputs.command || 'once' }}
           GH_TOKEN: ${{ github.token }}
