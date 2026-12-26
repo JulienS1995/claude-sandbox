@@ -5,3 +5,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 08:41 UTC,BUY,AATS,ARbT279EqmKsiALLh8HWz3Y21BfE9qytVKsW5T6gpump,2.3099441981576877e-05,4.9006,0.0,"new coin, broke out, then fell 32% from its high"
 2026-12-26 08:42 UTC,SELL,AATS,ARbT279EqmKsiALLh8HWz3Y21BfE9qytVKsW5T6gpump,1.9740718261278386e-05,4.188,-0.7126,sell line
 2026-12-26 09:17 UTC,BUY,Freenet,4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump,4.60620218065223e-05,4.8836,0.0,"new coin, broke out, then fell 26% from its high"
+2026-12-26 09:17 UTC,SELL,Freenet,4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump,4.094136503091051e-05,4.3407,-0.5429,stop
