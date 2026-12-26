@@ -6,3 +6,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-26 00:46 UTC,BUY,OOPS,D2EHj2NzKguGZFt8MKqoct46WQtFiM2gb68RbfamZHtH,0.00020449308293662088,9.7385,0.0,"broke out, then fell 28% from its high"
 2026-12-26 01:05 UTC,SELL,OOPS,D2EHj2NzKguGZFt8MKqoct46WQtFiM2gb68RbfamZHtH,0.0002246581465729961,10.6989,0.9603,sell line
 2026-12-26 01:19 UTC,BUY,Scanny,FLweqpDc9sFvPTksDo5kcotVfSvBovADH4bGQGFHpump,0.00011539831814256581,9.8346,0.0,"broke out, then fell 26% from its high"
+2026-12-26 01:19 UTC,SELL,Scanny,FLweqpDc9sFvPTksDo5kcotVfSvBovADH4bGQGFHpump,0.00010027468128176708,8.5457,-1.2889,sell line
