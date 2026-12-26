@@ -28,7 +28,7 @@ DEFAULTS = {
     "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.40, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 40% under the best price, never below +4% (the buy price and all costs)
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
-    "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.04, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
+    "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
     "cost_per_side": 0.015,       # only without an answer from Jupiter: fees and slippage, before price impact
     # how often to look again
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300, "rebuy_hours": 0.5, "alt_rebuy_hours": 2.0,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -351,21 +351,22 @@ def plan(s, c, now, q, m, get):
     r = rules(c, q, now); spend = min(equity(s) * c["size"] * (r["part"] if "is_young" in r else 1), s["cash"])
     if slots(s) >= c["max_open"] or spend < 1: return None
     def low(x):                                            # never pay more than `buy_over` above the price on screen, all costs included
-        ten = min(range(0, 13), key=lambda k: abs(math.log(x / 10 ** k * q["price"] / spend))); return spend / q["price"] / (1 + c["buy_over"]) * 10 ** ten / (1 - jup_fee(c, q.get("born"), now))
+        ten = min(range(0, 13), key=lambda k: abs(math.log(x / 10 ** k * q["price"] / spend))); least = spend / q["price"] * 10 ** ten / (1 - jup_fee(c, q.get("born"), now)); q["over"] = round(least / x - 1, 4); return least / (1 + c["buy_over"])
     return spend, (lambda: order(get, c, USDC, m, (spend - c["tx_cost"]) * 1e6, c["buy_slip"], low if c.get("buy_over") else None)) if get and c.get("real_orders") else None
 
 
 def book(s, c, now, m, q, ev, why, spend, o="paper"):
     """Books a buy. `o`: what became of the order, see `order`. True: bought, False: the order failed, None: too dear, never sent."""
     px = fill(q["price"], spend, q["liq"], c, True); raw = None; O = s.setdefault("orders", {"sent": 0, "failed": 0, "model": 0})
-    if o == "too dear": s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o}); return None
+    if o == "too dear": s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o, "over": q.get("over")}); return None
     if o is None and c["silence"]: s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": "no answer"}); return False
     if o is None: O["model"] += 1
     elif o != "paper":
         O["sent"] += 1
-        if isinstance(o, str): O["failed"] += 1; s["cash"] -= c["tx_cost"]; s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o}); return False
+        if isinstance(o, str): O["failed"] += 1; s["cash"] -= c["tx_cost"]; s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o, "over": q.get("over")}); return False
         raw = o[0] * (1 - jup_fee(c, q.get("born"), now)); q["price"] /= o[1]          # the price moved while the order was landing
         dec = min(range(0, 13), key=lambda k: abs(raw / 10 ** k * q["price"] / spend - 1)); px = spend / (raw / 10 ** dec)
+        q["price"] = max(q["price"], px / (1 + c["cost_per_side"] + jup_fee(c, q.get("born"), now)))      # the screen was behind: the sell line starts 10% under what the coin really cost, usual costs left out
     s["cash"] -= spend; s["funnel"]["bought"] += 1
     s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {"young": 1} if "is_young" in rules(c, q, now) else {})}
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
@@ -384,7 +385,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if did: s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:] if k else []
         elif verdict == "too dear" and k: k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
         elif verdict == "order failed" and k: k["no"] = now - 55                          # try again in a few seconds if it is still a good moment
-        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else []})
+        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "over": q.get("over"), "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else []})
         remember(s, now, q["name"], m, verdict, mk + sf + [("Buy moment", True, say)])
         if not all(x[1] for x in mk) or not all_ok and not err: s["seen"][m] = now; C_.pop(m, None)
         elif did: C_.pop(m, None)

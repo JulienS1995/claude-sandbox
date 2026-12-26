@@ -1,8 +1,8 @@
 {
   "mode": "paper",
-  "version": 9,
-  "round": 6,
-  "count": 10,
+  "version": 10,
+  "round": 7,
+  "count": 11,
   "rules": {},
   "watch_seconds": 235,
   "look_seconds": 60

@@ -368,6 +368,14 @@ class M(unittest.TestCase):
                 if want: self.assertLess(s["open"]["A"]["spent"] / s["open"]["A"]["qty"], .00104)
         finally: meme.nap = nap
 
+    def test_sell_line_starts_at_the_real_price(self):
+        """The screen says $0.001, the real price is already 6% higher. It is bought (the limit is 8%), and the sell line is 10% under the real price."""
+        def go(x):
+            get = lambda u: {"outAmount": str(int(float(__import__("re").search(r"amount=(\d+)", u)[1]) / 1e6 / (.001 * x) * 1e6))}; s = meme.new_state(LIVE); q = {"name": "A", "price": .001, "liq": 5e4, "pool": "P", "born": 0}; return s, q, meme.spend_on(s, LIVE, 1e9, "A", q, lambda **k: None, "", get)
+        s, q, got = go(1.06); p = s["open"]["A"]; self.assertTrue(got); self.assertAlmostEqual(q["over"], .063, 3); self.assertAlmostEqual(p["entry"], .001 * 1.063 / 1.016, 6); self.assertAlmostEqual(meme.exit_price(p, LIVE), p["entry"] * .9)
+        s, q, got = go(1.012); self.assertAlmostEqual(s["open"]["A"]["entry"], .001, 6)      # only the usual costs: nothing changes
+        s, q, got = go(1.09); self.assertIsNone(got); self.assertEqual((s["out"][0]["why"], s["cash"]), ("too dear", 100)); self.assertGreater(s["out"][0]["over"], .09)
+
     def test_scorecard(self):
         t = lambda *p: [{"pnl": x / 10, "spent": 10.0} for x in p]                      # percent per trade
         s = dashboard.scorecard(t(*[3] * 100), 30, 50, (100, 110)); self.assertTrue(s["proved"]); self.assertAlmostEqual(s["avg"], 3); self.assertAlmostEqual(s["gain"], 60); self.assertAlmostEqual(s["sol"], 10)

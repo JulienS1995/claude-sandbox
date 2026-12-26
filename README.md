@@ -87,7 +87,7 @@ Also sold: after 24 hours when the sell line is still under the buy price, or wh
 
 ### Costs
 
-Every buy and sale uses Jupiter's real quote, taken 2 seconds after the decision, plus Jupiter's fee and $0.02 for the network. An order fails when the price ran away too far, like a real one.
+Every buy and sale uses Jupiter's real quote, taken 2 seconds after the decision, plus Jupiter's fee and $0.02 for the network. A buy is refused when it would cost more than 8% above the price on screen, all costs included. An order fails when the price moves more than 3% while it is under way. The sell line starts 10% under the price really paid, not the price on screen.
 
 ## Read the results
 
