@@ -1,6 +1,6 @@
 # Paper bot status
 
-**$94.50** (-5.5%) vs holding half BTC, half SOL: **$97.61** (-2.4%)
+**$94.52** (-5.5%) vs holding half BTC, half SOL: **$97.61** (-2.4%)
 
 - State: running
 - Started: 2026-12-25 22:57 UTC
@@ -8,6 +8,6 @@
 - Cash: $85.33
 - Closed trades: 10, 3 won
 - Coins looked at: 156, bought: 11
-- Holding SKYNET: +0.0%
+- Holding SKYNET: +0.3%
 
 Simulated money. No real orders are placed.
