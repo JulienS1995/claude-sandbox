@@ -376,6 +376,52 @@ class M(unittest.TestCase):
         s, q, got = go(1.012); self.assertAlmostEqual(s["open"]["A"]["entry"], .001, 6)      # only the usual costs: nothing changes
         s, q, got = go(1.09); self.assertIsNone(got); self.assertEqual((s["out"][0]["why"], s["cash"]), ("too dear", 100)); self.assertGreater(s["out"][0]["over"], .09)
 
+    def orders(self, **k):
+        """GitHub with a list of issues. `sent`: what the bot wrote back."""
+        issues, sent = [], []
+        def ask(url, body=None, tag=None):
+            if body: sent.append((int(url.rsplit("/", 1)[1]), body)); issues[:] = [i for i in issues if i["number"] != sent[-1][0]] if k.get("closes", True) else issues; return {}, None
+            self.assertIn("creator=Julien&state=open", url); return [dict(i) for i in issues[::-1]], None
+        def add(title, ts=T, who="Julien", role="OWNER", **x): issues.append({"number": len(sent) + len(issues) + 1 + x.pop("plus", 0), "title": title, "user": {"login": who}, "author_association": role, "created_at": bot.datetime.fromtimestamp(ts, bot.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), **x})
+        o = bot.Orders("Julien/bot", ask, False); bot.ORDERS = o; self.addCleanup(setattr, bot, "ORDERS", None); return o, add, sent
+
+    def test_sell_button(self):
+        """The owner's order sells the whole coin at the next check, whatever the sell line says. Nobody else's order is read."""
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A), pair(B)], {A: report(), B: report()}); bot.check(F, False, T, f); self.assertEqual(len(bot.meme_state()["open"]), 2); o, add, sent = self.orders()
+        for t, k in ((f"sell {A}", dict(who="Mallory")), (f"sell {A}", dict(role="NONE")), (f"sell {A}", dict(pull_request={"url": "x"})), (f"Sell {A} now", {}), ("sell everything", {}), (f"sell {A}<script>", {})): add(t, T + 20, **k)
+        g = self.fast(f, {A: 1.05, B: 1.05}); o.look(); self.assertEqual(o.new, {}); self.assertEqual(bot.check(F, now=T + 30, get=g, find=False)[1], [])
+        add(f"sell {A}", T + 31, plus=10); o.look(); s, log, _ = bot.check(F, now=T + 33, get=g, find=False); self.assertEqual([(r["side"], r["mint"], r["why"]) for r in log], [("SELL", A, "sold by you")]); self.assertEqual((list(s["open"]), s["done"][0]["why"], s["done"][0].get("part")), ([B], "sold by you", None))
+        for _ in range(100): bot.time.sleep(.01) if not sent else None
+        self.assertEqual((sent[0][1]["state"], "Selling all coin" in sent[0][1]["body"], o.news, o.fast), ("closed", True, True, True)); add(f"sell {A}", T + 40, plus=20); o.look(); self.assertEqual(bot.check(F, now=T + 41, get=g, find=False)[1], [])      # not held any more
+
+    def test_old_order_never_sells_a_later_buy(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A)], {A: report()}); bot.check(F, False, T, f); o, add, _ = self.orders(); add(f"sell {A}", T - 600); o.look(); self.assertEqual(bot.check(F, now=T + 5, get=self.fast(f, {A: 1.0}), find=False)[1], [])
+
+    def test_sale_is_tried_again(self):
+        """The order does not go through at the first try: the coin is still sold, without a new tap."""
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A)], {A: report()}); bot.check(F, False, T, f); o, add, _ = self.orders(); add(f"sell {A}", T + 5); o.look(); real = meme.order; self.addCleanup(setattr, meme, "order", real); m = bot.meme_state(); m["open"][A]["raw"] = 1e9; bot.save_meme(m); say = ["slipped", (18e6, 1.0)]
+        meme.order = lambda *a, **k: say.pop(0); F["real_orders"] = True; g = self.fast(f, {A: 1.0}); self.assertEqual(bot.check(F, now=T + 6, get=g, find=False)[1], []); self.assertTrue(bot.meme_state()["open"][A]["ask"]); self.assertEqual(bot.check(F, now=T + 8, get=g, find=False)[1][0]["why"], "sold by you")
+
+    def test_pause_button(self):
+        """Paused: nothing is bought, open coins are still sold at their line, and it lasts through a restart and a reset. The last order counts."""
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A)], {A: report()}); bot.check(F, False, T, f); o, add, _ = self.orders(closes=False); add("pause", T + 5); o.look(); f.p.append(pair(B)); f.r[B] = report()
+        s, log, _ = bot.check(F, now=T + 60, get=f); self.assertEqual((log, bool(s["paused"]), s["recent"][0]["verdict"]), ([], True, "passed, no room")); bot.account(F, now=T + 60, prices={"BTC": 5e4, "SOL": 60}); self.assertEqual(bot.load()["view"]["state"], "paused by you"); self.assertEqual(json.load(open(bot.path("dashboard.json")))["meme"]["paused"], T + 60)
+        self.assertEqual(bot.check(F, now=T + 70, get=self.fast(f, {A: .8}), find=False)[1][0]["side"], "SELL")
+        o.told.clear(); o.look(); self.assertEqual(sorted(o.new), [1]); bot.check(F, now=T + 80, get=f, find=False); add("resume", T + 90); o.look(); s, log, _ = bot.check(F, now=T + 4000, get=f); self.assertEqual((s["paused"], [r["side"] for r in log][:1]), (0, ["BUY"]))
+        o.told.clear(); o.look(); self.assertEqual(bot.check(F, now=T + 4010, get=f, find=False)[0]["paused"], 0)              # GitHub had not closed the old pause: it is not obeyed twice
+        bot.save({**bot.load(), "kill": True}); add("resume", T + 4020); o.look(); bot.check(F, now=T + 4021, get=f, find=False); self.assertFalse(bot.load()["kill"])
+
+    def test_order_wakes_the_bot(self):
+        bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([], {}, []); bot.check(F, False, T, f); o, add, _ = self.orders(); t = [T]; shown = []
+        def nap(x):
+            t[0] += x
+            if t[0] == T + 7: add("pause", T + 7); o.look()
+        bot.watch(F, 50, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: shown.append(n)); self.assertTrue(bot.meme_state()["paused"]); self.assertEqual(shown, [T + 7])
+
+    def test_page_is_sealed(self):
+        with open(os.path.join(dashboard.HERE, "docs", "index.html"), encoding="utf-8") as f: h = f.read()
+        self.assertEqual(dashboard.seal(h), h, "the script changed: run python dashboard.py"); self.assertNotIn("'unsafe-inline'", h.split("script-src")[1].split(";")[0]); self.assertNotRegex(h.split("<script>")[0], r" on[a-z]+=")
+
     def test_scorecard(self):
         t = lambda *p: [{"pnl": x / 10, "spent": 10.0} for x in p]                      # percent per trade
         s = dashboard.scorecard(t(*[3] * 100), 30, 50, (100, 110)); self.assertTrue(s["proved"]); self.assertAlmostEqual(s["avg"], 3); self.assertAlmostEqual(s["gain"], 60); self.assertAlmostEqual(s["sol"], 10)

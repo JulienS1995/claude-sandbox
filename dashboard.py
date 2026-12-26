@@ -1,5 +1,5 @@
 """Collects the saved paper results into run/dashboard.json, which docs/index.html displays."""
-import csv, glob, json, os
+import base64, csv, glob, hashlib, json, os, re
 from datetime import datetime, timezone
 import meme
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,7 +83,7 @@ def build(run, now, main, c, notes=()):
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
     d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
     d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "line": meme.sell_line(p, c),
-                       "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
+                       "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
         a, b = (140, 70) if i < 40 else (30, 15); d["closed"].append({**trade(p), "chart": thin(p["chart"], a), "line": thin(closed_line(p, c), a), "ticks": thin([r[:2] for r in p.get("ticks") or []], 150) if i < 12 else [], "after": thin(p["after"], b)})
@@ -96,7 +96,7 @@ def build(run, now, main, c, notes=()):
     for k, t in (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts")):
         x = once([p for p in mine if kind(p) == k]); d["setups"].append({"name": t, "n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None, "profit": sum(a for a, _ in x)})
     w = m.get("cand") or {}
-    d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"],
+    d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"], "paused": m.get("paused") or 0,
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,
                  "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"]} for i, k in w.items()], "falling": m.get("falling", []),
                  "recent": [{**x, "checks": x["checks"][:-1] + [["Buy moment", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in m["recent"][:30]]}
@@ -109,7 +109,19 @@ def write(run, d):
     os.replace(tmp, os.path.join(run, "dashboard.json"))
 
 
+def seal(h):
+    """The page only runs the script it was published with: its fingerprint stands in the page's security policy. Text from a coin can then never run as code, which matters because a phone can hold a key for the Sell button.
+    After a change of the script: python dashboard.py"""
+    js = re.search(r"<script>(.*)</script>", h, re.S)[1]; return re.sub(r"'sha256-[^']*'", "'sha256-" + base64.b64encode(hashlib.sha256(js.encode()).digest()).decode() + "'", h, count=1)
+
+
 def page(text):
     """The same page with the data built in, for tests and previews."""
     with open(os.path.join(HERE, "docs", "index.html"), encoding="utf-8") as f: h = f.read()
-    return h.replace("/*DATA*/null", text.replace("<", "\\u003c"), 1)
+    return seal(h.replace("/*DATA*/null", text.replace("<", "\\u003c"), 1))
+
+
+if __name__ == "__main__":
+    p = os.path.join(HERE, "docs", "index.html")
+    with open(p, encoding="utf-8") as f: old = f.read()
+    with open(p, "w", encoding="utf-8") as f: f.write(seal(old))

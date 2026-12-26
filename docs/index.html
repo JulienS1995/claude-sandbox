@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bS18Q20QCSDw5akSAKdszDDVSyhpmbk8pYzVkLNQN80='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -50,7 +51,9 @@ td button small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 table{width:100%;border-collapse:collapse;font-size:13px}th{font-weight:500;color:var(--dim);text-align:right;padding:8px 6px;font-size:12px}td{padding:0 6px;height:42px;text-align:right;border-top:1px solid var(--rule)}th:first-child,td:first-child{text-align:left;padding-left:12px}th:last-child,td:last-child{padding-right:12px}tr[data-c]{cursor:pointer}tr.sel td{background:var(--hi)}td button{font-weight:700;max-width:96px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:40px}
 .sc{display:grid;grid-template-columns:22px 1fr auto;gap:1px 8px;padding:10px 12px;border-top:1px solid var(--rule)}.sc span{grid-column:2/-1;font-size:12.5px;color:var(--dim)}.sc em{font-style:normal;font-weight:700}
 .prog{height:8px;background:var(--hi);margin:12px;border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;background:var(--gold)}
-.arr{max-width:1440px;margin:0 auto 10px;padding:0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.arr button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;color:var(--gold);background:var(--pan)}.arr button[aria-pressed=true]{background:var(--gold);color:#1c1300;font-weight:700}.arr span{font-size:13px;color:var(--dim)}
+.arr{max-width:1440px;margin:0 auto 10px;padding:0 10px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.arr button{min-height:44px;padding:0 14px;border:1px solid var(--rule);border-radius:4px;color:var(--gold);background:var(--pan)}.arr button[aria-pressed=true]{background:var(--gold);color:#1c1300;font-weight:700}.arr span{font-size:13px;color:var(--dim)}.arr #pauseb.on{background:var(--gold);color:#1c1300;font-weight:700}
+.act{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;padding:2px 12px 12px 15px}.pos .act .sell{display:block;width:auto;min-width:112px;min-height:44px;padding:0 16px;border:1px solid var(--dn);border-radius:4px;color:var(--dn);font-weight:700;text-align:center;box-shadow:none}.pos .act .sell.on{background:var(--dn);color:#1a0503}.pos .act .sell:disabled{opacity:.55}.pos .act span,.pos .act span:nth-of-type(2){text-align:left;font-size:13px;color:var(--dim);flex:1 1 150px}
+.keyb{max-width:1440px;margin:0 auto 10px;padding:0 10px}.keyb>div{background:var(--pan);border:1px solid var(--rule);border-radius:4px;padding:12px 14px;max-width:640px}.keyb h2{font-size:18px;margin:0 0 6px}.keyb ol{margin:8px 0 12px;padding-left:20px;display:grid;gap:8px;line-height:1.45;font-size:14px}.keyb input{width:100%;min-height:44px;background:var(--hi);border:1px solid var(--rule);border-radius:4px;color:var(--ink);padding:0 10px;font:inherit;font-size:16px}.keyb p{font-size:13px;color:var(--dim);line-height:1.45;margin:10px 0 0}.keyb .row{display:flex;gap:8px;margin-top:8px}.keyb .row button{min-height:44px;padding:0 16px;border:1px solid var(--gold);border-radius:4px;color:var(--gold);font-weight:700}
 .grip{display:none}.moving .desk{grid-template-columns:1fr;max-width:640px}.moving [data-box]{grid-column:1/-1!important;display:block}.moving [data-box]>*:not(.grip){display:none!important}.moving .grip{display:grid;grid-template-columns:1fr 48px 48px;align-items:center;background:var(--pan)}.grip span{padding:0 12px;min-height:52px;display:flex;align-items:center;gap:12px;font:600 16px "Chakra Petch",sans-serif;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.grip span:before{content:"";width:18px;height:12px;border-block:2px solid var(--dim);box-shadow:0 -3px 0 -1px var(--pan)}.grip button{min-height:52px;text-align:center;border-left:1px solid var(--rule);font-size:18px}.grip button:disabled{opacity:.25}.moving .drag{border-color:var(--gold);background:var(--hi);box-shadow:0 8px 24px #000a}
 footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-size:13px}footer a{display:inline-block;padding:12px 16px 12px 0}
 @media(min-width:1000px){.desk{grid-template-columns:repeat(12,1fr);align-items:start;grid-auto-flow:row dense}[data-box=scan]{grid-row:span 2}.c12{grid-column:span 12}.c8{grid-column:span 8}.c7{grid-column:span 7}.c6{grid-column:span 6}.c5{grid-column:span 5}.c4{grid-column:span 4}}
@@ -89,7 +92,8 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <g clip-path="url(#vc)"><g id="pup" fill="none" stroke="var(--lamp)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path class="vu" pathLength="100" d="M103 54L112 46L118 50L134 34"/><path class="vd" pathLength="100" d="M105 35L114 44L120 40L136 54"/><path class="vf" pathLength="100" d="M103 46H111L115 40L121 51L125 46H138"/></g><path d="M104 40Q106 29 119 28" stroke="#fff" stroke-width="3.500" stroke-linecap="round" fill="none" opacity=".6"/></g></g>
 <g class="ua a1"><path d="M103 86v17" stroke="#93aaa4" stroke-width="17.5" stroke-linecap="round"/><path d="M103 86v17" stroke="#f4f7f5" stroke-width="14" stroke-linecap="round"/><path d="M95.500 95h15" stroke="#ffb93b" stroke-width="4"/><g class="fa"><path d="M103 105v13" stroke="#93aaa4" stroke-width="16" stroke-linecap="round"/><path d="M103 105v13" stroke="#f4f7f5" stroke-width="12.5" stroke-linecap="round"/><path d="M96 119h14" stroke="#5d7671" stroke-width="4.500"/><path d="M96.500 121h13v7a6.500 6.500 0 0 1 -13 0z" fill="#cfdbd7"/><path d="M109 122q6 1 4 7" stroke="#cfdbd7" stroke-width="4.500" stroke-linecap="round" fill="none"/></g></g></g>
 <g class="zz" fill="#a0a9ca" font-weight="800" font-family="inherit"><text x="152" y="32" font-size="22">z</text><text x="170" y="16" font-size="28">z</text></g></svg></button><p id="speak" aria-live="polite"></p></header>
-<div class="arr" id="arr" hidden><button id="arrb" aria-pressed="false">Arrange boxes</button><button id="arrr" hidden>Reset order</button><span id="arrs" role="status"></span></div>
+<div class="arr" id="arr" hidden><button id="pauseb">Pause buying</button><button id="arrb" aria-pressed="false">Arrange boxes</button><button id="arrr" hidden>Reset order</button><span id="arrs" role="status"></span></div>
+<div class="keyb" id="keyb" hidden><div><h2>One-tap orders</h2><div id="keyn">Without a key, each order opens GitHub, where you tap Create. With a key saved on this phone, the order goes straight from here.<ol><li><a id="keya" target="_blank" rel="noopener">Open GitHub's key page</a>. The right settings are filled in.</li><li>Under Repository access, choose "Only select repositories", then claude-sandbox. Tap Generate token and copy it.</li><li>Paste it here:</li></ol><input id="keyi" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Key from GitHub"><div class="row"><button id="keys">Save on this phone</button></div></div><div id="keyy" hidden>On. Orders go to the bot straight from this page.<div class="row"><button id="keyr">Remove the key</button></div></div><p id="keyt" role="status">The key can only open issues in this one repository, and it stops working after 90 days. It is kept on this phone only. Never paste it in a chat.</p></div></div>
 <main class="desk" id="desk" hidden>
 <section data-box="open" data-name="Open trades" class="p c12 open" id="openp"><div class="ph"><h2>Open trades</h2><span id="opn"></span></div><div class="pos" id="pos"></div></section>
 <section data-box="log" data-name="Trades by day" class="p c5"><div class="ph"><h2>Trades by day</h2><span id="tot"></span></div><div class="pick"><select id="day" aria-label="Day"></select></div><div class="sum" id="dsum"></div><div id="trs"></div><button id="moreb" class="more" hidden></button></section>
@@ -100,7 +104,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <section data-box="hold" data-name="Bot against holding" class="p c7"><div class="ph"><h2>Bot against holding</h2><div class="tf" id="er" style="padding:0"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="0" aria-pressed="true">All</button></div></div><div class="lg"><span><i style="color:var(--gold)"></i>Bot</span><span><i style="color:var(--vio)"></i>Just keeping BTC and SOL</span></div><div id="eq"></div><p class="note" id="eqt"></p></section>
 <section data-box="score" data-name="Scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div><div id="kinds"></div></section>
 </main>
-<footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><a href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
+<footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><button id="keyo" style="min-height:44px;color:var(--gold);margin-right:18px">One-tap orders</button><a href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
 <script src="lightweight-charts.js"></script>
 <script>{
 const EMBED=/*DATA*/null;
@@ -122,7 +126,7 @@ function item(){const p=[...pos(),...shut(),...past()].find(q=>id(q)==sel);if(p)
 let kept=null;const listed=()=>[...uniq(),...(d.meme?.waiting_coins||[]).map(k=>({mint:k.mint,name:k.name,ts:k.since,verdict:"waiting",checks:[]})),...(d.meme?.falling||[]).filter(k=>k.mint).map(k=>({mint:k.mint,name:k.name,ts:d.updated,verdict:"falling",alt:1,checks:[]}))];
 const found=m=>m&&(listed().find(r=>r.mint==m)||(kept?.mint==m?kept:null)),scan=r=>({coin:r.name,mint:r.mint,scan:r,ts:r.ts,chart:[]});
 const trade=r=>r.verdict=="bought"&&(pos().find(p=>p.mint==r.mint)||shut().filter(p=>p.mint==r.mint).sort((a,b)=>Math.abs(a.ts-r.ts)-Math.abs(b.ts-r.ts))[0])||null;
-const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Passed, waiting for the buy moment":r.verdict=="falling"?"Fell far, waiting to turn up":"Not bought";
+const state=r=>r.verdict=="bought"?pos().some(p=>p.mint==r.mint)?"Bought, holding now":"Bought, sold since":r.verdict=="waiting"?d.meme?.paused?"Passed, but you paused buying":paused()?`Passed, but buys are paused until ${H(paused().until)}`:"Passed, waiting for the buy moment":r.verdict=="falling"?"Fell far, waiting to turn up":"Not bought";
 
 /* ---- market cap: coins in existence x price. DexScreener gives both, so older trades have it too ---- */
 const coins={},big_=v=>v>=1e9?"$"+(v/1e9).toFixed(1)+"B":v>=1e6?"$"+(v/1e6).toFixed(v>=1e8?0:1)+"M":"$"+Math.max(1,Math.round(v/1e3))+"K";
@@ -210,17 +214,48 @@ const box=new Map;
 function cards(h,O){
   const P0=$("pos"),ids=O.map(id);P0.classList.toggle("many",O.length>2);for(const[k,c]of box)if(!ids.includes(k)){c.c?.ch.remove();c.el.remove();box.delete(k)}
   const e=P0.querySelector(".note");if(!O.length){if(!e)P0.innerHTML='<p class="note" style="border:0">Nothing open. The bot buys when a coin has broken out and then dipped.</p>';return}e?.remove();
-  O.forEach((p,i)=>{let c=box.get(ids[i]);if(!c){c={el:document.createElement("div")};c.el.className="tc";c.el.innerHTML='<div></div><div class="mini"></div><div class="cap"></div>';box.set(ids[i],c)}
-    const t=c.el.firstElementChild;if(c.h!==h[i]){t.innerHTML=h[i];c.h=h[i]}if(P0.children[i]!==c.el)P0.insertBefore(c.el,P0.children[i]||null)});
+  O.forEach((p,i)=>{let c=box.get(ids[i]);if(!c){c={el:document.createElement("div")};c.el.className="tc";c.el.innerHTML='<div></div><div class="act"><button class="sell"></button><span role="status"></span></div><div class="mini"></div><div class="cap"></div>';c.el.querySelector(".sell").onclick=()=>tapSell(p.mint);box.set(ids[i],c)}
+    const t=c.el.firstElementChild;if(c.h!==h[i]){t.innerHTML=h[i];c.h=h[i]}if(P0.children[i]!==c.el)P0.insertBefore(c.el,P0.children[i]||null)});buttons()
 }
 async function minis(){if(!window.LightweightCharts||document.body.classList.contains("moving"))return;for(const p of pos()){const c=box.get(id(p));if(c)await small(c,p,()=>box.has(id(p)))}}
 async function small(o,p,still){
   let r;try{r=await bars(p,1)}catch{return}if(!still())return;const R=fill(p,r,1),say=w=>{if(o.w!==w)o.el.lastElementChild.textContent=o.w=w};if(R.length<2)return say("No candles for this coin right now. Trying again shortly.");
-  if(!o.c){const b=base();b.handleScroll=b.handleScale=false;b.layout.fontSize=11;o.c=candles(o.el.children[1],b,()=>o.near||[])}
+  if(!o.c){const b=base();b.handleScroll=b.handleScale=false;b.layout.fontSize=11;o.c=candles(o.el.querySelector(".mini"),b,()=>o.near||[])}
   o.near=p.scan?[]:[p.entry,p.sell].filter(Boolean);paint(o.c,p,R,1);
   if(!o.fit){const n=p.closed?Math.min(R.length,R.findLastIndex(b=>b[0]<=p.closed)+12):R.length,s=p.scan?n-60:Math.max(0,R.findIndex(b=>b[0]+60>p.ts));o.c.ch.timeScale().setVisibleLogicalRange(p.scan?{from:s,to:n+3}:{from:Math.max(0,Math.min(s-Math.max(12,(n-s)*.4),n-40)),to:n+2});o.fit=1}
   say(`1-minute candles${r.src?" from "+r.src:""}`)
 }
+
+/* ---- orders: sell a coin, pause, resume. Each one is an issue on GitHub from the owner's account; the bot reads no others ---- */
+const REPO=(()=>{const u=location.hostname.match(/^([^.]+)\.github\.io$/);return u?u[1]+"/"+location.pathname.split("/")[1]:"JulienS1995/claude-sandbox"})(),sent={};let key="",armed="",disarm;
+try{key=localStorage.getItem("astrobot-key")||""}catch{}
+const fresh_=w=>sent[w]&&Date.now()-sent[w].t<(sent[w].web?18e4:6e4),still=()=>Object.keys(sent).some(fresh_);
+async function order(w){
+  const body="Sent from the dashboard. The bot carries it out and closes this by itself.";sent[w]={t:Date.now(),web:!key};
+  if(!key)open(`https://github.com/${REPO}/issues/new?title=${encodeURIComponent(w)}&body=${encodeURIComponent(body)}`,"_blank","noopener");
+  buttons();
+  if(key)try{const r=await fetch(`https://api.github.com/repos/${REPO}/issues`,{method:"POST",headers:{Authorization:"Bearer "+key,Accept:"application/vnd.github+json"},body:JSON.stringify({title:w,body})});if(!r.ok)throw r.status;sent[w].got=1}
+  catch(e){delete sent[w];sent.bad=w;sent.why=e==401?"The key no longer works. Make a new one under One-tap orders.":e==403||e==404?"This key may not open issues here. Make a new one under One-tap orders.":"No connection. Nothing was sent, try again."}
+  buttons();for(const s of[4,7,11,16,22,30,45,61])setTimeout(load,s*1e3)
+}
+function tapSell(m){const w="sell "+m;if(fresh_(w))return sent[w].web?order(w):0;delete sent.bad;if(armed==w){armed="";clearTimeout(disarm);return order(w)}armed=w;clearTimeout(disarm);disarm=setTimeout(()=>{armed="";buttons()},5e3);buttons()}
+function buttons(){
+  if(!d?.main)return;const set=(e,k,v)=>{if(e[k]!==v)e[k]=v},late="The bot has not answered yet. You can try again.";
+  for(const k in sent)if(k.startsWith("sell ")&&!pos().some(p=>"sell "+p.mint==k))delete sent[k];
+  for(const p of pos()){const c=box.get(id(p));if(!c)continue;const[b,s]=c.el.querySelector(".act").children,w="sell "+p.mint,a=sent[w],go=fresh_(w);
+    set(b,"disabled",!!(p.ask||go&&!a.web));set(b,"className","sell"+(armed==w?" on":""));set(b,"textContent",p.ask||go&&!a.web?"Selling":go?"Open GitHub again":armed==w?"Tap again to sell":"Sell now");
+    set(s,"textContent",p.ask?"The bot is selling it now.":go?a.web?"Tap Create on the GitHub page. The bot sells a few seconds later.":a.got?"Order sent. This takes a few seconds.":"Sending":armed==w?`All of it, at the market price. Now ${P(now(p).pc)}.`:sent.bad==w?sent.why:a?late:"")}
+  const on=!!d.meme?.paused||d.main.state=="stopped by you",w=on?"resume":"pause",o=on?"pause":"resume",b=$("pauseb"),go=fresh_(w),a=sent[w];if(sent[o])delete sent[o];
+  set(b,"disabled",!!(go&&!a.web));set(b,"className",on?"on":"");set(b,"textContent",on?"Resume buying":"Pause buying");b.onclick=()=>{delete sent.bad;order(w)};
+  if(!document.body.classList.contains("moving"))set($("arrs"),"textContent",go?a.web?"Tap Create on the GitHub page.":a.got?"Order sent. This takes a few seconds.":"Sending":sent.bad==w?sent.why:a?late:on?d.meme?.paused?`Paused by you since ${H(d.meme.paused)}. Open trades keep their sell line.`:"Stopped by you.":"")
+}
+const keyed=()=>{$("keyn").hidden=!!key;$("keyy").hidden=!key};
+$("keya").href=`https://github.com/settings/personal-access-tokens/new?name=AstroBot+phone&description=Sell+and+pause+buttons&target_name=${REPO.split("/")[0]}&expires_in=90&issues=write`;
+$("keyo").onclick=()=>{const k=$("keyb");k.hidden=!k.hidden;keyed();if(!k.hidden)k.scrollIntoView({behavior:"smooth",block:"center"})};
+$("keys").onclick=async()=>{const k=$("keyi").value.trim(),t=w=>$("keyt").textContent=w;if(!/^github_pat_\w{20,}$/.test(k))return t(/^gh[a-z]_/.test(k)?"That is an older kind of key that can do far more than open issues. Use the link in step 1.":"That does not look like the key. It starts with github_pat_.");
+  t("Checking");try{const r=await fetch(`https://api.github.com/repos/${REPO}/issues?per_page=1`,{headers:{Authorization:"Bearer "+k}});if(r.status==401)return t("GitHub does not know this key. Copy it again.")}catch{return t("No connection. Try again.")}
+  key=k;$("keyi").value="";try{localStorage.setItem("astrobot-key",k);t("Saved on this phone.")}catch{t("This browser does not keep it. It works until you close the page.")}keyed()};
+$("keyr").onclick=()=>{key="";try{localStorage.removeItem("astrobot-key")}catch{}keyed();$("keyt").textContent="Removed from this phone. To make it useless everywhere, delete it on GitHub too."};
 
 /* ---- money and open trades ---- */
 const dk=t=>{const q=new Date(t*1e3);return q.getFullYear()+"-"+String(q.getMonth()+1).padStart(2,"0")+"-"+String(q.getDate()).padStart(2,"0")},today=()=>dk(Date.now()/1e3),dn=k=>k==today()?"Today":k==dk(Date.now()/1e3-86400)?"Yesterday":new Date(k+"T12:00").toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
@@ -303,13 +338,14 @@ let turn=0,known=null;
 function pet(){
   const e=$("pet"),m=d.main,O=pos(),age=(Date.now()/1e3-d.updated)/60,last=[...O.map(p=>[p.ts,p]),...shut().slice(0,3).map(p=>[p.closed,p])].sort((a,b)=>b[0]-a[0])[0],new_=last&&d.updated-last[0]<600?last[1]:null,gain=O.reduce((a,p)=>a+now(p).pr,0),q=d.meme,say=[],move=O.reduce((a,p)=>a+(now(p).v/p.entry-1)*p.spent,0)/(O.reduce((a,p)=>a+p.spent,0)||1);let mood;
   if(age>20){mood="sleep";say.push(`I'm asleep. Nobody has woken me for ${age<90?Math.round(age)+" minutes":Math.round(age/60)+" hours"}, so I can't buy or sell.`)}
-  else if(m.state!="running"){mood="stop";say.push(`I'm ${m.state}, and everything is in cash.`)}
+  else if(m.state=="stopped by you"){mood="stop";say.push(`I'm ${m.state}, and everything is in cash.`)}
   else{
+    if(q?.paused)say.push(O.length?"You paused me. I buy nothing new, but I still watch and sell what I hold.":"You paused me. I buy nothing until you tap Resume.");
     if(new_)say.push(new_.closed?`I just sold ${new_.coin}: ${S(new_.profit)}.`:`I just bought ${new_.coin} for ${M(new_.spent)}.`);
     const near=O.map(p=>[(1-p.sell/now(p).v)*100,p.coin]).sort((a,b)=>a[0]-b[0])[0];
     if(O.length){say.push(`I'm holding ${O.length==1?O[0].coin:O.length+" coins"}, ${gain<0?"down":"up"} ${M(Math.abs(gain))} after costs.`);say.push(near[0]<=0?`${near[1]} is at its sell line. I'll sell at my next check if it stays there.`:`${near[1]} is ${near[0].toFixed(0)}% above its sell line.`)}
-    else say.push("Nothing is worth buying right now, so I'm waiting in cash.");
-    if(q){const n=(q.waiting_coins||[]).length+(q.falling||[]).length;if(n)say.push(`I'm watching ${many(n,"coin")} for the right moment to buy.`);say.push(`I've looked at ${many(q.funnel["looked at"],"coin")} and bought ${q.funnel.bought}.`)}
+    else if(!q?.paused)say.push("Nothing is worth buying right now, so I'm waiting in cash.");
+    if(q){const n=(q.waiting_coins||[]).length+(q.falling||[]).length;if(n&&!q.paused)say.push(`I'm watching ${many(n,"coin")} for the right moment to buy.`);say.push(`I've looked at ${many(q.funnel["looked at"],"coin")} and bought ${q.funnel.bought}.`)}
     mood=new_?.closed?new_.profit<0?"loss":"win":!O.length||Math.abs(move)<.01?"idle":move<0?"bad":"good"}
   if(!e.classList.contains(mood))e.className=mood;$("speak").textContent=say[turn%say.length];
   const k=O.map(p=>p.coin+(now(p).pr<0)).join();
@@ -339,14 +375,14 @@ try{const o=JSON.parse(localStorage.getItem("astrobot-boxes"));if(Array.isArray(
 $("arrb").onclick=()=>{const on=document.body.classList.toggle("moving");$("arrb").setAttribute("aria-pressed",on);$("arrb").textContent=on?"Done":"Arrange boxes";$("arrr").hidden=!on;$("arrs").textContent=on?"Drag a box, or use the arrows.":"";marks();if(!on){shown="";plot();scrollTo({top:0,behavior:"smooth"})}};
 $("arrr").onclick=()=>{put(first);keep();$("arrs").textContent="Back to the standard order."};
 document.onkeydown=e=>{if((e.key=="Enter"||e.key==" ")&&e.target.matches?.("g.coin")){e.preventDefault();e.target.dispatchEvent(new MouseEvent("click",{bubbles:true}))}};
-let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned();closed()};
+let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned();closed()};setInterval(()=>buttons(),1e3);
 /* the sell line follows the live price between two saves of the bot: same rule, same price source */
 function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=p.run?v*(1-d.meme.gives):v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
 async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
 async function load(){
   if(EMBED){d=EMBED;return draw()}
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1];
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+Math.floor(Date.now()/3e4),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();caps();return 1}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/HEAD/run/dashboard.json`:"../run/dashboard.json")+"?t="+(still()?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});if(!x.ok)throw 0;const j=await x.json(),same=d&&d.updated==j.updated;d=j;for(const k of["positions","closed"])d[k]=(d[k]||[]).filter(p=>p.mint);lift();if(!same)draw();prices();caps();return 1}
   catch(e){if(d)say("Could not refresh. Showing the last results.");else{$("age").textContent="No results yet";$("speak").textContent="I have no results yet. Refresh in a minute."}}
 }
 $("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now());

@@ -99,6 +99,19 @@ Every buy and sale uses Jupiter's real quote, taken 2 seconds after the decision
 
 ## Stop, start, reset
 
+**On the dashboard**
+
+- **Sell now** on an open trade sells all of that coin at the market price, a few seconds after the second tap.
+- **Pause buying** stops new buys until you tap **Resume buying**. Open trades keep their sell line.
+
+Each order is an issue in this repository, opened from the owner's GitHub account. GitHub proves who opened it, and the bot ignores everybody else's. It carries out each order once and closes the issue.
+
+The first way to send one needs no setup: the button opens GitHub, where you tap Create. For orders straight from the page, tap **One-tap orders** at the bottom and save a GitHub key that can only open issues in this one repository. The key stays in the browser of that phone. Never put it in this repository or in a chat.
+
+After a change of the script in `docs/index.html`, run `python dashboard.py`. The page only runs the script whose fingerprint is written in it.
+
+**On GitHub**
+
 Open **Actions > paper-bot > Run workflow** and pick:
 
 - `kill`: sell everything and stop buying.

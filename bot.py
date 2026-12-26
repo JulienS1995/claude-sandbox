@@ -9,6 +9,7 @@ bot.py runs the checks and keeps the files, meme.py decides what to buy and sell
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
+import urllib.error
 import dashboard, meme
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run"))
 
@@ -100,6 +101,55 @@ class Launches:
             time.sleep(self.pause)
 
     def __call__(self): return dict(self.new)
+
+
+class Orders:
+    """What Julien orders on the page: sell a coin, pause, resume. An order is an issue on GitHub, opened from his own account. GitHub proves who opened it; one from anybody else is never read.
+    Asking again costs nothing while nothing changed, so it asks every 2 seconds when a coin is held."""
+    WORDS = re.compile(r"(sell) ([1-9A-HJ-NP-Za-km-z]{32,44})|(pause|resume)")
+    def __init__(self, repo=None, ask=None, run=True):
+        self.repo = repo or os.environ.get("GITHUB_REPOSITORY") or ""; self.owner = self.repo.split("/")[0]; self.send = ask or self.call; self.tag, self.fast, self.new, self.told = None, False, {}, set(); self.news = False
+        if run and self.repo and os.environ.get("GH_TOKEN"): threading.Thread(target=self.listen, daemon=True).start()
+
+    def call(self, url, body=None, tag=None):
+        """(answer, its tag). None when nothing changed since the tag."""
+        q = urllib.request.Request("https://api.github.com/repos/" + self.repo + url, json.dumps(body).encode() if body else None, {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json", "User-Agent": "paper-bot", **({"If-None-Match": tag} if tag else {})}, method="PATCH" if body else "GET")
+        try:
+            with urllib.request.urlopen(q, timeout=8) as r: return json.load(r), r.headers.get("ETag")
+        except urllib.error.HTTPError as e:
+            if e.code == 304: return None, tag
+            raise
+
+    def look(self):
+        rows, self.tag = self.send(f"/issues?creator={self.owner}&state=open&per_page=30&sort=created&direction=desc", tag=self.tag)
+        for x in rows or []:
+            m = self.WORDS.fullmatch(str(x.get("title")).strip())
+            if not m or x.get("pull_request") or x["number"] in self.told or (x.get("user") or {}).get("login") != self.owner or x.get("author_association") != "OWNER": continue
+            self.new[x["number"]] = {"n": x["number"], "do": m[1] or m[3], "mint": m[2], "ts": int(datetime.fromisoformat(x["created_at"].replace("Z", "+00:00")).timestamp())}
+
+    def listen(self):
+        while True:
+            try: self.look(); nap = 2 if self.fast else 5
+            except Exception as e: print("orders:", str(e)[:80], flush=True); nap = 30
+            time.sleep(nap)
+
+    def carry_out(self, s, now):
+        """Oldest first, each one once, also when the bot starts again before GitHub has closed it."""
+        self.fast = bool(s["open"])
+        for n in sorted(self.new):
+            o = self.new.pop(n); done = s.setdefault("obeyed", []); self.told.add(n)
+            if n in done: say = None
+            else:
+                say = meme.obey(s, o, now); done.append(n); del done[:-50]; self.news = True; print(f"order {n}: {o['do']} {o['mint'] or ''}: {say}", flush=True)
+                if o["do"] == "resume" and load()["kill"]: save({**load(), "kill": False})
+            threading.Thread(target=self.close, args=(n, say, now), daemon=True).start()
+
+    def close(self, n, say, now):
+        try: self.send(f"/issues/{n}", {"state": "closed", "state_reason": "completed", **({"body": f"{say}\n\nReceived by the bot at {when(now)}."} if say else {})})
+        except Exception as e: print("order not closed:", str(e)[:80], flush=True)
+
+
+ORDERS = None                                             # set by the running bot
 
 
 class Feed:
@@ -283,7 +333,7 @@ def note(name, rows, rules, now):
 # ---- rounds
 
 PORTFOLIO = ("state.json", "meme.json", "equity.csv", "trades.csv", "meme_equity.csv", "meme_trades.csv", "log")
-KEPT = ("seen", "sold", "cand", "recent", "rugs", "met", "page", "born")
+KEPT = ("seen", "sold", "cand", "recent", "rugs", "met", "page", "born", "paused", "obeyed")
 
 
 def new_count(number, now=None):
@@ -311,7 +361,9 @@ def new_round(c, number, now=None):
 
 def check(c, stop=False, now=None, get=None, find=True, buy=None):
     """Sells what must be sold, buys what may be bought, and keeps the record. A problem with a website never stops it."""
-    now = int(now or time.time()); s = meme_state() or meme.new_state(c); before = json.dumps(s); get = get or (slow_get if find and not s["open"] else NET)
+    now = int(now or time.time()); s = meme_state() or meme.new_state(c)
+    if ORDERS: ORDERS.carry_out(s, now)
+    before = json.dumps(s); get = get or (slow_get if find and not s["open"] else NET)
     try: log, notes = meme.step(s, c, now, get, stop, find, buy)
     except Exception as e: s, log, notes = json.loads(before), [], [f"This check was skipped: {e}"]
     if find and not log: meme.add_charts(s, get, now)
@@ -332,7 +384,7 @@ def account(c, notes=(), now=None, prices=None):
     if not s["bench"] and px: s["bench"] = {k: c["start_cash"] / 2 / px[k] for k in ("BTC", "SOL")}
     s["started"] = s["started"] or now; v = meme.worth(m, c); s["top"] = max(s["top"], v); hold = c["start_cash"] if not s["bench"] else sum(q * px[k] for k, q in s["bench"].items()) if set(s["bench"]) <= set(px) else (s["view"] or {}).get("hold", c["start_cash"])
     if prices and s["hour"] != now // 3600: s["hour"] = now // 3600; append("equity.csv", {"time": when(now), "equity": round(v, 4), "hold": round(hold, 4), **px})
-    s["view"] = {"value": v, "hold": hold, "start": c["start_cash"], "started": s["started"], "state": "stopped by you" if s["kill"] else "running", "drop": v / s["top"] - 1 if s["top"] else 0, "sol": px.get("SOL"), "share": 1, "coins": []}; save(s)
+    s["view"] = {"value": v, "hold": hold, "start": c["start_cash"], "started": s["started"], "state": "stopped by you" if s["kill"] else "paused by you" if m.get("paused") else "running", "drop": v / s["top"] - 1 if s["top"] else 0, "sol": px.get("SOL"), "share": 1, "coins": []}; save(s)
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
         f"- Closed trades: {m['closed']}, {m['wins']} won", f"- Coins looked at: {m['funnel']['looked at']}, bought: {m['funnel']['bought']}"] + [f"- Holding {p['name']}: {p['last'] / p['entry'] - 1:+.1%}" for p in m["open"].values()] + [f"- Note: {n}" for n in list(notes)[:3]] + ["", "Simulated money. No real orders are placed.", ""]
     with open(path("STATUS.md"), "w") as f: f.write("\n".join(L))
@@ -412,7 +464,9 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
     end = clock() + seconds; last = clock(); n = looks = bad = trades = 0; seen = None; gap = 0; scout = None; held = lambda: (meme_state() or {}).get("open"); cand = lambda: find and (meme_state() or {}).get("cand"); hot = lambda: "buy" in meme.SENT or any(clock() - (k.get("go") or 0) < 15 for k in cand().values())      # hot: a coin is at its buy moment
     start = clock(); done = False
     while not done and (clock() < end or show and fast_held() and clock() - start < longest):
-        sleep(max(0, every if held() else min(1 if hot() else wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock()))
+        nap = max(0, every if held() else min(1 if hot() else wait, max(0, end - clock())) if cand() else (min(last + look, end) if clock() < end else last + look) - clock())
+        while ORDERS and nap > 1 and not ORDERS.new: sleep(1); nap -= 1              # an order wakes it up
+        sleep(0 if ORDERS and ORDERS.new else nap)
         due = clock() - last >= look
         if due:
             last = clock()
@@ -421,10 +475,11 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
         go, src = due and find, fetch
         if go and (held() or cand()) and not scout: scout = Scout(cfg, clock(), fetch)
         if scout: go = scout.ready(); src = scout if go else fetch
-        if held() or cand() or go:
+        if held() or cand() or go or ORDERS and ORDERS.new:
             if held(): gap = max(gap, clock() - seen if seen else 0); seen = clock()
             s, log, notes = check(cfg, now=clock(), get=src, find=go, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
             if log: done = not (show and s["open"]); show and not done and show(clock())
+            elif show and ORDERS and ORDERS.news: ORDERS.news = False; show(clock())
             elif pulse and s["open"]: pulse(clock())                    # the page keeps up with the sell line while a coin is held
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"{n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
@@ -432,6 +487,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
 
 
 def main():
+    global ORDERS
     with open(os.path.join(HERE, "config.json")) as f: conf = json.load(f)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     c = {**meme.DEFAULTS, **conf.get("rules", {})}; cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
@@ -461,7 +517,7 @@ def main():
         if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches()
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0

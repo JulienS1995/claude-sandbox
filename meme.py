@@ -417,6 +417,15 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if s["open"].get(m): break                          # held coins are checked again before the next buy
 
 
+def obey(s, o, now):
+    """One order from the owner, see bot.Orders. Returns what the bot does with it."""
+    if o["do"] == "pause": s["paused"] = s.get("paused") or now; return "Buying is paused. Open trades keep their sell line."
+    if o["do"] == "resume": s["paused"] = 0; return "Buying again."
+    p = s["open"].get(o["mint"])
+    if not p or o["ts"] < p["ts"] - 5: return "This coin is not held any more, so there was nothing to sell."      # an old order never sells a coin that was bought later
+    p["ask"] = now; return f"Selling all {p['name']}."
+
+
 def facts(q): return {**{x: q.get(x) for x in ("price", "liq", "cap", "born", "vol", "buys", "sells", "h1", "m5")}, **({"alt": q["alt"]} if q.get("alt") else {})}
 
 
@@ -431,6 +440,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if q:
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; note(p, now, q["price"]); p["peak"] = max(p.get("peak", p["entry"]), q["price"])
             if kill: why = "bot stopped or paused"
+            elif p.get("ask"): why = "sold by you"                          # stays until the sale has gone through
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) <= p["entry"] * (1 - c["stop"] + .001) else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
             elif now - p["ts"] >= c["max_hours"] * 3600 and exit_price(p, c) < p["entry"]: why = "time limit"      # a winner has no time limit
@@ -474,7 +484,8 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now < t}
     halted = equity(s) <= s["day_start"] * (1 - c["daily_loss"])
     s["halted"] = halted                                                   # on the page: buys are paused until midnight UTC
-    if buy and (cand or "buy" in SENT): wait(s, c, now, get, fast, ev, notes, halted)         # prices are followed during a pause too, so the list is fresh afterwards
+    hold = halted or bool(s.get("paused"))                                # paused by the owner: nothing is bought, everything else goes on
+    if buy and (cand or "buy" in SENT): wait(s, c, now, get, fast, ev, notes, hold)         # prices are followed during a pause too, so the list is fresh afterwards
     if kill or not find or c["wait"] and log: return log, notes            # after a trade the search waits for the next look: the new coin comes first
     s["page"] = page = s.get("page", -1) + 1; pads, up = {}, {}
     if page % 5 == 0:
@@ -495,7 +506,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             sf, err = judge(get, m, c, alt); err and notes.append(err); sf = rugger(s, m, sf, now)
         verdict = "blocked"
         if good and all(x[1] for x in sf):
-            s["funnel"]["safety ok"] += 1; room = not halted and buy and slots(s) < c["max_open"] and (not alt or slots(s, True) < c["alt_max_open"])
+            s["funnel"]["safety ok"] += 1; room = not hold and buy and slots(s) < c["max_open"] and (not alt or slots(s, True) < c["alt_max_open"])
             if c["wait"] and not alt:
                 verdict = "waiting"
                 if len(cand) < 40: cand[m] = {"name": q["name"], "pad": q["pad"], "born": q["born"], "feed": q["feed"], "ts": now, "at": now, "px": seed(get, q["pool"], m, now), "say": "just passed"}
