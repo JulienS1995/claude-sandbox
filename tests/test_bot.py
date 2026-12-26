@@ -311,6 +311,13 @@ class M(unittest.TestCase):
         s, out = go(pump(700)); bot.RUN = tempfile.mkdtemp(); bot.save_meme(s); log = meme.step(s, F, T + 1000, self.fast(Feed([P], {A: report()}, []), {A: .5}), find=False)[0]; self.assertEqual((log[0]["side"], s["done"][0]["young"]), ("SELL", 1))
         bot.save_meme(s); d = dashboard.build(bot.RUN, T + 1100, None, F); self.assertEqual([(k["name"], k["n"]) for k in d["setups"]], [("New coins", 1), ("Older memes", 0), ("Alts", 0)]); self.assertEqual(d["closed"][0]["kind"], "New coin")
 
+    def test_launches_reach_the_real_look(self):
+        """While coins are waiting, the background look prepares the search. The launch must still be known to the bot itself, also after a check without a search."""
+        bot.RUN = tempfile.mkdtemp(); F = dict(LIVE, real_orders=False); self.addCleanup(setattr, meme, "BORN", None); meme.BORN = lambda: {A: T - 300}
+        f = Feed([pair(A, 1.0, 8000, pairCreatedAt=(T - 300) * 1000, volume={"h1": 30000}, txns={"h1": {"buys": 200, "sells": 300}})], {A: report()}, []); s = meme.new_state(F); s["cand"] = {B: {"name": "x", "ts": T, "at": T, "own": T, "px": [], "say": ""}}; bot.save_meme(s)
+        x = bot.Scout(F, T, f); x.t.join(); self.assertEqual(x.young, [A]); bot.check(F, now=T + 2, get=x, find=True); s = bot.meme_state(); self.assertEqual((list(s["born"]), s["cand"][A]["feed"], s["recent"][0]["verdict"]), ([A], True, "waiting"))
+        meme.BORN = lambda: {A: T - 300, D: T}; bot.check(F, now=T + 5, get=self.fast(f, {}), find=False); self.assertEqual(list(bot.meme_state()["born"]), [A, D])
+
     def test_launch_feed(self):
         x = bot.Launches(lambda: iter([json.dumps({"txType": "migrate", "mint": A}), json.dumps({"txType": "create", "mint": B}), json.dumps({"txType": "migrate", "mint": "<b>"}), json.dumps({"message": "hello"}), "broken"]), None)
         for _ in range(100): bot.time.sleep(.01) if A not in x() else None

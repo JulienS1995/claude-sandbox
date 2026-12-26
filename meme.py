@@ -422,7 +422,7 @@ def facts(q): return {**{x: q.get(x) for x in ("price", "liq", "cap", "born", "v
 def step(s, c, now, get, kill=False, find=True, buy=None):
     """One pass: manage open coins, then look for new coins."""
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
-    buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {})
+    buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {}); just = newborn(s, now)       # at every check, so no launch is forgotten when the bot starts again
     if kill: cand.clear()
     fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
     for m, p in s["open"].items():
@@ -479,7 +479,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if page % 5 == 0:
         try: up, s["falling"] = alts(get, now, c)
         except Exception as e: print("alts:", str(e)[:60], flush=True)
-    young = get.young if hasattr(get, "young") else s.pop("young", None) or newborn(s, now); pads.update({m: "pump.fun" for m in young})
+    young = get.young if hasattr(get, "young") else s.pop("young", None) or just; pads.update({m: "pump.fun" for m in young})
     new = [m for m in dict.fromkeys(list(up) + discover(get, page, pads) + young) if (m in up or m not in s["seen"]) and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0; sent = False
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     for m in new:
