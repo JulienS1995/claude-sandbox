@@ -100,3 +100,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 15:47 UTC,BUY,HOGWARTS,KLuEmxubUFs1eK4UPRCJwDEL7bbp35RLtEB6jhMpump,1.944742082240545e-05,4.9899,0.0,"new coin, broke out, then fell 30% from its high"
 2026-12-27 15:48 UTC,SELL,HOGWARTS,KLuEmxubUFs1eK4UPRCJwDEL7bbp35RLtEB6jhMpump,1.8905096029846797e-05,4.8507,-0.1392,sell line
 2026-12-27 15:56 UTC,BUY,clark,2bcKjAZC6PmNe9qBzZzifs6S3MDAb6Sm6Umv9DtXpump,4.523492334875403e-05,4.9819,0.0,"new coin, broke out, then fell 33% from its high"
+2026-12-27 15:56 UTC,SELL,clark,2bcKjAZC6PmNe9qBzZzifs6S3MDAb6Sm6Umv9DtXpump,4.544212472745619e-05,5.0048,0.0228,sell line
