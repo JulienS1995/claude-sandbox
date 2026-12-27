@@ -101,7 +101,8 @@ def strike(p, c=DEFAULTS, used=False):
         if now - lo <= c["sweep_minutes"] * 2 and lo - b > 40:
             old = min(range(b, lo - 20), key=lambda k: p[k])
             if old > hi and (1 - c["sweep_under"]) * p[old] <= p[lo] < p[old]: S.append((p[old], most(p[lo])))
-        x, top = min(S, default=(p[lo] * (1 + TYPICAL), None)); return {"price": x, "sure": bool(S), "after": None, "top": top}
+        up = p[top] * (1 - c["dips"] / 2) if p[top] >= (1 + c["bounce"]) * p[lo] and dip > (1 - c["dips"]) * p[top] else 0      # it bounced and still has to dip: the strike is then the middle of that dip
+        x, top = min(S, default=(up or p[lo] * (1 + TYPICAL), None)); return {"price": x, "sure": bool(S), "after": None, "top": top}
     if 1 - p[lo] / p[hi] >= c["fall_min"] and now == lo and 1 - p[lo] / p[hi] <= c["fall_max"]: return {"price": p[lo] * (1 + TYPICAL), "sure": False, "after": None, "top": None}      # making its low right now
     low = min(high * (1 - c["fall_min"]), p[lo])                               # a new low has to be under the old one, and 35% under the high
     return {"price": low * (1 + TYPICAL), "sure": False, "after": low, "top": None} if low >= high * (1 - c["fall_max"]) else None

@@ -147,7 +147,7 @@ class B2(unittest.TestCase):
         def look(g, t, s): k = s.get("cand", {}).get(A); k and k.get("strike") and seen.append((t, k["now"], k["strike"]))
         s, out, _ = self.play(until=5600, tweak=look); at = out[0][0]; early = [z for t, _, z in seen if 2500 < t < 3500][0]; self.assertFalse(early["sure"]); self.assertAlmostEqual(early["after"], .65); self.assertAlmostEqual(early["price"], .715)
         t, now, last = [x for x in seen if x[0] < at][-1]; self.assertTrue(last["sure"]); self.assertLess(now, last["price"]); self.assertGreaterEqual(s["open"][A]["entry"], last["price"]); self.assertLess(last["price"], .57); self.assertGreater(last["top"], last["price"])
-        flat = [1.0] * 130; self.assertIsNone(bottom.strike(flat + [.2] * 5)); x = bottom.strike(flat + [.9, .5, .52]); self.assertEqual((x["sure"], x["after"]), (False, None)); x = bottom.strike(flat + [.9, .5, .52], used=True); self.assertEqual(x["after"], .5)
+        flat = [1.0] * 130; self.assertIsNone(bottom.strike(flat + [.2] * 5)); x = bottom.strike(flat + [.9, .5, .52]); self.assertEqual((x["sure"], x["after"]), (False, None)); x = bottom.strike(flat + [.9, .5, .56, .6, .59]); self.assertEqual((x["sure"], round(x["price"], 3)), (False, .588)); x = bottom.strike(flat + [.9, .5, .52], used=True); self.assertEqual(x["after"], .5)
         with open(os.path.join(dashboard.HERE, "docs", "index.html"), encoding="utf-8") as f: self.assertIn("more than %d%% away" % round(100 * RULES["stop"]), f.read())
 
     def test_eyes(self):

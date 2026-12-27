@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uK4UqE+mvcR2tVFzSwLkrq3edjS63oP1pJhi/easmpc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nL+GTLnH4JIkq5sqDJJ1wALlv/obqqDdjcPfyHeh1Kk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -132,7 +132,7 @@ function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.no
 const pos=()=>d.positions||[],shut=()=>d.closed||[],past=()=>d.past||[];
 /* what the big chart shows: a trade, or a coin from the scanner */
 function item(){const p=[...pos(),...shut(),...past()].find(q=>id(q)==sel);if(p)return p;const r=found(sel);if(r)return scan(r);
-  const q=pos().slice().sort((a,b)=>b.ts-a.ts)[0]||shut()[0];if(q){sel=id(q);return q}const w=d.meme?.waiting_coins?.[0];return w?scan(found(w.mint)):past()[0]||null}
+  const q=pos().slice().sort((a,b)=>b.ts-a.ts)[0]||shut()[0];if(q){sel=id(q);return q}const w=(bot=="bottom"?nearest():d.meme?.waiting_coins||[])[0];return w?scan(found(w.mint)):past()[0]||null}
 
 /* a coin the scanner knows: the last one tapped is kept when it leaves the list */
 let kept=null;const listed=()=>[...uniq(),...(d.meme?.waiting_coins||[]).map(k=>({mint:k.mint,name:k.name,ts:k.since,verdict:"waiting",checks:[]})),...(d.meme?.falling||[]).filter(k=>k.mint).map(k=>({mint:k.mint,name:k.name,ts:d.updated,verdict:"falling",alt:1,checks:[]}))];
@@ -214,10 +214,11 @@ function tabs(){
 const strike=m=>bot=="bottom"?(d.meme?.waiting_coins||[]).find(k=>k.mint==m)?.strike:null;
 function wanted(k){
   const z=k.strike,v=live[k.mint]?.v||k.now;if(!z)return["No strike",cap(k.say||"followed since "+H(k.since))+"."];const away=t=>Math.abs((t/v-1)*100).toFixed(1)+"%";
-  return[`${z.sure?"Strike":"About"} <b class="gold">${px(z.price)}</b>`,z.sure?(v<z.price?`Now ${px(v)}, ${away(z.price)} to go.`:`Now ${px(v)}, at the strike. The other checks decide.`)+(z.top?z.price>z.top?` It would be skipped, because the stop would be more than 10% away.`:` Pays ${px(z.top)} at most.`:""):z.after?v>z.after?`Now ${px(v)}. Has to fall ${away(z.after)} first, to ${px(z.after)}.`:`Now ${px(v)}, falling to a new low.`:`Now ${px(v)}. The low may be in. Waits for a bounce and a dip that holds.`]}
+  return[`${z.sure?"Strike":"About"} <b class="gold">${px(z.price)}</b>`,z.sure?(v<z.price?`Now ${px(v)}, ${away(z.price)} to go.`:`Now ${px(v)}, at the strike. The other checks decide.`)+(z.top?z.price>z.top?` It would be skipped, because the stop would be more than 10% away.`:` Pays ${px(z.top)} at most.`:""):z.after?v>z.after?`Now ${px(v)}. Has to fall ${away(z.after)} first, to ${px(z.after)}.`:`Now ${px(v)}, falling to a new low.`:`Now ${px(v)}. The low may be in. Waits for ${v<z.price?"a bounce and a dip":"a dip"} that holds.`]}
+const nearest=()=>{const r=k=>{const z=k.strike;return!z?9:z.sure?Math.abs(z.price/k.now-1):z.after?2+Math.max(0,1-z.after/k.now):1};return(d.meme?.waiting_coins||[]).slice().sort((a,b)=>r(a)-r(b))};      // the coin closest to its strike first
 let allw=false;
 function strikes(){
-  if(bot!="bottom"||!d?.meme)return;const w=d.meme.waiting_coins||[];const q=w.slice().sort((a,b)=>{const r=k=>{const z=k.strike;return!z?9:z.sure?Math.abs(z.price/k.now-1):z.after?2+Math.max(0,1-z.after/k.now):1};return r(a)-r(b)});
+  if(bot!="bottom"||!d?.meme)return;const q=nearest(),w=q;
     html("wait",!w.length?`<p class="note" style="border:0">${BOTS[bot].wait}</p>`:`<p class="note" style="border:0">Strike is the price that starts a buy, if all other checks pass too. "About" is an estimate, because the coin still has to make its low.</p>`+(allw?q:q.slice(0,10)).map(k=>{const[a,b]=wanted(k);return`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${a}</span><small>${E(b)}</small></button>`}).join("")+(w.length>10?`<button class="wl" id="wmore"><b class="gold">${allw?"Show fewer":`Show all ${w.length}`}</b></button>`:""));
 }
 const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}" target="_blank" rel="noopener">Market page</a>`,lasted=h=>h<1?Math.max(1,Math.round(h*60))+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
