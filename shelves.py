@@ -2,7 +2,7 @@
 
 For each moment (log lines of the kind "turn"), in run/moments/<day>.jsonl:
 - "facts", right after it: Jupiter's and DexScreener's full numbers for the coin, and RugCheck's holders and risks.
-- "before", 90 seconds later: 1-minute candles (400) and 1-hour candles (200) with volume up to the moment, and the volume shelves worked out from them.
+- "before", 90 seconds later: 1-minute candles (400) with volume up to the moment, and the volume shelves worked out from them. "hours": the same with 1-hour candles (200).
 - "after2h" and "after24h": 1-minute and 15-minute candles with volume of what came next.
 Moments from before the recorder existed are fetched afterwards ("late": the facts then are of today, so they are left out).
 A candle is [minutes from the moment, open, high, low, close, dollars].
@@ -11,7 +11,7 @@ import glob, json, math, os, threading, time
 import meme
 GT = "https://api.geckoterminal.com/api/v2/networks/solana/pools/{}/ohlcv/{}?aggregate={}&limit={}&before_timestamp={}&currency=usd&token={}"
 PACE = 8                  # seconds between two questions. The candle service allows 30 a minute, and the charts of held coins need some of them
-STEPS = {"facts": 5, "before": 90, "after2h": 7200 + 90, "after24h": 86400 + 900}
+STEPS = {"facts": 5, "before": 90, "hours": 98, "after2h": 7200 + 90, "after24h": 86400 + 900}
 
 
 def shelves(rows, price):
@@ -46,6 +46,8 @@ class Recorder:
         try:
             with open(self.file) as f: self.todo = json.load(f)
         except (OSError, ValueError): self.todo = None
+        for j in self.todo or []:                    # moments from before "hours" was a step of its own
+            if not j.get("v"): j["v"] = 1; "hours" in j["left"] or j["left"].insert(j["left"].index("before") + 1 if "before" in j["left"] else 0, "hours")
 
     def start(self): threading.Thread(target=self.loop, daemon=True).start(); return self
 
@@ -62,7 +64,7 @@ class Recorder:
         with open(self.file + ".tmp", "w") as f: json.dump(self.todo, f, separators=(",", ":"))
         os.replace(self.file + ".tmp", self.file)
 
-    def job(self, r, late=0): return {**{k: r.get(k) for k in ("ts", "mint", "name", "verdict", "turn", "failed")}, "pool": (r.get("market") or {}).get("pool"), "price": (r.get("market") or {}).get("price"), "left": [k for k in STEPS if not (late and k == "facts")], "tries": 0, "next": 0, **({"late": 1} if late else {})}
+    def job(self, r, late=0): return {**{k: r.get(k) for k in ("ts", "mint", "name", "verdict", "turn", "failed")}, "pool": (r.get("market") or {}).get("pool"), "price": (r.get("market") or {}).get("price"), "left": [k for k in STEPS if not (late and k == "facts")], "tries": 0, "next": 0, "v": 1, **({"late": 1} if late else {})}
 
     def history(self):
         """Once: every moment on the record so far, the earlier rounds too."""
@@ -124,11 +126,13 @@ class Recorder:
     def pack(self, j, rows): return [[round((r[0] - j["ts"]) / 60, 1), *(float(f"{x:.5g}") for x in r[1:5]), round(r[5])] for r in rows]
 
     def before(self, j):
-        t = j["ts"]; m1 = self.candles(j, "minute", 1, 400, t + 60)
-        try: h1 = self.candles(j, "hour", 1, 200, t + 60)
-        except Exception as e: h1 = []; print("recorder:", str(e)[:60], flush=True)
-        price = j.get("price") or (m1[-1][4] if m1 else None); known = lambda R, s: [r for r in R if r[0] + s <= t]            # only what was finished before the moment
-        return {"shelf": {"1m": shelves(known(m1, 60), price), "1h": shelves(known(h1, 3600), price)}, "m1": self.pack(j, m1), "h1": self.pack(j, h1)}
+        return self.known(j, "minute", 60, 400, "m1")
+
+    def hours(self, j): return self.known(j, "hour", 3600, 200, "h1")
+
+    def known(self, j, unit, sec, n, name):
+        R = self.candles(j, unit, 1, n, j["ts"] + 60); price = j.get("price") or (R[-1][4] if R else None)
+        return {"shelf": shelves([r for r in R if r[0] + sec <= j["ts"]], price), name: self.pack(j, R)}            # the shelves only from what was finished before the moment
 
     def after2h(self, j): return {"m1": self.pack(j, [r for r in self.candles(j, "minute", 1, 125, j["ts"] + 7260) if r[0] > j["ts"] - 60])}
     def after24h(self, j): return {"m15": self.pack(j, [r for r in self.candles(j, "minute", 15, 100, j["ts"] + 86400) if r[0] > j["ts"] - 900])}

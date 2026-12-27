@@ -33,11 +33,11 @@ class S(unittest.TestCase):
     def test_a_moment_from_start_to_end(self):
         t = [T + 1]; r, site = self.rec(t); r.history(); turn = {"kind": "turn", "ts": T, "mint": "M", "name": "m", "verdict": "order failed", "market": {"price": 1.0, "pool": "P"}}
         r.add([turn, {"kind": "look"}]); r.add([{**turn, "ts": T + 9, "verdict": "bought"}]); self.assertEqual(len(r.todo), 1); self.assertFalse(r.one())
-        for dt in (6, 7, 95, 96, 7300, 7301, 90000, 90001): t[0] = T + dt; r.one()
-        L = self.lines(r); self.assertEqual([x["kind"] for x in L], ["facts", "before", "after2h", "after24h"]); self.assertEqual({x["verdict"] for x in L}, {"bought"}); self.assertEqual(L[1]["same"], [T + 9]); self.assertEqual(r.todo, [])
-        self.assertEqual((L[0]["jupiter"]["holderCount"], L[0]["rugcheck"]["top"], "extra" in L[0]["rugcheck"], len(L[0]["dexscreener"])), (5, [["a", 3, False]], False, 2)); b = L[1]; self.assertTrue(all("/P/" in u for u in site.asked if "ohlcv" in u))
-        self.assertLessEqual(max(x[0] for x in b["m1"]), 0); self.assertAlmostEqual(b["shelf"]["1m"]["support"], .195, 2); self.assertGreater(b["shelf"]["1m"]["support_share"], .9); self.assertEqual(b["shelf"]["1m"]["candles"], 398)      # the running minute is left out
-        self.assertTrue(-1 <= min(x[0] for x in L[2]["m1"]) and 118 < max(x[0] for x in L[2]["m1"]) <= 121); self.assertGreater(max(x[0] for x in L[3]["m15"]), 1400); self.assertLess(os.path.getsize(os.path.join(r.dir, "2027-01-15.jsonl")), 60000)
+        for dt in (6, 7, 95, 99, 100, 7300, 7301, 90000, 90001): t[0] = T + dt; r.one()
+        L = self.lines(r); self.assertEqual([x["kind"] for x in L], ["facts", "before", "hours", "after2h", "after24h"]); self.assertEqual({x["verdict"] for x in L}, {"bought"}); self.assertEqual(L[1]["same"], [T + 9]); self.assertEqual(r.todo, [])
+        self.assertEqual((L[0]["jupiter"]["holderCount"], L[0]["rugcheck"]["top"], "extra" in L[0]["rugcheck"], len(L[0]["dexscreener"])), (5, [["a", 3, False]], False, 2)); b = L[1]; self.assertEqual(len(L[2]["h1"]), 200); self.assertTrue(all("/P/" in u for u in site.asked if "ohlcv" in u))
+        self.assertLessEqual(max(x[0] for x in b["m1"]), 0); self.assertAlmostEqual(b["shelf"]["support"], .195, 2); self.assertGreater(b["shelf"]["support_share"], .9); self.assertEqual(b["shelf"]["candles"], 398)      # the running minute is left out
+        self.assertTrue(-1 <= min(x[0] for x in L[3]["m1"]) and 118 < max(x[0] for x in L[3]["m1"]) <= 121); self.assertGreater(max(x[0] for x in L[4]["m15"]), 1400); self.assertLess(os.path.getsize(os.path.join(r.dir, "2027-01-15.jsonl")), 60000)
 
     def test_restart_refusals_and_earlier_moments(self):
         run = tempfile.mkdtemp(); os.makedirs(run + "/log"); os.makedirs(run + "/archive/round-1/log")
@@ -47,7 +47,9 @@ class S(unittest.TestCase):
         r, site = self.rec(t, run); self.assertEqual(len(r.todo), 3); r.one(); x = self.lines(r); self.assertEqual((x[0]["pool"], x[0]["late"], x[0]["mint"]), ("big", 1, "log"))         # a new machine goes on where the last one stopped
         site.down = True
         for i in range(12): t[0] += 400; r.todo = [j for j in r.todo if j["mint"] == "N"]; r.one()
-        self.assertEqual(self.lines(r)[-1].get("missing"), "429"); self.assertEqual(r.todo[0]["left"], ["after2h", "after24h"])
+        self.assertEqual(self.lines(r)[-1].get("missing"), "429"); self.assertEqual(r.todo[0]["left"], ["hours", "after2h", "after24h"])
+        with open(r.file, "w") as f: json.dump([{"ts": T, "mint": "a", "left": ["after2h"]}, {"ts": T, "mint": "b", "left": ["before", "after2h"]}], f)
+        r = self.rec(t, run)[0]; r.save(); r = self.rec(t, run)[0]; self.assertEqual([j["left"] for j in r.todo], [["hours", "after2h"], ["before", "hours", "after2h"]])
 
     def test_the_bot_hands_over_its_moments(self):
         bot.RUN = tempfile.mkdtemp(); got = []; self.addCleanup(setattr, bot, "RECORD", None); bot.RECORD = type("R", (), {"add": lambda s, o: got.append(o) or 1 / 0})(); bot.check(dict(bot.meme.DEFAULTS), False, T, lambda u: [], find=False); self.assertEqual(got, [[]])       # its failure never reaches the bot
