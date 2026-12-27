@@ -120,3 +120,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 20:45 UTC,BUY,Max,6n4ev4EuFt4E782kJm4kg4D1ENVJmPCzwSA9WiqaGrHh,5.344470499892309e-05,4.7882,0.0,"new coin, broke out, then fell 25% from its high"
 2026-12-27 20:46 UTC,SELL,Max,6n4ev4EuFt4E782kJm4kg4D1ENVJmPCzwSA9WiqaGrHh,4.581310385257338e-05,4.1045,-0.6837,stop
 2026-12-27 22:10 UTC,BUY,Snoopy,DRJu6FiiGNmoPcHDy6DDt9MwzTPUZBegKvCYmnQToMxr,2.4551997580962934e-05,4.754,0.0,"new coin, broke out, then fell 27% from its high"
+2026-12-27 22:10 UTC,SELL,Snoopy,DRJu6FiiGNmoPcHDy6DDt9MwzTPUZBegKvCYmnQToMxr,2.4811172178568637e-05,4.8042,0.0502,sell line
