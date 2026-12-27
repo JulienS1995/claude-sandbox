@@ -72,3 +72,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 07:28 UTC,BUY,ETF500,CSuq18ARzd6579QCvKLAZuTbeChkKHBZyDKeRF3npump,1.7207247219355884e-05,5.0444,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-27 07:28 UTC,SELL,ETF500,CSuq18ARzd6579QCvKLAZuTbeChkKHBZyDKeRF3npump,1.4084915171834112e-05,4.1291,-0.9153,crashed past the sell line between checks
 2026-12-27 08:49 UTC,BUY,TESTNET,DSenzxKkwWvsV1AFCmTuLVs6M5oiv1KUBkfvrmogpump,7.561009691889687e-05,9.9953,0.0,"broke out, then fell 26% from its high"
+2026-12-27 08:52 UTC,SELL,TESTNET,DSenzxKkwWvsV1AFCmTuLVs6M5oiv1KUBkfvrmogpump,7.715298385725465e-05,10.1993,0.204,sell line
