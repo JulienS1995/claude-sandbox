@@ -18,6 +18,7 @@ main() {
       --jq '[.workflow_runs[]|select(.display_title=="bottom kill" or .display_title=="bottom resume")][0]|select(.)|"\(.id) \(.display_title)"' 2>/dev/null)
     if [ -n "$next" ] && [[ "$HANDLED" != *" ${next%% *} "* ]]; then HANDLED="$HANDLED${next%% *} "; cmd="${next##* }"; fi
   done
+  gh workflow run bottom-bot.yml --ref main -f command=once || echo "the next machine has to wait for GitHub's clock"      # GitHub's clock can be more than an hour late, so this machine calls the next one itself
   exit $rc
 }
 save() {
