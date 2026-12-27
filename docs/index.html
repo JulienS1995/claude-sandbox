@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-nL+GTLnH4JIkq5sqDJJ1wALlv/obqqDdjcPfyHeh1Kk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-IbUsBbDIe45QZcNiK8amVNO3YDQOHpu7y+fQ7q+mpz4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -183,14 +183,14 @@ function paint(c,p,R,m){
   c.s.setData(R.map(b=>({time:b[0]+TZ,open:b[1],high:b[2],low:b[3],close:b[4]})));const Ls=p.line||[],end=p.closed||1e12,at=t=>{let a=R[0][0];for(const b of R)if(b[0]<=t)a=b[0];else break;return a+TZ};
   c.g.setData(Ls.length?R.filter(b=>b[0]+m*60>p.ts&&b[0]<=end).map(b=>{let v=Ls[0][1];for(const z of Ls)if(z[0]<b[0]+m*60)v=z[1];return{time:b[0]+TZ,value:v}}):[]);
   for(const z of c.lines)c.s.removePriceLine(z);c.lines=[];const add=(v,title,color,s=2)=>v&&c.lines.push(c.s.createPriceLine({price:v,title,color,lineStyle:s,lineWidth:1,axisLabelVisible:true}));
-  if(!p.scan)add(p.entry,"Bought",C.ink);else{const z=strike(p.mint);if(z)add(z.price,z.sure?"Strike":"About strike",C.gold,z.sure?0:2)}add(p.sell,p.entry?"Sell "+from(p):"Sell line",C.gold,0);
+  if(!p.scan)add(p.entry,"Bought",C.ink);else{const z=strike(p.mint);if(z?.after)add(z.after,"Needs this low first",C.dim,2);else if(z)add(z.price,z.sure?"Strike":"About strike",C.gold,z.sure?0:2)}add(p.sell,p.entry?"Sell "+from(p):"Sell line",C.gold,0);
   const sell=q=>[q.closed,{position:"aboveBar",color:q.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(q.profit)}],buy=q=>[q.ts,{position:"belowBar",color:C.cy,shape:"arrowUp",text:"Buy"}];
   const mk=p.scan?[...shut().filter(q=>q.mint==p.mint).flatMap(q=>[buy(q),sell(q)]),[p.ts,{position:"aboveBar",color:C.gold,shape:"circle",text:"Checked"}]]:[buy(p),...(p.closed?[sell(p)]:[])];
   c.s.setMarkers(mk.filter(z=>z[0]>=R[0][0]).sort((a,b)=>a[0]-b[0]).map(z=>({time:at(z[0]),...z[1]})))
 }
 let big,vs,shown="",rows=[],busy=0;
 function make(){
-  if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?strike(p.mint)?.price||0:p.entry,p.sell]:[]});
+  if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?goal(p.mint)||0:p.entry,p.sell]:[]});
   vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});
   big.ch.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
 }
@@ -212,20 +212,21 @@ function tabs(){
 }
 /* the second bot: the price at which a waiting coin would be bought */
 const strike=m=>bot=="bottom"?(d.meme?.waiting_coins||[]).find(k=>k.mint==m)?.strike:null;
+const goal=m=>{const z=strike(m);return z&&(z.after||z.price)};      // what the coin waits for: first its low, then its strike
 function wanted(k){
   const z=k.strike,v=live[k.mint]?.v||k.now;if(!z)return["No strike",cap(k.say||"followed since "+H(k.since))+"."];const away=t=>Math.abs((t/v-1)*100).toFixed(1)+"%";
-  return[`${z.sure?"Strike":"About"} <b class="gold">${px(z.price)}</b>`,z.sure?(v<z.price?`Now ${px(v)}, ${away(z.price)} to go.`:`Now ${px(v)}, at the strike. The other checks decide.`)+(z.top?z.price>z.top?` It would be skipped, because the stop would be more than 10% away.`:` Pays ${px(z.top)} at most.`:""):z.after?v>z.after?`Now ${px(v)}. Has to fall ${away(z.after)} first, to ${px(z.after)}.`:`Now ${px(v)}, falling to a new low.`:`Now ${px(v)}. The low may be in. Waits for ${v<z.price?"a bounce and a dip":"a dip"} that holds.`]}
+  return[z.after?`Needs a low of <b>${px(z.after)}</b>`:`${z.sure?"Strike":"About"} <b class="gold">${px(z.price)}</b>`,z.sure?(v<z.price?`Now ${px(v)}, ${away(z.price)} to go.`:`Now ${px(v)}, at the strike. The other checks decide.`)+(z.top?z.price>z.top?` It would be skipped, because the stop would be more than 10% away.`:` Pays ${px(z.top)} at most.`:""):z.after?v>z.after?`Now ${px(v)}, has to fall ${away(z.after)}. After that low it would buy on the way up, near ${px(z.price)}.`:`Now ${px(v)}, making its low. Would buy on the way up, near ${px(z.price)}.`:`Now ${px(v)}. The low may be in. Waits for ${v<z.price?"a bounce and a dip":"a dip"} that holds.`]}
 const nearest=()=>{const r=k=>{const z=k.strike;return!z?9:z.sure?Math.abs(z.price/k.now-1):z.after?2+Math.max(0,1-z.after/k.now):1};return(d.meme?.waiting_coins||[]).slice().sort((a,b)=>r(a)-r(b))};      // the coin closest to its strike first
 let allw=false;
 function strikes(){
   if(bot!="bottom"||!d?.meme)return;const q=nearest(),w=q;
-    html("wait",!w.length?`<p class="note" style="border:0">${BOTS[bot].wait}</p>`:`<p class="note" style="border:0">Strike is the price that starts a buy, if all other checks pass too. "About" is an estimate, because the coin still has to make its low.</p>`+(allw?q:q.slice(0,10)).map(k=>{const[a,b]=wanted(k);return`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${a}</span><small>${E(b)}</small></button>`}).join("")+(w.length>10?`<button class="wl" id="wmore"><b class="gold">${allw?"Show fewer":`Show all ${w.length}`}</b></button>`:""));
+    html("wait",!w.length?`<p class="note" style="border:0">${BOTS[bot].wait}</p>`:`<p class="note" style="border:0">A coin needs a deep low first. Then its strike appears: the price on the way back up that starts a buy, if all other checks pass too. "About" is an estimate.</p>`+(allw?q:q.slice(0,10)).map(k=>{const[a,b]=wanted(k);return`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${a}</span><small>${E(b)}</small></button>`}).join("")+(w.length>10?`<button class="wl" id="wmore"><b class="gold">${allw?"Show fewer":`Show all ${w.length}`}</b></button>`:""));
 }
 const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}" target="_blank" rel="noopener">Market page</a>`,lasted=h=>h<1?Math.max(1,Math.round(h*60))+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
 function stage(){
   const p=item();if(!p){html("chh","<h2>No trades yet</h2>");return}tabs();const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   if(p.scan){const r=p.scan,l=live[p.mint],n=r.checks.length;html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">${state(r)}</span></div><div class="r"><b>${l?px(l.v):""}</b><span class="dim">${l?"Live price":""}</span></div>`);
-    const z=strike(p.mint),zb=z?box(px(z.price),z.sure?"Strike":"Strike, estimate"):"";html("nums",zb+(n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour")+box(worth(p.mint)||"-","Market cap"):box(worth(p.mint)||"-","Market cap")));html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
+    const z=strike(p.mint),zb=z?z.after?box(px(z.after),"Needs this low first"):box(px(z.price),z.sure?"Strike":"Strike, estimate"):"";html("nums",zb+(n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour")+box(worth(p.mint)||"-","Market cap"):box(worth(p.mint)||"-","Market cap")));html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
   const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),span=lasted(((p.closed||Date.now()/1e3)-p.ts)/3600),A=(p.after||[]).filter(r=>r[0]>p.closed),low=!p.closed&&n.v<=p.sell;
   html("chh",`<div><h2>${E(p.coin)}</h2><span class="${p.closed?K(p.profit):low?"dn":"up"}">${p.closed?(p.profit<0?"Loss":"Win")+(p.part?`, ${Math.round(p.part*100)}% of the coins`:"")+(p.round?", before the reset":""):low?"Below the sell line, selling":p.run?"Last 30%, still running":"Holding now"}</span></div><div class="r"><b class="${K(n.pr)}">${P(n.pc)}</b><span class="${K(n.pr)}">${S(n.pr)} after costs</span></div>`);
   html("nums",box(px(p.entry),"Bought at")+box(p.closed?p.exit?px(p.exit):"$0":px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(px(p.sell),`Sell line, ${from(p)} from entry`))+box(worth(p.mint,p.closed?p.entry:n.v)||"-",p.closed?"Market cap when bought":"Market cap"));
@@ -244,7 +245,7 @@ async function minis(){if(!window.LightweightCharts||document.body.classList.con
 async function small(o,p,still){
   let r;try{r=await bars(p,1)}catch{return}if(!still())return;const R=fill(p,r,1),say=w=>{if(o.w!==w)o.el.lastElementChild.textContent=o.w=w};if(R.length<2)return say("No candles for this coin right now. Trying again shortly.");
   if(!o.c){const b=base();b.handleScroll=b.handleScale=false;b.layout.fontSize=11;o.c=candles(o.el.querySelector(".mini"),b,()=>o.near||[])}
-  o.near=(p.scan?[strike(p.mint)?.price]:[p.entry,p.sell]).filter(Boolean);paint(o.c,p,R,1);
+  o.near=(p.scan?[goal(p.mint)]:[p.entry,p.sell]).filter(Boolean);paint(o.c,p,R,1);
   if(!o.fit){const n=p.closed?Math.min(R.length,R.findLastIndex(b=>b[0]<=p.closed)+12):R.length,s=p.scan?n-60:Math.max(0,R.findIndex(b=>b[0]+60>p.ts));o.c.ch.timeScale().setVisibleLogicalRange(p.scan?{from:s,to:n+3}:{from:Math.max(0,Math.min(s-Math.max(12,(n-s)*.4),n-40)),to:n+2});o.fit=1}
   say(`1-minute candles${r.src?" from "+r.src:""}`)
 }
@@ -301,7 +302,7 @@ function scanned(){
   const r=found(coin);$("sc").hidden=!r;if(!r){sc?.c?.ch.remove();sc=null;html("scc","");return}kept=r;
   const p=trade(r)||scan(r),k=id(p)+(p.scan?"":"t"),l=live[r.mint];
   if(sc?.k!=k){sc?.c?.ch.remove();$("scc").innerHTML='<div class="tc"><div></div><div class="mini"></div><div class="cap">Loading candles</div></div>';$("scc")._h=null;sc={k,scan:1,el:$("scc").firstElementChild}}
-  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}${worth(r.mint)?`. Market cap <b>${worth(r.mint)}</b>`:""}${strike(r.mint)?`. ${strike(r.mint).sure?"Strike":"Strike about"} <b class="gold">${px(strike(r.mint).price)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
+  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}${worth(r.mint)?`. Market cap <b>${worth(r.mint)}</b>`:""}${strike(r.mint)?`. ${strike(r.mint).after?`Needs a low of <b>${px(strike(r.mint).after)}</b> first`:`${strike(r.mint).sure?"Strike":"Strike about"} <b class="gold">${px(strike(r.mint).price)}</b>`}`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
   const c=sc;if(window.LightweightCharts&&!document.body.classList.contains("moving"))small(c,p,()=>sc==c)
 }
 
