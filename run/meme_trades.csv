@@ -117,3 +117,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 19:21 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.584440556394498e-05,9.72,0.0654,sell line
 2026-12-27 19:59 UTC,BUY,dINU,45A4VfYciT3wzobLBGfLNGcPyxD6T72kJFqZiXXZpump,5.333853881380329e-05,4.8306,0.0,"new coin, broke out, then fell 29% from its high"
 2026-12-27 20:00 UTC,SELL,dINU,45A4VfYciT3wzobLBGfLNGcPyxD6T72kJFqZiXXZpump,4.3981250486452724e-05,3.9832,-0.8474,sell line
+2026-12-27 20:45 UTC,BUY,Max,6n4ev4EuFt4E782kJm4kg4D1ENVJmPCzwSA9WiqaGrHh,5.344470499892309e-05,4.7882,0.0,"new coin, broke out, then fell 25% from its high"
