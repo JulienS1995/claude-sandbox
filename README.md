@@ -130,7 +130,7 @@ In `config.json`:
 
 ## Volume shelves on the chart
 
-The purple bars against the price axis of the big chart show how many dollars were traded at each price, from the candles that are loaded: about 5 hours at 1m, 25 hours at 5m, 12 days at 1h. A bright bar is a shelf: a busy price and its neighbours, with 8% or more of the volume. The text under the chart names the nearest shelf below (support) and above (resistance). A closed trade shows only what was known at its buy. The bots do not use the shelves.
+The purple bars against the price axis of the big chart show how many dollars were traded at each price, from the candles that are loaded: about 6 hours at 1m, 25 hours at 5m, 12 days at 1h. A bright bar is a shelf: a busy price and its neighbours, with 8% or more of the volume. The text under the chart names the nearest shelf below (support) and above (resistance). A closed trade shows only what was known at its buy. The bots do not use the shelves.
 
 ## SnipperBot
 
