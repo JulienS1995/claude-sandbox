@@ -429,7 +429,7 @@ def obey(s, o, now):
     p["ask"] = now; return f"Selling all {p['name']}."
 
 
-def facts(q): return {**{x: q.get(x) for x in ("price", "liq", "cap", "born", "vol", "buys", "sells", "h1", "m5")}, **({"alt": q["alt"]} if q.get("alt") else {})}
+def facts(q): return {**{x: q.get(x) for x in ("price", "liq", "cap", "born", "vol", "buys", "sells", "h1", "m5", "pool")}, **({"alt": q["alt"]} if q.get("alt") else {})}
 
 
 def step(s, c, now, get, kill=False, find=True, buy=None):

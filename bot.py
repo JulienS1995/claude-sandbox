@@ -11,7 +11,7 @@ Two bots run from this code, each on its own machine with its own money and file
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import urllib.error
-import bottom, dashboard, meme
+import bottom, dashboard, meme, shelves
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run"))
 CONFIG = os.environ.get("BOT_CONFIG", "config.json"); NAME = os.environ.get("BOT_NAME", ""); WORD = NAME + " " if NAME else ""      # the second bot only listens to orders and commands that start with its name
 
@@ -62,6 +62,7 @@ class Net:
 
 
 NET = Net()
+RECORD = None             # set by the running bot: keeps everything around each buy moment for the reviews, see shelves.py
 
 
 def messages(host="pumpportal.fun", path="/api/data", ask="subscribeMigration"):
@@ -384,6 +385,8 @@ def check(c, stop=False, now=None, get=None, find=True, buy=None):
     out = s.pop("out", []); save_meme(s)
     try: note("meme", out, c, now)
     except OSError as e: print("record not written:", e)
+    try: RECORD and RECORD.add(out)
+    except Exception as e: print("recorder:", e)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f}" + (f", {r['pnl']:+.2f}" if r["side"] == "SELL" else "") + f" ({r['why']})")
@@ -500,7 +503,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
 
 
 def main():
-    global ORDERS
+    global ORDERS, RECORD
     with open(os.path.join(HERE, CONFIG)) as f: conf = json.load(f)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     c = {**meme.DEFAULTS, **(bottom.DEFAULTS if conf.get("strategy") == "bottom" else {}), **conf.get("rules", {})}; cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
@@ -534,7 +537,7 @@ def main():
             return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0
