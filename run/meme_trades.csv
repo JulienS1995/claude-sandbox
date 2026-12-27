@@ -109,3 +109,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 17:23 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,5.780345095490707e-05,3.9977,-0.9892,crashed past the sell line between checks
 2026-12-27 17:52 UTC,BUY,SKYNET,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,0.0037596551483547657,9.8747,0.0,fell 23% and turned up
 2026-12-27 17:52 UTC,BUY,Freenet,4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump,8.009646871650915e-05,9.8592,0.0,"broke out, then fell 34% from its high"
+2026-12-27 17:56 UTC,SELL,Freenet,4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump,6.886368321832298e-05,8.4765,-1.3827,crashed past the sell line between checks
