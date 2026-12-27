@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9XJfc+6baw80w0WjyzXBahWfs/Wj/WoMFJdyWlfgLD8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dKh0yLdscTeJG+gMx8dD18h6Db2sz//WqGLyk0hB3GQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@ td button small{display:block;font-weight:400;font-size:12px;color:var(--dim)}
 .open{border-color:var(--gold)}.tc{background:var(--pan);display:flex;flex-direction:column}.tc button{width:100%}.tc .mini{height:220px}.tc .cap{padding:4px 12px 10px;font-size:12.5px;color:var(--dim)}@media(min-width:1000px){.pos:has(.tc:only-child) .mini{height:300px}}.pos.many .mini{height:150px}.open .ph{background:#ffb93b14}.pos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:1px;background:var(--pan)}.tc{outline:1px solid var(--rule)}.pos button{background:var(--pan);padding:13px 12px 13px 15px;display:grid;grid-template-columns:1fr auto;gap:3px 12px;align-items:baseline;box-shadow:inset 4px 0 0 var(--up)}.pos button.l{box-shadow:inset 4px 0 0 var(--dn)}.pos b{font:700 25px/1.1 "Chakra Petch",sans-serif}.pos b:nth-of-type(2){text-align:right}.pos span{font-size:13px;color:var(--dim)}.pos span:nth-of-type(2){text-align:right}.pos .meter{grid-column:1/-1;margin-top:7px;height:7px;border-radius:2px;background:var(--hi);position:relative}.pos .meter i{position:absolute;inset:0 auto 0 0;border-radius:2px;background:var(--up)}.pos .l .meter i{background:var(--dn)}.pos .meter u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}.pos small{grid-column:1/-1;font-size:12.5px;color:var(--dim)}
 .tabs{display:flex;gap:6px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}.tabs button{flex:none;min-height:44px;padding:4px 12px;border:1px solid var(--rule);border-radius:4px;line-height:1.25}.tabs small{display:block;font-size:12px}.tabs button[aria-pressed=true]{background:var(--hi);border-color:var(--gold)}
 .ch{display:flex;justify-content:space-between;align-items:start;gap:10px;padding:4px 12px 8px}.ch h2{font-size:25px}.ch .r{text-align:right;flex:none}.ch .r b{font:700 24px/1.1 "Chakra Petch",sans-serif;display:block}
-.tf{display:flex;padding:0 12px;gap:4px;align-items:center;flex-wrap:wrap}.tf button{min-height:40px;min-width:44px;text-align:center;color:var(--dim);border-radius:4px}.tf button[aria-pressed=true]{color:var(--ink);background:var(--hi);font-weight:700}
+.tf{display:flex;padding:0 12px;gap:4px;align-items:center;flex-wrap:wrap}.tf [data-shelf]{padding:0 10px}.tf button{min-height:40px;min-width:44px;text-align:center;color:var(--dim);border-radius:4px}.tf button[aria-pressed=true]{color:var(--ink);background:var(--hi);font-weight:700}
 #ohlc{padding:5px 12px;min-height:44px;font-size:12.5px;color:var(--dim)}#ohlc b{color:var(--ink);font-weight:500}
 #tc{height:370px;touch-action:pan-y}#eq{height:260px}@media(min-width:1000px){#tc{height:460px}}
 .lg{display:flex;flex-wrap:wrap;gap:4px 15px;padding:8px 12px;font-size:12.5px;color:var(--dim)}.lg i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}
@@ -99,7 +99,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <main class="desk" id="desk" hidden>
 <section data-box="open" data-name="Open trades" class="p c12 open" id="openp"><div class="ph"><h2>Open trades</h2><span id="opn"></span></div><div class="pos" id="pos"></div></section>
 <section data-box="log" data-name="Trades by day" class="p c5"><div class="ph"><h2>Trades by day</h2><span id="tot"></span></div><div class="pick"><select id="day" aria-label="Day"></select></div><div class="sum" id="dsum"></div><div id="trs"></div><button id="moreb" class="more" hidden></button></section>
-<section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
+<section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><p class="note" id="shelf" hidden></p><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
 <section data-box="scan" data-name="Coin scanner" class="p c5 radar"><div class="ph"><h2>Coin scanner</h2><span id="rn"></span></div><div class="pb" id="radar"></div><div class="fun" id="fun"></div><div id="sc" hidden><div id="sch"></div><div id="scc"></div></div><div id="why"></div></section>
 <section data-box="wait" data-name="Watch list" class="p c7" id="waitb"><div class="ph"><h2>Watch list</h2><span id="wn"></span></div><div id="wait"></div></section>
 <section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin, cap</th><th>Volume 1h</th><th>Passed</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
@@ -188,17 +188,46 @@ function paint(c,p,R,m){
   const mk=p.scan?[...shut().filter(q=>q.mint==p.mint).flatMap(q=>[buy(q),sell(q)]),[p.ts,{position:"aboveBar",color:C.gold,shape:"circle",text:"Checked"}]]:[buy(p),...(p.closed?[sell(p)]:[])];
   c.s.setMarkers(mk.filter(z=>z[0]>=R[0][0]).sort((a,b)=>a[0]-b[0]).map(z=>({time:at(z[0]),...z[1]})))
 }
+/* ---- volume shelves: how much was traded at each price ---- */
+/* Candles: [time, open, high, low, close, dollars]. The dollars of a candle are spread evenly over the prices it touched. A shelf is a busy price and its neighbours with at least half of its volume. */
+function shelves(R,price){
+  const Q=R.filter(b=>b[5]>0&&b[3]>0&&b[2]>0);if(Q.length<10||!price)return null;
+  const a=Math.log(Math.min(...Q.map(b=>b[3]))),z=Math.log(Math.max(...Q.map(b=>b[2]))),w=Math.max(.015,(z-a)/60),n=Math.max(1,Math.ceil((z-a)/w-1e-9)),v=Array(n).fill(0);let all=0;
+  for(const b of Q){const l=(Math.log(b[3])-a)/w,h=(Math.log(b[2])-a)/w,i=Math.min(n-1,Math.floor(l)),j=Math.min(n-1,Math.floor(h));all+=b[5];
+    if(h-l<1e-9)v[i]+=b[5];else for(let k=i;k<=j;k++)v[k]+=b[5]*Math.max(0,Math.min(h,k+1)-Math.max(l,k))/(h-l)}
+  const at=k=>Math.exp(a+k*w),used=new Set,top=[];
+  for(const k of v.map((_,i)=>i).sort((x,y)=>v[y]-v[x])){if(top.length==4)break;if(used.has(k)||used.has(k-1)||used.has(k+1)||v[k]<1.5*all/n)continue;let i=k,j=k;while(i>0&&!used.has(i-1)&&v[i-1]>=v[k]/2)i--;while(j<n-1&&!used.has(j+1)&&v[j+1]>=v[k]/2)j++;
+    let t=0;for(let q=i;q<=j;q++){used.add(q);t+=v[q]}if(t/all>=.08)top.push({lo:at(i),hi:at(j+1),share:t/all,i,j})}
+  return{bins:v.map((x,k)=>({lo:at(k),hi:at(k+1),v:x,shelf:top.some(t=>k>=t.i&&k<=t.j)})),max:Math.max(...v),price,top}
+}
+/* drawn behind the candles, against the price axis */
+const layer={sh:null,attached(o){this.o=o},updateAllViews(){},paneViews(){return[this.view]}};
+layer.view={zOrder:()=>"bottom",renderer:()=>({draw:t=>t.useMediaCoordinateSpace(({context:x,mediaSize:S})=>{
+  const h=layer.sh,y=p=>layer.o.series.priceToCoordinate(p);if(!h)return;const W=Math.min(S.width*.3,240);
+  for(const b of h.bins){const u=y(b.hi),e=y(b.lo),w=W*b.v/h.max;if(u==null||e==null||w<.5)continue;x.fillStyle=C.vio+(b.shelf?"8c":"33");x.fillRect(S.width-w,u,w,Math.max(1,e-u-1))}
+  x.font='600 11px "JetBrains Mono",monospace';x.textAlign="right";x.textBaseline="middle";x.fillStyle=C.ink;
+  for(const t of h.top){const u=y(t.hi),e=y(t.lo);if(u==null||e==null)continue;const m=(u+e)/2,w=W*Math.max(...h.bins.slice(t.i,t.j+1).map(b=>b.v))/h.max;if(m>8&&m<S.height-8)x.fillText(Math.round(t.share*100)+"%",S.width-w-6,m)}
+})})};
+let shelf=1;try{shelf=localStorage.getItem("astrobot-shelves")!=="0"?1:0}catch{}
+/* what the shelves say in words. A closed trade shows only what was known at its buy */
+function shelfwords(h,p){
+  if(!shelf)return"";const w=p.closed?"the buy price":"the price";if(!h)return p.closed?"Too little trading before the buy to show volume shelves.":"No volume data for shelves right now.";
+  const v=h.price,say=t=>`${px(t.lo)} to ${px(t.hi)} (${Math.round(t.share*100)}% of the volume)`,In=h.top.find(t=>t.lo<=v&&v<=t.hi),lo=h.top.filter(t=>t.hi<v).sort((a,b)=>b.hi-a.hi)[0],hi=h.top.filter(t=>t.lo>v).sort((a,b)=>a.lo-b.lo)[0],off=t=>Math.abs((t/v-1)*100).toFixed(0)+"%";
+  return`<b>Volume shelves${p.closed?" at the buy":""}.</b> `+(In?`${cap(w)} is on a shelf: ${say(In)}. `:"")+(lo?`Support ${off(lo.hi)} under ${w}: ${say(lo)}. `:In?"":`No shelf under ${w}. `)+(hi?`Resistance ${off(hi.lo)} above: ${say(hi)}. `:"")+"A shelf shows where many traded, not that the price will hold there."
+}
 let big,vs,shown="",rows=[],busy=0;
 function make(){
   if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?goal(p.mint)||0:p.entry,p.sell]:[]});
-  vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});
+  vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});big.s.attachPrimitive(layer);
   big.ch.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
 }
 const read=b=>{if(b)html("ohlc",`${D(b[0])} &nbsp;Open <b>${fmt(b[1])}</b> High <b>${fmt(b[2])}</b> Low <b>${fmt(b[3])}</b> Close <b class="${b[4]<b[1]?"dn":"up"}">${fmt(b[4])}</b>`)};
 async function plot(){
   const p=item();if(!p)return;make();if(!big){html("ohlc","The chart could not load. Refresh to try again.");return}
-  const m=p.scan&&tf<1?1:tf,w=id(p)+m,my=++busy;html("tf",[...(p.scan?[]:[[1/6,"10s"]]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"]].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join(""));
+  const m=p.scan&&tf<1?1:tf,w=id(p)+m,my=++busy;html("tf",[...(p.scan?[]:[[1/6,"10s"]]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"]].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join("")+`<button data-shelf aria-pressed="${!!shelf}">Shelves</button>`);
   if(w!=shown)html("ohlc","Loading candles");const r=await bars(p,m);if(my!=busy)return;rows=fill(p,r,m);
+  let vr=rows;if(shelf&&m<1){try{vr=fill(p,await bars(p,1),1)}catch{vr=[]}if(my!=busy)return}const mm=Math.max(1,m);
+  layer.sh=shelf?shelves(p.closed?vr.filter(b=>b[0]+mm*60<=p.ts):vr,p.closed?p.entry:live[p.mint]?.v||vr.at(-1)?.[4]):null;html("shelf",shelfwords(layer.sh,p));$("shelf").hidden=!shelf;
   $("tc").hidden=rows.length<2;if(rows.length<2){big.s.setData([]);big.s.setMarkers([]);big.g.setData([]);vs.setData([]);for(const z of big.lines)big.s.removePriceLine(z);big.lines=[];html("ohlc",p.closed?"No candles left for this trade.":"No candles for this coin right now. Trying again shortly.");shown="";return}
   paint(big,p,rows,m);vs.setData(rows.map(b=>({time:b[0]+TZ,value:b[5],color:b[4]<b[1]?C.dn+"88":C.up+"77"})));
   if(w!=shown){const i=t=>rows.findIndex(b=>b[0]+m*60>t),n=rows.length;let a=n-(innerWidth<700?70:130),b=n+3;
@@ -391,6 +420,7 @@ document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[d
   if(b){sel=b.dataset.s;tf=1;stage();plot();caps();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
   if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();caps();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
   if(m){tf=+m.dataset.m;plot()}
+  if(e.target.closest("[data-shelf]")){shelf=shelf?0:1;try{localStorage.setItem("astrobot-shelves",shelf)}catch{}plot()}
   if(r){days=+r.dataset.d;document.querySelectorAll("[data-d]").forEach(x=>x.setAttribute("aria-pressed",x==r));equity()}};
 /* boxes: the order is kept on this device */
 const desk=$("desk"),boxes=()=>[...desk.querySelectorAll(":scope>[data-box]")],first=boxes().map(b=>b.dataset.box),keep=()=>{try{localStorage.setItem("astrobot-boxes",JSON.stringify(boxes().map(b=>b.dataset.box)))}catch{}marks()};

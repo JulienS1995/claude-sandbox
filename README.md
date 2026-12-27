@@ -128,6 +128,10 @@ In `config.json`:
 
 **Alerts on your phone (optional):** install the free ntfy app, subscribe to a topic name that is hard to guess, and save that name in this repository as the Actions secret `NTFY_TOPIC`.
 
+## Volume shelves on the chart
+
+The purple bars against the price axis of the big chart show how many dollars were traded at each price, from the candles that are loaded: about 5 hours at 1m, 25 hours at 5m, 12 days at 1h. A bright bar is a shelf: a busy price and its neighbours, with 8% or more of the volume. The text under the chart names the nearest shelf below (support) and above (resistance). A closed trade shows only what was known at its buy. The bots do not use the shelves.
+
 ## SnipperBot
 
 Started on December 26, 2026 to test one idea: buy a low, but only when the coin is safe, the selling is spent, the price has turned, and real buyers are back. All its rules are on its tab of the rules page and at the top of `bottom.py`. It has not shown a profit yet: on recordings the design without order flow lost 4.5% per trade.
