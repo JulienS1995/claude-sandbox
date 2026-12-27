@@ -483,7 +483,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
             s, log, notes = check(cfg, now=clock(), get=src, find=go, buy=find); n += 1; looks += go; scout = None if go else scout; trades += len(log); bad += bool(notes)
             if log: done = not (show and s["open"]); show and not done and show(clock())
             elif show and ORDERS and ORDERS.news: ORDERS.news = False; show(clock())
-            elif pulse and s["open"]: pulse(clock())                    # the page keeps up with the sell line while a coin is held
+            elif pulse and (s["open"] or cfg.get("bottom")): pulse(clock())                    # the page keeps up with the sell line while a coin is held
     if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
     print(f"{n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
@@ -512,12 +512,16 @@ def main():
         stop = load()["kill"]; m = meme_state() or {}; scout = Scout(c, time.time()) if (m.get("open") or m.get("cand")) and not stop else None
         while scout and not scout.ready(): time.sleep(.2); glance()
         notes = check(c, stop, get=scout, buy=not stop and left() > 900)[2]; quick.append(time.time()); px = beside(market); return account(c, notes, prices=px)
-    def publish():                                 # sends the results while the price checks go on
-        if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH], cwd=RUN if NAME else HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+    def publish(page=False):                       # sends the results while the price checks go on; with `page` only what the page shows
+        if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH.replace("git add -A", "git add dashboard.json") if page else PUBLISH], cwd=RUN if NAME else HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     def lines(): return {k: meme.exit_price(p, c) / p["entry"] for k, p in meme_state()["open"].items()}
     def show(now): account(c, now=now); publish(); sent.update(at=now, lines=lines())
     def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 2 minutes
         if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
+        if not meme_state()["open"]:               # the second bot, nothing held: the page keeps up with the exact buy prices
+            x = any((k.get("strike") or {}).get("sure") for k in meme_state()["cand"].values())
+            if x or sent.get("sure"): account(c, now=now); publish(True); sent.update(at=now, sure=x)
+            return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
     new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)

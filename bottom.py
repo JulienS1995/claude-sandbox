@@ -24,6 +24,7 @@ DEFAULTS = {
     "buy_slip": 0.015, "buy_over": 0.035,      # 2% above the price of the signal, plus the usual 1.5% of costs
 }
 SEARCH = "https://lite-api.jup.ag/tokens/v2/search?query="
+TYPICAL = 0.10                                             # how far above the low a typical turn completes, see strike()
 EYES = None                                                # set by the running bot, see Eyes
 
 
@@ -90,18 +91,34 @@ def grid(px, tick, n=300):
     return out[::-1]
 
 
+def strike(p, c=DEFAULTS, used=False):
+    """The buy price as things stand, for the page only: {"price", "sure", "after", "top"}, or None. Nothing is bought with it.
+    Once a bounce and a dip are there, the price that starts the buy is known exactly. Before that it is an estimate: a typical turn on the recordings completed 10% above the low. "after" is the price the coin has to fall to first, "top" the most the stop rule lets it pay."""
+    now = len(p) - 1; lo, hi = lowest(p); high = max(p[-120:]); most = lambda base: base * (1 - c["under_low"]) / (1 - c["stop"])
+    if find_low(p, c) and not used:
+        S = []; top = max(range(lo, now + 1), key=lambda k: p[k]); dip = min(p[top:]); b = max(0, lo - 120)
+        if p[top] >= (1 + c["bounce"]) * p[lo] and (1 + c["holds"]) * p[lo] <= dip <= (1 - c["dips"]) * p[top]: S.append(((dip + p[top]) / 2, most(dip)))
+        if now - lo <= c["sweep_minutes"] * 2 and lo - b > 40:
+            old = min(range(b, lo - 20), key=lambda k: p[k])
+            if old > hi and (1 - c["sweep_under"]) * p[old] <= p[lo] < p[old]: S.append((p[old], most(p[lo])))
+        x, top = min(S, default=(p[lo] * (1 + TYPICAL), None)); return {"price": x, "sure": bool(S), "after": None, "top": top}
+    if 1 - p[lo] / p[hi] >= c["fall_min"] and now == lo and 1 - p[lo] / p[hi] <= c["fall_max"]: return {"price": p[lo] * (1 + TYPICAL), "sure": False, "after": None, "top": None}      # making its low right now
+    low = min(high * (1 - c["fall_min"]), p[lo])                               # a new low has to be under the old one, and 35% under the high
+    return {"price": low * (1 + TYPICAL), "sure": False, "after": low, "top": None} if low >= high * (1 - c["fall_max"]) else None
+
+
 def signal(k, tick, c):
     """Looks at one coin. Sets what the page says about it and returns the signal when a turn has just completed, once per low."""
-    p = grid(k["px"], tick); now = len(p) - 1
+    p = grid(k["px"], tick); now = len(p) - 1; k["strike"] = None; k["now"] = p[-1] if p else None
     if len(p) < 41: k["say"] = f"followed for {len(p) // 2} minutes, needs 20"; return None
-    lo, hi = lowest(p); fall = 1 - p[lo] / p[hi]; k["fall"] = round(1 - p[now] / max(p[-120:]), 3); up = p[now] / p[lo] - 1
+    lo, hi = lowest(p); fall = 1 - p[lo] / p[hi]; k["fall"] = round(1 - p[now] / max(p[-120:]), 3); up = p[now] / p[lo] - 1; at = tick - 30 * (now - lo); tried = any(abs(at - x) < 45 for x in k.setdefault("used", [])); k["strike"] = strike(p, c, tried)
     r = find_low(p, c)
     if not r:
         k["say"] = f"fell {k['fall']:.0%}, but it was lower earlier this hour" if fall < c["fall_min"] <= k["fall"] else f"{k['fall']:.0%} under its high of the last hour, waits for a fall of {c['fall_min']:.0%}" if fall < c["fall_min"] else f"fell {fall:.0%}, more than {c['fall_max']:.0%} counts as a collapse" if fall > c["fall_max"] else "making new lows right now" if now == lo else f"its low was {(now - lo) / 2:.0f} minutes ago, waits for a new one" if now - lo > c["low_minutes"] * 2 else f"already {up:.0%} above its low, too late"
         return None
-    t = turn(p, lo, hi, c); at = tick - 30 * (now - lo)
+    t = turn(p, lo, hi, c)
+    if tried: k["say"] = f"fell {fall:.0%}, this low already had its chance"; return None
     if not t: k["say"] = f"fell {fall:.0%}, now {up:.0%} above the low, waits for a turn"; return None
-    if any(abs(at - x) < 45 for x in k.setdefault("used", [])): k["say"] = f"fell {fall:.0%}, this low already had its chance"; return None
     k["used"] = (k["used"] + [at])[-10:]; n = broken(p, lo, hi, c["recount"]); k["say"] = f"{t[1].lower()} after a fall of {fall:.0%}"
     return {"ts": tick, "kind": t[1], "base": t[0], "low": p[lo], "high": p[hi], "low_at": at, "high_at": tick - 30 * (now - hi), "fall": round(fall, 3), "broken": n, "p": p, "lo": lo}
 
@@ -274,7 +291,7 @@ def wait(s, c, now, get, fast, ev, notes, hold=False):
         tick = now - (now - k["own"]) % c["look_every"]
         if tick > k.get("looked", 0):
             k["looked"] = tick; sig = signal(k, tick, c)
-            if m in s.get("sold", {}): k["say"] = "too many failed lows, left alone for now"; sig = None
+            if m in s.get("sold", {}): k["say"] = "too many failed lows, left alone for now"; sig = k["strike"] = None
             if sig: k.update(sig=sig, go=now, again=0); s["funnel"]["turns"] = s["funnel"].get("turns", 0) + 1
         if not k.get("sig"): continue
         sig = k["sig"]; late = now - k["go"] > 25

@@ -135,6 +135,7 @@ Started on December 26, 2026 to test one idea: buy a low, but only when the coin
 - **Separate in everything:** its own machine (**Actions > bottom-bot**), money, limits, orders and trade count. Its files are on the branch `bottom-data`, which only this bot writes to.
 - **Same engine:** finding coins, orders, prices, the sell line and the records are the code of the breakout bot.
 - **Its settings:** `config-bottom.json`, with the same `round`, `count` and `version` as above.
+- **Strike:** the watch list shows the price at which each coin would be bought. It is exact once the coin has bounced and dipped, and an estimate ("about") before that. It is only shown, the bot does not trade on it.
 - **Turns it skipped:** every completed turn that failed a check is followed for two hours. The scorecard shows what it would have made, so each filter can be judged.
 - **Orders:** its buttons send `bottom sell`, `bottom pause` and `bottom resume`. Each bot ignores the orders of the other.
 

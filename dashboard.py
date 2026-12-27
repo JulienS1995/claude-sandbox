@@ -102,7 +102,7 @@ def build(run, now, main, c, notes=()):
     w = m.get("cand") or {}
     d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"], "paused": m.get("paused") or 0, "full": bool(m.get("full")), "rest": m["rest"] if m.get("rest", 0) > now else 0,
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,
-                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"]} for i, k in (sorted(w.items(), key=lambda x: -x[1].get("fall", 0)) if c.get("bottom") else w.items())], "falling": m.get("falling", []),
+                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"], **({"now": k.get("now"), "strike": k.get("strike")} if c.get("bottom") else {})} for i, k in (sorted(w.items(), key=lambda x: -x[1].get("fall", 0)) if c.get("bottom") else w.items())], "falling": m.get("falling", []),
                  "recent": [{**x, "checks": x["checks"][:-1] + [["Buy moment", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in m["recent"][:30]]}
     return d
 

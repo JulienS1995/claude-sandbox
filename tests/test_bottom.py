@@ -141,6 +141,15 @@ class B2(unittest.TestCase):
         for k in set(bottom.DEFAULTS) - {"bottom", "young", "alt_max_open", "seed", "born_window", "born_keep"}: self.assertIn("c." + k, a, k)
         for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young"}: self.assertIn("c." + k, a, k)
 
+    def test_strike(self):
+        """The buy price on the page: exact once a bounce and a dip are there, an estimate before that, and the buy comes when the price reaches it."""
+        s = [None]; seen = []
+        def look(g, t, s): k = s.get("cand", {}).get(A); k and k.get("strike") and seen.append((t, k["now"], k["strike"]))
+        s, out, _ = self.play(until=5600, tweak=look); at = out[0][0]; early = [z for t, _, z in seen if 2500 < t < 3500][0]; self.assertFalse(early["sure"]); self.assertAlmostEqual(early["after"], .65); self.assertAlmostEqual(early["price"], .715)
+        t, now, last = [x for x in seen if x[0] < at][-1]; self.assertTrue(last["sure"]); self.assertLess(now, last["price"]); self.assertGreaterEqual(s["open"][A]["entry"], last["price"]); self.assertLess(last["price"], .57); self.assertGreater(last["top"], last["price"])
+        flat = [1.0] * 130; self.assertIsNone(bottom.strike(flat + [.2] * 5)); x = bottom.strike(flat + [.9, .5, .52]); self.assertEqual((x["sure"], x["after"]), (False, None)); x = bottom.strike(flat + [.9, .5, .52], used=True); self.assertEqual(x["after"], .5)
+        with open(os.path.join(dashboard.HERE, "docs", "index.html"), encoding="utf-8") as f: self.assertIn("more than %d%% away" % round(100 * RULES["stop"]), f.read())
+
     def test_eyes(self):
         g = Market({A: FALL}, T); e = bottom.Eyes(g, False); g.t = T + 100; e.follow([A]); e.prices(); e.stats(); self.assertEqual((e.px[A][1], len(e.flow[A])), (1.0, 12)); e.follow([]); self.assertEqual((e.px, e.flow), ({}, {}))
 

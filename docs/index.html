@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-SMqndLjK82nD0KzRBbEivbooGgA4ANAsVVO7UZ+ZtVM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-uK4UqE+mvcR2tVFzSwLkrq3edjS63oP1pJhi/easmpc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -125,7 +125,7 @@ const W=w=>BOTS[bot].word+w;                               // orders for the sec
 function bots(){html("bots",Object.entries(BOTS).map(([k,b])=>{const m=all[k]?.main;return`<button role="tab" data-b="${k}" aria-selected="${k==bot}"><b>${b.name}</b><span>${m?`${M(m.value)} <span class="${K(m.value-m.start)}">${P((m.value/m.start-1)*100)}</span>`:"No results yet"}</span></button>`}).join(""));$("rulesa").href="rules.html#"+bot;$("runa").href=$("runa").href.replace(/[\w-]+\.yml$/,BOTS[bot].run)}
 function show(k){
   if(k==bot||!BOTS[k])return;bot=k;try{localStorage.setItem("astrobot-bot",k)}catch{}history.replaceState(null,"","#"+k);
-  sc?.c?.ch.remove();sc=null;$("scc").innerHTML="";$("scc")._h=null;for(const c of box.values()){c.c?.ch.remove();c.el.remove()}box.clear();$("pos").innerHTML="";sel=coin=kept=known=null;shown=pick=armed="";whole=false;edays=-1;delete sent.bad;d=all[k];bots();fresh();load();scrollTo(0,0)}
+  sc?.c?.ch.remove();sc=null;$("scc").innerHTML="";$("scc")._h=null;for(const c of box.values()){c.c?.ch.remove();c.el.remove()}box.clear();$("pos").innerHTML="";sel=coin=kept=known=null;shown=pick=armed="";whole=allw=false;edays=-1;delete sent.bad;d=all[k];bots();fresh();load();scrollTo(0,0)}
 function fresh(){if(d){lift();draw();prices();caps();return}say("");$("desk").hidden=$("arr").hidden=true;$("beat").className="beat";$("val").textContent="";html("vs","");$("age").textContent="No results yet";$("speak").textContent="I have no results yet. My first check takes a few minutes."}
 const id=p=>p.mint+(p.closed||"");
 function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
@@ -183,14 +183,14 @@ function paint(c,p,R,m){
   c.s.setData(R.map(b=>({time:b[0]+TZ,open:b[1],high:b[2],low:b[3],close:b[4]})));const Ls=p.line||[],end=p.closed||1e12,at=t=>{let a=R[0][0];for(const b of R)if(b[0]<=t)a=b[0];else break;return a+TZ};
   c.g.setData(Ls.length?R.filter(b=>b[0]+m*60>p.ts&&b[0]<=end).map(b=>{let v=Ls[0][1];for(const z of Ls)if(z[0]<b[0]+m*60)v=z[1];return{time:b[0]+TZ,value:v}}):[]);
   for(const z of c.lines)c.s.removePriceLine(z);c.lines=[];const add=(v,title,color,s=2)=>v&&c.lines.push(c.s.createPriceLine({price:v,title,color,lineStyle:s,lineWidth:1,axisLabelVisible:true}));
-  if(!p.scan)add(p.entry,"Bought",C.ink);add(p.sell,p.entry?"Sell "+from(p):"Sell line",C.gold,0);
+  if(!p.scan)add(p.entry,"Bought",C.ink);else{const z=strike(p.mint);if(z)add(z.price,z.sure?"Strike":"About strike",C.gold,z.sure?0:2)}add(p.sell,p.entry?"Sell "+from(p):"Sell line",C.gold,0);
   const sell=q=>[q.closed,{position:"aboveBar",color:q.profit<0?C.dn:C.up,shape:"arrowDown",text:"Sell "+S(q.profit)}],buy=q=>[q.ts,{position:"belowBar",color:C.cy,shape:"arrowUp",text:"Buy"}];
   const mk=p.scan?[...shut().filter(q=>q.mint==p.mint).flatMap(q=>[buy(q),sell(q)]),[p.ts,{position:"aboveBar",color:C.gold,shape:"circle",text:"Checked"}]]:[buy(p),...(p.closed?[sell(p)]:[])];
   c.s.setMarkers(mk.filter(z=>z[0]>=R[0][0]).sort((a,b)=>a[0]-b[0]).map(z=>({time:at(z[0]),...z[1]})))
 }
 let big,vs,shown="",rows=[],busy=0;
 function make(){
-  if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?0:p.entry,p.sell]:[]});
+  if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?strike(p.mint)?.price||0:p.entry,p.sell]:[]});
   vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});
   big.ch.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
 }
@@ -210,11 +210,21 @@ function tabs(){
   if(s)a.unshift([id(s),s.coin,s.profit/s.spent*100,s.profit<0?"loss":"win"]);else if(!a.some(z=>z[0]==sel)){const r=found(sel);if(r)a.unshift([r.mint,r.name,null,"scanned"])}
   $("tabs").hidden=a.length<2;html("tabs",a.map(([k,n,c,t])=>`<button data-s="${E(k)}" aria-pressed="${k==sel}"><span class="f"><b>${E(n)}</b></span> ${c==null?"":`<span class="${K(c)}">${P(c)}</span>`}<small class="dim">${E(t)}</small></button>`).join(""))
 }
+/* the second bot: the price at which a waiting coin would be bought */
+const strike=m=>bot=="bottom"?(d.meme?.waiting_coins||[]).find(k=>k.mint==m)?.strike:null;
+function wanted(k){
+  const z=k.strike,v=live[k.mint]?.v||k.now;if(!z)return["No strike",cap(k.say||"followed since "+H(k.since))+"."];const away=t=>Math.abs((t/v-1)*100).toFixed(1)+"%";
+  return[`${z.sure?"Strike":"About"} <b class="gold">${px(z.price)}</b>`,z.sure?(v<z.price?`Now ${px(v)}, ${away(z.price)} to go.`:`Now ${px(v)}, at the strike. The other checks decide.`)+(z.top?z.price>z.top?` It would be skipped, because the stop would be more than 10% away.`:` Pays ${px(z.top)} at most.`:""):z.after?v>z.after?`Now ${px(v)}. Has to fall ${away(z.after)} first, to ${px(z.after)}.`:`Now ${px(v)}, falling to a new low.`:`Now ${px(v)}. The low may be in. Waits for a bounce and a dip that holds.`]}
+let allw=false;
+function strikes(){
+  if(bot!="bottom"||!d?.meme)return;const w=d.meme.waiting_coins||[];const q=w.slice().sort((a,b)=>{const r=k=>{const z=k.strike;return!z?9:z.sure?Math.abs(z.price/k.now-1):z.after?2+Math.max(0,1-z.after/k.now):1};return r(a)-r(b)});
+    html("wait",!w.length?`<p class="note" style="border:0">${BOTS[bot].wait}</p>`:`<p class="note" style="border:0">Strike is the price that starts a buy, if all other checks pass too. "About" is an estimate, because the coin still has to make its low.</p>`+(allw?q:q.slice(0,10)).map(k=>{const[a,b]=wanted(k);return`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${a}</span><small>${E(b)}</small></button>`}).join("")+(w.length>10?`<button class="wl" id="wmore"><b class="gold">${allw?"Show fewer":`Show all ${w.length}`}</b></button>`:""));
+}
 const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}" target="_blank" rel="noopener">Market page</a>`,lasted=h=>h<1?Math.max(1,Math.round(h*60))+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
 function stage(){
   const p=item();if(!p){html("chh","<h2>No trades yet</h2>");return}tabs();const box=(v,l)=>`<div><b>${v}</b><span>${l}</span></div>`;
   if(p.scan){const r=p.scan,l=live[p.mint],n=r.checks.length;html("chh",`<div><h2>${E(p.coin)}</h2><span class="dim">${state(r)}</span></div><div class="r"><b>${l?px(l.v):""}</b><span class="dim">${l?"Live price":""}</span></div>`);
-    html("nums",n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour")+box(worth(p.mint)||"-","Market cap"):box(worth(p.mint)||"-","Market cap"));html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
+    const z=strike(p.mint),zb=z?box(px(z.price),z.sure?"Strike":"Strike, estimate"):"";html("nums",zb+(n?box(`${got(r)} of ${gates(r).length}`,"Checks passed")+box(E(gate(r)||"None"),"Stopped at")+box((txt(r,"Volume")||"-").split(" ")[0],"Volume, 1 hour")+box(worth(p.mint)||"-","Market cap"):box(worth(p.mint)||"-","Market cap")));html("tnote",`Checked ${D(r.ts)}. ${page_(p.mint)}`);return}
   const n=p.closed?{pr:p.profit,pc:p.profit/p.spent*100,v:p.exit}:now(p),span=lasted(((p.closed||Date.now()/1e3)-p.ts)/3600),A=(p.after||[]).filter(r=>r[0]>p.closed),low=!p.closed&&n.v<=p.sell;
   html("chh",`<div><h2>${E(p.coin)}</h2><span class="${p.closed?K(p.profit):low?"dn":"up"}">${p.closed?(p.profit<0?"Loss":"Win")+(p.part?`, ${Math.round(p.part*100)}% of the coins`:"")+(p.round?", before the reset":""):low?"Below the sell line, selling":p.run?"Last 30%, still running":"Holding now"}</span></div><div class="r"><b class="${K(n.pr)}">${P(n.pc)}</b><span class="${K(n.pr)}">${S(n.pr)} after costs</span></div>`);
   html("nums",box(px(p.entry),"Bought at")+box(p.closed?p.exit?px(p.exit):"$0":px(n.v),p.closed?"Sold at":n.l?"Price, live":"Price, last check")+(p.closed?box(span,"Held for"):box(px(p.sell),`Sell line, ${from(p)} from entry`))+box(worth(p.mint,p.closed?p.entry:n.v)||"-",p.closed?"Market cap when bought":"Market cap"));
@@ -233,7 +243,7 @@ async function minis(){if(!window.LightweightCharts||document.body.classList.con
 async function small(o,p,still){
   let r;try{r=await bars(p,1)}catch{return}if(!still())return;const R=fill(p,r,1),say=w=>{if(o.w!==w)o.el.lastElementChild.textContent=o.w=w};if(R.length<2)return say("No candles for this coin right now. Trying again shortly.");
   if(!o.c){const b=base();b.handleScroll=b.handleScale=false;b.layout.fontSize=11;o.c=candles(o.el.querySelector(".mini"),b,()=>o.near||[])}
-  o.near=p.scan?[]:[p.entry,p.sell].filter(Boolean);paint(o.c,p,R,1);
+  o.near=(p.scan?[strike(p.mint)?.price]:[p.entry,p.sell]).filter(Boolean);paint(o.c,p,R,1);
   if(!o.fit){const n=p.closed?Math.min(R.length,R.findLastIndex(b=>b[0]<=p.closed)+12):R.length,s=p.scan?n-60:Math.max(0,R.findIndex(b=>b[0]+60>p.ts));o.c.ch.timeScale().setVisibleLogicalRange(p.scan?{from:s,to:n+3}:{from:Math.max(0,Math.min(s-Math.max(12,(n-s)*.4),n-40)),to:n+2});o.fit=1}
   say(`1-minute candles${r.src?" from "+r.src:""}`)
 }
@@ -290,7 +300,7 @@ function scanned(){
   const r=found(coin);$("sc").hidden=!r;if(!r){sc?.c?.ch.remove();sc=null;html("scc","");return}kept=r;
   const p=trade(r)||scan(r),k=id(p)+(p.scan?"":"t"),l=live[r.mint];
   if(sc?.k!=k){sc?.c?.ch.remove();$("scc").innerHTML='<div class="tc"><div></div><div class="mini"></div><div class="cap">Loading candles</div></div>';$("scc")._h=null;sc={k,scan:1,el:$("scc").firstElementChild}}
-  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}${worth(r.mint)?`. Market cap <b>${worth(r.mint)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
+  html("sch",`<div class="ph"><h2>${E(r.name)}</h2><span>${state(r)}${l?`, <b>${px(l.v)}</b>`:""}${worth(r.mint)?`. Market cap <b>${worth(r.mint)}</b>`:""}${strike(r.mint)?`. ${strike(r.mint).sure?"Strike":"Strike about"} <b class="gold">${px(strike(r.mint).price)}</b>`:""}</span><button class="big" data-s="${E(id(p))}">Big chart</button></div>`);
   const c=sc;if(window.LightweightCharts&&!document.body.classList.contains("moving"))small(c,p,()=>sc==c)
 }
 
@@ -312,6 +322,7 @@ function radar(){
   const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
   html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}${worth(r.mint)?`<small>${worth(r.mint)}</small>`:""}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
   const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
+  if(bot=="bottom")return strikes();
   html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +3%.</small></button>`).join(""))||`<p class="note" style="border:0">${BOTS[bot].wait}</p>`)
 }
 
@@ -373,6 +384,7 @@ const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
 function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.meme?.full&&d.meme.paused?"The account fell 15% from its best, so this bot paused itself. Tap Resume buying to go on.":d.meme?.rest?`Four losses in a row, so nothing is bought until ${H(d.meme.rest)}.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
 document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]"),t=e.target.closest("[data-b]");
+  if(e.target.closest("#wmore")){allw=!allw;strikes()}
   if(t)show(t.dataset.b);
   if(b){sel=b.dataset.s;tf=1;stage();plot();caps();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
   if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();caps();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
@@ -392,7 +404,7 @@ document.onkeydown=e=>{if((e.key=="Enter"||e.key==" ")&&e.target.matches?.("g.co
 let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned();closed()};setInterval(()=>buttons(),1e3);
 /* the sell line follows the live price between two saves of the bot: same rule, same price source */
 function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=p.run?v*(1-d.meme.gives):v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
-async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean)))];if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
+async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean),bot=="bottom"?(d.meme?.waiting_coins||[]).map(k=>k.mint):[]))].slice(0,50);if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
 async function read_(k){
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${BOTS[k].file}/dashboard.json`:BOTS[k].near+"/dashboard.json")+"?t="+(still()&&k==bot?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});
   if(!x.ok)throw 0;const j=await x.json();for(const q of["positions","closed"])j[q]=(j[q]||[]).filter(p=>p.mint);return j
@@ -405,6 +417,6 @@ async function load(){
 }
 $("re").onclick=()=>location.replace(location.pathname+"?v="+Date.now()+"#"+bot);
 setInterval(()=>{$("clock").textContent=new Date().toLocaleTimeString([],{hour12:false})},1e3);
-load();if(!EMBED){setInterval(load,6e4);setInterval(prices,4e3);setInterval(()=>{if(d?.main&&!document.hidden){plot();minis();scanned()}},1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
+load();if(!EMBED){setInterval(load,6e4);setInterval(prices,4e3);setInterval(()=>{if(d?.main&&!document.hidden){plot();minis();scanned();strikes()}},1e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()})}
 }
 </script></body></html>
