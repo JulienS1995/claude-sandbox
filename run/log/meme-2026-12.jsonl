@@ -729,3 +729,4 @@
 {"kind":"speed","ts":1798338912,"checks":405,"longest_gap":0.8,"rules":"0024291f"}
 {"kind":"look","ts":1798338922,"name":"GOAT","mint":"tWptfEUbftiQCSF54P1XErzXadDVYFvwZ43iQDgpump","verdict":"blocked","market":{"price":7.976e-05,"liq":21736.12,"cap":79602.0,"born":1798223031000.0,"vol":12148.44,"buys":214.0,"sells":96.0,"h1":-35.77,"m5":-10.28},"safety":{"Mint locked":[true,"yes"],"No freeze":[true,"yes"],"Pool locked":[true,"100%"],"Top 10":[false,"hold 36%"],"Biggest wallet":[false,"holds 12.1%"],"Risk score":[true,"29 of 100"]},"rules":"0024291f"}
 {"kind":"speed","ts":1798339157,"checks":413,"longest_gap":0.8,"rules":"0024291f"}
+{"kind":"speed","ts":1798339397,"checks":385,"longest_gap":1.0,"rules":"0024291f"}
