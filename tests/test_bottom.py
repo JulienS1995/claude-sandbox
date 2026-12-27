@@ -139,19 +139,45 @@ class B2(unittest.TestCase):
         with open(os.path.join(dashboard.HERE, "docs", "rules.html"), encoding="utf-8") as f: h = f.read()
         a = h[h.index("/* the parts that are the same"):h.index("const PICK")] + h[h.index("const line="):h.index("function drawing")]
         for k in set(bottom.DEFAULTS) - {"bottom", "young", "alt_max_open", "seed", "born_window", "born_keep"}: self.assertIn("c." + k, a, k)
-        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young"}: self.assertIn("c." + k, a, k)
+        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young", "look_every"}: self.assertIn("c." + k, a, k)
 
     def test_strike(self):
         """The buy price on the page: exact once a bounce and a dip are there, an estimate before that, and the buy comes when the price reaches it."""
         s = [None]; seen = []
         def look(g, t, s): k = s.get("cand", {}).get(A); k and k.get("strike") and seen.append((t, k["now"], k["strike"]))
-        s, out, _ = self.play(until=5600, tweak=look); at = out[0][0]; early = [z for t, _, z in seen if 2500 < t < 3500][0]; self.assertFalse(early["sure"]); self.assertAlmostEqual(early["after"], .65); self.assertAlmostEqual(early["price"], .715)
+        s, out, _ = self.play(until=5600, tweak=look); at = out[0][0]; early = [z for t, _, z in seen if 2500 < t < 3500][0]; self.assertFalse(early["sure"]); self.assertAlmostEqual(early["after"], .70); self.assertAlmostEqual(early["price"], .77)
         t, now, last = [x for x in seen if x[0] < at][-1]; self.assertTrue(last["sure"]); self.assertLess(now, last["price"]); self.assertGreaterEqual(s["open"][A]["entry"], last["price"]); self.assertLess(last["price"], .57); self.assertGreater(last["top"], last["price"])
         flat = [1.0] * 130; self.assertIsNone(bottom.strike(flat + [.2] * 5)); x = bottom.strike(flat + [.9, .5, .52]); self.assertEqual((x["sure"], x["after"]), (False, None)); x = bottom.strike(flat + [.9, .5, .56, .6, .59]); self.assertEqual((x["sure"], round(x["price"], 3)), (False, .588)); x = bottom.strike(flat + [.9, .5, .52], used=True); self.assertEqual(x["after"], .5)
         with open(os.path.join(dashboard.HERE, "docs", "index.html"), encoding="utf-8") as f: self.assertIn("more than %d%% away" % round(100 * RULES["stop"]), f.read())
 
     def test_eyes(self):
-        g = Market({A: FALL}, T); e = bottom.Eyes(g, False); g.t = T + 100; e.follow([A]); e.prices(); e.stats(); self.assertEqual((e.px[A][1], len(e.flow[A])), (1.0, 12)); e.follow([]); self.assertEqual((e.px, e.flow), ({}, {}))
+        g = Market({A: FALL}, T); e = bottom.Eyes(g, False); g.t = T + 100; e.follow([A]); e.stats(); self.assertEqual(len(e.flow[A]), 12); e.follow([]); self.assertEqual(e.flow, {})
+
+    def test_prices_come_from_the_feed(self):
+        """With the running bot's feed: a waiting coin gets each new price once, and all coins take turns when more than 49 wait."""
+        f = bot.Feed(None, None, lambda: T + 100); f.run = [1]; asked = []; f.ask = lambda u: asked.append(u.split("ids=")[1].split(",")) or {m: {"usdPrice": 1.0} for m in asked[-1]}; ms = [f"c{i}" for i in range(80)]; f.follow({"h": "P"}, ms)
+        for _ in range(2): f.compare()
+        self.assertEqual([len(a) for a in asked], [50, 50]); self.assertEqual(set(asked[0]) | set(asked[1]), {*ms, "h", meme.SOL}); f.follow({}, ms[:49]); f.compare(); self.assertEqual(asked[-1][:-1], ms[:49])
+        self.addCleanup(setattr, meme, "FEED", meme.FEED); self.addCleanup(setattr, bottom, "EYES", bottom.EYES); meme.FEED, bottom.EYES = f, bottom.Eyes(None, False); s = {"cand": {"c0": {"at": T, "own": T, "px": [[T, .9]]}}, "open": {}}
+        bottom.take(s, RULES, T + 101, None, {}); k = s["cand"]["c0"]; self.assertEqual((k["last"], k["px"], k.pop("new")), (1.0, [[T, .9], [T + 100, 1.0]], 1)); bottom.take(s, RULES, T + 103, None, {}); self.assertNotIn("new", k)
+
+    def test_wicks_and_steps(self):
+        """A wick of 2 seconds counts as the low it was, the running step ends with the newest price, and small moves change nothing."""
+        px = []; f = lambda t: .69 if 605 <= t < 607 else 1.0 if t < 600 else .8
+        for t in range(0, 700, 2): px = bottom.store(px, t, f(t))
+        self.assertIn([606, .69], px); self.assertLess(len(px), 95); p, end = bottom.grid(px, 675, 0, last=.81); self.assertEqual((end, p[-1], p[-2], p[-3], p[-4], p[-5], len(p)), (690, .81, .8, .69, .8, 1.0, 24)); p, end = bottom.grid(px, 660, 0, last=.8); self.assertEqual((end, p[-1], p[-2]), (660, .8, .69))
+        old = lambda px, tick: [next(v for t, v in reversed(px) if t <= tick - 30 * k) for k in range(300) if px[0][0] <= tick - 30 * k][::-1]
+        q = [[t, 1 + .004 * (t // 10 % 3)] for t in range(5, 9000, 10)]; self.assertEqual(bottom.grid(q, 8993 // 30 * 30, 0)[0], old(q, 8993 // 30 * 30))
+        px = []
+        for t in range(0, 9000, 2): px = bottom.store(px, t, .5 if t == 3000 else 1.0)
+        self.assertLessEqual(len(px), 710); self.assertIn(.5, [v for _, v in px]); self.assertEqual(px, sorted(px)); self.assertEqual(min(bottom.grid(px, 8999, 0, last=1.0)[0]), .5)
+
+    def test_buys_between_the_steps(self):
+        """It buys at the first price that completes the turn, not at the next step of 30 seconds, and a coin that fell 32% is deep enough now."""
+        p = line((0, 1.0), (3600, 1.0), (4500, .68), (4800, .76), (5000, .71), (5200, .80), (9000, 1.1)); s, out, _ = self.play(p, 5600); self.assertEqual([r["side"] for _, r in out], ["BUY"]); self.assertLess(s["open"][A]["entry"], .735 * 1.03 + .01); self.assertEqual(self.play(p, 5600, rules={"fall_min": .35})[1], [])
+        ts = set()
+        for shift in range(0, 30, 10): q = line((0, 1.0), (3600, 1.0), (4500, .50), (4800, .56), (5000 + shift, .525), (5200 + shift, .56), (9000, .80)); ts.add(self.play(q, 5600)[1][0][0] - shift)
+        self.assertLessEqual(max(ts) - min(ts), 10)             # the same moment after the dip, wherever the steps fall
 
 
 if __name__ == "__main__": unittest.main()

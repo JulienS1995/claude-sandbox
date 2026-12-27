@@ -367,9 +367,9 @@ def book(s, c, now, m, q, ev, why, spend, o="paper"):
         if isinstance(o, str): O["failed"] += 1; s["cash"] -= c["tx_cost"]; s.setdefault("out", []).append({"kind": "failed", "side": "BUY", "ts": now, "name": q["name"], "mint": m, "why": o, "over": q.get("over")}); return False
         raw = o[0] * (1 - jup_fee(c, q.get("born"), now)); q["price"] /= o[1]          # the price moved while the order was landing
         dec = min(range(0, 13), key=lambda k: abs(raw / 10 ** k * q["price"] / spend - 1)); px = spend / (raw / 10 ** dec)
-        q["price"] = max(q["price"], px / (1 + c["cost_per_side"] + jup_fee(c, q.get("born"), now)))      # the screen was behind: the sell line starts 10% under what the coin really cost, usual costs left out
+        q["price"] = min(max(q["price"], px / (1 + c["cost_per_side"] + jup_fee(c, q.get("born"), now))), px)      # the screen can be behind, either way: the sell line starts 10% under what the coin really cost, usual costs left out
     s["cash"] -= spend; s["funnel"]["bought"] += 1
-    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {"young": 1} if "is_young" in rules(c, q, now) else {})}
+    s["open"][m] = {"name": q["name"], "qty": spend / px, "spent": spend, "entry": q["price"], "last": q["price"], "liq": q["liq"], "liq0": q["liq"], "pool": q["pool"], "ts": now, "miss": 0, "fast": now, "old": FEED.jup.get(m, (0, None))[1] if FEED else None, "raw": raw, "born": q.get("born"), **({"alt": q["alt"]["cap"]} if q.get("alt") else {"young": 1} if "is_young" in rules(c, q, now) else {})}
     ev(side="BUY", coin=q["name"], mint=m, price=px, value=spend, pnl=0.0, why=why); return True
 
 
@@ -438,11 +438,11 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {}); just = newborn(s, now, c)       # at every check, so no launch is forgotten when the bot starts again
     if kill: cand.clear()
     low = bottom if c.get("bottom") and not c.get("background") else None                      # the second bot, see bottom.py
-    fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, [] if low and low.EYES else list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
+    fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
     for m, p in s["open"].items():
         q = held.get(m); why = None; part = 1
         if q:
-            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; note(p, now, q["price"]); p["peak"] = max(p.get("peak", p["entry"]), q["price"])
+            p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; top = q["price"] if now - p["ts"] >= LAG and q["price"] != p.get("old") else min(q["price"], pool_now(m, now) or p["entry"]); note(p, now, top); p["peak"] = max(p.get("peak", p["entry"]), top)
             if kill: why = "bot stopped or paused"
             elif p.get("ask"): why = "sold by you"                          # stays until the sale has gone through
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
@@ -476,7 +476,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
                     O["failed"] += 1; s["cash"] -= c["tx_cost"]; p["stuck"] = p.get("stuck") or now; s.setdefault("out", []).append({"kind": "failed", "side": "SELL", "ts": now, "name": p["name"], "mint": m, "why": o})
                     if o == "no route" and now - p["stuck"] >= 1800: why, px, q = "nobody buys it any more", 0.0, None
                     else: continue
-                else: px = (o[0] / 1e6 * (1 - jup_fee(c, p.get("born"), now)) - c["tx_cost"]) / (p["qty"] * part); q = {**q, "price": q["price"] * o[1]}
+                else: px = (o[0] / 1e6 * (1 - jup_fee(c, p.get("born"), now)) - c["tx_cost"]) / (p["qty"] * part); q = {**q, "price": paid(q["price"] * o[1], px, c, p.get("born"), now)}
         first = not p.get("run"); rest = p; p = {**p, **{k: p[k] * part for k in ("qty", "spent", "raw") if p.get(k)}}; got = p["qty"] * px; pnl = got - p["spent"]; s["cash"] += got; s["closed"] += first; s["wins"] += first and pnl > 0      # a buy counts once, also when it is sold in two parts
         if part < 1: rest.update({k: rest[k] * (1 - part) for k in ("qty", "spent", "raw") if rest.get(k)}, run=now)
         else: del s["open"][m]; s.setdefault("sold", {})[m] = now + 3600 * (c["alt_rebuy_hours"] if "alt" in p else c["rebuy_hours"])      # not bought again before then
@@ -565,6 +565,17 @@ def add_charts(s, get, now):
                 p["candles"] = c[::max(1, len(c) // 200)]
         except Exception as e: print("no chart for", p["name"], e)
         p["chart"] = history(p, now) + [[now, p["last"]]]
+
+
+LAG = 5                  # after a buy Jupiter can still show a price from before it, mostly for less than 5 seconds. Until then, and as long as it repeats its last price from before the buy, a new best price only counts when the pool shows it too
+
+
+def pool_now(m, now): a = FEED.pool.get(m) if FEED and m in FEED.good else None; return a[1] if a and now - a[0] <= 4 else None
+
+
+def paid(price, px, c, born, now):
+    """The market price at a sale. The screen can be behind, so it is kept between the money received per coin and that plus the usual costs."""
+    return min(max(price, px), px / (1 - c["cost_per_side"] - jup_fee(c, born, now) - .004))
 
 
 def exit_price(p, c, peak=None, run=None):

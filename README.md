@@ -136,6 +136,8 @@ Started on December 26, 2026 to test one idea: buy a low, but only when the coin
 - **Same engine:** finding coins, orders, prices, the sell line and the records are the code of the breakout bot.
 - **Its settings:** `config-bottom.json`, with the same `round`, `count` and `version` as above.
 - **Strike:** the watch list shows the price at which each coin would be bought. Before the low is in, it shows how deep the coin has to fall first. The strike is exact once the coin has bounced and dipped, and an estimate ("about") before that. It is only shown, the bot does not trade on it.
+- **Speed:** it reads the price of every waiting coin every 2 seconds, and about once a second while it holds a coin. A wick between two steps of its chart counts as a low, and a buy no longer waits for the next step of 30 seconds.
+- **Fall:** 30% since December 27, 2026 (it was 35%). On the recordings, falls of 30% to 35% did about as badly as deeper ones (-4.3% against -4.1% per turn), so this gives more tries, not better ones.
 - **Turns it skipped:** every completed turn that failed a check is followed for two hours. The scorecard shows what it would have made, so each filter can be judged.
 - **Orders:** its buttons send `bottom sell`, `bottom pause` and `bottom resume`. Each bot ignores the orders of the other.
 

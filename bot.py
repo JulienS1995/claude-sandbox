@@ -160,7 +160,7 @@ class Feed:
     RPC = "https://api.mainnet-beta.solana.com"
     def __init__(self, rpc=None, get=None, clock=time.time):
         self.rpc, self.ask, self.clock = rpc or self.post, get or quick_get, clock; self.held, self.cand = {}, []; self.acc, self.tried = {}, {}
-        self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.run = {}, {}, None, set(), {}, {}, 0, []
+        self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.turn, self.run = {}, {}, None, set(), {}, {}, 0, 0, []; self.slot, self.old = (0, 0), 0
 
     def post(self, body):
         with urllib.request.urlopen(urllib.request.Request(self.RPC, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "paper-bot"}), timeout=4) as r: return json.load(r)
@@ -182,7 +182,9 @@ class Feed:
 
     PUMP = "pAMMBay6oceH9fJKBRHGP5D4bD4sWpmSwMn52FMfXEA"
 
-    def read(self, ids): return self.rpc({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [ids, {"encoding": "jsonParsed", "commitment": "processed"}]})["result"]["value"]
+    def rows(self, ids): r = self.rpc({"jsonrpc": "2.0", "id": 1, "method": "getMultipleAccounts", "params": [ids, {"encoding": "jsonParsed", "commitment": "processed"}]})["result"]; return (r.get("context") or {}).get("slot", 0), r["value"]
+
+    def read(self, ids): return self.rows(ids)[1]
 
     @staticmethod
     def extra(x):
@@ -208,7 +210,9 @@ class Feed:
             if self.acc.get(m, (0,))[0] != p: self.pool.pop(m, None); self.good.discard(m); self.acc.pop(m, None); threading.Thread(target=self.quiet, args=(m, p), daemon=True).start()
         ms = [m for m in list(self.held) if m in self.acc]
         if not ms: return
-        ids = [a for m in ms for a in (*self.acc[m][1:3], *([self.acc[m][4]] if self.acc[m][4] else []))]; got = dict(zip(ids, self.read(ids))); now = self.clock()
+        ids = [a for m in ms for a in (*self.acc[m][1:3], *([self.acc[m][4]] if self.acc[m][4] else []))]; slot, v = self.rows(ids); got = dict(zip(ids, v)); now = self.clock()
+        if slot < self.slot[0] and now - self.slot[1] < 20: self.old += 1; return      # another server answered, and it is behind: these prices are older than the ones already here
+        self.slot = slot, now
         for m in ms:
             _, a, b, money, pool = self.acc[m]; unit = 1 if money == meme.USDC else self.sol
             try:
@@ -221,7 +225,7 @@ class Feed:
         except Exception as e: print("pool not found:", str(e)[:80], flush=True)
 
     def compare(self):
-        ms = list(dict.fromkeys(list(self.held) + self.cand))[:49]
+        ms = list(self.held); more = [m for m in self.cand if m not in self.held]; n = 49 - len(ms); at = self.turn % len(more) if len(more) > n else 0; ms += (more[at:] + more[:at])[:n]; self.turn = at + n      # 49 coins fit in one question; when there are more, they take turns
         if not ms: return
         j = self.ask(meme.JUP + ",".join(ms + [meme.SOL])); now = self.clock(); f = lambda m: meme.num((j.get(m) or {}).get("usdPrice")); self.sol = f(meme.SOL) or self.sol
         for m in ms:
@@ -484,7 +488,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
             if log: done = not (show and s["open"]); show and not done and show(clock())
             elif show and ORDERS and ORDERS.news: ORDERS.news = False; show(clock())
             elif pulse and (s["open"] or cfg.get("bottom")): pulse(clock())                    # the page keeps up with the sell line while a coin is held
-    if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1)}], cfg, clock())
+    if seen: note("meme", [{"kind": "speed", "ts": int(clock()), "checks": n, "longest_gap": round(gap, 1), "old_answers": getattr(meme.FEED, "old", 0)}], cfg, clock())
     print(f"{n} checks, {looks} looks for new coins, {trades} trades, {bad} with a problem", flush=True)
     return n, trades
 
@@ -498,7 +502,7 @@ def main():
     begun, ear = time.time(), Ear(lambda: asked() or newer(conf)); left = lambda: float(os.environ.get("ENDS") or begun + 1e9) - time.time()      # when this machine is switched off
     quick, sold, saving, sent = [], [], [], {"at": 0, "lines": {}}
     def glance():                                  # price check on held and waiting coins, between slower jobs
-        m = meme_state() or {}; every = .5 if m.get("open") else 5 if m.get("cand") else 1e9
+        m = meme_state() or {}; every = .5 if m.get("open") else c.get("read_every", 5) if m.get("cand") else 1e9
         if time.time() - (quick[-1] if quick else 0) >= every: quick.append(time.time()); sold.extend(check(c, find=False, buy=not load()["kill"] and left() > 900)[1])
     def beside(job):                               # runs one slow job in the background and checks held coins until it is done
         out = []
@@ -528,7 +532,7 @@ def main():
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0
-        if not sold or meme_state()["open"]: looks = watch(c, conf["watch_seconds"], every=.5, show=show, pulse=pulse, look=conf["look_seconds"], wanted=ear, find=left() > 900 and not s["kill"])[0]
+        if not sold or meme_state()["open"]: looks = watch(c, conf["watch_seconds"], every=.5, wait=c.get("read_every", 5), show=show, pulse=pulse, look=conf["look_seconds"], wanted=ear, find=left() > 900 and not s["kill"])[0]
         if fast_held() and not ear.yes and left() > 0: show(time.time()); sold.clear(); continue      # never restart while a meme coin is held; alts move slowly enough for a break of some seconds
         break
     for p in saving: p.wait(60)

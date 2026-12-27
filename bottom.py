@@ -1,7 +1,7 @@
 """The second bot (paper only): buys a low, but only when four different kinds of evidence agree. The design and its tests: Claude Doc "Bottom detector for meme coins and low-cap alts", December 26, 2026.
 
 1. Safety: the contract, pool and holder checks of meme.py.
-2. Exhaustion: 35% to 70% under the high of the hour before, and at least 2 of 4 signs that the selling is spent.
+2. Exhaustion: 30% to 70% under the high of the hour before, and at least 2 of 4 signs that the selling is spent.
 3. Turn: a higher low, or a break of an older low that is bought back within 5 minutes. Only this starts a buy; the others can only block it.
 4. Order flow: at least 3 of 5 signs of real buyers.
 
@@ -14,7 +14,8 @@ DEFAULTS = {
     "bottom": True, "size": 0.05, "max_open": 4, "alt_max_open": 0, "young": None, "pool_part": 0.005,                # a twentieth of the money, 4 coins at most, never more than 0.5% of the pool
     "min_liquidity": 15000, "min_age_hours": 0.5, "max_age_hours": 87600, "min_volume_1h": 5000, "min_trades": 30, "min_buy_share": 0.55, "min_trade": 30,      # right before the buy
     "watch_rules": {"min_age_hours": 0.2, "min_buy_share": 0.0, "min_trade": 20, "min_volume_1h": 4000}, "watch_max": 90, "wait_hours": 6.0, "seed": 130, "born_window": [1200, 10800], "born_keep": 10800,      # looser, to be followed at all
-    "fall_min": 0.35, "fall_max": 0.70, "reach": 0.25, "low_minutes": 20, "exhausted": 2,
+    "fall_min": 0.30, "fall_max": 0.70, "reach": 0.25, "low_minutes": 20, "exhausted": 2,
+    "read_every": 2,                           # seconds between two prices of a waiting coin. Every price can complete a turn, and a wick between two steps of 30 seconds counts as the low it was
     "bounce": 0.08, "holds": 0.02, "dips": 0.04, "sweep_under": 0.10, "sweep_minutes": 5,
     "recount": 0.15, "ignore_hours": 2.0,      # an earlier low counts once it bounced 15%. One such low broken: only a sweep is accepted. Two: the coin is left alone. On the recordings the refused signals did worse (-9.0% against -2.2%)
     "pool_kept": 0.60, "pool_since": 0.90, "creator_sells": 1.0,
@@ -28,7 +29,7 @@ TYPICAL = 0.10                                             # how far above the l
 EYES = None                                                # set by the running bot, see Eyes
 
 
-# ---- the signal. The same code as in the design document; prices are 30 seconds apart, the newest last
+# ---- the signal. The same code as in the design document; prices are 30 seconds apart, the newest last and as fresh as it gets
 
 def mean(v): return sum(v) / len(v)
 
@@ -81,14 +82,21 @@ def broken(p, lo, hi, bounce):
     return n
 
 
-def grid(px, tick, n=300):
-    """The last n prices, 30 seconds apart, at the coin's own steady clock."""
-    out = []; i = len(px) - 1
-    for k in range(n):
-        while i >= 0 and px[i][0] > tick - 30 * k: i -= 1
+def grid(px, now, own, n=300, last=None):
+    """(prices 30 seconds apart at the coin's own steady clock, the time of the last one). The step that is still running ends with the newest price.
+    A step holds its last price, or its lowest when that was a wick of more than 1% under the prices around it."""
+    tick = now - (now - own) % 30; out = []; i = len(px) - 1; ahead = None
+    while i >= 0 and px[i][0] > tick: i -= 1
+    for k in range(n + 1):
+        end = tick - 30 * k; low = None
+        while i >= 0 and px[i][0] > end: low = px[i][1] if low is None else min(low, px[i][1]); i -= 1
+        if ahead is not None: out.append(low if low is not None and i >= 0 and low < .99 * min(ahead, px[i][1]) else ahead)
         if i < 0: break
-        out.append(px[i][1])
-    return out[::-1]
+        ahead = px[i][1]
+    out = out[:n][::-1]; v = last if last is not None else px[-1][1] if px else None
+    if out and now == tick and last is not None: out[-1] = last
+    elif out and now > tick: out.append(v); tick += 30
+    return out, tick
 
 
 def strike(p, c=DEFAULTS, used=False):
@@ -104,13 +112,13 @@ def strike(p, c=DEFAULTS, used=False):
         up = p[top] * (1 - c["dips"] / 2) if p[top] >= (1 + c["bounce"]) * p[lo] and dip > (1 - c["dips"]) * p[top] else 0      # it bounced and still has to dip: the strike is then the middle of that dip
         x, top = min(S, default=(up or p[lo] * (1 + TYPICAL), None)); return {"price": x, "sure": bool(S), "after": None, "top": top}
     if 1 - p[lo] / p[hi] >= c["fall_min"] and now == lo and 1 - p[lo] / p[hi] <= c["fall_max"]: return {"price": p[lo] * (1 + TYPICAL), "sure": False, "after": None, "top": None}      # making its low right now
-    low = min(high * (1 - c["fall_min"]), p[lo])                               # a new low has to be under the old one, and 35% under the high
+    low = min(high * (1 - c["fall_min"]), p[lo])                               # a new low has to be under the old one, and 30% under the high
     return {"price": low * (1 + TYPICAL), "sure": False, "after": low, "top": None} if low >= high * (1 - c["fall_max"]) else None
 
 
-def signal(k, tick, c):
+def signal(k, now, c):
     """Looks at one coin. Sets what the page says about it and returns the signal when a turn has just completed, once per low."""
-    p = grid(k["px"], tick); now = len(p) - 1; k["strike"] = None; k["now"] = p[-1] if p else None
+    when = now; p, tick = grid(k["px"], now, k["own"], last=k.get("last")); now = len(p) - 1; k["strike"] = None; k["now"] = p[-1] if p else None
     if len(p) < 41: k["say"] = f"followed for {len(p) // 2} minutes, needs 20"; return None
     lo, hi = lowest(p); fall = 1 - p[lo] / p[hi]; k["fall"] = round(1 - p[now] / max(p[-120:]), 3); up = p[now] / p[lo] - 1; at = tick - 30 * (now - lo); tried = any(abs(at - x) < 45 for x in k.setdefault("used", [])); k["strike"] = strike(p, c, tried)
     r = find_low(p, c)
@@ -121,7 +129,7 @@ def signal(k, tick, c):
     if tried: k["say"] = f"fell {fall:.0%}, this low already had its chance"; return None
     if not t: k["say"] = f"fell {fall:.0%}, now {up:.0%} above the low, waits for a turn"; return None
     k["used"] = (k["used"] + [at])[-10:]; n = broken(p, lo, hi, c["recount"]); k["say"] = f"{t[1].lower()} after a fall of {fall:.0%}"
-    return {"ts": tick, "kind": t[1], "base": t[0], "low": p[lo], "high": p[hi], "low_at": at, "high_at": tick - 30 * (now - hi), "fall": round(fall, 3), "broken": n, "p": p, "lo": lo}
+    return {"ts": when, "kind": t[1], "base": t[0], "low": p[lo], "high": p[hi], "low_at": at, "high_at": tick - 30 * (now - hi), "fall": round(fall, 3), "broken": n, "p": p, "lo": lo}
 
 
 # ---- order flow, from Jupiter's numbers per coin, read once a minute
@@ -152,10 +160,10 @@ def creator_sold(rows, now, c):
 
 
 class Eyes:
-    """Follows every waiting coin in the background: prices every 12 seconds, order flow every minute. A check only reads what is already here."""
+    """Reads the order flow of every waiting coin in the background, once a minute. Their prices come every 2 seconds from bot.Feed. A check only reads what is already here."""
     def __init__(self, get, run=True):
-        self.get, self.want, self.px, self.flow = get, [], {}, {}
-        if run: [threading.Thread(target=self.loop, args=a, daemon=True).start() for a in ((self.prices, 12), (self.stats, 60))]
+        self.get, self.want, self.flow = get, [], {}
+        if run: threading.Thread(target=self.loop, args=(self.stats, 60), daemon=True).start()
 
     def loop(self, job, every):
         while True:
@@ -165,24 +173,30 @@ class Eyes:
             end = t + every
             while time.time() < end and (self.want or time.time() < t + 2): time.sleep(.5)
 
-    def prices(self):
-        for i in range(0, len(self.want), 50):
-            x = meme.fresh(self.get, self.want[i:i + 50]); now = int(time.time()); self.px.update({m: (now, v) for m, v in x.items()}); time.sleep(.3)
-
     def stats(self):
         if not self.want: return
         x = flows(self.get, list(self.want)); now = int(time.time()); self.flow.update({m: [now, *r] for m, r in x.items()})
 
     def follow(self, coins):
         self.want = list(dict.fromkeys(coins))
-        for d in (self.px, self.flow):
-            for m in [m for m in list(d) if m not in self.want]: d.pop(m, None)
+        for m in [m for m in list(self.flow) if m not in self.want]: self.flow.pop(m, None)
+
+
+def store(px, t, v):
+    """Adds a price to a coin's memory: one every 8 seconds, and at once when it is 2% lower, so no wick is lost. What is older than 15 minutes keeps the last and the lowest price of every 30 seconds."""
+    if px and t - px[-1][0] < 8 and v > .98 * px[-1][1]: return px
+    px = [x for x in px if t - x[0] < 7900] + [[t, float(f"{v:.6g}")]]
+    if len(px) <= 700: return px
+    old = {}
+    for x in px:
+        if t - x[0] > 900: old.setdefault(x[0] // 30, []).append(x)
+    return [x for g in old.values() for low in [min(g, key=lambda x: x[1])] for x in ([low] if low is not g[-1] else []) + [g[-1]]] + [x for x in px if t - x[0] <= 900]
 
 
 def take(s, c, now, get, fast):
     """New prices and order flow for the waiting and the held coins."""
     C_, O = s["cand"], s["open"]
-    if EYES: EYES.follow([*O, *C_]); px = {m: EYES.px[m] for m in C_ if m in EYES.px}; fl = {m: EYES.flow[m] for m in (*C_, *O) if m in EYES.flow}
+    if EYES: EYES.follow([*O, *C_]); px = {m: (int(meme.FEED.jup[m][0]), meme.FEED.jup[m][1]) for m in C_ if m in meme.FEED.jup}; fl = {m: EYES.flow[m] for m in (*C_, *O) if m in EYES.flow}
     else:                                                  # one check on its own, and the tests
         px = {m: (now, fast[m]) for m in C_ if m in fast}; fl = {}
         if (C_ or O) and now - s.get("flow_at", 0) >= 55:
@@ -191,7 +205,7 @@ def take(s, c, now, get, fast):
             except Exception as e: print("order flow:", str(e)[:60], flush=True)
     for m, (t, v) in px.items():
         k = C_[m]
-        if t > k["at"] or not k.get("own"): k["at"] = t; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 7900] + ([[t, v]] if t - (k["px"][-1][0] if k["px"] else 0) >= 8 else [])
+        if t > k["at"] or not k.get("own"): k["at"] = t; k.setdefault("own", now); k["last"] = v; k["px"] = store(k["px"], t, v); k["new"] = 1
     for m, r in fl.items():
         k = C_.get(m) or O.get(m)
         if k is None: continue
@@ -289,9 +303,8 @@ def wait(s, c, now, get, fast, ev, notes, hold=False):
         settle(s, k, m, now, c); f = (k.get("flow") or [None])[-1]; quiet = f and now - k["ts"] > 600 and ((f[11] or 0) < 2000 or (f[10] or 0) < 6000)
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600 or quiet and not k.get("skips"): settle(s, k, m, now, c, True); del C_[m]; s["seen"][m] = now; continue
         if m in s["open"] or not k.get("own"): continue
-        tick = now - (now - k["own"]) % c["look_every"]
-        if tick > k.get("looked", 0):
-            k["looked"] = tick; sig = signal(k, tick, c)
+        if k.pop("new", 0):                                    # every new price counts, not only one every 30 seconds
+            sig = signal(k, now, c)
             if m in s.get("sold", {}): k["say"] = "too many failed lows, left alone for now"; sig = k["strike"] = None
             if sig: k.update(sig=sig, go=now, again=0); s["funnel"]["turns"] = s["funnel"].get("turns", 0) + 1
         if not k.get("sig"): continue

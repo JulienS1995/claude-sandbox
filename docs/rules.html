@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot rules</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vHmMKQ8cW+UmAOPCUBLjOH2dEx0kjry5YZFLIi2jpe4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-H7O+71j9eM5ySbi0tgRKd1ql3HLjAJ2Y0Wf85q2LAAY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -60,7 +60,7 @@ ${safe(c)}
 <section><h2>2. The selling is spent</h2><p>The low is <b>${pc(c.fall_min)} to ${pc(c.fall_max)}</b> under the high of the hour before it, and at least <b>${c.exhausted} of these 4</b> are true:</p>
 <ol><li>Flush: it fell 12% within a minute, or RSI (14 minutes) was 30 or less at the low.</li><li>Stretched: the low is 1.7 standard deviations or more under its 20-minute average.</li><li>Calmer: moves since the low are at most 0.8 times the moves of the 10 minutes before it.</li><li>High turnover: an hour of volume is at least twice the pool.</li></ol></section>
 
-<section><h2>3. The price has turned</h2><p>Only this starts a buy. The bot looks at each coin every ${c.look_every} seconds, and each low gets one try.</p>
+<section><h2>3. The price has turned</h2><p>Only this starts a buy. The bot checks each coin every ${c.read_every||2} seconds and buys as soon as the turn is complete. A short wick counts as a low. Each low gets one try.</p>
 <ol><li><b>Higher low.</b> A bounce of ${n(c.bounce)} or more, a dip of ${n(c.dips)} or more that stays ${n(c.holds)} above the low, then a price over the middle of that dip. At most ${c.low_minutes} minutes after the low.</li><li><b>Sweep.</b> A new low, up to ${n(c.sweep_under)} under an older one, that is bought back within ${c.sweep_minutes} minutes.</li></ol>
 <p>Never more than ${n(c.reach)} above the low. When an earlier low that had bounced ${n(c.recount)} broke, only a sweep counts. When two broke, the coin is left alone for ${T(c.ignore_hours)}.</p></section>
 

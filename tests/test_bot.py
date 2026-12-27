@@ -125,6 +125,36 @@ class M(unittest.TestCase):
         T[0] += 30; n = len(asked); self.assertEqual(f.prices({"C": "P"}, [], get, T[0]), {"C": .01}); self.assertEqual(len(asked), n + 1); f.prices({"C": "P"}, [], get, T[0] + .5); self.assertEqual(len(asked), n + 1)
         self.assertTrue(f.ticks("C")); f.prices({}, [], get, T[0]); self.assertFalse(f.pool)
 
+    def test_old_answers_of_the_network(self):
+        """A server that is behind answers with an older state of the pool. Such a price is not used, unless nothing newer came for 20 seconds."""
+        T = [1000.]; slot, coins = [50], [1e6]; f = bot.Feed(lambda b: {"result": {"context": {"slot": slot[0]}, "value": [{"data": {"parsed": {"info": {"tokenAmount": {"amount": str(int(x * 1e6)), "decimals": 6, "uiAmountString": str(x)}}}}} for x in (coins[0], 100.)]}}, None, lambda: T[0])
+        f.run = [1]; f.sol = 100.; f.follow({"C": "P"}, []); f.acc["C"] = ("P", "a", "b", meme.SOL, None); f.look(); self.assertEqual(f.pool["C"], (1000., .01)); T[0] += 1; slot[0], coins[0] = 49, 2e6; f.look(); self.assertEqual((f.pool["C"], f.old), ((1000., .01), 1))
+        T[0] += 1; slot[0] = 51; f.look(); self.assertEqual(f.pool["C"], (1002., .005)); T[0] += 25; slot[0], coins[0] = 7, 1e6; f.look(); self.assertEqual((f.pool["C"], f.old), ((1027., .01), 1))
+
+    def test_price_from_before_the_buy(self):
+        """Jupiter can still show the price from before the buy. It must not count as the best price since the buy, unless the pool shows it too. Selling is never delayed."""
+        self.addCleanup(setattr, meme, "FEED", None); c = {**LIVE, "real_orders": False}
+        def run(prices, pool=None, old=None):
+            s = meme.new_state(c); s["open"][A] = {"name": "x", "qty": 10, "spent": 10, "entry": 1.0, "last": 1.0, "liq": 5e4, "liq0": 5e4, "pool": "P", "ts": T, "miss": 0, "fast": T, "old": old}
+            for t, v in prices:
+                if pool: meme.FEED = type("F", (), {"good": {A}, "pool": {A: (T + t, pool)}, "jup": {}, "ticks": lambda s, m: [], "prices": lambda s, held, cand, get, now, stops=None: {A: v}})()
+                meme.step(s, c, T + t, self.fast(Feed([pair(A, v, 5e4)], {A: report()}, []), {A: v}), find=False, buy=False); meme.FEED = None
+            return s
+        s = run([(1, 1.05), (3, 1.05), (5, 1.0)]); self.assertEqual(s["open"][A]["peak"], 1.0); self.assertAlmostEqual(meme.exit_price(s["open"][A], c), .90); self.assertLessEqual(max(x[1] for x in s["open"][A]["seen"]), 1.0)
+        self.assertEqual(run([(1, 1.05), (4, 1.05), (5, 1.04)])["open"][A]["peak"], 1.04); self.assertEqual([run([(1, 1.05), (9, 1.05)] + x, old=1.05)["open"][A]["peak"] for x in ([], [(12, 1.02)], [(12, 1.06)])], [1.0, 1.02, 1.06]); self.assertEqual(run([(2, 1.05)], pool=1.03)["open"][A]["peak"], 1.03); self.assertEqual(run([(2, 1.05)], pool=1.2)["open"][A]["peak"], 1.05)
+        self.assertEqual([r["why"] for r in run([(1, 1.05), (2, .89)])["done"]], ["stop"])
+
+    def test_prices_on_the_record_match_the_money(self):
+        """The screen can be behind at a buy or a sale. The recorded price stays between the money paid or received per coin and that without the usual costs."""
+        c = LIVE; s = meme.new_state(c); q = lambda p: {"price": p, "liq": 5e4, "pool": "P", "name": "x", "born": (T - 900) * 1000}; got = 10 / 1.03 * 1e6      # 10 dollars bought 9.7 coins: 1.03 each, so the market was between 1.01 and 1.03
+        for screen, low, high in ((1.12, 1.03, 1.0352), (.95, 1.009, 1.016), (1.02, 1.0199, 1.0201)):
+            s["open"].clear(); meme.book(s, c, T, A, q(screen), lambda **k: 0, "", 10, (got, 1.0)); e = s["open"][A]["entry"]; self.assertTrue(low <= e <= high, (screen, e)); self.assertLessEqual(e, 10 / s["open"][A]["qty"] + 1e-9)
+        for screen, want in ((.95, 1.0), (1.2, 1 / .976), (1.01, 1.01)): self.assertAlmostEqual(meme.paid(screen, 1.0, c, (T - 900) * 1000, T), want)
+        with tempfile.TemporaryDirectory() as d:
+            os.mkdir(d + "/log"); r = {"kind": "trade", "name": "x", "mint": A, "ts": T, "closed": T + 7, "entry": 1.0, "exit": .94, "spent": 10, "pnl": .05, "qty": 9.8, "got": 10.05, "real": True, "young": 1, "chart": [[T, 1.0], [T + 7, .94]], "why": "sell line"}
+            with open(d + "/log/meme.jsonl", "w") as f: f.write(json.dumps(r, separators=(",", ":")) + "\n")
+            x = dashboard.finished(d, [{k: v for k, v in r.items() if k not in ("qty", "got", "real")}])[0]; self.assertAlmostEqual(x["exit"], 10.05 / 9.8); self.assertEqual(x["chart"][-1], [T + 7, x["exit"]]); self.assertEqual(x["pnl"], .05); self.assertEqual(dashboard.trade(x)["entry"], 1.0); x = dashboard.trade(dashboard.finished(d, [{**{k: v for k, v in r.items() if k not in ("qty", "got", "real")}, "entry": 1.08}])[0]); self.assertAlmostEqual(x["entry"], 10 / 9.8); self.assertEqual(x["profit"], .05)
+
     def test_pump_pool_price(self):
         """pump.fun prices a pool on its money plus a hidden amount, which can be negative."""
         import base64

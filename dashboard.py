@@ -28,7 +28,7 @@ def thin(x, n=600):
 def reason(p):
     """Why a coin was sold, with the numbers."""
     if not p.get("line") or p["why"] not in ("stop", "sell line", "crashed past the sell line between checks"): return p["why"]
-    g = lambda v: f"{(v / p['entry'] - 1) * 100:+.1f}%"; under = p["exit"] < p["line"] * 0.98
+    e = p.get("cost") or p["entry"]; g = lambda v: f"{(v / e - 1) * 100:+.1f}%"; under = p["exit"] < p["line"] * 0.98
     return (f"it had been up {g(p['peak'])[1:]}, so the sell line had moved up to {g(p['line'])}" if p["peak"] > p["entry"] * 1.0005 and p["line"] > p["entry"] * .901 else f"it hit the sell line at {g(p['line'])}") + (f", but the price fell past it to {g(p['exit'])} before the bot could sell" if under else "")
 
 
@@ -41,6 +41,11 @@ def finished(run, done=()):
                 if '"kind":"trade"' in l: r = json.loads(l); T[r["mint"], r["closed"]] = r
                 elif '"kind":"after"' in l: r = json.loads(l); A[r["mint"], r["closed"]] = r["after"]
     for r in done: T[r["mint"], r["closed"]] = {**T.get((r["mint"], r["closed"]), {}), **r}
+    def sale(r):                                   # until December 27, 2026 the record held the price on the screen, which was sometimes far behind. The money was always right, so the price comes from there
+        if not (r.get("real") and r.get("qty") and r.get("got") and r["exit"]): return r
+        x = meme.paid(r["exit"], r["got"] / r["qty"], meme.DEFAULTS, r["closed"] * 1000 if r.get("young") else None, r["closed"]); ch = r.get("chart") or []
+        return {**r, "exit": x, "cost": min(r["entry"], r["spent"] / r["qty"]), "chart": ch[:-1] + [[ch[-1][0], x]] if ch and ch[-1][1] == r["exit"] else ch}
+    T = {k: sale(r) for k, r in T.items()}
     return [{**r, "after": r.get("after") or A.get((r["mint"], r["closed"]), [])} for r in sorted(T.values(), key=lambda r: -r["closed"])[:600]]
 
 
@@ -68,7 +73,7 @@ def closed_line(p, c):
 def kind(p): return p["turn"] if p.get("turn") else "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
 
 
-def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
+def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p.get("cost") or p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
 
 
 def past(run):
