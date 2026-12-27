@@ -28,6 +28,7 @@ def thin(x, n=600):
 def reason(p):
     """Why a coin was sold, with the numbers."""
     if not p.get("line") or p["why"] not in ("stop", "sell line", "crashed past the sell line between checks"): return p["why"]
+    if p["peak"] > 50 * p["entry"] and p["exit"] < 5 * p["entry"]: return "by mistake: Jupiter showed an absurd price for some seconds, which moved the sell line up. Such prices are left out since December 27, 2026"
     e = p.get("cost") or p["entry"]; g = lambda v: f"{(v / e - 1) * 100:+.1f}%"; under = p["exit"] < p["line"] * 0.98
     return (f"it had been up {g(p['peak'])[1:]}, so the sell line had moved up to {g(p['line'])}" if p["peak"] > p["entry"] * 1.0005 and p["line"] > p["entry"] * .901 else f"it hit the sell line at {g(p['line'])}") + (f", but the price fell past it to {g(p['exit'])} before the bot could sell" if under else "")
 
