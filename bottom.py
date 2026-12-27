@@ -182,6 +182,15 @@ class Eyes:
         for m in [m for m in list(self.flow) if m not in self.want]: self.flow.pop(m, None)
 
 
+def clean(px):
+    """Without absurd prices: more than 5 times above or below the price before, and back within a minute."""
+    out = px[:1]
+    for i, (t, v) in enumerate(px[1:], 1):
+        a = out[-1][1]; soon = [y for u, y in px[i + 1:i + 60] if u - t <= 60]
+        if not (v > 5 * a and any(y < v / 3 for y in soon) or v < a / 5 and any(y > v * 3 for y in soon)): out.append([t, v])
+    return out
+
+
 def store(px, t, v):
     """Adds a price to a coin's memory: one every 8 seconds, and at once when it is 2% lower, so no wick is lost. What is older than 15 minutes keeps the last and the lowest price of every 30 seconds."""
     if px and t - px[-1][0] < 8 and v > .98 * px[-1][1]: return px
@@ -205,7 +214,7 @@ def take(s, c, now, get, fast):
             except Exception as e: print("order flow:", str(e)[:60], flush=True)
     for m, (t, v) in px.items():
         k = C_[m]
-        if t > k["at"] or not k.get("own"): k["at"] = t; k.setdefault("own", now); k["last"] = v; k["px"] = store(k["px"], t, v); k["new"] = 1
+        if t > k["at"] or not k.get("own"): k["at"] = t; k.setdefault("own", now); k["last"] = v; k["px"] = store(k["px"] if k.get("tidy") else clean(k["px"]), t, v); k["new"] = k["tidy"] = 1
     for m, r in fl.items():
         k = C_.get(m) or O.get(m)
         if k is None: continue
@@ -307,12 +316,16 @@ def wait(s, c, now, get, fast, ev, notes, hold=False):
             sig = signal(k, now, c)
             if m in s.get("sold", {}): k["say"] = "too many failed lows, left alone for now"; sig = k["strike"] = None
             if sig: k.update(sig=sig, go=now, again=0); s["funnel"]["turns"] = s["funnel"].get("turns", 0) + 1
+        z = k.get("strike") or {}; urls = meme.quote_urls([m]) + [f"{meme.RUG}/{m}/report"]
+        if not k.get("sig") and z.get("sure") and k["last"] >= .97 * z["price"] and meme.live(get): get.later(urls)       # close to its buy price: the slow answers are asked for already
         if not k.get("sig"): continue
         sig = k["sig"]; late = now - k["go"] > 25
         if not late and "buy" in meme.SENT: continue
-        if not late and meme.live(get) and not get.later(meme.quote_urls([m]) + [f"{meme.RUG}/{m}/report", meme.JUP + m]): continue
-        k.pop("sig"); k["go"] = 0; q = None if late else meme.quotes(get, [m]).get(m); price = None if late else meme.fresh(get, [m]).get(m)
-        if not q or not price: skip(s, k, m, sig, k["px"][-1][1], "no answer in time", [], now); continue
+        if not late and meme.live(get) and not get.later(urls): continue
+        q = None if late else meme.quotes(get, [m]).get(m); price = k["last"] if now - k["at"] <= 6 else None
+        if not late and not (q and price): continue            # a site refused: asked again while the moment lasts
+        k.pop("sig"); k["go"] = 0
+        if late: skip(s, k, m, sig, k["px"][-1][1], "no answer in time", [], now); continue
         q.update(price=price, pad=k.get("pad"), feed=k.get("feed"), say=k["say"]); mk = meme.market_checks(q, now, c); sf, err = meme.judge(get, m, c); err and notes.append(err); sf = meme.rugger(s, m, sf, now)
         own = decide(k, sig, q, now, c); checks = [[n, bool(v), t] for n, v, t in [*mk, *sf, *own]]; bad = [n for n, v, _ in checks if not v]; old = [t for t in s.get("tries", {}).get(m, []) if now - t < 86400]
         why = bad[0] if bad else "bought twice today" if len(old) >= c["tries"] else "buying is paused" if hold else None; a = None if why else meme.plan(s, c, now, q, m, get); why = why or (None if a else "no room")

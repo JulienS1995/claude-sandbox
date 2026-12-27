@@ -160,7 +160,7 @@ class Feed:
     RPC = "https://api.mainnet-beta.solana.com"
     def __init__(self, rpc=None, get=None, clock=time.time):
         self.rpc, self.ask, self.clock = rpc or self.post, get or quick_get, clock; self.held, self.cand = {}, []; self.acc, self.tried = {}, {}
-        self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.turn, self.run = {}, {}, None, set(), {}, {}, 0, 0, []; self.slot, self.old = (0, 0), 0
+        self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.turn, self.run = {}, {}, None, set(), {}, {}, 0, 0, []; self.slot, self.old, self.doubt = (0, 0), 0, {}
 
     def post(self, body):
         with urllib.request.urlopen(urllib.request.Request(self.RPC, json.dumps(body).encode(), {"Content-Type": "application/json", "User-Agent": "paper-bot"}), timeout=4) as r: return json.load(r)
@@ -229,12 +229,18 @@ class Feed:
         if not ms: return
         j = self.ask(meme.JUP + ",".join(ms + [meme.SOL])); now = self.clock(); f = lambda m: meme.num((j.get(m) or {}).get("usdPrice")); self.sol = f(meme.SOL) or self.sol
         for m in ms:
-            if (f(m) or 0) > 0: self.jup[m] = (now, f(m))
+            if (f(m) or 0) > 0 and self.sane(m, f(m), now): self.jup[m] = (now, f(m))
         for m, (t, x) in list(self.pool.items()):
             if m not in self.jup or now - t > 3 or self.jup[m][0] != now: continue
             off = abs(x / self.jup[m][1] - 1)
             if off < .06: self.good.add(m); self.odd.pop(m, None)
             elif now - self.odd.setdefault(m, now) > 45: self.good.discard(m)
+
+    def sane(self, m, v, now):
+        """Jupiter sometimes shows an absurd price for some seconds (TAPP, December 27, 2026: 3,300 times too high for 8 seconds or more). A jump by a factor of 1.8 counts once the next reading agrees, one by a factor of 5 only after a minute. A fall of a held coin counts at once."""
+        t, last = self.jup.get(m, (0, v)); d = self.doubt.pop(m, None)
+        if now - t > 60 or v <= 1.8 * last and (v >= last / 1.8 or m in self.held) or d and .75 < v / d < 1.33 and last / 5 <= v <= 5 * last: return True
+        self.doubt[m] = v; print("odd price left out:", m[:8], last, v, flush=True); return False
 
     def keep(self, m, now, x):
         p = self.path.setdefault(m, [[], []]); r = [round(now, 1), x, (self.jup.get(m) or (0, None))[1]]
@@ -255,7 +261,7 @@ class Feed:
             elif now - b[0] <= 4: out[m] = b[1]
             elif ok: out[m] = a[1]
         miss = [m for m in held if m not in out]
-        if miss and now - self.back >= 2: self.back = now; out.update(meme.fresh(get, miss))
+        if miss and now - self.back >= 2: self.back = now; out.update({m: v for m, v in meme.fresh(get, miss).items() if now - self.jup.get(m, (0, 0))[0] > 60 or v <= 1.8 * self.jup[m][1]})
         return out
 
 

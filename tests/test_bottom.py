@@ -1,5 +1,5 @@
 """The second bot: bottom.py on made-up markets."""
-import json, os, sys, tempfile, time, unittest
+import json, os, sys, tempfile, time, unittest, unittest.mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import bot, bottom, dashboard, meme
 from tests.test_bot import A, B, D, T, LIVE, Feed, pair, report
@@ -160,6 +160,28 @@ class B2(unittest.TestCase):
         self.assertEqual([len(a) for a in asked], [50, 50]); self.assertEqual(set(asked[0]) | set(asked[1]), {*ms, "h", meme.SOL}); f.follow({}, ms[:49]); f.compare(); self.assertEqual(asked[-1][:-1], ms[:49])
         self.addCleanup(setattr, meme, "FEED", meme.FEED); self.addCleanup(setattr, bottom, "EYES", bottom.EYES); meme.FEED, bottom.EYES = f, bottom.Eyes(None, False); s = {"cand": {"c0": {"at": T, "own": T, "px": [[T, .9]]}}, "open": {}}
         bottom.take(s, RULES, T + 101, None, {}); k = s["cand"]["c0"]; self.assertEqual((k["last"], k["px"], k.pop("new")), (1.0, [[T, .9], [T + 100, 1.0]], 1)); bottom.take(s, RULES, T + 103, None, {}); self.assertNotIn("new", k)
+
+    def test_absurd_prices(self):
+        """One absurd reading is left out. A real jump counts from the second reading, a fall of a held coin at once."""
+        v = [1.0]; f = bot.Feed(None, lambda u: {m: {"usdPrice": v[0]} for m in "hw"}, None); T_ = [1000.]; f.clock = lambda: T_[0]; f.run = [1]; f.follow({"h": "P"}, ["w"])
+        def go(x): v[0] = x; T_[0] += 2; f.compare(); return f.jup["h"][1], f.jup["w"][1]
+        self.assertEqual([go(x) for x in (1.0, 3300., 1.1, 2.2, 2.3, 1.0, .9)], [(1, 1), (1, 1), (1.1, 1.1), (1.1, 1.1), (2.3, 2.3), (1.0, 2.3), (.9, .9)])
+        self.assertEqual(bottom.clean([[1, 1.0], [2, 900.0], [3, 1.1], [4, 5.0], [5, 5.1], [6, .1], [7, 5.0], [8, 9e3], [16, 9e3], [24, 5.2]]), [[1, 1.0], [3, 1.1], [4, 5.0], [5, 5.1], [7, 5.0], [24, 5.2]])
+        self.assertEqual([go(3300.) for _ in range(40)][25:29][0], (.9, .9)); self.assertEqual(go(3300.), (3300, 3300))      # after a minute it is the price
+
+    def test_a_refused_answer_is_asked_again(self):
+        """DexScreener does not answer at the moment of the turn: the bot asks again for 25 seconds instead of dropping the buy."""
+        def run(gap):
+            at = [None]
+            def tweak(g, t, s):
+                if s.get("cand", {}).get(A, {}).get("sig") and at[0] is None: at[0] = t
+                g.mute = at[0] is None and t > 4900 or at[0] is not None and t < at[0] + gap
+            old = Market.__call__
+            def call(g, u):
+                if getattr(g, "mute", 0) and "/tokens/v1/" in u: return []
+                return old(g, u)
+            with unittest.mock.patch.object(Market, "__call__", call): return self.play(until=5600, tweak=tweak)
+        s, out, _ = run(10); self.assertEqual([r["side"] for _, r in out], ["BUY"]); s, out, _ = run(400); self.assertEqual((out, s["cand"][A]["skips"][0]["why"]), ([], "no answer in time"))
 
     def test_wicks_and_steps(self):
         """A wick of 2 seconds counts as the low it was, the running step ends with the newest price, and small moves change nothing."""
