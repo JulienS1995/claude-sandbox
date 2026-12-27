@@ -94,3 +94,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 14:15 UTC,SELL,QAC,7BD5wqcubr4ocT6X9Y4z8dPUJDKk47EzfYwM7gTvpump,7.243961378023162e-06,1.423,-0.0554,sell line
 2026-12-27 14:24 UTC,BUY,Spiral,5tKNXk89mZR1xFwkXrPzK1gUhGXJAEWFF9JYhmcGpump,1.4378049964892326e-05,4.9511,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-27 14:24 UTC,SELL,Spiral,5tKNXk89mZR1xFwkXrPzK1gUhGXJAEWFF9JYhmcGpump,1.4311838410505381e-05,4.9283,-0.0228,stop
+2026-12-27 14:35 UTC,BUY,GenZ,BmCQNYLzEchs5KEdeT7eEe3gYEqoBAx3N5LmGvGYpump,5.516528581806777e-05,4.95,0.0,"new coin, broke out, then fell 25% from its high"
