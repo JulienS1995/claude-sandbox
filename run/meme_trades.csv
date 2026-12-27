@@ -113,3 +113,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 19:10 UTC,SELL,SKYNET,2s9ycNwMgVCB4SWtXmTu14w1ospd88MVYZdHLVEHLdVC,0.003532564960089634,9.2783,-0.5965,sell line
 2026-12-27 19:19 UTC,BUY,FORMA,1M3o6EqJFrsfYw8TRTdrWkZHQB2qCMxBWUnfwbLpump,2.314058251470655e-05,4.8374,0.0,"new coin, broke out, then fell 38% from its high"
 2026-12-27 19:19 UTC,SELL,FORMA,1M3o6EqJFrsfYw8TRTdrWkZHQB2qCMxBWUnfwbLpump,2.217743755404529e-05,4.6361,-0.2013,sell line
+2026-12-27 19:20 UTC,BUY,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.519985723677232e-05,9.6547,0.0,"broke out, then fell 28% from its high"
