@@ -298,7 +298,7 @@ def append(name, row):
 
 
 def alert(msg):
-    msg = f"{NAME.capitalize()} bot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    msg = f"SnipperBot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
     if topic:
         try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
         except Exception as e: print("alert not sent:", e)

@@ -4,7 +4,7 @@ A paper-trading bot for Solana meme and alt coins. **Simulated money only.** Pri
 
 Dashboard: https://juliens1995.github.io/claude-sandbox/
 
-Two bots run side by side, each with its own $100. The dashboard has a tab for each. This guide describes the **breakout bot**. The **bottom bot** has its own chapter below.
+Two bots run side by side, each with its own $100. The dashboard has a tab for each. This guide describes the **breakout bot**. The second one, **SnipperBot**, has its own chapter below.
 
 Everything runs on GitHub's servers. Nothing is installed or stored on your computer.
 
@@ -128,7 +128,7 @@ In `config.json`:
 
 **Alerts on your phone (optional):** install the free ntfy app, subscribe to a topic name that is hard to guess, and save that name in this repository as the Actions secret `NTFY_TOPIC`.
 
-## The bottom bot
+## SnipperBot
 
 Started on December 26, 2026 to test one idea: buy a low, but only when the coin is safe, the selling is spent, the price has turned, and real buyers are back. All its rules are on its tab of the rules page and at the top of `bottom.py`. It has not shown a profit yet: on recordings the design without order flow lost 4.5% per trade.
 
@@ -149,7 +149,7 @@ Started on December 26, 2026 to test one idea: buy a low, but only when the coin
 | File | What it is |
 |---|---|
 | `meme.py` | The rules: finding, checking, buying, selling |
-| `bottom.py`, `config-bottom.json`, `cycle-bottom.sh` | The bottom bot |
+| `bottom.py`, `config-bottom.json`, `cycle-bottom.sh` | SnipperBot. In the code and on GitHub it is called `bottom`, after the bottoms it looks for |
 | `bot.py` | Runs the rules, reads prices, saves the results |
 | `dashboard.py` | Collects the results for the page |
 | `docs/index.html`, `docs/rules.html` | The dashboard, and the page with the live rules |

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot rules</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bMarHN2azfVGBi46c4cZOQKjswf3IjHe9LDBvLSM+Bk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vHmMKQ8cW+UmAOPCUBLjOH2dEx0kjry5YZFLIi2jpe4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@ svg{display:block;width:100%;height:auto;margin-top:14px}
 #open div{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin-top:12px;font-size:14px}#open b{font-family:"Chakra Petch",sans-serif;font-size:17px}
 </style></head><body><div class="w">
 <a class="back" id="back" href="./">Back to the dashboard</a>
-<nav class="two" aria-label="Bots"><a href="#breakout" id="t-breakout">Breakout bot</a><a href="#bottom" id="t-bottom">Bottom bot</a></nav>
+<nav class="two" aria-label="Bots"><a href="#breakout" id="t-breakout">Breakout bot</a><a href="#bottom" id="t-bottom">SnipperBot</a></nav>
 <h1 id="h">What this bot does</h1><p id="when">Loading the rules from the bot</p><p id="off" role="status" hidden></p>
 <main id="r"></main>
 </div>
@@ -111,7 +111,7 @@ ${orders(c)}
 ${proof(d)}`}
 let shown=0,which="";
 async function load(){const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],k=PICK();
-  if(k!=which){which=k;shown=0;for(const x of["breakout","bottom"])x==k?$("t-"+x).setAttribute("aria-current","page"):$("t-"+x).removeAttribute("aria-current");$("back").href="./#"+k;$("h").textContent=k=="bottom"?"What the bottom bot does":"What the breakout bot does";$("r").innerHTML="";$("off").hidden=true;$("when").textContent="Loading the rules from the bot"}
+  if(k!=which){which=k;shown=0;for(const x of["breakout","bottom"])x==k?$("t-"+x).setAttribute("aria-current","page"):$("t-"+x).removeAttribute("aria-current");$("back").href="./#"+k;$("h").textContent=k=="bottom"?"What SnipperBot does":"What the breakout bot does";$("r").innerHTML="";$("off").hidden=true;$("when").textContent="Loading the rules from the bot"}
   try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${k=="bottom"?"bottom-data":"HEAD/run"}/dashboard.json`:k=="bottom"?"../run-bottom/dashboard.json":"../run/dashboard.json")+"?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();if(k==PICK()&&d.updated>shown){shown=d.updated;show(d)}}
   catch{if(!shown&&k==PICK())$("when").textContent="The rules could not be loaded. Trying again."}}
 addEventListener("hashchange",()=>{load();scrollTo(0,0)});
