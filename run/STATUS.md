@@ -1,13 +1,13 @@
 # Paper bot status
 
-**$94.96** (-5.0%) vs holding half BTC, half SOL: **$100.87** (+0.9%)
+**$95.29** (-4.7%) vs holding half BTC, half SOL: **$100.87** (+0.9%)
 
 - State: running
 - Started: 2026-12-26 16:41 UTC
-- Last check: 2026-12-27 22:16 UTC
+- Last check: 2026-12-27 22:17 UTC
 - Cash: $90.37
 - Closed trades: 58, 21 won
 - Coins looked at: 1981, bought: 59
-- Holding FABU: +0.0%
+- Holding FABU: +7.3%
 
 Simulated money. No real orders are placed.
