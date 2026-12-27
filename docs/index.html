@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-dKh0yLdscTeJG+gMx8dD18h6Db2sz//WqGLyk0hB3GQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2SusONwdGDzICmbKyYKMf0H2LO9fVcNGEDwMamFzWFU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -211,9 +211,9 @@ layer.view={zOrder:()=>"bottom",renderer:()=>({draw:t=>t.useMediaCoordinateSpace
 let shelf=1;try{shelf=localStorage.getItem("astrobot-shelves")!=="0"?1:0}catch{}
 /* what the shelves say in words. A closed trade shows only what was known at its buy */
 function shelfwords(h,p){
-  if(!shelf)return"";const w=p.closed?"the buy price":"the price";if(!h)return p.closed?"Too little trading before the buy to show volume shelves.":"No volume data for shelves right now.";
+  if(!shelf)return"";const w=p.closed?"the buy price":"the price";if(!h)return p.closed?"Too little trading before the buy to show the volume.":"No volume data right now.";
   const v=h.price,say=t=>`${px(t.lo)} to ${px(t.hi)} (${Math.round(t.share*100)}% of the volume)`,In=h.top.find(t=>t.lo<=v&&v<=t.hi),lo=h.top.filter(t=>t.hi<v).sort((a,b)=>b.hi-a.hi)[0],hi=h.top.filter(t=>t.lo>v).sort((a,b)=>a.lo-b.lo)[0],off=t=>Math.abs((t/v-1)*100).toFixed(0)+"%";
-  return`<b>Volume shelves${p.closed?" at the buy":""}.</b> `+(In?`${cap(w)} is on a shelf: ${say(In)}. `:"")+(lo?`Support ${off(lo.hi)} under ${w}: ${say(lo)}. `:In?"":`No shelf under ${w}. `)+(hi?`Resistance ${off(hi.lo)} above: ${say(hi)}. `:"")+"A shelf shows where many traded, not that the price will hold there."
+  return`<b>Volume${p.closed?" at the buy":""}.</b> `+(In?`${cap(w)} is in a busy zone: ${say(In)}. `:"")+(lo?`Support ${off(lo.hi)} under ${w}: ${say(lo)}. `:In?"":`No big volume under ${w}. `)+(hi?`Resistance ${off(hi.lo)} above: ${say(hi)}. `:"")+"It shows where many traded, not that the price will hold there."
 }
 let big,vs,shown="",rows=[],busy=0;
 function make(){
@@ -224,7 +224,7 @@ function make(){
 const read=b=>{if(b)html("ohlc",`${D(b[0])} &nbsp;Open <b>${fmt(b[1])}</b> High <b>${fmt(b[2])}</b> Low <b>${fmt(b[3])}</b> Close <b class="${b[4]<b[1]?"dn":"up"}">${fmt(b[4])}</b>`)};
 async function plot(){
   const p=item();if(!p)return;make();if(!big){html("ohlc","The chart could not load. Refresh to try again.");return}
-  const m=p.scan&&tf<1?1:tf,w=id(p)+m,my=++busy;html("tf",[...(p.scan?[]:[[1/6,"10s"]]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"]].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join("")+`<button data-shelf aria-pressed="${!!shelf}">Shelves</button>`);
+  const m=p.scan&&tf<1?1:tf,w=id(p)+m,my=++busy;html("tf",[...(p.scan?[]:[[1/6,"10s"]]),[1,"1m"],[5,"5m"],[15,"15m"],[60,"1h"]].map(([v,t])=>`<button data-m="${v}" aria-pressed="${v==m}">${t}</button>`).join("")+`<button data-shelf aria-pressed="${!!shelf}">Volume</button>`);
   if(w!=shown)html("ohlc","Loading candles");const r=await bars(p,m);if(my!=busy)return;rows=fill(p,r,m);
   let vr=rows;if(shelf&&m<1){try{vr=fill(p,await bars(p,1),1)}catch{vr=[]}if(my!=busy)return}const mm=Math.max(1,m);
   layer.sh=shelf?shelves(p.closed?vr.filter(b=>b[0]+mm*60<=p.ts):vr,p.closed?p.entry:live[p.mint]?.v||vr.at(-1)?.[4]):null;html("shelf",shelfwords(layer.sh,p));$("shelf").hidden=!shelf;

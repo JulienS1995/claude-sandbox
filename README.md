@@ -128,11 +128,11 @@ In `config.json`:
 
 **Alerts on your phone (optional):** install the free ntfy app, subscribe to a topic name that is hard to guess, and save that name in this repository as the Actions secret `NTFY_TOPIC`.
 
-## Volume shelves on the chart
+## Volume on the chart
 
-The purple bars against the price axis of the big chart show how many dollars were traded at each price, from the candles that are loaded: about 6 hours at 1m, 25 hours at 5m, 12 days at 1h. A bright bar is a shelf: a busy price and its neighbours, with 8% or more of the volume. The text under the chart names the nearest shelf below (support) and above (resistance). A closed trade shows only what was known at its buy. The bots do not use the shelves.
+The purple bars against the price axis of the big chart show how many dollars were traded at each price, from the candles that are loaded: about 6 hours at 1m, 25 hours at 5m, 12 days at 1h. A bright bar is a busy zone: a busy price and its neighbours, with 8% or more of the volume. The text under the chart names the nearest busy zone below (support) and above (resistance). A closed trade shows only what was known at its buy. The bots do not use it.
 
-**Recorded for the reviews** (`shelves.py`, files in `moments/` next to each bot's log): for every buy moment, bought or not, the shelves, 1-minute and 1-hour candles with volume before it, 24 hours of candles after it, and the full numbers of Jupiter, DexScreener and RugCheck. Nothing in it is read by the bots.
+**Recorded for the reviews** (`shelves.py`, files in `moments/` next to each bot's log): for every buy moment, bought or not, the busy zones ("shelf"), 1-minute and 1-hour candles with volume before it, 24 hours of candles after it, and the full numbers of Jupiter, DexScreener and RugCheck. Nothing in it is read by the bots.
 
 ## SnipperBot
 
