@@ -80,3 +80,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 11:26 UTC,BUY,BridgePad,6oC6iDrZ5E1q2VepEtfTCAuPWmSqjuUEZZJ1rqhNpump,2.5871699573605693e-05,4.9866,0.0,"new coin, broke out, then fell 25% from its high"
 2026-12-27 11:27 UTC,SELL,BridgePad,6oC6iDrZ5E1q2VepEtfTCAuPWmSqjuUEZZJ1rqhNpump,2.264502639024666e-05,4.3647,-0.6219,crashed past the sell line between checks
 2026-12-27 12:05 UTC,BUY,BridgePad,6oC6iDrZ5E1q2VepEtfTCAuPWmSqjuUEZZJ1rqhNpump,5.677471928349078e-05,9.911,0.0,"broke out, then fell 27% from its high"
+2026-12-27 12:08 UTC,SELL,BridgePad,6oC6iDrZ5E1q2VepEtfTCAuPWmSqjuUEZZJ1rqhNpump,6.024972085055039e-05,10.5176,0.6066,sell line
