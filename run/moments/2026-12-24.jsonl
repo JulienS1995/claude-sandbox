@@ -166,3 +166,4 @@
 {"kind":"before","ts":1798080158,"mint":"E8DNKm4BHMMJPmnMigYKB5m93oEBrKU4hBhD9Zafpump","name":"ZOLC","verdict":"bought","price":0.0003664745968976883,"late":1,"got":1798410562,"missing":"no pool"}
 {"kind":"hours","ts":1798142042,"mint":"8E5ffdtBsPtKWm9ehpCWcZZwSJcfT5LSXrJ8CSePpump","name":"KEKMODE","verdict":"bought","price":0.00010306519965912959,"late":1,"got":1798410618,"missing":"no pool"}
 {"kind":"hours","ts":1798080158,"mint":"E8DNKm4BHMMJPmnMigYKB5m93oEBrKU4hBhD9Zafpump","name":"ZOLC","verdict":"bought","price":0.0003664745968976883,"late":1,"got":1798412559,"missing":"no pool"}
+{"kind":"after2h","ts":1798142042,"mint":"8E5ffdtBsPtKWm9ehpCWcZZwSJcfT5LSXrJ8CSePpump","name":"KEKMODE","verdict":"bought","price":0.00010306519965912959,"late":1,"got":1798412614,"missing":"no pool"}
