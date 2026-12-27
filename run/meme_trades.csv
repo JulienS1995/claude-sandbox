@@ -104,3 +104,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 16:48 UTC,BUY,FORK,5aXKxK2JM4cezktAzzwu6oSL1BtivLyJa1byCSeFfork,9.58958634296965e-05,9.9661,0.0,"broke out, then fell 27% from its high"
 2026-12-27 16:55 UTC,BUY,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,0.00025978156138558575,10.0391,0.0,"broke out, then fell 100% from its high"
 2026-12-27 16:55 UTC,SELL,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,0.00025546029040953035,9.8721,-0.167,crashed past the sell line between checks
+2026-12-27 17:03 UTC,SELL,FORK,5aXKxK2JM4cezktAzzwu6oSL1BtivLyJa1byCSeFfork,9.8224220381393e-05,10.2081,0.242,sell line
