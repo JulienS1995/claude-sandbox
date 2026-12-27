@@ -56,3 +56,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 02:28 UTC,SELL,sapijiju,FcAJuKWUfN4usNfaM9CfpBDw5SRpSzbaeTpqaj35pump,2.4187277804677764e-05,2.348,0.8357,sell line
 2026-12-27 03:09 UTC,BUY,BBLX,FTm1bfhjFwbecFL5EeFXb5hU6Rj6jnV72szmAMWFpump,0.00012589132306587003,10.5996,0.0,"broke out, then fell 27% from its high"
 2026-12-27 03:14 UTC,BUY,sapijiju,DupG4vVbKbJpsSu3wHAFgLFnWLH2TgcuWJAEsigupump,7.73596454798308e-05,10.5381,0.0,"broke out, then fell 33% from its high"
+2026-12-27 03:14 UTC,SELL,sapijiju,DupG4vVbKbJpsSu3wHAFgLFnWLH2TgcuWJAEsigupump,7.341703278874336e-05,10.001,-0.5371,sell line
