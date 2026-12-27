@@ -90,15 +90,15 @@ class Recorder:
         with open(os.path.join(self.dir, d + ".jsonl"), "a") as f: f.write(json.dumps({"kind": kind, **{k: j[k] for k in ("ts", "mint", "name", "verdict", "turn", "failed", "pool", "price", "same", "late") if j.get(k) is not None}, "got": int(self.clock()), **x}, separators=(",", ":")) + "\n")
 
     def one(self):
-        """The most urgent question that is due. New moments go before old ones. After 5 refusals a step is given up, and the record says so."""
+        """The most urgent question that is due. New moments go before old ones. After 12 refusals a step is given up, and the record says so."""
         now = self.clock()
         with self.lock: j = min((j for j in self.todo if j["left"] and now >= j["ts"] + STEPS[j["left"][0]] and now >= j["next"]), key=lambda j: (bool(j.get("late")), j["ts"] + STEPS[j["left"][0]] if not j.get("late") else -j["ts"]), default=None)
         if not j: return False
         k = j["left"][0]
         try: self.write(j, k, getattr(self, k)(j)); ok = True
         except Exception as e:
-            ok = False; j["tries"] += 1; j["next"] = now + 30 * j["tries"]
-            if j["tries"] >= 5: self.write(j, k, {"missing": str(e)[:80]}); ok = True
+            ok = False; j["tries"] += 1; j["next"] = now + 30 * min(10, j["tries"])
+            if j["tries"] >= 12: self.write(j, k, {"missing": str(e)[:80]}); ok = True
         with self.lock:
             if ok: j["left"].pop(0); j["tries"] = j["next"] = 0
             self.todo = [x for x in self.todo if x["left"]]; self.save()

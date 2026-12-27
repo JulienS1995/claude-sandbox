@@ -46,7 +46,7 @@ class S(unittest.TestCase):
         t = [T + 10]; r, site = self.rec(t, run); r.history(); self.assertEqual([(j["ts"], j["left"][0]) for j in r.todo], [(T - 200000, "before"), (T - 300000, "before")]); r.add([{"kind": "turn", "ts": T, "mint": "N", "name": "n", "verdict": "blocked"}]); r.one(); self.assertEqual(self.lines(r)[0]["mint"], "N")
         r, site = self.rec(t, run); self.assertEqual(len(r.todo), 3); r.one(); x = self.lines(r); self.assertEqual((x[0]["pool"], x[0]["late"], x[0]["mint"]), ("big", 1, "log"))         # a new machine goes on where the last one stopped
         site.down = True
-        for i in range(5): t[0] += 200; r.todo = [j for j in r.todo if j["mint"] == "N"]; r.one()
+        for i in range(12): t[0] += 400; r.todo = [j for j in r.todo if j["mint"] == "N"]; r.one()
         self.assertEqual(self.lines(r)[-1].get("missing"), "429"); self.assertEqual(r.todo[0]["left"], ["after2h", "after24h"])
 
     def test_the_bot_hands_over_its_moments(self):
