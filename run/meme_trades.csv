@@ -63,3 +63,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 04:10 UTC,BUY,Rogalik,Ain8W577D5hBv4Cx56vCf1UCrx8RS19kTrTzFxyfpump,5.522007886589133e-05,5.1889,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-27 04:11 UTC,SELL,Rogalik,Ain8W577D5hBv4Cx56vCf1UCrx8RS19kTrTzFxyfpump,6.241599685936496e-05,5.8651,0.6762,sell line
 2026-12-27 04:47 UTC,BUY,Hedwig,Hu7o93UsaRNPFR6VYwBTZKbthdd9Yw3GgcWwZbCtpump,0.00013823364039241572,10.4744,0.0,"broke out, then fell 28% from its high"
+2026-12-27 04:47 UTC,SELL,Hedwig,Hu7o93UsaRNPFR6VYwBTZKbthdd9Yw3GgcWwZbCtpump,0.0001269873818848823,9.6222,-0.8522,stop
