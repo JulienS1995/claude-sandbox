@@ -128,3 +128,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 22:37 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,7.172947698017556e-05,8.2362,1.531,sell line
 2026-12-27 22:43 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,6.131784686098415e-05,3.0174,0.1438,sell line
 2026-12-27 23:09 UTC,BUY,grapecat,CC3DJDdmcjbDcH2xrxapG6cnDpDvJBGLtSqjV5kApump,1.2058736810320402e-05,4.8732,0.0,"new coin, broke out, then fell 28% from its high"
+2026-12-27 23:34 UTC,SELL,grapecat,CC3DJDdmcjbDcH2xrxapG6cnDpDvJBGLtSqjV5kApump,1.240831522809071e-05,5.0144,0.1413,crashed past the sell line between checks
