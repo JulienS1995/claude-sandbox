@@ -52,3 +52,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 02:22 UTC,BUY,organoid,54XYneSvHbqyZ1nGgrwyximxm7ZWYVHfLne8S8V6pump,3.202880923487717e-05,5.0061,0.0,"new coin, broke out, then fell 30% from its high"
 2026-12-27 02:23 UTC,BUY,sapijiju,FcAJuKWUfN4usNfaM9CfpBDw5SRpSzbaeTpqaj35pump,1.5578883551175876e-05,5.0411,0.0,"new coin, broke out, then fell 29% from its high"
 2026-12-27 02:23 UTC,SELL,organoid,54XYneSvHbqyZ1nGgrwyximxm7ZWYVHfLne8S8V6pump,3.57119115297625e-05,5.5818,0.5757,sell line
+2026-12-27 02:26 UTC,SELL,sapijiju,FcAJuKWUfN4usNfaM9CfpBDw5SRpSzbaeTpqaj35pump,3.338847535680868e-05,7.5628,4.034,sell line
