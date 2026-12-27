@@ -645,3 +645,4 @@
 {"kind":"speed","ts":1798333536,"checks":330,"longest_gap":1.0,"rules":"0024291f"}
 {"kind":"look","ts":1798333735,"name":"SNIBBU","mint":"F6DxCAvktqoKKjQaHgs8AWzo8VRyemGq58TqKnZGzNgh","verdict":"waiting","market":{"price":0.0002487,"liq":34454.31,"cap":248727.0,"born":1796986611000.0,"vol":5818.92,"buys":78.0,"sells":51.0,"h1":51.74,"m5":15.05},"safety":{"Mint locked":[true,"yes"],"No freeze":[true,"yes"],"Pool locked":[true,"100%"],"Top 10":[true,"hold 15%"],"Biggest wallet":[true,"holds 1.8%"],"Risk score":[true,"1 of 100"],"Buy moment":[false,"waits for a breakout and a dip"]},"rules":"0024291f"}
 {"kind":"speed","ts":1798333781,"checks":353,"longest_gap":1.7,"rules":"0024291f"}
+{"kind":"speed","ts":1798334021,"checks":339,"longest_gap":0.9,"rules":"0024291f"}
