@@ -84,3 +84,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 13:21 UTC,BUY,XPAIR,Aj4zqcmDKyyqynaVx1UR98wwjm8JeeM2GxTyRkDFpump,1.9723125575949677e-05,4.9858,0.0,"new coin, broke out, then fell 30% from its high"
 2026-12-27 13:21 UTC,SELL,XPAIR,Aj4zqcmDKyyqynaVx1UR98wwjm8JeeM2GxTyRkDFpump,1.7288580610251766e-05,4.3704,-0.6154,stop
 2026-12-27 13:27 UTC,BUY,IRA,JE95cYypF2VBqmM9ufgSQvFLTpWjMK5k2vFkb55Vpump,3.321802773791485e-05,4.955,0.0,"new coin, broke out, then fell 37% from its high"
+2026-12-27 13:27 UTC,SELL,IRA,JE95cYypF2VBqmM9ufgSQvFLTpWjMK5k2vFkb55Vpump,3.2367946151223616e-05,4.8282,-0.1268,sell line
