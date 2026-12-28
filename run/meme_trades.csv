@@ -133,3 +133,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 00:42 UTC,SELL,soup,F3jihPaC7m3vFJJcxbb2RUdhiXC3xcb56H4a8ni3pump,1.2169993541563674e-05,4.6436,-0.2367,sell line
 2026-12-28 01:37 UTC,BUY,Quant,H96Pspqez1yvHVuHymAJsqyoayQEpuonc8N31wzQpump,4.6206730742554145e-05,4.8684,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-28 01:38 UTC,SELL,Quant,H96Pspqez1yvHVuHymAJsqyoayQEpuonc8N31wzQpump,4.089674238495466e-05,4.3089,-0.5595,stop
+2026-12-28 02:03 UTC,BUY,ZOMX,7gABPUUYQDJyiQNuxHSxdEjqsqKmLesV6hibkwe4pump,3.27937555143566e-05,4.8404,0.0,"new coin, broke out, then fell 36% from its high"
