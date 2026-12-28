@@ -130,3 +130,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-27 23:09 UTC,BUY,grapecat,CC3DJDdmcjbDcH2xrxapG6cnDpDvJBGLtSqjV5kApump,1.2058736810320402e-05,4.8732,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-27 23:34 UTC,SELL,grapecat,CC3DJDdmcjbDcH2xrxapG6cnDpDvJBGLtSqjV5kApump,1.240831522809071e-05,5.0144,0.1413,crashed past the sell line between checks
 2026-12-28 00:41 UTC,BUY,soup,F3jihPaC7m3vFJJcxbb2RUdhiXC3xcb56H4a8ni3pump,1.2790290173221693e-05,4.8802,0.0,"new coin, broke out, then fell 26% from its high"
+2026-12-28 00:42 UTC,SELL,soup,F3jihPaC7m3vFJJcxbb2RUdhiXC3xcb56H4a8ni3pump,1.2169993541563674e-05,4.6436,-0.2367,sell line
