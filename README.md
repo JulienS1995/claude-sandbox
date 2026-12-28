@@ -128,7 +128,7 @@ The second $100 account. It follows the same rules as the breakout bot, except t
 - **Its settings:** `config-bottom.json`, with the same `round`, `count` and `version` as above.
 - **Orders:** its buttons send `bottom sell`, `bottom pause` and `bottom resume`. Each bot ignores the orders of the other.
 
-**Before December 28, 2026** this account was SnipperBot, which tried to buy proven lows. It stopped after 8 trades at -2.3%, too few to judge it. Its rules are in `bottom.py` and its trades in the archive on the branch `bottom-data`. `"strategy": "bottom"` in `config-bottom.json` switches it back on.
+**Before December 28, 2026** this account was SnipperBot, which tried to buy proven lows. It stopped after 9 trades at -3.2%, too few to judge it. Its rules are in `bottom.py` and its trades in the archive on the branch `bottom-data`. `"strategy": "bottom"` in `config-bottom.json` switches it back on.
 
 ## Before real money
 
