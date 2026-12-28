@@ -141,3 +141,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 02:39 UTC,SELL,PCT,5kaXfQUep7LDEueG5emg2EwFyD6PaBCh2PRq3vcTpump,0.0002819020779723272,10.3251,0.7977,sell line
 2026-12-28 02:45 UTC,BUY,BLOOD,SNKYX2Lf3g146FMDXri48Cqi9cWi3SStbno74Ndpump,1.9182322852546713e-05,4.7538,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-28 02:45 UTC,BUY,Quant,H96Pspqez1yvHVuHymAJsqyoayQEpuonc8N31wzQpump,0.00013601696979184506,9.492,0.0,"broke out, then fell 30% from its high"
+2026-12-28 02:47 UTC,SELL,Quant,H96Pspqez1yvHVuHymAJsqyoayQEpuonc8N31wzQpump,0.00012576512898412057,8.7766,-0.7154,sell line
