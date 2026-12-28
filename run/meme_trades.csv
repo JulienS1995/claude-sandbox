@@ -180,3 +180,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 10:13 UTC,BUY,GOGE,Do5xP7NWkMeWifN3kFyyAyjLhBDuT1YeyP54RHxnpump,1.0449798586452257e-05,4.2864,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-28 10:14 UTC,SELL,GOGE,Do5xP7NWkMeWifN3kFyyAyjLhBDuT1YeyP54RHxnpump,8.87633351397053e-06,3.6409,-0.6454,sell line
 2026-12-28 10:31 UTC,BUY,VTEST2,CFbbR8iHvDV2gWzNPWk2xyzJTvbEdXou7Du161hrpump,6.328798730692921e-05,4.2535,0.0,"new coin, broke out, then fell 43% from its high"
+2026-12-28 10:32 UTC,SELL,VTEST2,CFbbR8iHvDV2gWzNPWk2xyzJTvbEdXou7Du161hrpump,8.72472269363374e-05,4.1046,1.1272,sell line
