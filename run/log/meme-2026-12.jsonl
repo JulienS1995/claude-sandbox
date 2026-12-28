@@ -2954,3 +2954,4 @@
 {"kind":"speed","ts":1798468608,"checks":869,"longest_gap":3.9,"old_answers":0,"rules":"0024291f"}
 {"kind":"speed","ts":1798468871,"checks":329,"longest_gap":1.2,"old_answers":0,"rules":"0024291f"}
 {"kind":"look","ts":1798468894,"name":"2027","mint":"E34jN7HCA9HMxicogDF2pp46TxKJHRZqPDtZYJfyuzV1","verdict":"blocked","market":{"price":7.315e-05,"liq":18207.32,"cap":73000.0,"born":1796235618000.0,"vol":11506.84,"buys":190.0,"sells":112.0,"h1":-22.79,"m5":-0.31,"pool":"8qdwTmEjzD89tCH51APoQz4mTHKWBxkVNBsne9D1yx7e"},"safety":{"Mint locked":[true,"yes"],"No freeze":[true,"yes"],"Pool locked":[true,"100%"],"Top 10":[true,"hold 23%"],"Biggest wallet":[true,"holds 4.0%"],"Risk score":[false,"creator flagged for past rug pulls"]},"rules":"0024291f"}
+{"kind":"speed","ts":1798469130,"checks":339,"longest_gap":1.2,"old_answers":0,"rules":"0024291f"}
