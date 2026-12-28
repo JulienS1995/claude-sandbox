@@ -11,3 +11,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 20:00 UTC,SELL,EDGER,8Pm76xQ49QZJLmFeLtQkpbicnwHvjb9LkKr4acgdpump,1.7014984561325202e-05,7.8348,-1.4981,stop
 2026-12-28 20:07 UTC,BUY,Tequila,JCeg6MbyU5HxA86zg4Uc53BUTh6UKNyqeeoy98Popump,6.512836047296779e-05,9.1831,0.0,"new coin, broke out, then fell 32% from its high"
 2026-12-28 20:08 UTC,SELL,Tequila,JCeg6MbyU5HxA86zg4Uc53BUTh6UKNyqeeoy98Popump,6.173322717396393e-05,8.7044,-0.4787,sell line
+2026-12-28 20:34 UTC,BUY,STASH,gMWNBxkE41TessbGX2XdxecTVxZdg2SHxDWJsdgstsh,1.047657198285782e-05,9.1352,0.0,"new coin, broke out, then fell 27% from its high"
