@@ -6,3 +6,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 00:16 UTC,BUY,TWO,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,0.0006417945479526042,4.9592,0.0,higher low after a fall of 32%
 2026-12-28 00:27 UTC,SELL,TWO,7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump,0.0005984564108684331,4.6243,-0.3349,stop
 2026-12-28 01:00 UTC,BUY,OpiumBird,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,0.0009187174047295515,4.9424,0.0,"fell 32%, this low already had its chance"
+2026-12-28 01:30 UTC,SELL,OpiumBird,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,0.0009087114402770458,4.8886,-0.0538,never up 5% in 30 minutes
