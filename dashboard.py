@@ -99,7 +99,7 @@ def build(run, now, main, c, notes=()):
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
     d["score"] = {**scorecard(mine, gain, start, (d["round"].get("sol") or was_sol, (main or {}).get("sol")), d["round"]["need"]), "from": begin, "before": len(all_) - len(mine)}
     d["setups"] = []                                              # the same count, for each kind of coin
-    for k, t in (("Higher low", "Higher low"), ("Sweep", "Sweep")) if c.get("bottom") else (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts")):
+    for k, t in (("Higher low", "Higher low"), ("Sweep", "Sweep")) if c.get("bottom") else (("New coin", "New coins"), ("Meme coin", "Older memes"), ("Alt coin", "Alts"))[:1 if c.get("only_new") else 3]:
         x = once([p for p in mine if kind(p) == k]); d["setups"].append({"name": t, "n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None, "profit": sum(a for a, _ in x)})
     if c.get("bottom"):                                           # signals that were not bought, and what they would have made
         x = [r for r in m.get("skipped", []) if r["ts"] >= begin]; g = {}

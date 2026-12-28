@@ -341,6 +341,30 @@ class M(unittest.TestCase):
         s, out = go(pump(700)); bot.RUN = tempfile.mkdtemp(); bot.save_meme(s); log = meme.step(s, F, T + 1000, self.fast(Feed([P], {A: report()}, []), {A: .5}), find=False)[0]; self.assertEqual((log[0]["side"], s["done"][0]["young"]), ("SELL", 1))
         bot.save_meme(s); d = dashboard.build(bot.RUN, T + 1100, None, F); self.assertEqual([(k["name"], k["n"]) for k in d["setups"]], [("New coins", 1), ("Older memes", 0), ("Alts", 0)]); self.assertEqual(d["closed"][0]["kind"], "New coin")
 
+    def test_round_8_rules(self):
+        """The two live configs. Only new coins, 10% of the account each, everything sold at the line. The first bot also refuses a wallet over 4% and costs over 3%; the comparison does not."""
+        load = lambda n: json.load(open(os.path.join(bot.HERE, n))); a, b = ({**LIVE, **load(n)["rules"], "real_orders": False} for n in ("config.json", "config-bottom.json")); self.addCleanup(setattr, meme, "BORN", None)
+        self.assertEqual({k: (a[k], b[k]) for k in a if a[k] != b[k]}, {"max_one_wallet": (4, 12), "buy_over": (.03, .08)}); self.assertEqual({k for k in a if a[k] != LIVE[k]}, {"only_new", "alt_max_open", "run_keep", "young", "max_one_wallet", "buy_over", "real_orders"})
+        self.assertEqual({k for k in a["young"] if a["young"][k] != LIVE["young"][k]}, {"part"})
+        P = pair(A, 1.0, 8000, pairCreatedAt=T * 1000, volume={"h1": 30000}, txns={"h1": {"buys": 200, "sells": 300}}); O = pair(B)
+        whale = lambda p: report(topHolders=[{"address": "v", "owner": "poolowner", "pct": 30, "insider": False}, {"address": "w", "owner": "w", "pct": p, "insider": False}] + [{"address": f"h{i}", "owner": f"o{i}", "pct": 1.5, "insider": False} for i in range(9)])
+        path = lambda t: 1.0 if t < 700 else 1 + .4 * (t - 700) / 120 if t < 820 else 1.4 - .38 * (t - 820) / 90 if t < 910 else 1.02 if t < 1100 else 1.02 + .5 * (t - 1100) / 100 if t < 1200 else 1.52 - .3 * (t - 1200) / 100
+        def go(F, big, until=1300, dip=True):
+            meme.BORN = lambda: {A: T}; s = meme.new_state(F); f = Feed([P, O], {A: whale(big), B: report()}, [A, B]); f.trend = [B]; px = {A: 1.0, B: 1.0}; g = self.fast(f, px); out = []
+            for t in range(60, until, 5):
+                px[A] = path(t) if dip else 1.0; P["priceUsd"] = str(px[A]); out += [(t, r) for r in meme.step(s, F, T + t, g, find=t % 60 == 0, buy=True)[0]]; self.assertNotIn(B, s["cand"]); self.assertNotIn(B, s["open"])
+            return s, out
+        for F, big in ((a, 3.9), (b, 3.9), (b, 11.)):
+            s, out = go(F, big); self.assertEqual([r["side"] for _, r in out], ["BUY", "SELL"]); self.assertAlmostEqual(out[0][1]["value"], 10); self.assertEqual((s["open"], s["closed"]), ({}, 1)); self.assertGreater(s["done"][0]["pnl"], 2.5); self.assertNotIn("part", s["done"][0])
+        self.assertEqual(go(a, 4.1)[1], []); s, out = go(a, 3.9, 1790, False); self.assertIn(A, s["cand"]); s, out = go(a, 3.9, 1830, False); self.assertEqual((out, s["cand"]), ([], {}))        # over half an hour old: no longer followed
+
+    def test_costs_over_the_limit(self):
+        """A quote that costs 3.5% more than the price on screen is refused by the first bot and taken by the comparison."""
+        load = lambda n: {**LIVE, **json.load(open(os.path.join(bot.HERE, n)))["rules"]}; q = lambda: {"price": 1.0, "liq": 8000, "pool": "P", "name": "x", "born": (T - 900) * 1000, "feed": True}
+        for F, want in ((load("config.json"), False), (load("config-bottom.json"), True)):
+            for cost, ok in ((1.02, True), (1.035, want)):
+                s = meme.new_state(F); z = q(); seen = []; self.addCleanup(setattr, meme, "order", meme.order); meme.order = lambda get, c, a, b, n, slip, low=None: seen.append(low(9.98 / cost * 1e6)); spend, o = meme.plan(s, F, T, z, A, lambda u: 0); o(); self.assertAlmostEqual(spend, 10); self.assertEqual(9.98 / cost * 1e6 >= seen[0], ok, (cost, z["over"]))
+
     def test_launches_reach_the_real_look(self):
         """While coins are waiting, the background look prepares the search. The launch must still be known to the bot itself, also after a check without a search."""
         bot.RUN = tempfile.mkdtemp(); F = dict(LIVE, real_orders=False); self.addCleanup(setattr, meme, "BORN", None); meme.BORN = lambda: {A: T - 300}
@@ -518,9 +542,9 @@ class M(unittest.TestCase):
             finally: bot.RUN = old
 
     def test_new_round(self):
-        """The money starts again, the old round is archived with every trade, and nothing starts while a coin is held."""
+        """The money starts again, the old round is archived with every trade, and nothing starts before everything left is sold."""
         bot.RUN = tempfile.mkdtemp(); F = dict(meme.DEFAULTS); f = Feed([pair(A)], {A: report()}); s = bot.load(); s["kill"] = True; s["bench"] = {"BTC": 1, "SOL": 1}; bot.save(s)
-        bot.check(F, False, T, f); self.assertFalse(bot.new_round(F, 2, T + 30)); self.assertIn(A, bot.meme_state()["open"]); f.p = [pair(A, .5)]; bot.check(F, False, T + 60, f)
+        bot.check(F, False, T, f); G = dict(F); self.assertFalse(bot.new_round(G, 2, T + 30)); self.assertIn(A, bot.meme_state()["open"]); f.p = [pair(A, .99), pair(B)]; f.r[B] = report(); r = bot.check(G, False, T + 60, f)[1]; self.assertEqual([(x["side"], x["why"]) for x in r], [("SELL", "a new round starts")])       # what is left is sold, nothing new is bought
         self.assertFalse(bot.new_round(F, 1)); self.assertTrue(bot.new_round(F, 2, T + 90)); self.assertFalse(bot.new_round(F, 2))
         s, m = bot.load(), bot.meme_state(); self.assertEqual((s["kill"], s["bench"], m["cash"], m["closed"], m["open"]), (True, None, 100, 0, {})); self.assertIn(A, m["sold"])
         d = dashboard.build(bot.RUN, T + 100, None, F); self.assertEqual((d["closed"], d["realized"]["n"], d["round"]["round"], len(d["past"]), d["past"][0]["round"]), ([], 0, 2, 1, 1)); self.assertLess(d["past"][0]["profit"], 0)

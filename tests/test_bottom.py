@@ -120,7 +120,7 @@ class B2(unittest.TestCase):
             bot.WORD = word; o = bot.Orders("J/x", lambda *a, **k: (rows, "e"), False); o.look(); self.assertEqual([(v["do"], v["mint"]) for v in o.new.values()], want)
             self.assertTrue(bot.asked("x", "", runs(word + "kill"))); self.assertFalse(bot.asked("x", "", runs(("" if word else "bottom ") + "kill", word + "once")))
         with open(os.path.join(bot.HERE, "config.json")) as f: self.assertNotIn("strategy", json.load(f))
-        with open(os.path.join(bot.HERE, "config-bottom.json")) as f: self.assertEqual(json.load(f)["strategy"], "bottom")
+        with open(os.path.join(bot.HERE, "config-bottom.json")) as f: self.assertNotIn("strategy", json.load(f))         # since December 28, 2026 the second bot is the comparison
 
     def test_first_bot_is_untouched(self):
         """None of the second bot's code runs for the first bot."""
@@ -139,7 +139,7 @@ class B2(unittest.TestCase):
         with open(os.path.join(dashboard.HERE, "docs", "rules.html"), encoding="utf-8") as f: h = f.read()
         a = h[h.index("/* the parts that are the same"):h.index("const PICK")] + h[h.index("const line="):h.index("function drawing")]
         for k in set(bottom.DEFAULTS) - {"bottom", "young", "alt_max_open", "seed", "born_window", "born_keep"}: self.assertIn("c." + k, a, k)
-        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young", "look_every"}: self.assertIn("c." + k, a, k)
+        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young", "look_every", "only_new"}: self.assertIn("c." + k, a, k)
 
     def test_strike(self):
         """The buy price on the page: exact once a bounce and a dip are there, an estimate before that, and the buy comes when the price reaches it."""

@@ -18,6 +18,7 @@ DEFAULTS = {
     "min_lp_locked": 90, "max_top10": 35, "max_one_wallet": 12, "max_risk": 50,
     # when to buy a meme: see `bottomed`. "wait": False buys as soon as the checks pass (only used by tests)
     "wait": True, "look_every": 30, "brk_minutes": 20, "brk_by": 0.03, "dip": 0.25, "dip_floor": 0.10, "dip_minutes": 30, "wait_hours": 3.0,
+    "only_new": False,            # True: only coins in their first half hour on the exchange, see "young". No older memes
     # a coin's first half hour on the exchange: these numbers replace the ones above. Can be bought between `from` and `until` hours, with `part` of the usual money, because it can fall 20% between two checks
     "young": {"from": 0.2, "until": 0.5, "part": 0.5, "min_age_hours": 0.05, "min_liquidity": 6000, "min_trades": 20, "min_buy_share": 0.0, "brk_minutes": 5, "dip_floor": 0.25, "dip_minutes": 15},
     # which alts, and when; the score is Jupiter's measure of real trading, 0 to 100
@@ -395,7 +396,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if x and time.time() - x.at < 60: m, spend, q, *rest = x.keep; done(m, q, *rest, book(s, c, now, m, q, ev, q["say"], spend, x.answer))
     for m, k in list(C_.items()):
         if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
-        if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600: del C_[m]; s["seen"][m] = now; continue
+        if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600 or c["only_new"] and "is_young" not in rules(c, k, now): del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
         tick = now - (now - k["own"]) % c["look_every"]      # each coin has its own steady 30-second clock, as in the study. Looking all the time buys earlier in the fall, at a higher price; a clock that drifts steps over short dips
         if tick > k.get("looked", 0): 
@@ -444,7 +445,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if q:
             p.update(last=q["price"], liq=q["liq"], pool=q["pool"], miss=0, gone=0); r = q["price"] / p["entry"] - 1; top = q["price"] if now - p["ts"] >= LAG and q["price"] != p.get("old") else min(q["price"], pool_now(m, now) or p["entry"]); note(p, now, top); p["peak"] = max(p.get("peak", p["entry"]), top)
             if kill: why = "bot stopped or paused"
-            elif p.get("ask"): why = "sold by you"                          # stays until the sale has gone through
+            elif p.get("ask"): why = p.get("ask_why") or "sold by you"                          # stays until the sale has gone through
             elif q["liq"] < p["liq0"] * c["liquidity_exit"]: why = "money pulled from pool"
             elif q["price"] <= exit_price(p, c): why = "stop" if exit_price(p, c) <= max(p["entry"] * (1 - c["stop"] + .001), p.get("floor", 0) * 1.001) else "sell line" if q["price"] >= exit_price(p, c) * 0.93 else "crashed past the sell line between checks"
             elif now - p["ts"] >= c["max_hours"] * 3600 and exit_price(p, c) < p["entry"]: why = "time limit"      # a winner has no time limit
@@ -501,13 +502,14 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         try: up, s["falling"] = alts(get, now, c)
         except Exception as e: print("alts:", str(e)[:60], flush=True)
     young = get.young if hasattr(get, "young") else s.pop("young", None) or just; pads.update({m: "pump.fun" for m in young})
-    new = [m for m in dict.fromkeys(list(up) + discover(get, page, pads) + young) if (m in up or m not in s["seen"]) and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0; sent = False
+    new = [m for m in dict.fromkeys(list(up) + ([] if c["only_new"] else discover(get, page, pads)) + young) if (m in up or m not in s["seen"]) and m not in s["open"] and m not in s["sold"] and m not in cand]; Q = quotes(get, new) if new else {}; looked = 0; sent = False
     if halted: notes.append(f"Down {c['daily_loss']:.0%} today, so no new coins until tomorrow")
     loose = {**c, **c.get("watch_rules", {})}
     for m in new:
         if m not in Q: continue
         if m in up and sent: s["page"] = page - 1; continue            # one alt per look; the list is read again in a minute
         q = Q[m]; alt = up.get(m); q.update(pad=pads.get(m), alt=alt, feed=m in s.get("born", {})); mk = market_checks(q, now, loose); good = all(x[1] for x in mk)
+        if c["only_new"] and "is_young" not in rules(c, q, now): continue
         if good and looked >= c["safety_lookups"]: continue
         s["seen"][m] = now if good and "is_young" not in rules(c, q, now) else now - c["retry_hours"] * 3600 + c["retry_market"]; s["funnel"]["looked at"] += m not in s.get("met", {}); sf = []
         if good:

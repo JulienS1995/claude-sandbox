@@ -18,15 +18,15 @@ def one(mode, seed):
     bot.save({**bot.load(), "bench": {"BTC": .001, "SOL": .8}, "started": now}); m = meme.new_state(F)
     for h in held: m["cash"] -= 9; m["open"][h] = {"name": h[:3], "qty": 9e4, "spent": 9.0, "entry": 1e-4, "last": 1e-4, "liq": 3e4, "liq0": 3e4, "pool": "P" + h[:20], "ts": now - 60, "miss": 0, "fast": now, "raw": 9e4 * 1e6, "born": (now - 7200) * 1000}
     turn = {x: T0 + R.uniform(150, 200) for x in new[:2]}
-    m.setdefault("cand", {})
-    for x in new[:2]: m["cand"][x] = {"name": x[:3], "ts": now, "at": now, "own": now - 1800, "px": [[now - 30 * i, 1e-4 * (1 + .01 * (i % 2))] for i in range(60, 0, -1)], "say": ""}
+    m.setdefault("cand", {}); m["born"] = {x: now - 1000 for x in new[:2]}
+    for x in new[:2]: m["cand"][x] = {"name": x[:3], "ts": now, "at": now, "own": now - 1800, "px": [[now - 30 * i, 1e-4 * (1 + .01 * (i % 2))] for i in range(60, 0, -1)], "say": "", "born": (now - 1000) * 1000, "feed": True}
     bot.save_meme(m); json.dump({"round": 99, "since": now}, open(run + "/round.json", "w"))
     def price(x, t=None):
         t = t or time.time()
         if x in crash: return 1e-4 * (1 + .001 * R.random()) * (.85 if t >= crash[x] else 1)
         if x in turn: u = t - turn[x]; return 1e-4 * (1 + .01 * (int(t // 30) % 2) if u < -150 else 1 + .5 * (u + 150) / 90 if u < -60 else 1.5 - .46 * (u + 60) / 60 if u < 0 else 1.035)
         return 1e-4
-    pair = lambda x: {"chainId": "solana", "pairAddress": "P" + x[:20], "baseToken": {"address": x, "symbol": x[:3]}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(price(x)), "liquidity": {"usd": 30000}, "volume": {"h1": 50000}, "txns": {"h1": {"buys": 300, "sells": 200}}, "priceChange": {"h1": 20, "m5": 1}, "pairCreatedAt": (now - 7200) * 1000}
+    pair = lambda x: {"chainId": "solana", "pairAddress": "P" + x[:20], "baseToken": {"address": x, "symbol": x[:3]}, "quoteToken": {"address": meme.SOL}, "priceUsd": str(price(x)), "liquidity": {"usd": 30000}, "volume": {"h1": 50000}, "txns": {"h1": {"buys": 300, "sells": 200}}, "priceChange": {"h1": 20, "m5": 1}, "pairCreatedAt": (now - (1000 if x in turn else 7200)) * 1000}
     report = {"token": {"mintAuthority": None, "freezeAuthority": None}, "markets": [{"pubkey": "x", "lp": {"lpLockedPct": 100, "quoteUSD": 9}}], "topHolders": [{"address": "h%d" % i, "owner": "o%d" % i, "pct": 1} for i in range(20)], "graphInsidersDetected": 0, "score_normalised": 1, "risks": [], "rugged": False}
     slow = lambda x: price(x, time.time() - 3)                                                       # Jupiter shows a fall 3 seconds late, the pool at once
     base = {"XBT": 47000., "BTC": 47000., "SOL": 58., "ZEC": 700.}

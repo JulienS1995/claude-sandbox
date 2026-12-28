@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-2SusONwdGDzICmbKyYKMf0H2LO9fVcNGEDwMamFzWFU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lMI0YRa0vEVzHjV/xIJUIDDKh5+HQFwRV2R4ClIUxt8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -118,9 +118,10 @@ const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim
 const html=(id,h)=>{const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}};   // only touch the page when something changed
 let d,days=0,sel=null,coin=null,tf=1;const live={},trail={};
 /* two bots, one page: each has its own money, files and orders. `d` is always the data of the tab that is open */
-const BOTS={breakout:{name:"Breakout bot",word:"",run:"paper-bot.yml",file:"HEAD/run",near:"../run",none:"Nothing open. The bot buys when a coin has broken out and then dipped.",wait:"Empty. Memes come here after passing every check, alts after falling 10% in 6 hours or 15% in a day."},
-  bottom:{name:"SnipperBot",word:"bottom ",run:"bottom-bot.yml",file:"bottom-data",near:"../run-bottom",none:"Nothing open. The bot buys when a coin that fell 30% or more has clearly turned up and real buyers are back.",wait:"Empty. Coins come here after passing the safety checks. The ones that fell most come first."}};
+const BOTS={breakout:{name:"Breakout bot",word:"",run:"paper-bot.yml",file:"HEAD/run",near:"../run",none:"Nothing open. The bot buys when a coin has broken out and then dipped.",wait:"Empty. New coins come here after passing every check."},
+  bottom:{name:"Comparison",word:"bottom ",run:"bottom-bot.yml",file:"bottom-data",near:"../run-bottom",none:"Nothing open. Same rules as the Breakout bot, but without the 4% wallet limit and the 3% cost limit.",wait:"Empty. New coins come here after passing every check."}};
 const all={};let bot="breakout";try{bot=localStorage.getItem("astrobot-bot")||bot}catch{}if(BOTS[location.hash.slice(1)])bot=location.hash.slice(1);if(!BOTS[bot])bot="breakout";
+const snip=()=>!!d?.rules?.bottom;                        // the page of the bottom detector, only while the second bot runs with those rules
 const W=w=>BOTS[bot].word+w;                               // orders for the second bot start with its name
 function bots(){html("bots",Object.entries(BOTS).map(([k,b])=>{const m=all[k]?.main;return`<button role="tab" data-b="${k}" aria-selected="${k==bot}"><b>${b.name}</b><span>${m?`${M(m.value)} <span class="${K(m.value-m.start)}">${P((m.value/m.start-1)*100)}</span>`:"No results yet"}</span></button>`}).join(""));$("rulesa").href="rules.html#"+bot;$("runa").href=$("runa").href.replace(/[\w-]+\.yml$/,BOTS[bot].run)}
 function show(k){
@@ -132,7 +133,7 @@ function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.no
 const pos=()=>d.positions||[],shut=()=>d.closed||[],past=()=>d.past||[];
 /* what the big chart shows: a trade, or a coin from the scanner */
 function item(){const p=[...pos(),...shut(),...past()].find(q=>id(q)==sel);if(p)return p;const r=found(sel);if(r)return scan(r);
-  const q=pos().slice().sort((a,b)=>b.ts-a.ts)[0]||shut()[0];if(q){sel=id(q);return q}const w=(bot=="bottom"?nearest():d.meme?.waiting_coins||[])[0];return w?scan(found(w.mint)):past()[0]||null}
+  const q=pos().slice().sort((a,b)=>b.ts-a.ts)[0]||shut()[0];if(q){sel=id(q);return q}const w=(snip()?nearest():d.meme?.waiting_coins||[])[0];return w?scan(found(w.mint)):past()[0]||null}
 
 /* a coin the scanner knows: the last one tapped is kept when it leaves the list */
 let kept=null;const listed=()=>[...uniq(),...(d.meme?.waiting_coins||[]).map(k=>({mint:k.mint,name:k.name,ts:k.since,verdict:"waiting",checks:[]})),...(d.meme?.falling||[]).filter(k=>k.mint).map(k=>({mint:k.mint,name:k.name,ts:d.updated,verdict:"falling",alt:1,checks:[]}))];
@@ -240,7 +241,7 @@ function tabs(){
   $("tabs").hidden=a.length<2;html("tabs",a.map(([k,n,c,t])=>`<button data-s="${E(k)}" aria-pressed="${k==sel}"><span class="f"><b>${E(n)}</b></span> ${c==null?"":`<span class="${K(c)}">${P(c)}</span>`}<small class="dim">${E(t)}</small></button>`).join(""))
 }
 /* the second bot: the price at which a waiting coin would be bought */
-const strike=m=>bot=="bottom"?(d.meme?.waiting_coins||[]).find(k=>k.mint==m)?.strike:null;
+const strike=m=>snip()?(d.meme?.waiting_coins||[]).find(k=>k.mint==m)?.strike:null;
 const goal=m=>{const z=strike(m);return z&&(z.after||z.price)};      // what the coin waits for: first its low, then its strike
 function wanted(k){
   const z=k.strike,v=live[k.mint]?.v||k.now;if(!z)return["No strike",cap(k.say||"followed since "+H(k.since))+"."];const away=t=>Math.abs((t/v-1)*100).toFixed(1)+"%";
@@ -248,7 +249,7 @@ function wanted(k){
 const nearest=()=>{const r=k=>{const z=k.strike;return!z?9:z.sure?Math.abs(z.price/k.now-1):z.after?2+Math.max(0,1-z.after/k.now):1};return(d.meme?.waiting_coins||[]).slice().sort((a,b)=>r(a)-r(b))};      // the coin closest to its strike first
 let allw=false;
 function strikes(){
-  if(bot!="bottom"||!d?.meme)return;const q=nearest(),w=q;
+  if(!snip()||!d?.meme)return;const q=nearest(),w=q;
     html("wait",!w.length?`<p class="note" style="border:0">${BOTS[bot].wait}</p>`:`<p class="note" style="border:0">A coin needs a deep low first. Then its strike appears. <b>The strike is above the price: the coin has to rise to it.</b> Below it nothing is bought, because the fall may not be over. All other checks have to pass too. "About" is an estimate.</p>`+(allw?q:q.slice(0,10)).map(k=>{const[a,b]=wanted(k);return`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${a}</span><small>${E(b)}</small></button>`}).join("")+(w.length>10?`<button class="wl" id="wmore"><b class="gold">${allw?"Show fewer":`Show all ${w.length}`}</b></button>`:""));
 }
 const page_=m=>`<a href="https://dexscreener.com/solana/${encodeURIComponent(m)}" target="_blank" rel="noopener">Market page</a>`,lasted=h=>h<1/60?Math.max(1,Math.round(h*3600))+" seconds":h<1?Math.round(h*60)+" min":h<48?h.toFixed(1)+" hours":Math.round(h/24)+" days";
@@ -336,7 +337,7 @@ function scanned(){
 }
 
 /* ---- scanner: how far each coin got ---- */
-const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],GATEB=[...GATES,"Exhausted","Order flow","Pool kept","Creator","Stop distance"],gates=r=>r.alt?ALTG:bot=="bottom"?GATEB:GATES,
+const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],GATEB=[...GATES,"Exhausted","Order flow","Pool kept","Creator","Stop distance"],gates=r=>r.alt?ALTG:snip()?GATEB:GATES,
   got=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]])),i=gates(r).findIndex(g=>f.get(g)!==true);return i<0?gates(r).length:i},gate=r=>gates(r)[got(r)];
 const step=r=>got(r)==gates(r).length?12:Math.min(11,Math.round(got(r)*12/gates(r).length)),uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
 const txt=(r,g)=>(r.checks.find(c=>c[0]==g)||[])[2];
@@ -349,11 +350,11 @@ function radar(){
     s+=`<g class="coin" data-c="${E(r.mint)}" tabindex="0" role="button" aria-label="${E(r.name)}, passed ${got(r)} of ${gates(r).length}"><path d="M${x0} ${y0}L${x} ${y}" stroke="${col}" stroke-width="${on?2.4:1.2}" opacity="${on?1:.5}"/><circle cx="${x}" cy="${y}" r="21" fill="transparent"/><circle cx="${x}" cy="${y}" r="${on?14:12}" fill="${on?C.ink:C.pan}" stroke="${col}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="700" fill="${on?C.pan:C.ink}">${E(r.name.slice(0,2).toUpperCase())}</text></g>`});
   s+=`<circle cx="${c}" cy="${c}" r="34" fill="${C.hi}" stroke="${C.rule}"/><g transform="translate(${c-38} ${c-27}) scale(.66)"><circle cx="58" cy="42" r="30" fill="#f4f7f5"/><rect x="38" y="20" width="50" height="43" rx="20" fill="${C.gold}"/><rect x="42" y="24" width="42" height="35" rx="16" fill="#101a35"/><path d="M50 47l8-8 6 4 12-12" fill="none" stroke="${C.up}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   html("radar",`<svg viewBox="0 0 440 440" aria-label="How many of the checks each coin passed">${s}</svg><div class="lg" style="padding:10px 0 0"><span><i style="color:#68729a"></i>Stopped</span><span><i style="color:${C.cy}"></i>Waiting</span><span><i style="color:${C.gold}"></i>Outer ring: bought</span></div>`);
-  const F=d.meme.funnel;html("fun",[["looked at","Looked at"],bot=="bottom"?["safety ok","Safe"]:["market ok","Busy enough"],bot=="bottom"?["turns","Turns seen"]:["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
+  const F=d.meme.funnel;html("fun",[["looked at","Looked at"],snip()?["safety ok","Safe"]:["market ok","Busy enough"],snip()?["turns","Turns seen"]:["safety ok","Safe"],["bought","Bought"]].map(([k,t],i)=>`<div><b class="${i==3?"gold":""}">${(F[k]||0).toLocaleString()}</b><span>${t}</span></div>`).join(""));
   const r=found(coin);html("why",r?.checks.length?`<div class="why"><h3>Checks at ${H(r.ts)}</h3>${r.checks.map(c=>`<div><b class="${c[1]?"up":"dn"}" aria-label="${c[1]?"passed":"failed"}">${c[1]?"✓":"×"}</b><span>${E(c[0])}</span><span class="dim">${E(c[2])}</span></div>`).join("")}</div>`:"");
   html("rank",uniq().slice(0,8).map(r=>{const v=(txt(r,"Volume")||"").match(/\$[\d,]+/)?.[0],n=v&&+v.replace(/[$,]/g,""),b=r.verdict=="bought";return`<tr data-c="${E(r.mint)}" class="${coin==r.mint?"sel":""}"><td><button>${E(r.name)}${worth(r.mint)?`<small>${worth(r.mint)}</small>`:""}</button></td><td>${n?n>=1e6?"$"+(n/1e6).toFixed(1)+"M":"$"+Math.round(n/1e3)+"K":"-"}</td><td>${got(r)} of ${gates(r).length}</td><td class="${b?"gold":"dim"}">${b?"Bought":E(gate(r)||cap(r.verdict))}</td></tr>`}).join(""));
   const w=d.meme.waiting_coins||[],f=d.meme.falling||[],pc=v=>v==null?"-":P(v);$("wn").textContent=w.length+f.length?many(w.length+f.length,"coin"):"";
-  if(bot=="bottom")return strikes();
+  if(snip())return strikes();
   html("wait",(w.slice(0,8).map(k=>`<button class="wl" data-c="${E(k.mint)}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Meme"}</span><small>${E(cap(k.say||"followed since "+H(k.since)))}</small></button>`).join("")+f.map(k=>`<button class="wl" data-c="${E(k.mint||"")}"><b>${E(k.name)}</b><span>${worth(k.mint)?"Market cap "+worth(k.mint):"Alt"}, <span class="dn">${pc(Math.min(k.h6??0,k.h24??0))}</span></span><small>${pc(k.h1)} in the last hour. Bought when that reaches +3%.</small></button>`).join(""))||`<p class="note" style="border:0">${BOTS[bot].wait}</p>`)
 }
 
@@ -385,7 +386,7 @@ function rest(){
   const q=d.score;$("score").hidden=!q;if(!q)return;const f=v=>v==null?"-":P(v),k=q.ok.filter(Boolean).length;$("scn").textContent=`${k} of 4 met`;$("scp").style.width=Math.min(100,q.n/q.need*100)+"%";
   $("scv").textContent=q.proved?"All four checks are met. The trades have proved themselves in this test.":q.n<q.need?`Is this good enough for real money? Too early to say before ${q.need} trades.${q.before?` Counting again since ${D(q.from)}, when a rule changed.`:""}`:"Enough trades, but not all checks are met.";
   html("scl",[["Enough trades",`${q.n} of ${q.need}`,"Under the same rules"],["Average per trade",f(q.avg),`Needs +${q.goal}% or more`],["Without the 3 best trades",f(q.rest),"Must stay above 0%, so luck does not decide"],["Money made",f(q.gain),q.sol==null?"Must beat just holding SOL":`Must beat just holding SOL, now ${P(q.sol)}`]].map(([a,b,c],i)=>`<div class="sc"><b class="${q.ok[i]?"up":"dim"}" aria-label="${q.ok[i]?"met":"not met"}">${q.ok[i]?"✓":"○"}</b><b>${a}</b><em>${b}</em><span>${c}</span></div>`).join(""));
-  html("kinds",(d.setups||[]).length?`<table><thead><tr><th>${bot=="bottom"?"Kind of turn":"Kind of coin"}</th><th>Trades</th><th>Won</th><th>Average</th></tr></thead><tbody>${d.setups.map(k=>`<tr><td>${E(k.name)}</td><td>${k.n}</td><td>${k.n?k.wins:"-"}</td><td class="${k.n?K(k.avg):"dim"}">${f(k.avg)}</td></tr>`).join("")}</tbody></table>`+(d.skipped?`<table><thead><tr><th>Turns it skipped, by reason</th><th>Turns</th><th>Would have made</th></tr></thead><tbody>${d.skipped.n?[["All",d.skipped.n,d.skipped.avg],...d.skipped.why].map(([a,n,v],i)=>`<tr><td>${i?E(a):"<b>All</b>"}</td><td>${n}</td><td class="${K(v)}">${P(v)}</td></tr>`).join(""):'<tr><td colspan="3" class="dim">None yet. Each one is judged two hours later.</td></tr>'}</tbody></table><p class="note">Average per turn with the same selling rules and 4% costs. A filter that skips turns that would have made money is a bad filter.</p>`:""):"")
+  html("kinds",(d.setups||[]).length?`<table><thead><tr><th>${snip()?"Kind of turn":"Kind of coin"}</th><th>Trades</th><th>Won</th><th>Average</th></tr></thead><tbody>${d.setups.map(k=>`<tr><td>${E(k.name)}</td><td>${k.n}</td><td>${k.n?k.wins:"-"}</td><td class="${k.n?K(k.avg):"dim"}">${f(k.avg)}</td></tr>`).join("")}</tbody></table>`+(d.skipped?`<table><thead><tr><th>Turns it skipped, by reason</th><th>Turns</th><th>Would have made</th></tr></thead><tbody>${d.skipped.n?[["All",d.skipped.n,d.skipped.avg],...d.skipped.why].map(([a,n,v],i)=>`<tr><td>${i?E(a):"<b>All</b>"}</td><td>${n}</td><td class="${K(v)}">${P(v)}</td></tr>`).join(""):'<tr><td colspan="3" class="dim">None yet. Each one is judged two hours later.</td></tr>'}</tbody></table><p class="note">Average per turn with the same selling rules and 4% costs. A filter that skips turns that would have made money is a bad filter.</p>`:""):"")
 }
 
 /* Orbit: every mood comes from the bot's real state */
@@ -436,7 +437,7 @@ document.onkeydown=e=>{if((e.key=="Enter"||e.key==" ")&&e.target.matches?.("g.co
 let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)return;last=Date.now();money();stage();plot();scanned();closed()};setInterval(()=>buttons(),1e3);
 /* the sell line follows the live price between two saves of the bot: same rule, same price source */
 function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=p.run?v*(1-d.meme.gives):v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
-async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean),bot=="bottom"?(d.meme?.waiting_coins||[]).map(k=>k.mint):[]))].slice(0,50);if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
+async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean),snip()?(d.meme?.waiting_coins||[]).map(k=>k.mint):[]))].slice(0,50);if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
 async function read_(k){
   const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${BOTS[k].file}/dashboard.json`:BOTS[k].near+"/dashboard.json")+"?t="+(still()&&k==bot?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});
   if(!x.ok)throw 0;const j=await x.json();for(const q of["positions","closed"])j[q]=(j[q]||[]).filter(p=>p.mint);return j

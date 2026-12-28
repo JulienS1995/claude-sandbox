@@ -1,10 +1,25 @@
 {
   "mode": "paper",
-  "strategy": "bottom",
-  "version": 3,
-  "round": 1,
+  "version": 4,
+  "round": 2,
   "count": 1,
-  "rules": {},
+  "rules": {
+    "only_new": true,
+    "alt_max_open": 0,
+    "run_keep": 0,
+    "young": {
+      "from": 0.2,
+      "until": 0.5,
+      "part": 1.0,
+      "min_age_hours": 0.05,
+      "min_liquidity": 6000,
+      "min_trades": 20,
+      "min_buy_share": 0.0,
+      "brk_minutes": 5,
+      "dip_floor": 0.25,
+      "dip_minutes": 15
+    }
+  },
   "watch_seconds": 235,
   "look_seconds": 60
 }

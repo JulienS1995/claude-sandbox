@@ -6,7 +6,7 @@ python bot.py kill      sell everything and stay in cash
 python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
-Two bots run from this code, each on its own machine with its own money and files. The first uses config.json. The second, started by cycle-bottom.sh, uses config-bottom.json and the buying rules in bottom.py.
+Two bots run from this code, each on its own machine with its own money and files. The first uses config.json. The second, started by cycle-bottom.sh, uses config-bottom.json. Until December 28, 2026 it was SnipperBot, with the buying rules in bottom.py ("strategy": "bottom"). Now it is the comparison: the same rules as the first bot, without its two newest filters.
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
@@ -309,7 +309,7 @@ def append(name, row):
 
 
 def alert(msg):
-    msg = f"SnipperBot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    msg = f"Comparison bot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
     if topic:
         try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
         except Exception as e: print("alert not sent:", e)
@@ -362,7 +362,9 @@ def new_round(c, number, now=None):
     Kept: which coins were just looked at or sold, and the creators flagged for rug pulls. Waits while a coin is held."""
     r, m, old = read("round.json") or {"round": 1, "since": 0}, meme_state(), load()
     if number <= r["round"]: return False
-    if m and m["open"]: print("the new round waits until every coin is sold"); return False
+    if m and m["open"]:                            # everything left is sold at the next check, and nothing is bought in between
+        for p in m["open"].values(): p.update(ask=p.get("ask") or int(now or time.time()), ask_why="a new round starts")
+        c["max_open"] = 0; save_meme(m); print("the new round starts when every coin is sold"); return False
     box = path(f"archive/round-{r['round']}"); os.makedirs(box, exist_ok=True)
     for n in PORTFOLIO:
         if os.path.exists(path(n)): shutil.move(path(n), os.path.join(box, n))
