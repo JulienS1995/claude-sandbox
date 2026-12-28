@@ -2704,3 +2704,4 @@
 {"kind":"speed","ts":1798452285,"checks":320,"longest_gap":1.0,"old_answers":0,"rules":"0024291f"}
 {"kind":"speed","ts":1798452537,"checks":327,"longest_gap":1.2,"old_answers":0,"rules":"0024291f"}
 {"kind":"look","ts":1798452554,"name":"Pnut","mint":"2qEHjDLDLbuBgRYvsxhc5D6uDWAivNFZGan56P1tpump","verdict":"blocked","market":{"price":0.004417,"liq":772044.98,"cap":4416659.0,"born":1730387206000.0,"vol":5316.93,"buys":40.0,"sells":11.0,"h1":-1.63,"m5":0.15,"pool":"4AZRPNEfCJ7iw28rJu5aUyeQhYcvdcNm8cswyL51AY9i"},"safety":{"Mint locked":[true,"yes"],"No freeze":[true,"yes"],"Pool locked":[true,"100%"],"Top 10":[false,"hold 70%"],"Biggest wallet":[false,"holds 13.1%"],"Risk score":[true,"23 of 100"]},"rules":"0024291f"}
+{"kind":"speed","ts":1798452790,"checks":325,"longest_gap":1.2,"old_answers":0,"rules":"0024291f"}
