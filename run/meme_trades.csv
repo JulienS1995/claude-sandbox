@@ -195,3 +195,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 12:52 UTC,SELL,Hedwig,Hu7o93UsaRNPFR6VYwBTZKbthdd9Yw3GgcWwZbCtpump,0.0001463954820821347,7.8459,-1.0699,sell line
 2026-12-28 12:55 UTC,BUY,cord,FPbz8qBywQxwF3kC4arYpenuYgjpyagZJft5KqU6pump,5.0780247795753567e-05,4.3441,0.0,"new coin, broke out, then fell 37% from its high"
 2026-12-28 12:56 UTC,SELL,cord,FPbz8qBywQxwF3kC4arYpenuYgjpyagZJft5KqU6pump,4.8394673926761684e-05,4.14,-0.2041,sell line
+2026-12-28 13:10 UTC,BUY,NORA,HBmEsQFgPDdcoLdvqGAL2WrqESwcgmHpUc1GfybxpnmL,4.743460671899548e-05,4.326,0.0,"new coin, broke out, then fell 28% from its high"
