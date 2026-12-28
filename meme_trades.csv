@@ -8,3 +8,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 01:00 UTC,BUY,OpiumBird,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,0.0009187174047295515,4.9424,0.0,"fell 32%, this low already had its chance"
 2026-12-28 01:30 UTC,SELL,OpiumBird,HmCxqpgxaQng3A73F7vLgJjc9sr6ACFt8CEJwWY2hMGR,0.0009087114402770458,4.8886,-0.0538,never up 5% in 30 minutes
 2026-12-28 05:52 UTC,BUY,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.956856360354433e-05,4.9397,0.0,higher low after a fall of 43%
+2026-12-28 05:56 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.195154803000472e-05,4.5618,-0.3779,stop
