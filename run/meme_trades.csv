@@ -7,3 +7,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 21:53 UTC,SELL,Fluffy,7sJ2min4NgookB8myYxWQRJ8nxWBhUohuU4fu5shpump,2.0332190003096113e-05,11.3298,1.4841,sell line
 2026-12-28 22:35 UTC,BUY,YE,HF9q2my2WfM7HP8k7s2sX8fGrgcQvjbrsqCTZCW4pump,0.000161644735683008,9.9941,0.0,"new coin, broke out, then fell 30% from its high"
 2026-12-28 22:35 UTC,SELL,YE,HF9q2my2WfM7HP8k7s2sX8fGrgcQvjbrsqCTZCW4pump,0.00013330726871699233,8.242,-1.752,sell line
+2026-12-28 22:44 UTC,BUY,EGGS,GMkt4PbGVtLvnJZjZvFxwh3xW7aZ2H4u9TCreTnMpump,4.018339462933595e-05,9.8169,0.0,"new coin, broke out, then fell 26% from its high"
