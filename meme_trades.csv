@@ -10,3 +10,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 05:52 UTC,BUY,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.956856360354433e-05,4.9397,0.0,higher low after a fall of 43%
 2026-12-28 05:56 UTC,SELL,PERC,2egvfkeDNvEShcRkRCyWitcm7eR5pRxJaarHyyXRperc,9.195154803000472e-05,4.5618,-0.3779,stop
 2026-12-28 07:36 UTC,BUY,paws,Fp4JkqEcKYKBKhb9iMu9NSDeo71HWgq2q9QtXaaKpump,8.330615037055027e-05,4.9208,0.0,higher low after a fall of 34%
+2026-12-28 07:53 UTC,BUY,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,8.432526625369096e-05,4.9167,0.0,sweep after a fall of 46%
