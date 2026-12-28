@@ -16,3 +16,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 20:47 UTC,BUY,PBD,4XwWHmzfS9CgC2hYexmdLwLDaFKDToBDyLPhPt7spump,6.426873369837712e-05,9.0241,0.0,"new coin, broke out, then fell 25% from its high"
 2026-12-28 20:51 UTC,SELL,PBD,4XwWHmzfS9CgC2hYexmdLwLDaFKDToBDyLPhPt7spump,7.577153164028288e-05,10.6392,1.6151,sell line
 2026-12-28 21:25 UTC,BUY,HACKTRON,ERkwYpADyTohgVZubhwHxufMrWRLTDrQsxHz6Kzqpump,1.1881651023528642e-05,9.1856,0.0,"new coin, broke out, then fell 36% from its high"
+2026-12-28 21:27 UTC,SELL,HACKTRON,ERkwYpADyTohgVZubhwHxufMrWRLTDrQsxHz6Kzqpump,1.0066733544326667e-05,7.7825,-1.4031,stop
