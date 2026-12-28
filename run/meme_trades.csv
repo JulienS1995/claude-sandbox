@@ -146,3 +146,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 03:04 UTC,BUY,unnamed,GWMNRrVvApffoz4uao3sykWKaaTiugvYX9aGinFSpump,0.00010637262532352528,9.4049,0.0,"broke out, then fell 29% from its high"
 2026-12-28 03:06 UTC,BUY,eCash 20,4mk4cbVuPduF6ndxGWPq2tYa3NXimy2DkANJqFuHpump,0.00012806476733532804,4.7012,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-28 03:06 UTC,SELL,eCash 20,4mk4cbVuPduF6ndxGWPq2tYa3NXimy2DkANJqFuHpump,0.00011754980506188484,4.3152,-0.386,sell line
+2026-12-28 03:07 UTC,SELL,unnamed,GWMNRrVvApffoz4uao3sykWKaaTiugvYX9aGinFSpump,9.856083100289405e-05,8.7142,-0.6907,sell line
