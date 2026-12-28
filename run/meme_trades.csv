@@ -192,3 +192,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 12:47 UTC,BUY,COLONY,8CkvUyhuGPnJj8pdMMhDEc7UkEbajSjLUTytvWMhpump,5.760297913270192e-05,8.897,0.0,"broke out, then fell 26% from its high"
 2026-12-28 12:48 UTC,BUY,Hedwig,Hu7o93UsaRNPFR6VYwBTZKbthdd9Yw3GgcWwZbCtpump,0.00016635815210444468,8.9157,0.0,"broke out, then fell 100% from its high"
 2026-12-28 12:51 UTC,SELL,COLONY,8CkvUyhuGPnJj8pdMMhDEc7UkEbajSjLUTytvWMhpump,5.135177638902425e-05,7.9315,-0.9655,sell line
+2026-12-28 12:52 UTC,SELL,Hedwig,Hu7o93UsaRNPFR6VYwBTZKbthdd9Yw3GgcWwZbCtpump,0.0001463954820821347,7.8459,-1.0699,sell line
