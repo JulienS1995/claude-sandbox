@@ -4,11 +4,11 @@
 
 - State: running
 - Started: 2026-12-26 16:41 UTC
-- Last check: 2026-12-28 10:26 UTC
+- Last check: 2026-12-28 10:28 UTC
 - Cash: $67.65
 - Closed trades: 85, 28 won
-- Coins looked at: 2730, bought: 87
-- Holding AgenC: -4.1%
-- Holding neet: +1.5%
+- Coins looked at: 2731, bought: 87
+- Holding AgenC: -4.6%
+- Holding neet: +2.0%
 
 Simulated money. No real orders are placed.
