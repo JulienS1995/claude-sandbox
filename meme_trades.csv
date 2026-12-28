@@ -12,3 +12,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 07:36 UTC,BUY,paws,Fp4JkqEcKYKBKhb9iMu9NSDeo71HWgq2q9QtXaaKpump,8.330615037055027e-05,4.9208,0.0,higher low after a fall of 34%
 2026-12-28 07:53 UTC,BUY,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,8.432526625369096e-05,4.9167,0.0,sweep after a fall of 46%
 2026-12-28 07:57 UTC,SELL,TAPP,2DJHA6raumg7j1t5GFxzyYLij3sGoEBBsvs1wSs3pump,7.698950891507007e-05,4.489,-0.4277,stop
+2026-12-28 08:06 UTC,SELL,paws,Fp4JkqEcKYKBKhb9iMu9NSDeo71HWgq2q9QtXaaKpump,7.973698854739799e-05,4.71,-0.2108,never up 5% in 30 minutes
