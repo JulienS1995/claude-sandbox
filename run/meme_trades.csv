@@ -209,3 +209,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-28 15:33 UTC,BUY,TESTHASH,2Q8iv73uaYzwYa9zuDtK7KmfSdfdWxyb32AVWx1ppump,1.3281962447819553e-05,4.4273,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-28 15:35 UTC,SELL,TESTHASH,2Q8iv73uaYzwYa9zuDtK7KmfSdfdWxyb32AVWx1ppump,1.2390193941355212e-05,4.1301,-0.2973,sell line
 2026-12-28 16:12 UTC,BUY,Trump,6MsHVk1Vv8m2YzYzhjDa7T5hahnedhtjhqXxP2Ztpump,2.9206012910830385e-05,4.3912,0.0,"new coin, broke out, then fell 38% from its high"
+2026-12-28 16:13 UTC,SELL,Trump,6MsHVk1Vv8m2YzYzhjDa7T5hahnedhtjhqXxP2Ztpump,2.4942964845573235e-05,3.7502,-0.641,crashed past the sell line between checks
