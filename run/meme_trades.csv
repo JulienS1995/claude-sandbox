@@ -24,3 +24,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 05:02 UTC,BUY,cap,GRxGKkkDfuFjDsxX9VWXwdN8j25zKZJimQu7gowKpump,0.0002591312623419854,9.1817,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-29 05:02 UTC,SELL,cap,GRxGKkkDfuFjDsxX9VWXwdN8j25zKZJimQu7gowKpump,0.00023982270209175905,8.4975,-0.6841,stop
 2026-12-29 08:58 UTC,BUY,Tuly,DocyqSva3rkvP77UzF9BPzK8YDyUR2UZH8RrGrtgzGyq,1.2484941901664147e-05,9.1132,0.0,"new coin, broke out, then fell 28% from its high"
+2026-12-29 08:59 UTC,SELL,Tuly,DocyqSva3rkvP77UzF9BPzK8YDyUR2UZH8RrGrtgzGyq,1.0792454447932726e-05,7.8778,-1.2354,stop
