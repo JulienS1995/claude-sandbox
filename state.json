@@ -1,0 +1,264 @@
+{
+ "cash": 74.975,
+ "qty": {
+  "BTC": 0.0005185732985274819,
+  "SOL": 0.0,
+  "ZEC": 0.0,
+  "BTC short": 0.0
+ },
+ "cost": {
+  "BTC": 25.025,
+  "SOL": 0.0,
+  "ZEC": 0.0,
+  "BTC short": 0.0
+ },
+ "peak": 100.0,
+ "halted_until": 0,
+ "kill": false,
+ "last_day": 0,
+ "fees": 0.025,
+ "realized": 0.0,
+ "bench": {
+  "BTC": 0.001037665170353491,
+  "SOL": 0.8409014463504877
+ },
+ "started": 1798558323,
+ "fails": 0,
+ "ntrades": 1,
+ "top": 99.96250624687656,
+ "short": {
+  "ref": 48185.1,
+  "t0": 1798558323
+ },
+ "short_ready": true,
+ "facts": {
+  "mvrv": {
+   "value": 0.99164855,
+   "day": 20816,
+   "tried": 1798558323,
+   "error": ""
+  },
+  "fees": {
+   "value": 0.5807464311438993,
+   "day": 20816,
+   "tried": 1798558323,
+   "error": ""
+  },
+  "attention": {
+   "value": 1.6793318787149198,
+   "day": 20816,
+   "tried": 1798558323,
+   "error": ""
+  }
+ },
+ "model": {
+  "day": 20816,
+  "slot": 1998398,
+  "on": {
+   "BTC": [
+    true,
+    true,
+    false,
+    false
+   ],
+   "SOL": [
+    false,
+    false,
+    false,
+    false
+   ],
+   "ZEC": [
+    false,
+    false,
+    false,
+    false
+   ]
+  },
+  "levels": {
+   "BTC": {
+    "paid": 49658.8231788369,
+    "ts": 1798558323,
+    "run": 43027.7,
+    "lo": 44995.7,
+    "hi": [
+     50430.0,
+     59953.9,
+     61913.5,
+     80440.8
+    ],
+    "y": [
+     48968.4,
+     43027.7,
+     44995.7,
+     [
+      50430.0,
+      59953.9,
+      62984.6,
+      80440.8
+     ]
+    ],
+    "avg": 68248.965
+   },
+   "SOL": {
+    "hi": [
+     62.34,
+     72.48,
+     73.07,
+     95.53
+    ],
+    "lo": 57.97,
+    "ok": false,
+    "fact": 0.5807464311438993
+   },
+   "ZEC": {
+    "hi": [
+     817.34,
+     943.35,
+     943.35,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": false,
+    "fact": 1.6793318787149198
+   }
+  },
+  "extra": 0.0,
+  "hot": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "back": [
+   false,
+   false,
+   false,
+   false
+  ],
+  "short": 0
+ },
+ "view": {
+  "ts": 1798558323,
+  "value": 99.96250624687656,
+  "hold": 100.0,
+  "start": 100.0,
+  "cash": 74.975,
+  "started": 1798558323,
+  "state": "running",
+  "until": 0,
+  "drop": 0.0,
+  "coins": [
+   {
+    "coin": "BTC",
+    "price": 48185.1,
+    "value": 24.987506246876563,
+    "cost": 25.025,
+    "qty": 0.0005185732985274819,
+    "votes": [
+     true,
+     true,
+     false,
+     false
+    ],
+    "model": "value",
+    "holders": 49658.8231788369,
+    "at": 0.9703230345687096,
+    "buys": [
+     54624.7054967206,
+     49658.8231788369,
+     44692.94086095321,
+     39727.05854306952
+    ],
+    "sells": [
+     99317.6463576738,
+     109249.4109934412,
+     119181.17562920856,
+     129112.94026497594
+    ],
+    "hot": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "back": 0,
+    "extra": 0.0,
+    "run": 43027.7,
+    "low": 44995.7,
+    "again": 50430.0,
+    "avg": 68248.965
+   },
+   {
+    "coin": "SOL",
+    "price": 59.46,
+    "value": 0.0,
+    "cost": 0.0,
+    "qty": 0.0,
+    "votes": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "model": "momentum",
+    "buys": [
+     62.34,
+     72.48,
+     73.07,
+     95.53
+    ],
+    "lo": 57.97,
+    "ok": false,
+    "fact": 0.5807464311438993,
+    "what": "Network fees, 7 days against 90"
+   },
+   {
+    "coin": "ZEC",
+    "price": 834.58,
+    "value": 0.0,
+    "cost": 0.0,
+    "qty": 0.0,
+    "votes": [
+     false,
+     false,
+     false,
+     false
+    ],
+    "model": "momentum",
+    "buys": [
+     817.34,
+     943.35,
+     943.35,
+     1321.24
+    ],
+    "lo": 608.85,
+    "ok": false,
+    "fact": 1.6793318787149198,
+    "what": "Public attention, 7 days against 90"
+   }
+  ],
+  "short": {
+   "value": 0.0,
+   "cost": 0.0,
+   "ref": 48185.1,
+   "ready": true,
+   "on": 0
+  },
+  "facts": {
+   "mvrv": {
+    "value": 0.99164855,
+    "error": ""
+   },
+   "fees": {
+    "value": 0.5807464311438993,
+    "error": ""
+   },
+   "attention": {
+    "value": 1.6793318787149198,
+    "error": ""
+   }
+  }
+ },
+ "hour": 499599,
+ "noted": 20816
+}
