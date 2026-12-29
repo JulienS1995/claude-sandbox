@@ -1,0 +1,20 @@
+{
+  "mode": "paper",
+  "round": 1,
+  "version": 1,
+  "watch_seconds": 280,
+  "strategy": {
+    "start_cash": 100.0,
+    "rule": "own",
+    "entry_days": [20, 30, 40, 55],
+    "exit_days": 10,
+    "fee": 0.001,
+    "slippage": 0.0005,
+    "max_coin": 0.5,
+    "max_drawdown": 0.35,
+    "cooldown_days": 30,
+    "min_trade": 1.0,
+    "short_size": 0.5,
+    "short_cost": 0.15
+  }
+}

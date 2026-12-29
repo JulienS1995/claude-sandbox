@@ -132,7 +132,7 @@ def page(text):
 
 
 if __name__ == "__main__":
-    for n in ("index.html", "rules.html"):
+    for n in ("index.html", "rules.html", "majors.html"):
         p = os.path.join(HERE, "docs", n)
         with open(p, encoding="utf-8") as f: old = f.read()
         with open(p, "w", encoding="utf-8") as f: f.write(seal(old))

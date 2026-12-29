@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-lMI0YRa0vEVzHjV/xIJUIDDKh5+HQFwRV2R4ClIUxt8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-EUmLetOf206O170m+JpImQT9+dddwPDkb9GmCGnlnx8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -19,7 +19,7 @@ button,select{font:inherit;color:inherit;background:none;border:0;padding:0;text
 .tag{display:inline-block;border:1px solid var(--gold);color:var(--gold);border-radius:3px;padding:1px 7px;font-size:12px;font-weight:700}
 .beat{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--dim);margin-right:7px}.beat.l{background:var(--up);animation:b 2s infinite}@keyframes b{0%{box-shadow:0 0 0 0 #3ddc8499}70%,100%{box-shadow:0 0 0 9px #3ddc8400}}
 #say{background:var(--gold);color:#1c1300;font-weight:700;padding:10px 14px}
-.bots{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--rule)}.bots div{max-width:1440px;margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:0 10px}.bots button{min-height:56px;padding:7px 12px;border-bottom:3px solid transparent;line-height:1.3;color:var(--dim)}.bots b{display:block;font:700 16px/1.25 "Chakra Petch",sans-serif}.bots span{font-size:13px}.bots button[aria-selected=true]{color:var(--ink);border-color:var(--gold)}.bots button[aria-selected=true] b{color:var(--gold)}
+.bots{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--rule)}.bots div{max-width:1440px;margin:auto;display:grid;grid-template-columns:1fr 1fr;padding:0 10px}.bots a{min-height:56px;padding:7px 12px;border-bottom:3px solid transparent;line-height:1.3;color:var(--dim);text-decoration:none}.bots b{display:block;font:700 16px/1.25 "Chakra Petch",sans-serif}.bots span{font-size:13px}.bots a[aria-current]{color:var(--ink);border-color:var(--gold)}.bots a[aria-current] b{color:var(--gold)}
 header.top{max-width:1440px;margin:auto;padding:12px 12px 10px;display:grid;grid-template-columns:1fr 128px;gap:4px 10px;align-items:center}
 .sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:8px;font-size:13px;color:var(--dim)}
 .val{font-size:clamp(36px,10vw,54px);font-weight:700;line-height:1;margin-top:12px;color:var(--gold)}#vs{margin-top:7px;font-size:14px}
@@ -77,7 +77,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
-<nav class="bots" aria-label="Bots"><div role="tablist" id="bots"></div></nav>
+<nav class="bots" aria-label="Bots"><div id="bots"></div></nav>
 <div id="say" hidden></div>
 <header class="top"><div><h1>AstroBot Trading Desk</h1><div class="sub"><span><i class="beat" id="beat"></i><span id="age">Loading</span></span><span id="clock"></span><span class="tag">Simulated money</span></div></div>
 <div class="money"><div class="val f" id="val"></div><div id="vs"></div></div>
@@ -105,6 +105,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <section data-box="last" data-name="Last coins checked" class="p c7"><div class="ph"><h2>Last coins checked</h2><span>Tap one for all checks</span></div><table><thead><tr><th>Coin, cap</th><th>Volume 1h</th><th>Passed</th><th>Stopped at</th></tr></thead><tbody id="rank"></tbody></table></section>
 <section data-box="hold" data-name="Bot against holding" class="p c7"><div class="ph"><h2>Bot against holding</h2><div class="tf" id="er" style="padding:0"><button data-d="1">Day</button><button data-d="7">Week</button><button data-d="0" aria-pressed="true">All</button></div></div><div class="lg"><span><i style="color:var(--gold)"></i>Bot</span><span><i style="color:var(--vio)"></i>Just keeping BTC and SOL</span></div><div id="eq"></div><p class="note" id="eqt"></p></section>
 <section data-box="score" data-name="Scorecard" class="p c5" id="score" hidden><div class="ph"><h2>Scorecard</h2><span id="scn"></span></div><div class="prog"><i id="scp"></i></div><p id="scv" class="dim" style="padding:0 12px 12px"></p><div id="scl"></div><div id="kinds"></div></section>
+<section data-box="lines" data-name="Sell line test" class="p c7" id="lines" hidden><div class="ph"><h2>Sell line test</h2><span id="lnn"></span></div><p class="note" style="border:0" id="lnt"></p><div id="lnl"></div></section>
 </main>
 <footer>Prices are real, the money is not. No real orders are placed.<br><button id="re" style="min-height:44px;color:var(--gold);margin-right:18px">Refresh</button><button id="keyo" style="min-height:44px;color:var(--gold);margin-right:18px">One-tap orders</button><a id="runa" href="https://github.com/JulienS1995/claude-sandbox/actions/workflows/paper-bot.yml">Run a check on GitHub</a></footer>
 <script src="lightweight-charts.js"></script>
@@ -117,16 +118,12 @@ const D=t=>new Date(t*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"
 const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim(),C={cy:css("--cy"),up:css("--up"),dn:css("--dn"),gold:css("--gold"),vio:css("--vio"),dim:css("--dim"),rule:css("--rule"),ink:css("--ink"),pan:css("--pan"),hi:css("--hi")};
 const html=(id,h)=>{const e=$(id);if(e._h!==h){e.innerHTML=h;e._h=h}};   // only touch the page when something changed
 let d,days=0,sel=null,coin=null,tf=1;const live={},trail={};
-/* two bots, one page: each has its own money, files and orders. `d` is always the data of the tab that is open */
-const BOTS={breakout:{name:"Breakout bot",word:"",run:"paper-bot.yml",file:"HEAD/run",near:"../run",none:"Nothing open. The bot buys when a coin has broken out and then dipped.",wait:"Empty. New coins come here after passing every check."},
-  bottom:{name:"Comparison",word:"bottom ",run:"bottom-bot.yml",file:"bottom-data",near:"../run-bottom",none:"Nothing open. Same rules as the Breakout bot, but without the 4% wallet limit and the 3% cost limit.",wait:"Empty. New coins come here after passing every check."}};
-const all={};let bot="breakout";try{bot=localStorage.getItem("astrobot-bot")||bot}catch{}if(BOTS[location.hash.slice(1)])bot=location.hash.slice(1);if(!BOTS[bot])bot="breakout";
+/* this page is the meme coin bot. The bot for Bitcoin, SOL and ZEC has its own page, majors.html; here it is only the second tab */
+const BOTS={breakout:{name:"Breakout bot",word:"",run:"paper-bot.yml",file:"HEAD/run",near:"../run",none:"Nothing open. The bot buys when a coin has broken out and then dipped.",wait:"Empty. New coins come here after passing every check."}},MAJORS={name:"BTC, SOL, ZEC",file:"majors-data",near:"../run-majors"};
+const all={};let bot="breakout";
 const snip=()=>!!d?.rules?.bottom;                        // the page of the bottom detector, only while the second bot runs with those rules
 const W=w=>BOTS[bot].word+w;                               // orders for the second bot start with its name
-function bots(){html("bots",Object.entries(BOTS).map(([k,b])=>{const m=all[k]?.main;return`<button role="tab" data-b="${k}" aria-selected="${k==bot}"><b>${b.name}</b><span>${m?`${M(m.value)} <span class="${K(m.value-m.start)}">${P((m.value/m.start-1)*100)}</span>`:"No results yet"}</span></button>`}).join(""));$("rulesa").href="rules.html#"+bot;$("runa").href=$("runa").href.replace(/[\w-]+\.yml$/,BOTS[bot].run)}
-function show(k){
-  if(k==bot||!BOTS[k])return;bot=k;try{localStorage.setItem("astrobot-bot",k)}catch{}history.replaceState(null,"","#"+k);
-  sc?.c?.ch.remove();sc=null;$("scc").innerHTML="";$("scc")._h=null;for(const c of box.values()){c.c?.ch.remove();c.el.remove()}box.clear();$("pos").innerHTML="";sel=coin=kept=known=null;shown=pick=armed="";whole=allw=false;edays=-1;delete sent.bad;d=all[k];bots();fresh();load();scrollTo(0,0)}
+function bots(){const f=m=>m?`${M(m.value)} <span class="${K(m.value-m.start)}">${P((m.value/m.start-1)*100)}</span>`:"No results yet";html("bots",`<a href="./" aria-current="page"><b>${BOTS.breakout.name}</b><span>${f(all.breakout?.main)}</span></a><a href="majors.html"><b>${MAJORS.name}</b><span>${f(all.majors?.main)}</span></a>`);$("runa").href=$("runa").href.replace(/[\w-]+\.yml$/,BOTS[bot].run)}
 function fresh(){if(d){lift();draw();prices();caps();return}say("");$("desk").hidden=$("arr").hidden=true;$("beat").className="beat";$("val").textContent="";html("vs","");$("age").textContent="No results yet";$("speak").textContent="I have no results yet. My first check takes a few minutes."}
 const id=p=>p.mint+(p.closed||"");
 function now(p){const l=live[p.mint],v=l?l.v:p.now,g=p.profit+p.spent,pr=l&&p.now?p.profit+(v/p.now-1)*g:p.profit;return{v,pr,pc:pr/p.spent*100,l,worth:p.spent+pr}}
@@ -381,7 +378,14 @@ function closed(){
   html("trs",[...top,...(whole?c:c.slice(0,8))].map(p=>{const l=p.profit<=0;return`<button class="bar ${p.open?"o":l?"l":""}" data-s="${E(id(p))}"><span class="res">${p.open?"OPEN":l?"LOSS":"WIN"}</span><b>${E(p.coin)}<small>${p.open?"since "+H(p.ts):long?D(p.closed).replace(/,.*/,"")+" "+H(p.closed):H(p.closed)}${p.part?p.run?", last "+Math.round(p.part*100)+"%":", "+Math.round(p.part*100)+"% sold":p.open&&p.run?", last 30%":""}</small></b><span class="trk"><i class="${l?"l":""}" style="width:${Math.max(1,Math.abs(p.profit)/mx*50).toFixed(1)}%"></i></span><strong class="${K(p.profit)}">${S(p.profit)}<small>${P(p.profit/p.spent*100)}</small></strong></button>`}).join(""))
 }
 $("day").onchange=e=>{pick=e.target.value;whole=false;closed()};$("moreb").onclick=()=>{whole=!whole;closed()};
+/* other sell lines on the same coins, second by second, without money */
+function tests(){
+  const q=d.lines;$("lines").hidden=!q;if(!q)return;const f=v=>v==null?"-":P(v),t=v=>v==null?"-":v<90?Math.round(v)+" s":Math.round(v/60)+" min";$("lnn").textContent=`${many(q.n,"coin")} done${q.following?`, ${q.following} running`:""}`;
+  $("lnt").textContent=q.n?q.n<100?"Too early to choose a line before 100 coins. The same coins for every line, after costs. Simulated, no money.":"The same coins for every line, after costs. Simulated, no money.":"Every coin the bot buys is followed for 2 hours, second by second. The first results come 2 hours after the next buy.";
+  html("lnl",q.n?`<table><thead><tr><th>Line</th><th>Average</th><th>Without best 3</th><th>Won</th><th>Held</th></tr></thead><tbody>${[q.real,...q.lines].map((k,i)=>`<tr><td style="white-space:normal;line-height:1.3;padding-block:7px">${i<2?`<b>${E(k.name)}</b>`:E(k.name)}</td><td class="${K(k.avg)}">${f(k.avg)}</td><td>${f(k.rest)}</td><td>${k.wins}</td><td style="white-space:nowrap">${t(k.held)}</td></tr>`).join("")}</tbody></table><p class="note">"Live rule" is the bot's own line, simulated. The closer it is to the real sales, the more the other rows can be trusted.</p>`:"")
+}
 function rest(){
+  tests();
   const z=d.realized||{n:0,wins:0,profit:0};html("tot",z.n?`<b class="${K(z.profit)}">${S(z.profit)}</b> since the reset`:"");closed();
   const q=d.score;$("score").hidden=!q;if(!q)return;const f=v=>v==null?"-":P(v),k=q.ok.filter(Boolean).length;$("scn").textContent=`${k} of 4 met`;$("scp").style.width=Math.min(100,q.n/q.need*100)+"%";
   $("scv").textContent=q.proved?"All four checks are met. The trades have proved themselves in this test.":q.n<q.need?`Is this good enough for real money? Too early to say before ${q.need} trades.${q.before?` Counting again since ${D(q.from)}, when a rule changed.`:""}`:"Enough trades, but not all checks are met.";
@@ -415,9 +419,8 @@ addEventListener("pointermove",e=>{const b=$("pet").getBoundingClientRect(),x=e.
 const paused=()=>{const p=d?.meme?.pause;return p&&p.until>Date.now()/1e3?p:null};
 const say=t=>{$("say").hidden=!t;$("say").textContent=t||""};
 function draw(){say(d.preview||(Date.now()/1e3-d.updated>3600?"The bot has not checked for over an hour, so nothing can be sold.":paused()?`Buys are paused until ${H(paused().until)}: the account is down ${Math.round(paused().lost*100)}% today.`:d.meme?.full&&d.meme.paused?"The account fell 15% from its best, so this bot paused itself. Tap Resume buying to go on.":d.meme?.rest?`Four losses in a row, so nothing is bought until ${H(d.meme.rest)}.`:d.notes?.[0]?d.notes[0]+".":""));money();if(!d.main)return;minis();stage();radar();scanned();rest();equity();plot()}
-document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]"),t=e.target.closest("[data-b]");
+document.onclick=e=>{const b=e.target.closest("[data-s]"),c=e.target.closest("[data-c]"),r=e.target.closest("[data-d]"),m=e.target.closest("[data-m]");
   if(e.target.closest("#wmore")){allw=!allw;strikes()}
-  if(t)show(t.dataset.b);
   if(b){sel=b.dataset.s;tf=1;stage();plot();caps();if(!b.closest("#stage"))$("stage").scrollIntoView({behavior:"smooth",block:"start"})}
   if(c?.dataset.c){coin=coin==c.dataset.c?null:c.dataset.c;kept=found(coin)||kept;radar();scanned();prices();caps();if(coin)$("sc").scrollIntoView({behavior:"smooth",block:innerWidth<900?"start":"nearest"})}
   if(m){tf=+m.dataset.m;plot()}
@@ -439,12 +442,12 @@ let last=0;const tick=()=>{if(!d?.main||document.hidden||Date.now()-last<900)ret
 function lift(){const k=d?.meme?.trail;if(k)for(const p of pos())for(const[t,v]of trail[p.mint]||[])if(t>=p.ts&&v>(p.peak||p.entry)){p.peak=v;const s=p.run?v*(1-d.meme.gives):v-k*p.entry;if(s>p.sell){p.sell=s;(p.line=p.line||[]).push([t,s])}}}
 async function prices(){if(!d)return;const m=[...new Set(pos().map(p=>p.mint).concat([coin,item()?.scan?.mint].filter(Boolean),snip()?(d.meme?.waiting_coins||[]).map(k=>k.mint):[]))].slice(0,50);if(!m.length||EMBED||document.hidden)return;try{const j=await J("https://lite-api.jup.ag/price/v3?ids="+m.join(",")),t=Date.now()/1e3;for(const k of m)if(j[k]?.usdPrice>0){live[k]={v:j[k].usdPrice,t};(trail[k]=trail[k]||[]).push([t,j[k].usdPrice])}else delete live[k]}catch{for(const k of m)if(live[k]&&Date.now()/1e3-live[k].t>20)delete live[k]}lift();tick()}
 async function read_(k){
-  const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${BOTS[k].file}/dashboard.json`:BOTS[k].near+"/dashboard.json")+"?t="+(still()&&k==bot?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});
+  const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${(BOTS[k]||MAJORS).file}/dashboard.json`:(BOTS[k]||MAJORS).near+"/dashboard.json")+"?t="+(still()&&k==bot?Date.now():Math.floor(Date.now()/3e4)),{cache:"no-store"});
   if(!x.ok)throw 0;const j=await x.json();for(const q of["positions","closed"])j[q]=(j[q]||[]).filter(p=>p.mint);return j
 }
 async function load(){
   if(EMBED){Object.assign(all,EMBED.bots||{breakout:EMBED});d=all[bot];bots();return fresh()}
-  const k=bot;read_(k=="bottom"?"breakout":"bottom").then(j=>{all[k=="bottom"?"breakout":"bottom"]=j;bots()}).catch(()=>{});      // the other tab, for its label and a quick switch
+  const k=bot;read_("majors").then(j=>{all.majors=j;bots()}).catch(()=>{});      // the other tab, for its label
   try{const j=await read_(k);if(k!=bot)return;const same=d&&d.updated==j.updated;all[k]=d=j;bots();lift();if(!same)draw();prices();caps();return 1}
   catch(e){if(k!=bot)return;if(d)say("Could not refresh. Showing the last results.");else{bots();fresh();$("speak").textContent="I have no results yet. Refresh in a minute."}}
 }

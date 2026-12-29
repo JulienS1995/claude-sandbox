@@ -9,7 +9,7 @@ B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 
 def one(mode, seed):
-    run = tempfile.mkdtemp(); os.environ["BOT_DIR"] = run
+    run = tempfile.mkdtemp(); os.environ["BOT_DIR"] = run; os.environ["SELL_LINES"] = "1"
     import bot, meme
     meme.BORN = dict                                    # no launch feed here
     bot.RUN = run; R = random.Random(seed); T0 = time.time(); now = int(T0); name = lambda i: ("C%d" % i + "".join(R.choice(B58) for _ in range(44)))[:44].replace("0", "z")
@@ -62,7 +62,7 @@ def one(mode, seed):
     def done(e=None):
         sys.stdout = keep; m = bot.meme_state()
         late = [round(sent[h] - crash[h], 1) if h in sent else None for h in held]
-        print(json.dumps({"mode": mode, "seed": seed, "delay": late, "crash": [round(crash[h] - T0) for h in held], "gap": round(gap0 - T0), "in_outage": [mode == "outage" and gap0 - 5 <= crash[h] <= gap0 + 13 for h in held], "bought": sum(x in m["open"] or any(d["mint"] == x for d in m["done"]) for x in turn), "why": [k["say"] for k in m["cand"].values()] + [r["verdict"] + " " + next((str(z) for z in r["checks"] if not z[1]), "") for r in m["recent"] if r["mint"] in turn], "orders": m.get("orders"), "error": e, "log": sum(1 for _ in open(run + "/meme_trades.csv")) if os.path.exists(run + "/meme_trades.csv") else 0}), flush=True); os._exit(0)
+        print(json.dumps({"mode": mode, "seed": seed, "delay": late, "crash": [round(crash[h] - T0) for h in held], "gap": round(gap0 - T0), "in_outage": [mode == "outage" and gap0 - 5 <= crash[h] <= gap0 + 13 for h in held], "bought": sum(x in m["open"] or any(d["mint"] == x for d in m["done"]) for x in turn), "why": [k["say"] for k in m["cand"].values()] + [r["verdict"] + " " + next((str(z) for z in r["checks"] if not z[1]), "") for r in m["recent"] if r["mint"] in turn], "orders": m.get("orders"), "error": e, "followed": [[len(j["path"]), bool(j["real"]), j["path"][-1][0] if j["path"] else 0] for j in bot.TEST.open.values()] if bot.TEST else None, "log": sum(1 for _ in open(run + "/meme_trades.csv")) if os.path.exists(run + "/meme_trades.csv") else 0}), flush=True); os._exit(0)
     threading.Thread(target=stop, daemon=True).start()
     while True:                                                     # like cycle.sh: save, then start again
         try: bot.main()
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     out = [json.loads(p.communicate()[0].strip().splitlines()[-1]) for p in P]
     for m in MODES:
         r = [x for x in out if x["mode"] == m]; d = sorted(v for x in r for v, o in zip(x["delay"], x["in_outage"]) if v is not None and not o); lost = sum(v is None for x in r for v in x["delay"]); o = [v for x in r for v, y in zip(x["delay"], x["in_outage"]) if y]
-        print(f"{m:9} {len(d)} sales, delay after the crash: typical {d[len(d) // 2]} s, longest {d[-1]} s, not sold {lost}, new coins bought {sum(x['bought'] for x in r)}" + (f", during the outage {o}" if o else "")); bad += lost + (d[-1] > 8)            # up to 3 seconds of it are Jupiter's own delay
+        print(f"{m:9} {len(d)} sales, delay after the crash: typical {d[len(d) // 2]} s, longest {d[-1]} s, not sold {lost}, new coins bought {sum(x['bought'] for x in r)}, followed {[f for x in r for f in x['followed'] or []]}" + (f", during the outage {o}" if o else "")); bad += lost + (d[-1] > 8)            # up to 3 seconds of it are Jupiter's own delay
         for x in r:
             if x["error"]: print("  ERROR", x["error"]); bad += 1
     sys.exit(bool(bad))

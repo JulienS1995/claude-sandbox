@@ -1,10 +1,10 @@
 # AstroBot Trading Desk
 
-A paper-trading bot for new pump.fun coins on Solana. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
+Two paper-trading bots: one for new pump.fun coins on Solana, one for Bitcoin, SOL and ZEC. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
 
 Dashboard: https://juliens1995.github.io/claude-sandbox/
 
-Two bots run side by side, each with its own $100. The dashboard has a tab for each. This guide describes the **breakout bot**. The second one, the **comparison bot**, has its own chapter below.
+Two bots run side by side, each with its own $100. The dashboard has a tab for each. Most of this guide is about the **breakout bot**, which trades the new coins. The other one has its own chapter below.
 
 Everything runs on GitHub's servers. Nothing is installed or stored on your computer.
 
@@ -31,7 +31,6 @@ Chosen after round 7, which lost 13% over 100 trades. New coins were the only ki
 3. A buy costs at most 3% above the price on screen, everything included.
 4. Everything is sold at the sell line. Before, 30% was kept for a mega pump.
 5. A tenth of the money per coin. Before, a twentieth for new coins.
-6. The second bot runs the same rules without numbers 2 and 3, to show if those two help.
 
 ### Safety checks
 
@@ -120,15 +119,29 @@ The purple bars against the price axis of the big chart show how many dollars we
 
 **Recorded for the reviews** (`shelves.py`, files in `moments/` next to each bot's log): for every buy moment, bought or not, the busy zones ("shelf"), 1-minute and 1-hour candles with volume before it, 24 hours of candles after it, and the full numbers of Jupiter, DexScreener and RugCheck. Nothing in it is read by the bots.
 
-## Comparison bot
+## Sell line test
 
-The second $100 account. It follows the same rules as the breakout bot, except that one wallet may hold up to 12% and a buy may cost up to 8% above the price on screen. If the first bot does not beat it after 100 trades, those two limits do not help.
+Since December 29, 2026 every coin the breakout bot buys is followed for two hours, second by second, also after the bot has sold it. Eleven sell lines are worked out on those prices, without money (`lines.py`). The dashboard shows them next to the real sales.
 
-- **Separate in everything:** its own machine (**Actions > bottom-bot**), money, limits, orders and trade count. Its files are on the branch `bottom-data`, which only this bot writes to.
-- **Its settings:** `config-bottom.json`, with the same `round`, `count` and `version` as above.
-- **Orders:** its buttons send `bottom sell`, `bottom pause` and `bottom resume`. Each bot ignores the orders of the other.
+- **"Live rule"** is the bot's own line, simulated. On 219 earlier sales it was typically within 0.6 points of the real result, and 0.6 points too good on average.
+- **Nothing trades on it.** A line is chosen after 100 coins at the earliest.
+- **The prices are kept** in `run/lines/`, so any other line can be tried later.
 
-**Before December 28, 2026** this account was SnipperBot, which tried to buy proven lows. It stopped after 9 trades at -3.2%, too few to judge it. Its rules are in `bottom.py` and its trades in the archive on the branch `bottom-data`. `"strategy": "bottom"` in `config-bottom.json` switches it back on.
+## The bot for Bitcoin, SOL and ZEC
+
+A separate $100 since December 29, 2026, with the rules of December 24, 2026. They are explained on [its page](https://juliens1995.github.io/claude-sandbox/majors.html). It is slow: weeks can pass without a trade.
+
+- **Code:** `majors/`. `coins.py` holds the rules, `engine.py` the money and the brake, `desk.py` runs it.
+- **Separate in everything:** its own machine (**Actions > majors-bot**), money and files, on the branch `majors-data`.
+- **Stop or resume:** Actions > majors-bot > Run workflow, then `kill` or `resume`.
+- **Test on old prices:** $100 in March 2021 became $16,313 on December 23, 2026, with a worst drop of 33%. The rules were chosen on those years, and ZEC made much of the gain.
+
+## Stopped bots
+
+Their trades stay on the branch `bottom-data`.
+
+- **SnipperBot**, December 26 to 28, 2026: tried to buy proven lows. -3.2% after 9 trades. Its rules are still in `bottom.py`, not used.
+- **Comparison bot**, December 28 to 29, 2026: round 8 without the limits on wallets and costs. -20.1% after 26 trades, against -9.9% after 17 for the breakout bot in the same time.
 
 ## Before real money
 
@@ -141,10 +154,12 @@ The second $100 account. It follows the same rules as the breakout bot, except t
 | File | What it is |
 |---|---|
 | `meme.py` | The rules: finding, checking, buying, selling |
-| `bottom.py`, `config-bottom.json`, `cycle-bottom.sh` | The second bot. In the code and on GitHub it is still called `bottom`, after SnipperBot. `bottom.py` holds SnipperBot's rules and is not used now |
+| `lines.py` | The sell line test |
+| `majors/`, `cycle-majors.sh` | The bot for Bitcoin, SOL and ZEC |
+| `bottom.py` | The rules of SnipperBot, not used |
 | `bot.py` | Runs the rules, reads prices, saves the results |
 | `dashboard.py` | Collects the results for the page |
-| `docs/index.html`, `docs/rules.html` | The dashboard, and the page with the live rules |
+| `docs/index.html`, `docs/rules.html`, `docs/majors.html` | The dashboard, the page with the live rules, and the page of the other bot |
 | `cycle.sh`, `.github/workflows/paper-bot.yml` | Keep the bot running on GitHub |
 | `config.json` | Settings |
 | `tests/test_bot.py` | Tests of every rule |

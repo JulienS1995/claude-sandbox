@@ -342,8 +342,8 @@ class M(unittest.TestCase):
         bot.save_meme(s); d = dashboard.build(bot.RUN, T + 1100, None, F); self.assertEqual([(k["name"], k["n"]) for k in d["setups"]], [("New coins", 1), ("Older memes", 0), ("Alts", 0)]); self.assertEqual(d["closed"][0]["kind"], "New coin")
 
     def test_round_8_rules(self):
-        """The two live configs. Only new coins, 10% of the account each, everything sold at the line. The first bot also refuses a wallet over 4% and costs over 3%; the comparison does not."""
-        load = lambda n: json.load(open(os.path.join(bot.HERE, n))); a, b = ({**LIVE, **load(n)["rules"], "real_orders": False} for n in ("config.json", "config-bottom.json")); self.addCleanup(setattr, meme, "BORN", None)
+        """The live config. Only new coins, 10% of the account each, everything sold at the line. A wallet over 4% is refused; with the usual 12% the same coin is bought."""
+        load = lambda n: json.load(open(os.path.join(bot.HERE, n))); a = {**LIVE, **load("config.json")["rules"], "real_orders": False}; b = {**a, "max_one_wallet": 12, "buy_over": .08}; self.addCleanup(setattr, meme, "BORN", None)
         self.assertEqual({k: (a[k], b[k]) for k in a if a[k] != b[k]}, {"max_one_wallet": (4, 12), "buy_over": (.03, .08)}); self.assertEqual({k for k in a if a[k] != LIVE[k]}, {"only_new", "alt_max_open", "run_keep", "young", "max_one_wallet", "buy_over", "real_orders"})
         self.assertEqual({k for k in a["young"] if a["young"][k] != LIVE["young"][k]}, {"part"})
         P = pair(A, 1.0, 8000, pairCreatedAt=T * 1000, volume={"h1": 30000}, txns={"h1": {"buys": 200, "sells": 300}}); O = pair(B)
@@ -359,9 +359,9 @@ class M(unittest.TestCase):
         self.assertEqual(go(a, 4.1)[1], []); s, out = go(a, 3.9, 1790, False); self.assertIn(A, s["cand"]); s, out = go(a, 3.9, 1830, False); self.assertEqual((out, s["cand"]), ([], {}))        # over half an hour old: no longer followed
 
     def test_costs_over_the_limit(self):
-        """A quote that costs 3.5% more than the price on screen is refused by the first bot and taken by the comparison."""
+        """A quote that costs 3.5% more than the price on screen is refused, and taken when the limit is 8%."""
         load = lambda n: {**LIVE, **json.load(open(os.path.join(bot.HERE, n)))["rules"]}; q = lambda: {"price": 1.0, "liq": 8000, "pool": "P", "name": "x", "born": (T - 900) * 1000, "feed": True}
-        for F, want in ((load("config.json"), False), (load("config-bottom.json"), True)):
+        for F, want in ((load("config.json"), False), ({**load("config.json"), "buy_over": .08}, True)):
             for cost, ok in ((1.02, True), (1.035, want)):
                 s = meme.new_state(F); z = q(); seen = []; self.addCleanup(setattr, meme, "order", meme.order); meme.order = lambda get, c, a, b, n, slip, low=None: seen.append(low(9.98 / cost * 1e6)); spend, o = meme.plan(s, F, T, z, A, lambda u: 0); o(); self.assertAlmostEqual(spend, 10); self.assertEqual(9.98 / cost * 1e6 >= seen[0], ok, (cost, z["over"]))
 
@@ -473,7 +473,7 @@ class M(unittest.TestCase):
         bot.watch(F, 50, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: shown.append(n)); self.assertTrue(bot.meme_state()["paused"]); self.assertEqual(shown, [T + 7])
 
     def test_page_is_sealed(self):
-        for n in ("index.html", "rules.html"):
+        for n in ("index.html", "rules.html", "majors.html"):
             with open(os.path.join(dashboard.HERE, "docs", n), encoding="utf-8") as f: h = f.read()
             self.assertEqual(dashboard.seal(h), h, "the script changed: run python dashboard.py"); self.assertNotIn("'unsafe-inline'", h.split("script-src")[1].split(";")[0]); self.assertNotRegex(h.split("<script>")[0], r" on[a-z]+=")
 

@@ -120,7 +120,6 @@ class B2(unittest.TestCase):
             bot.WORD = word; o = bot.Orders("J/x", lambda *a, **k: (rows, "e"), False); o.look(); self.assertEqual([(v["do"], v["mint"]) for v in o.new.values()], want)
             self.assertTrue(bot.asked("x", "", runs(word + "kill"))); self.assertFalse(bot.asked("x", "", runs(("" if word else "bottom ") + "kill", word + "once")))
         with open(os.path.join(bot.HERE, "config.json")) as f: self.assertNotIn("strategy", json.load(f))
-        with open(os.path.join(bot.HERE, "config-bottom.json")) as f: self.assertNotIn("strategy", json.load(f))         # since December 28, 2026 the second bot is the comparison
 
     def test_first_bot_is_untouched(self):
         """None of the second bot's code runs for the first bot."""

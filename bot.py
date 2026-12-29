@@ -6,12 +6,13 @@ python bot.py kill      sell everything and stay in cash
 python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
-Two bots run from this code, each on its own machine with its own money and files. The first uses config.json. The second, started by cycle-bottom.sh, uses config-bottom.json. Until December 28, 2026 it was SnipperBot, with the buying rules in bottom.py ("strategy": "bottom"). Now it is the comparison: the same rules as the first bot, without its two newest filters.
+The other bot, for Bitcoin, SOL and ZEC, is separate: see majors/desk.py. lines.py tests other sell lines beside this one, without money. bottom.py holds the rules of SnipperBot, which stopped on December 28, 2026, and is not used.
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
 import urllib.error
 import bottom, dashboard, meme, shelves
+import lines as sell_lines
 HERE = os.path.dirname(os.path.abspath(__file__)); RUN = os.environ.get("BOT_DIR", os.path.join(HERE, "run"))
 CONFIG = os.environ.get("BOT_CONFIG", "config.json"); NAME = os.environ.get("BOT_NAME", ""); WORD = NAME + " " if NAME else ""      # the second bot only listens to orders and commands that start with its name
 
@@ -63,6 +64,7 @@ class Net:
 
 NET = Net()
 RECORD = None             # set by the running bot: keeps everything around each buy moment for the reviews, see shelves.py
+TEST = None               # set by the running bot: tries other sell lines on the same coins without money, see lines.py
 
 
 def messages(host="pumpportal.fun", path="/api/data", ask="subscribeMigration"):
@@ -160,7 +162,7 @@ class Feed:
     Both are fetched in the background, so a check only reads what is already here. A pool is used once it has agreed with Jupiter, and no longer when the two stay far apart."""
     RPC = "https://api.mainnet-beta.solana.com"
     def __init__(self, rpc=None, get=None, clock=time.time):
-        self.rpc, self.ask, self.clock = rpc or self.post, get or quick_get, clock; self.held, self.cand = {}, []; self.acc, self.tried = {}, {}
+        self.rpc, self.ask, self.clock = rpc or self.post, get or quick_get, clock; self.held, self.cand, self.also = {}, [], []; self.acc, self.tried = {}, {}
         self.pool, self.jup, self.sol, self.good, self.odd, self.path, self.back, self.turn, self.run = {}, {}, None, set(), {}, {}, 0, 0, []; self.slot, self.old, self.doubt = (0, 0), 0, {}
 
     def post(self, body):
@@ -226,7 +228,7 @@ class Feed:
         except Exception as e: print("pool not found:", str(e)[:80], flush=True)
 
     def compare(self):
-        ms = list(self.held); more = [m for m in self.cand if m not in self.held]; n = 49 - len(ms); at = self.turn % len(more) if len(more) > n else 0; ms += (more[at:] + more[:at])[:n]; self.turn = at + n      # 49 coins fit in one question; when there are more, they take turns
+        ms = list(self.held); ms += [m for m in self.also if m not in self.held][:20]; more = [m for m in self.cand if m not in ms]; n = 49 - len(ms); at = self.turn % len(more) if len(more) > n else 0; ms += (more[at:] + more[:at])[:n]; self.turn = at + n      # 49 coins fit in one question; when there are more, they take turns
         if not ms: return
         j = self.ask(meme.JUP + ",".join(ms + [meme.SOL])); now = self.clock(); f = lambda m: meme.num((j.get(m) or {}).get("usdPrice")); self.sol = f(meme.SOL) or self.sol
         for m in ms:
@@ -309,7 +311,7 @@ def append(name, row):
 
 
 def alert(msg):
-    msg = f"Comparison bot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    msg = f"SnipperBot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
     if topic:
         try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
         except Exception as e: print("alert not sent:", e)
@@ -389,6 +391,11 @@ def check(c, stop=False, now=None, get=None, find=True, buy=None):
     except OSError as e: print("record not written:", e)
     try: RECORD and RECORD.add(out)
     except Exception as e: print("recorder:", e)
+    try:
+        for r in log if TEST else ():
+            if r["side"] == "BUY" and r["mint"] in s["open"]: TEST.buy(r["mint"], s["open"][r["mint"]], (read("round.json") or {}).get("round", 1))
+        for r in out if TEST else (): r.get("kind") == "trade" and TEST.sold(r)
+    except Exception as e: print("sell line test:", e)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f}" + (f", {r['pnl']:+.2f}" if r["side"] == "SELL" else "") + f" ({r['why']})")
@@ -405,7 +412,7 @@ def account(c, notes=(), now=None, prices=None):
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
         f"- Closed trades: {m['closed']}, {m['wins']} won", f"- Coins looked at: {m['funnel']['looked at']}, bought: {m['funnel']['bought']}"] + [f"- Holding {p['name']}: {p['last'] / p['entry'] - 1:+.1%}" for p in m["open"].values()] + [f"- Note: {n}" for n in list(notes)[:3]] + ["", "Simulated money. No real orders are placed.", ""]
     with open(path("STATUS.md"), "w") as f: f.write("\n".join(L))
-    try: dashboard.write(RUN, dashboard.build(RUN, now, s["view"], c, notes))
+    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), len(TEST.open) if TEST else 0)})
     except Exception as e: print("dashboard not written:", e)
     return s
 
@@ -505,7 +512,7 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
 
 
 def main():
-    global ORDERS, RECORD
+    global ORDERS, RECORD, TEST
     with open(os.path.join(HERE, CONFIG)) as f: conf = json.load(f)
     if conf["mode"] != "paper": sys.exit("Only paper mode exists in this version.")
     c = {**meme.DEFAULTS, **(bottom.DEFAULTS if conf.get("strategy") == "bottom" else {}), **conf.get("rules", {})}; cmd = sys.argv[1] if len(sys.argv) > 1 else "once"
@@ -539,13 +546,14 @@ def main():
             return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0
         if not sold or meme_state()["open"]: looks = watch(c, conf["watch_seconds"], every=.5, wait=c.get("read_every", 5), show=show, pulse=pulse, look=conf["look_seconds"], wanted=ear, find=left() > 900 and not s["kill"])[0]
-        if fast_held() and not ear.yes and left() > 0: show(time.time()); sold.clear(); continue      # never restart while a meme coin is held; alts move slowly enough for a break of some seconds
+        if not ear.yes and (fast_held() and left() > 0 or TEST and TEST.open and left() > 1260): show(time.time()); sold.clear(); continue      # never restart while a meme coin is held or followed for the sell line test
         break
+    if TEST: TEST.save(True)
     for p in saving: p.wait(60)
     if looks or len(quick) > 1: m = meme_state(); meme.add_charts(m, quick_get, int(time.time())); save_meme(m); account(c)       # something was held or bought during this run: show how it stands now
     print(open(path("STATUS.md")).read())
