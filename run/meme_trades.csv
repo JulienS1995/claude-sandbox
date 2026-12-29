@@ -32,3 +32,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 14:40 UTC,BUY,Soly,DYDjKUnLxEfUqoewecjhTdbK1xZQprBYRs95TvuLvdp,2.9675678709413943e-05,8.9844,0.0,"new coin, broke out, then fell 29% from its high"
 2026-12-29 14:41 UTC,SELL,Soly,DYDjKUnLxEfUqoewecjhTdbK1xZQprBYRs95TvuLvdp,2.7240714513035767e-05,8.2472,-0.7372,sell line
 2026-12-29 14:54 UTC,BUY,gln,EJ5vQemFoSWAhSDLM3xMTcKwJWPuB4YyoFQJgWjcUHdK,3.873030544189202e-05,8.9106,0.0,"new coin, broke out, then fell 29% from its high"
+2026-12-29 14:54 UTC,SELL,gln,EJ5vQemFoSWAhSDLM3xMTcKwJWPuB4YyoFQJgWjcUHdK,4.296946305078276e-05,9.8859,0.9753,sell line
