@@ -46,3 +46,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 21:08 UTC,BUY,ZOE,2zWufzbmWwPqLMF6oNQsx4te3yMTNtMphNtCXU8epump,1.757091018736016e-05,9.3957,0.0,"new coin, broke out, then fell 54% from its high"
 2026-12-29 21:09 UTC,SELL,ZOE,2zWufzbmWwPqLMF6oNQsx4te3yMTNtMphNtCXU8epump,1.828966309923742e-05,9.78,0.3843,sell line
 2026-12-29 22:05 UTC,BUY,PLAY,3fKdMogLBQGdcMTdYT9ePwLiWMqPmZPMsKFobgsVpump,2.6438253969714853e-05,9.4341,0.0,"new coin, broke out, then fell 29% from its high"
+2026-12-29 22:06 UTC,SELL,PLAY,3fKdMogLBQGdcMTdYT9ePwLiWMqPmZPMsKFobgsVpump,2.524122387873144e-05,9.007,-0.4271,sell line
