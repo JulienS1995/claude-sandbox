@@ -41,3 +41,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 04:44 UTC,SELL,MOLLOP,6cRne8Uz2BaSkks1af4U7FMZCB9VjHNRmbbeENxxpump,4.020166073230208e-05,7.4241,-1.3727,stop
 2026-12-29 05:53 UTC,BUY,Quantperp,ARXz8ESMnQoAh6pxnwmXBzYZAig26bktJEuNVTA6pump,2.680980410425861e-05,8.6596,0.0,"new coin, broke out, then fell 32% from its high"
 2026-12-29 05:53 UTC,SELL,Quantperp,ARXz8ESMnQoAh6pxnwmXBzYZAig26bktJEuNVTA6pump,3.088337775443218e-05,9.9753,1.3158,sell line
+2026-12-29 10:34 UTC,BUY,Elon,ADzS8EyQhwBw4gJjae3RBb8DU4vLi5XfdDSEctoRpump,0.0001814344010428652,8.7912,0.0,"new coin, broke out, then fell 45% from its high"
