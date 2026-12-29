@@ -32,3 +32,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 00:40 UTC,BUY,AFFIRM,4CntWZjD2BEbqNuqAeVriTv8PhuRT3RQiQtVFhoTpump,3.663320700464207e-05,8.9069,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-29 00:41 UTC,SELL,AFFIRM,4CntWZjD2BEbqNuqAeVriTv8PhuRT3RQiQtVFhoTpump,4.204952816683906e-05,10.2239,1.3169,sell line
 2026-12-29 01:44 UTC,BUY,Togepi,HhaY6pJfJ33is5dnEdMm5Jnx8dGPqWVmqvDd67oNpump,1.2382626665511832e-05,9.0386,0.0,"new coin, broke out, then fell 38% from its high"
+2026-12-29 01:47 UTC,SELL,Togepi,HhaY6pJfJ33is5dnEdMm5Jnx8dGPqWVmqvDd67oNpump,1.1722488365790347e-05,8.5568,-0.4819,sell line
