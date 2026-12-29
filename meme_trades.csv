@@ -36,3 +36,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 04:06 UTC,BUY,Fudel,Gkbj9dPSy6FsnaUMAbkhTcJyeqywXRNXNktnYv2vKPLW,1.6606350982601743e-05,8.9904,0.0,"new coin, broke out, then fell 31% from its high"
 2026-12-29 04:07 UTC,SELL,Fudel,Gkbj9dPSy6FsnaUMAbkhTcJyeqywXRNXNktnYv2vKPLW,1.487373386048539e-05,8.0524,-0.938,sell line
 2026-12-29 04:35 UTC,BUY,FUDEL,9pEoUzYE2MxXm5LEt1mQ5BAjsiNw9cXxoEyL7YsPpump,1.5566224557036224e-05,8.8946,0.0,"new coin, broke out, then fell 27% from its high"
+2026-12-29 04:36 UTC,SELL,FUDEL,9pEoUzYE2MxXm5LEt1mQ5BAjsiNw9cXxoEyL7YsPpump,1.3854746276496757e-05,7.9167,-0.978,sell line
