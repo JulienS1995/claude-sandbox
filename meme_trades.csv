@@ -45,3 +45,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-29 10:34 UTC,SELL,Elon,ADzS8EyQhwBw4gJjae3RBb8DU4vLi5XfdDSEctoRpump,0.00011520922631695122,5.5823,-3.2088,crashed past the sell line between checks
 2026-12-29 12:11 UTC,BUY,PENGUINS,8imdYLYrBWwxMQK1NzHw2nwUAC6FfvUSbRMaRJ2Tpump,3.352761105975718e-05,8.4703,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-29 12:11 UTC,SELL,PENGUINS,8imdYLYrBWwxMQK1NzHw2nwUAC6FfvUSbRMaRJ2Tpump,2.750178263337068e-05,6.9479,-1.5223,sell line
+2026-12-29 12:47 UTC,BUY,WHOLE,2G5NerMZFH7egEMz3vnSrvmhPt3dUMUcC6zUqdA3pump,7.167091871967764e-05,8.318,0.0,"new coin, broke out, then fell 32% from its high"
