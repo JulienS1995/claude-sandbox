@@ -1,12 +1,13 @@
 # Paper bot status
 
-**$89.59** (-10.4%) vs holding half BTC, half SOL: **$100.95** (+0.9%)
+**$89.41** (-10.6%) vs holding half BTC, half SOL: **$101.27** (+1.3%)
 
 - State: running
 - Started: 2026-12-28 17:27 UTC
-- Last check: 2026-12-30 08:38 UTC
-- Cash: $89.59
+- Last check: 2026-12-30 08:40 UTC
+- Cash: $80.63
 - Closed trades: 34, 11 won
-- Coins looked at: 972, bought: 34
+- Coins looked at: 973, bought: 35
+- Holding Riftbreaker: +0.0%
 
 Simulated money. No real orders are placed.
