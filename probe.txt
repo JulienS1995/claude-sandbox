@@ -1,3 +1,27 @@
-{} {'mint': '5UPrufCVfQRnBzpsUxzBmG9iCWLRmhM9VU1UHKJdhdqC', 'res': '1s', 'quote': 'SOL', 'sol_usd': 58.76, 'price_usd_note': 'usd is v_sol x 58.76, the live SOL price as of 2026-12-30T18:35:29Z', 'limit': 500, 'oldest_hour': 1798390800, 'candles': [], 'data_as_of': '2026-12-30T18:35:36Z', 'more': False, 'older': None, 'note': "OHLCV of 5UPrufCVfQRnBzpsUxzBmG9iCWLRmhM9VU1UHKJdhdqC from the recorder's hour files: the price is the float check's (the bonding curve's or the coin's own SOL-quoted PumpSwap pool's reserves; a candle with no such trade is null) and the volume is the bucket's trades (its bonding-curve trades and its trades in the coin's SOL-quoted pools), sol and usd (usd at this answer'
-{} {'mint': '4fLuSiBTiMsJRmYqnY5sGuVsaDR7UwRt3cZTur4npump', 'res': '1s', 'quote': 'SOL', 'sol_usd': 58.76, 'price_usd_note': 'usd is v_sol x 58.76, the live SOL price as of 2026-12-30T18:35:29Z', 'limit': 500, 'oldest_hour': 1798390800, 'candles': [[1798393950000, 1.20286e-06, 1.20286e-06, 1.20286e-06, 1.20286e-06, 0.6344, 37.28], [1798393952000, 1.19437e-06, 1.19437e-06, 1.19437e-06, 1.19437e-06, 1.1028, 64.8], [1798393954000, 1.17959e-06, 1.17959e-06, 1.17959e-06, 1.17959e-06, 0.0066, 0.39], [1798393962000, 1.1795e-06, 1.1795e-06, 1.17916e-06, 1.17916e-06, 0.4303, 25.29], [1798393963000, 1.18456e-06, 1.19116e-06, 1.18456e-06, 1.19116e-06, 0.8096, 47.57], [1798393966000, 1.19539e-06, 1.20258e-
-answers 290 of 290
+asked 26 answers 26
+P27 True age min 14 holders 2560 growth 42566.66666666667
+WBTC True age min None holders 261289 growth 0.013014104993205872
+LUNA True age min 31 holders 142 growth 1083.3333333333335
+MAX True age min 29 holders 16 growth 128.57142857142858
+PUNCH True age min 28 holders 73 growth 217.39130434782606
+$EYB True age min 28 holders 19 growth 216.66666666666666
+ORIGAMI True age min 27 holders 89 growth 140.54054054054055
+TREMP True age min 25 holders 953 growth 6707.142857142857
+GIBBS True age min 23 holders 16 growth 433.3333333333333
+mimbo True age min 19 holders 36 growth 125
+TRONCOIN True age min 17 holders 2411 growth 12589.473684210527
+MAXINE True age min 15 holders 223 growth 1492.857142857143
+Greats True age min 14 holders 68 growth 466.6666666666667
+zec True age min 13 holders 3 growth None
+SOL True age min 12 holders 7 growth 16.666666666666664
+GTFS True age min 8000 holders 482 growth 1.6877637130801686
+SOL True age min 11 holders 3 growth None
+SOL True age min 11 holders 6 growth 100
+SOL True age min 11 holders 4 growth 33.33333333333333
+P27 True age min 10 holders 7 growth -12.5
+USFF True age min 15432 holders 49 growth 8.88888888888889
+$SLZRN True age min 7 holders 23 growth 360
+test True age min 6 holders 4 growth 33.33333333333333
+Quota True age min 4 holders 34 growth 466.6666666666667
+dap True age min 41 holders 158 growth 17.037037037037038
+Max True age min 37 holders 35 growth 337.5
