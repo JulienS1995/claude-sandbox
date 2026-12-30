@@ -64,3 +64,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 04:26 UTC,BUY,chemo,8dW4qogiSSr43kq5cDyN1jgEckX3hwWqi8LebrCJpump,2.1573218046228935e-05,9.3958,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-30 04:27 UTC,SELL,chemo,8dW4qogiSSr43kq5cDyN1jgEckX3hwWqi8LebrCJpump,2.118046023608719e-05,9.2248,-0.1711,sell line
 2026-12-30 06:28 UTC,BUY,Hovericius,8xab2xMFLCSVdAjTkACoCGb7Z8KSQRxgJnTK2aerpump,1.1036888327086323e-05,9.3787,0.0,"new coin, broke out, then fell 29% from its high"
+2026-12-30 06:29 UTC,SELL,Hovericius,8xab2xMFLCSVdAjTkACoCGb7Z8KSQRxgJnTK2aerpump,9.389622808477143e-06,7.9789,-1.3998,sell line
