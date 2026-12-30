@@ -59,3 +59,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 01:05 UTC,SELL,QUINNIE,BTRjU8Z8cAxaWgeC9j2wbFtZMJ1eBcmFDXAjwmXqpump,0.00013184018446517166,8.7943,-0.6307,crashed past the sell line between checks
 2026-12-30 01:28 UTC,BUY,QHEDGE,DHcsQ1J38XspZSDnUgiXvASdUKGt7BSDiMj9QU1vpump,1.5946006842492237e-05,9.3619,0.0,"new coin, broke out, then fell 26% from its high"
 2026-12-30 01:31 UTC,SELL,QHEDGE,DHcsQ1J38XspZSDnUgiXvASdUKGt7BSDiMj9QU1vpump,1.7676924196934814e-05,10.3782,1.0162,sell line
+2026-12-30 02:36 UTC,BUY,SLR,GStktw8W5raASsbC3bh5h4sqeSgpCP5XTWTv96vopump,4.28292693839252e-05,9.4636,0.0,"new coin, broke out, then fell 29% from its high"
