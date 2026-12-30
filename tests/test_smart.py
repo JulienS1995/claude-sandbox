@@ -34,7 +34,7 @@ class S(unittest.TestCase):
 
     def test_answer_after_the_buy(self):
         s, out, G, c = self.go(None, [.95, lambda g: setattr(g, "v", 3000.), .92]); self.assertEqual(out, [True, False])          # more than 2 minutes after the buy it is too late
-        s, out, G, c = self.go(None, [lambda g: setattr(g, "v", 3000.), .92]); self.assertEqual((out, s["open"][A]["wide"], G.want), ([True], True, [A]))
+        s, out, G, c = self.go(None, [lambda g: setattr(g, "v", 3000.), .92]); self.assertEqual((out, s["open"][A]["wide"], set(G.want)), ([True], True, {A}))
 
     def test_closed_hours(self):
         c = {"shut_from": 0, "shut_until": 4}; self.assertEqual([bool(meme.shut(at(2026, 12, 31, h, m), c)) for h, m in ((23, 59), (0, 0), (3, 59), (4, 0), (12, 0))], [False, True, True, False, False]); self.assertEqual(meme.shut(at(2027, 7, 1, 2), c), at(2027, 7, 1, 4)); self.assertEqual(meme.shut(at(2026, 12, 31, 2), c), at(2026, 12, 31, 4))
@@ -50,6 +50,14 @@ class S(unittest.TestCase):
         r = json.loads(open(run + "/lines/results.jsonl").read()); self.assertEqual(r["own"], [.15, .25]); self.assertGreater(r["lines"]["Smart rule"][0], 60); self.assertLess(r["lines"]["Live rule"][0], -10); s = lines.summary(run, 1); self.assertEqual((s["lines"][0]["name"], s["coins"][0]["live"], s["missed"]["rows"][0]["avg"]), ("Smart rule", r["lines"]["Smart rule"][0], r["lines"]["Smart rule"][0]))
         c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 1700})()
         meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: self.fail("bought"), [], True); x = s["out"][-1]; x["market"]["pool"] = "p"; self.assertEqual((x["kind"], x["verdict"], x["wide"], x["market"]["price"], s["open"]), ("turn", "closed hours", True, 1., {})); self.assertIn(A, s["cand"]); t.shadow(x, 1, (.15, .25)); self.assertEqual(t.open[A + "~"]["own"], (.15, .25))
+
+    def test_growth_beside_older_trades(self):
+        """The breakout bot does not use the growth, but its page shows what the recorder saw at the buy. Its sell line stays the same."""
+        bot.write("growth.json", {"m 1000": 2011.4, "m 9000": 5.}); add = dashboard.growths(bot.RUN); p = lambda ts, **k: add({"mint": "m", "ts": ts, **k}); self.assertEqual((p(1002)["grow"], p(9000)["grow"], p(5000).get("grow"), p(1000, grow=7)["grow"], add({"mint": "x", "ts": 1000}).get("grow")), (2011.4, 5., None, 7, None))
+        f = tb.Feed([tb.pair(A)], {A: tb.report()}); c = {**F, "real_orders": False}; bot.check(c, False, T, f); bot.write("growth.json", {f"{A} {T}": 9999.}); bot.account(c, now=T + 5); q = json.load(open(bot.path("dashboard.json")))["positions"][0]; self.assertEqual((q["grow"], "wide" in q, q["trail"], q["kind"]), (9999., False, .1, "Meme coin")); self.assertNotIn("grow", bot.meme_state()["open"][A])
+
+    def test_radar_keeps_the_first_answer(self):
+        s, out, G, c = self.go(2000., [1.5]); r = s["recent"][0]; self.assertEqual((r["mint"], r["grow"]), (A, 2000.)); G.v = 10.; bot.check(c, False, T + 200, tb.Feed([tb.pair(A, 1.5)], {A: tb.report()}), find=False); self.assertEqual(bot.meme_state()["recent"][0]["grow"], 2000.)
 
     def test_growth_feed(self):
         asked = []; now = [100.]; rows = [{"id": "a", "stats1h": {"holderChange": 1600}}, {"id": "b", "stats1h": {}}, {"id": "zz", "stats1h": {"holderChange": 9}}]; g = bot.Growth(lambda u: asked.append(u) or rows, lambda: now[0])

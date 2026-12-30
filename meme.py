@@ -463,11 +463,13 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     log, notes = [], []; ev = lambda **k: log.append({"ts": now, **k})
     buy = (find if buy is None else buy) and not kill; cand = s.setdefault("cand", {}); just = newborn(s, now, c)       # at every check, so no launch is forgotten when the bot starts again
     if kill: cand.clear()
-    if GROW and not c.get("background"): GROW.want = [m for m, p in s["open"].items() if "wide" in p and p["grow"] is None and now - p["ts"] < 120] + list(cand)
+    if GROW and not c.get("background"): GROW.want = [m for m, p in s["open"].items() if "wide" in p and p["grow"] is None and now - p["ts"] < 120] + list(cand) + [r["mint"] for r in s.get("recent", [])[:24] if r.get("grow") is None and now - r["ts"] < 900]
     for m, p in s["open"].items():                         # Jupiter did not know it at the buy: still welcome in the first 2 minutes
         if "wide" in p and p["grow"] is None and now - p["ts"] < 120: p.update(grown(m, c))
     if GROW and c.get("grow_from") and not c.get("background"):
         for m, k in cand.items(): k["grow"] = GROW(m)      # for the page
+        for r in s.get("recent", [])[:24]:                 # the coins on the radar: the first answer stays
+            if r.get("grow") is None and now - r["ts"] < 900: r["grow"] = GROW(r["mint"])
     low = bottom if c.get("bottom") and not c.get("background") else None                      # the second bot, see bottom.py
     fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
     for m, p in s["open"].items():

@@ -107,7 +107,9 @@ class Recorder:
         with self.lock: j = min((j for j in self.todo if j["left"] and now >= j["ts"] + STEPS[j["left"][0]] and now >= j["next"] and not (busy and j["left"][0] in QUIET and now < j["ts"] + 900)), key=lambda j: (bool(j.get("late")), j["ts"] + STEPS[j["left"][0]] if not j.get("late") else -j["ts"]), default=None)
         if not j: return False
         k = j["left"][0]
-        try: self.write(j, k, getattr(self, k)(j)); ok = True
+        try:
+            x = getattr(self, k)(j); self.write(j, k, x); ok = True
+            if k in ("facts", "again"): self.growth(j, x)
         except Exception as e:
             ok = False; j["tries"] += 1; hot = k in LIVE and k != "facts"; j["next"] = now + (10 if hot else 30 * min(10, j["tries"]))
             if j["tries"] >= (4 if hot else 12): self.write(j, k, {"missing": str(e)[:80]}); ok = True
@@ -115,6 +117,18 @@ class Recorder:
             if ok: j["left"].pop(0); j["tries"] = j["next"] = 0
             self.todo = [x for x in self.todo if x["left"]]; self.save()
         return True
+
+    def growth(self, j, x):
+        """The holder growth around each buy moment in one small file, so the page can show it beside the trade. The first answer stays."""
+        v = (((x.get("jupiter") or {}).get("stats1h")) or {}).get("holderChange"); f = os.path.join(self.run, "growth.json")
+        if v is None: return
+        try:
+            with open(f) as h: G = json.load(h)
+        except (OSError, ValueError): G = {}
+        if f'{j["mint"]} {j["ts"]}' in G: return
+        G[f'{j["mint"]} {j["ts"]}'] = round(v, 1)
+        with open(f + ".tmp", "w") as h: json.dump(G, h, separators=(",", ":"))
+        os.replace(f + ".tmp", f)
 
     def feel(self):
         """The market, every 5 minutes."""

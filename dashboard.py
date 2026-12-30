@@ -87,6 +87,18 @@ def kind(p): return ("Fast grower" if p["wide"] else "Growth unknown" if p.get("
 def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p.get("cost") or p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {}), **{k: p[k] for k in ("grow", "wide") if k in p}}
 
 
+def growths(run):
+    """How much the holders of a coin had grown when it was bought: from the recorder's list, for trades that do not carry it themselves. It changes nothing in the trading."""
+    G = {}
+    for k, v in (js(os.path.join(run, "growth.json")) or {}).items(): m, t = k.split(); G.setdefault(m, []).append((int(t), v))
+    def add(p):
+        if p.get("grow") is None:
+            near = min(((abs(t - p["ts"]), v) for t, v in G.get(p["mint"], ())), default=None)
+            if near and near[0] <= 120: p["grow"] = near[1]
+        return p
+    return add
+
+
 def past(run):
     """The trades of the earlier rounds, without their charts."""
     out = []
@@ -103,7 +115,7 @@ def build(run, now, main, c, notes=()):
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
         a, b = (140, 70) if i < 40 else (30, 15); d["closed"].append({**trade(p), "chart": thin(p["chart"], a), "line": thin(closed_line(p, c), a), "ticks": thin([r[:2] for r in p.get("ticks") or []], 150) if i < 12 else [], "after": thin(p["after"], b)})
-    d["past"] = past(run); d["hours"] = by_hour(d["closed"], d["past"]); g = [a for a, _ in once(all_)]; d["realized"] = {"n": len(g), "wins": sum(x > 0 for x in g), "profit": sum(g)}
+    d["past"] = past(run); add = growths(run); [add(p) for q in ("positions", "closed", "past") for p in d[q]]; d["hours"] = by_hour(d["closed"], d["past"]); g = [a for a, _ in once(all_)]; d["realized"] = {"n": len(g), "wins": sum(x > 0 for x in g), "profit": sum(g)}
     # the scorecard: only coins bought since the last change of the rules count, against the money and the SOL price of that moment
     begin, start, failed = d["round"].get("from", 0), d["round"].get("meme") or c["start_cash"], d["round"].get("failed", 0); mine = [p for p in all_ if p["ts"] >= begin]
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
