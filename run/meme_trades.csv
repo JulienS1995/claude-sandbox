@@ -76,3 +76,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 11:11 UTC,BUY,TNN,8oYkyaGfWJA9fLf7Qp4Yhceq6PZgCgauAzzSEHuTpump,2.369197103642127e-05,8.5019,0.0,"new coin, broke out, then fell 39% from its high"
 2026-12-30 11:12 UTC,SELL,TNN,8oYkyaGfWJA9fLf7Qp4Yhceq6PZgCgauAzzSEHuTpump,2.0151637648298584e-05,7.2314,-1.2705,stop
 2026-12-30 11:33 UTC,BUY,testosterone,AhXUagGEMQcpVSjtVKesLEGyognRhAA37tBAYrfspump,1.106342907608946e-05,8.3748,0.0,"new coin, broke out, then fell 25% from its high"
+2026-12-30 11:34 UTC,SELL,testosterone,AhXUagGEMQcpVSjtVKesLEGyognRhAA37tBAYrfspump,8.46450395204977e-06,6.4075,-1.9673,stop
