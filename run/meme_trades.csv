@@ -81,3 +81,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 15:18 UTC,SELL,IQE,DLQhStV95umDfWV9byJw4wAzQPzR8VD4fbq7MhDLpump,3.6933897842041654e-05,8.3557,0.1776,sell line
 2026-12-30 16:29 UTC,BUY,HANDS,13knVooD9fpt6U5mVzgD3MtqR5PvbnQ3WPPRQriYpump,4.755208628320451e-05,8.1899,0.0,"new coin, broke out, then fell 33% from its high"
 2026-12-30 16:29 UTC,SELL,HANDS,13knVooD9fpt6U5mVzgD3MtqR5PvbnQ3WPPRQriYpump,4.5537002014252034e-05,7.8428,-0.3471,sell line
+2026-12-30 18:00 UTC,BUY,SOCK,DrC3PH4es5G8yDqyMeds9VV6x7qnvfZaZVEYSDp6pump,9.344941283747306e-05,8.1551,0.0,"new coin, broke out, then fell 40% from its high"
