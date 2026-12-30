@@ -9,3 +9,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 23:34 UTC,SELL,CRYPTOK,EKPUmiyGSqPAJHq3C84b6jP3WAKW9nrJARr9nXETpump,9.615104150351354e-05,8.3341,-1.3079,stop
 2026-12-30 23:42 UTC,BUY,grug,JBWbK21cZgChc11XH22EarBnQCizFSyPoCXZJ3M1pump,2.2266561546503602e-05,9.5112,0.0,"new coin, broke out, then fell 33% from its high"
 2026-12-30 23:43 UTC,SELL,grug,JBWbK21cZgChc11XH22EarBnQCizFSyPoCXZJ3M1pump,1.9949072258653625e-05,8.5213,-0.9899,stop
+2026-12-30 23:49 UTC,BUY,unnamed,AreqLGVYvwQQ63QdrgBdCBaAS9nfSs5pnjhuu2Zvpump,3.8469393953101566e-05,9.4122,0.0,"new coin, broke out, then fell 26% from its high"
