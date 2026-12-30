@@ -412,7 +412,7 @@ def account(c, notes=(), now=None, prices=None):
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
         f"- Closed trades: {m['closed']}, {m['wins']} won", f"- Coins looked at: {m['funnel']['looked at']}, bought: {m['funnel']['bought']}"] + [f"- Holding {p['name']}: {p['last'] / p['entry'] - 1:+.1%}" for p in m["open"].values()] + [f"- Note: {n}" for n in list(notes)[:3]] + ["", "Simulated money. No real orders are placed.", ""]
     with open(path("STATUS.md"), "w") as f: f.write("\n".join(L))
-    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), len(TEST.open) if TEST else 0)})
+    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), TEST.now() if TEST else ())})
     except Exception as e: print("dashboard not written:", e)
     return s
 

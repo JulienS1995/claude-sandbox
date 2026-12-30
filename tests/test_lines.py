@@ -52,8 +52,8 @@ class L(unittest.TestCase):
         r = json.loads(open(os.path.join(run, "lines", "results.jsonl")).read()); self.assertEqual((r["real"], r["round"]), ([-11.0, 42, "stop"], 8)); self.assertAlmostEqual(r["keep"], 8.9 / (4.9 * 1.85), 3); self.assertAlmostEqual(r["part"], .98)
         self.assertEqual(set(r["lines"]), set(lines.LINES)); self.assertAlmostEqual(r["lines"]["Live rule"][0], 100 * (.98 * .88 * r["keep"] - 1), 1); self.assertEqual(r["lines"]["Live rule"][1], 42); self.assertGreater(r["lines"]["Wider, 15%"][0], 130)
         p = json.loads(open(os.path.join(run, "lines", next(n for n in os.listdir(run + "/lines") if n.startswith("paths")))).read()); self.assertEqual(p["path"][0][0], 0); self.assertLess(len(p["path"]), 1700); self.assertGreater(p["end"], 7185)
-        s = lines.summary(run, 8, 2); self.assertEqual((s["n"], s["following"], s["real"]["avg"], len(s["lines"])), (1, 2, -11.0, len(lines.LINES))); self.assertEqual(lines.summary(run, 9)["n"], 0); self.assertIsNone(lines.summary(tempfile.mkdtemp(), 1)["real"]["avg"])
-        run, T, f, o = self.go(lambda t: 1.0, sale=None); self.assertIn(A, T.open)            # still held after two hours: stays open
+        s = lines.summary(run, 8, [{}, {}]); self.assertEqual((s["n"], s["following"], s["real"]["avg"], len(s["lines"])), (1, 2, -11.0, len(lines.LINES))); self.assertEqual([(c["name"], c["real"], c["mint"]) for c in s["coins"]], [("x", -11.0, A)]); self.assertEqual(s["coins"][0]["live"], r["lines"]["Live rule"][0]); self.assertEqual(s["coins"][0]["best"][0], max(v[0] for v in r["lines"].values())); json.dumps(s); self.assertEqual(lines.summary(run, 9)["n"], 0); self.assertIsNone(lines.summary(tempfile.mkdtemp(), 1)["real"]["avg"])
+        run, T, f, o = self.go(lambda t: 1.0, sale=None); self.assertIn(A, T.open); self.assertEqual(T.now(), [{"name": "x", "mint": A, "ts": 1000, "ends": 8200, "real": None, "price": 0.0}])            # still held after two hours: stays open
         run, T, f, o = self.go(lambda t: 1.0, sale=9, other=1.4); self.assertTrue(all(x[1] is None for x in [json.loads(l) for l in open(os.path.join(run, "lines", next(n for n in os.listdir(run + "/lines") if n.startswith("paths"))))][0]["path"]))      # a pool that never agrees with Jupiter is another pool
 
     def test_with_the_bot(self):
@@ -62,6 +62,7 @@ class L(unittest.TestCase):
         bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, bot, "TEST", None); got = []
         class X:
             open = {}
+            def now(s): return []
             def buy(s, m, p, r): got.append(("buy", m, r, p["qty"] > 0))
             def sold(s, r): got.append(("sold", r["mint"], r["got"] > 0)); raise RuntimeError("broken")
         bot.TEST = X(); F = dict(meme.DEFAULTS); f = tb.Feed([tb.pair(tb.A)], {tb.A: tb.report()}); bot.check(F, False, tb.T, f); f.p = [tb.pair(tb.A, .5)]; s, log, notes = bot.check(F, False, tb.T + 60, f)

@@ -89,6 +89,10 @@ class Lines:
             j["real"] = [round(100 * r["pnl"] / r["spent"], 2), r["closed"] - r["ts"], r["why"]]; v = r["qty"] * r["exit"]
             if v > 0 and .9 < r["got"] / v <= 1: j["keep"] = round(r["got"] / v, 4)
 
+    def now(self):
+        """The coins it is following, for the page: the real result once sold, and where the price is now against the buy."""
+        with self.lock: return [{"name": j["name"], "mint": m, "ts": j["ts"], "ends": j["ts"] + HOURS * 3600, "real": j["real"] and j["real"][0], "price": next((round(100 * ((x or y) - 1), 1) for _, x, y in reversed(j["path"]) if x or y), None)} for m, j in sorted(self.open.items(), key=lambda z: -z[1]["ts"])]
+
     def tick(self):
         """Once a second: note the prices, and finish what is two hours old."""
         now = self.clock(); f = self.feed; o = self.own
@@ -124,12 +128,13 @@ class Lines:
                 os.replace(n + ".tmp", n)
 
 
-def summary(run, round_, following=0):
-    """For the page: how every line did on the same coins of this round, and the real sales beside them."""
+def summary(run, round_, now=()):
+    """For the page: how every line did on the same coins of this round, the real sales beside them, and the coins one by one. now: what Lines.now() gives."""
     R = []
     try:
         with open(os.path.join(run, "lines", "results.jsonl")) as f: R = [r for r in (json.loads(l) for l in f if l.strip()) if r["real"] and r["round"] == round_]
     except FileNotFoundError: pass
     n = len(R); mean = lambda x: sum(x) / len(x) if x else None
     def row(name, x, t): s = sorted(x); return {"name": name, "avg": mean(x), "rest": mean(s[:-3]) if n > 3 else None, "wins": sum(v > 0 for v in x), "held": sorted(t)[len(t) // 2] if t else None}
-    return {"n": n, "following": following, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in LINES]}
+    coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"]["Live rule"][0], "best": max(((v[0], k) for k, v in r["lines"].items()))} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
+    return {"n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in LINES]}
