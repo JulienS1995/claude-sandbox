@@ -84,3 +84,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 18:00 UTC,BUY,SOCK,DrC3PH4es5G8yDqyMeds9VV6x7qnvfZaZVEYSDp6pump,9.344941283747306e-05,8.1551,0.0,"new coin, broke out, then fell 40% from its high"
 2026-12-30 18:00 UTC,SELL,SOCK,DrC3PH4es5G8yDqyMeds9VV6x7qnvfZaZVEYSDp6pump,9.574111967916591e-05,8.3551,0.2,sell line
 2026-12-30 18:29 UTC,BUY,PROMPT,Gvn2a7EpKKXCxwAsSCvK9ZMbRaAnHxj7TsBbhVxGpump,1.795011472304561e-05,8.1731,0.0,"new coin, broke out, then fell 28% from its high"
+2026-12-30 18:30 UTC,SELL,PROMPT,Gvn2a7EpKKXCxwAsSCvK9ZMbRaAnHxj7TsBbhVxGpump,1.578713575910108e-05,7.1883,-0.9849,sell line
