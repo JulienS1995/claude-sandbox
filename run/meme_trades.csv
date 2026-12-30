@@ -72,3 +72,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 09:44 UTC,BUY,INGOT,7Maqdhr9Qg1vP7caC7VghPA99UVQZWtDkK4X2yXspump,2.1272952113582473e-05,8.8317,0.0,"new coin, broke out, then fell 37% from its high"
 2026-12-30 09:45 UTC,SELL,INGOT,7Maqdhr9Qg1vP7caC7VghPA99UVQZWtDkK4X2yXspump,1.8858160496510445e-05,7.8292,-1.0025,crashed past the sell line between checks
 2026-12-30 10:21 UTC,BUY,BURGER,BDBF69xerFSnpnYqBmZcdsbpBXFv48JYfBB8BSrspump,1.3000039981843448e-05,8.7315,0.0,"new coin, broke out, then fell 29% from its high"
+2026-12-30 10:21 UTC,SELL,BURGER,BDBF69xerFSnpnYqBmZcdsbpBXFv48JYfBB8BSrspump,9.61132011124581e-06,6.4554,-2.276,stop
