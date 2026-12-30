@@ -396,6 +396,9 @@ def check(c, stop=False, now=None, get=None, find=True, buy=None):
             if r["side"] == "BUY" and r["mint"] in s["open"]: TEST.buy(r["mint"], s["open"][r["mint"]], (read("round.json") or {}).get("round", 1))
         for r in out if TEST else (): r.get("kind") == "trade" and TEST.sold(r)
     except Exception as e: print("sell line test:", e)
+    try:
+        for r in out if TEST else (): r.get("kind") == "turn" and r["verdict"] != "bought" and TEST.shadow(r, (read("round.json") or {}).get("round", 1))
+    except Exception as e: print("shadow trades:", e)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
         alert(f"Paper {r['side']} {r['coin']} ${r['value']:.2f}" + (f", {r['pnl']:+.2f}" if r["side"] == "SELL" else "") + f" ({r['why']})")
@@ -412,7 +415,7 @@ def account(c, notes=(), now=None, prices=None):
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
         f"- Closed trades: {m['closed']}, {m['wins']} won", f"- Coins looked at: {m['funnel']['looked at']}, bought: {m['funnel']['bought']}"] + [f"- Holding {p['name']}: {p['last'] / p['entry'] - 1:+.1%}" for p in m["open"].values()] + [f"- Note: {n}" for n in list(notes)[:3]] + ["", "Simulated money. No real orders are placed.", ""]
     with open(path("STATUS.md"), "w") as f: f.write("\n".join(L))
-    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), TEST.now() if TEST else ())})
+    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), TEST.now() if TEST else (), sum(k.endswith("~") for k in list(TEST.open)) if TEST else 0)})
     except Exception as e: print("dashboard not written:", e)
     return s
 
@@ -511,6 +514,23 @@ def watch(cfg, seconds, every=2, wait=5, look=60, find=True, fetch=None, clock=t
     return n, trades
 
 
+def busy():
+    """Is a coin held, or at its buy moment? Then the recorder keeps its questions to Jupiter for later, so they never slow down a price or an order."""
+    return bool(meme.FEED and meme.FEED.held or meme.SENT)
+
+
+def mood(get, now):
+    """How the market is, for the reviews: SOL, how many coins reached the exchange, and how the coins on the waiting list move."""
+    j = get(meme.JUP + meme.SOL); T = list((meme.BORN.new if hasattr(meme.BORN, "new") else {}).values()); ch = []
+    for k in ((meme_state() or {}).get("cand") or {}).values():
+        P = k["px"]; old = [x for x in P if x[0] <= now - 300]
+        if P and old and now - P[-1][0] < 90: ch.append(P[-1][1] / old[-1][1] - 1)
+    return {"sol": meme.num((j.get(meme.SOL) or {}).get("usdPrice")), "launched_5m": sum(now - t < 300 for t in T), "launched_1h": sum(now - t < 3600 for t in T), "listening": int(now - BEGUN), "watched": len(ch), "up_5m": sum(x > 0 for x in ch), "middle_5m": round(sorted(ch)[len(ch) // 2], 4) if ch else None}
+
+
+BEGUN = time.time()
+
+
 def main():
     global ORDERS, RECORD, TEST
     with open(os.path.join(HERE, CONFIG)) as f: conf = json.load(f)
@@ -546,7 +566,7 @@ def main():
             return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0

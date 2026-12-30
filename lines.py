@@ -5,10 +5,12 @@ Every second it notes the price of a bought coin, for two hours after the buy an
 
 run/lines/results.jsonl         one line per coin: the real result, and that of every simulated line
 run/lines/paths-<day>.jsonl     the prices, so that any other line can be tried later: [seconds after the buy, price in the pool, Jupiter's price], both against the buy price
+run/lines/shadows.jsonl, shadow-paths-<day>.jsonl     the same for coins that came to a buy moment but were not bought: "shadow trades"
 run/lines/open.json             the coins it was following when this machine stopped. While it runs, that is kept outside the repository, so it does not grow every minute
 """
 import json, os, tempfile, threading, time
 HOURS, LONGEST, LAND = 2, 6, 2          # followed for 2 hours, at most 6 while the bot holds it; an order lands 2 seconds after the decision
+SHADOWS = 12; PART = .988               # so many coins that were not bought are followed at once; what a buy leaves of the money when no order was quoted (the middle of the real buys)
 KEEP = .982                             # what is left of the price on screen after a sale's costs, when the real sale does not tell
 # stop: how far under the buy price it starts. trail: how many points under the best gain it follows. share: percent under the best price instead of points. wide/until: another width for the first seconds. wait: seconds in a row under the line. out: sold after so many seconds
 LINES = {
@@ -79,7 +81,15 @@ class Lines:
         """p: the coin as the bot holds it."""
         with self.lock:
             old = self.open.pop(m, None); old and self.done(m, old)
+            if m + "~" in self.open: self.open[m + "~"]["then"] = p["ts"]          # refused first, bought a little later
             self.open[m] = {"name": p["name"], "ts": p["ts"], "entry": p["entry"], "pool": p["pool"], "part": p["qty"] * p["entry"] / p["spent"], "round": round_, "real": None, "keep": None, "path": []}
+
+    def shadow(self, r, round_):
+        """r: the record of a buy moment at which nothing was bought. From here on the coin is followed as if it had been. One per coin at a time."""
+        with self.lock:
+            q = r["market"]; k = r["mint"] + "~"
+            if k in self.open or not q.get("price") or not q.get("pool") or sum(x.endswith("~") for x in self.open) >= SHADOWS: return
+            self.open[k] = {"name": r["name"], "ts": r["ts"], "entry": q["price"], "pool": q["pool"], "part": round(1 / (1 + r["over"]), 4) if r.get("over") is not None else PART, "round": round_, "real": None, "keep": None, "verdict": r["verdict"], "over": r.get("over"), "failed": [n for n, v in r.get("safety", {}).items() if not v[0]], "path": []}
 
     def sold(self, r):
         """r: the bot's own record of a sale."""
@@ -91,32 +101,32 @@ class Lines:
 
     def now(self):
         """The coins it is following, for the page: the real result once sold, and where the price is now against the buy."""
-        with self.lock: return [{"name": j["name"], "mint": m, "ts": j["ts"], "ends": j["ts"] + HOURS * 3600, "real": j["real"] and j["real"][0], "price": next((round(100 * ((x or y) - 1), 1) for _, x, y in reversed(j["path"]) if x or y), None)} for m, j in sorted(self.open.items(), key=lambda z: -z[1]["ts"])]
+        with self.lock: return [{"name": j["name"], "mint": m, "ts": j["ts"], "ends": j["ts"] + HOURS * 3600, "real": j["real"] and j["real"][0], "price": next((round(100 * ((x or y) - 1), 1) for _, x, y in reversed(j["path"]) if x or y), None)} for m, j in sorted(self.open.items(), key=lambda z: -z[1]["ts"]) if not m.endswith("~")]
 
     def tick(self):
         """Once a second: note the prices, and finish what is two hours old."""
         now = self.clock(); f = self.feed; o = self.own
         with self.lock:
             if not self.open: f.also = []; return
-            f.also = list(self.open); gone = {m: j["pool"] for m, j in self.open.items() if m not in f.held}
+            f.also = list(dict.fromkeys(k.rstrip("~") for k in sorted(self.open, key=lambda k: k.endswith("~")))); gone = {k.rstrip("~"): j["pool"] for k, j in self.open.items() if k.rstrip("~") not in f.held}      # bought coins first
             if o is not None:
                 o.acc, o.jup, o.sol = f.acc, f.jup, f.sol; o.held = gone; o.path.clear()
         if o is not None and gone: o.look()          # one question for all of them, outside the lock
         with self.lock:
-            for m, j in list(self.open.items()):
-                a, b = (f.pool if m in f.held else o.pool if o is not None else {}).get(m, (0, 0)), f.jup.get(m, (0, 0)); e = j["entry"]; t = now - j["ts"]; ok = now - a[0] <= 3 and a[1] > 0; near = now - b[0] <= 6 and b[1] > 0
+            for k, j in list(self.open.items()):
+                m = k.rstrip("~"); a, b = (f.pool if m in f.held else o.pool if o is not None else {}).get(m, (0, 0)), f.jup.get(m, (0, 0)); e = j["entry"]; t = now - j["ts"]; ok = now - a[0] <= 3 and a[1] > 0; near = now - b[0] <= 6 and b[1] > 0
                 x, y = (float(f"{a[1] / e:.4g}") if ok else None), (float(f"{b[1] / e:.4g}") if near else None)
                 x = trust(j, x, y, now)
                 P = j["path"]; z = P[-1] if P else None; far = lambda p, q: p and q and abs(p / q - 1) > .003
                 if (x or y) and (not z or t < 600 or t - z[0] >= 10 or t - z[0] >= 1.9 and (far(x, z[1]) or far(y, z[2]) or bool(x) != bool(z[1]))): P.append([round(t, 1), x, y])
-                if t >= HOURS * 3600 and (j["real"] or t >= LONGEST * 3600): self.done(m, self.open.pop(m))
+                if t >= HOURS * 3600 and (j["real"] or k != m or t >= LONGEST * 3600): self.done(k, self.open.pop(k))
             if now - self.saved >= 60: self.save()
 
     def done(self, m, j):
         if len(j["path"]) < 30: return             # next to nothing seen
-        P = j["path"]; head = {"mint": m, **{k: j[k] for k in ("name", "ts", "round", "entry", "part", "keep", "real")}, "seen": len(P), "gap": round(max((b[0] - a[0] for a, b in zip(P, P[1:])), default=0)), "first": P[0][0], "end": round(P[-1][0])}
-        with open(os.path.join(self.dir, "results.jsonl"), "a") as f: f.write(json.dumps({**head, "lines": result(j)}, separators=(",", ":")) + "\n")
-        with open(os.path.join(self.dir, "paths-" + time.strftime("%Y-%m-%d", time.gmtime(j["ts"])) + ".jsonl"), "a") as f: f.write(json.dumps({**head, "path": P}, separators=(",", ":")) + "\n")
+        P = j["path"]; ghost = m.endswith("~"); head = {"mint": m.rstrip("~"), **{k: j[k] for k in ("name", "ts", "round", "entry", "part", "keep", "real")}, **{k: j[k] for k in ("verdict", "over", "failed", "then") if j.get(k) is not None}, "seen": len(P), "gap": round(max((b[0] - a[0] for a, b in zip(P, P[1:])), default=0)), "first": P[0][0], "end": round(P[-1][0])}
+        with open(os.path.join(self.dir, "shadows.jsonl" if ghost else "results.jsonl"), "a") as f: f.write(json.dumps({**head, "lines": result(j)}, separators=(",", ":")) + "\n")
+        with open(os.path.join(self.dir, ("shadow-" if ghost else "") + "paths-" + time.strftime("%Y-%m-%d", time.gmtime(j["ts"])) + ".jsonl"), "a") as f: f.write(json.dumps({**head, "path": P}, separators=(",", ":")) + "\n")
         self.save()
 
     def save(self, end=False):
@@ -128,7 +138,17 @@ class Lines:
                 os.replace(n + ".tmp", n)
 
 
-def summary(run, round_, now=()):
+def missed(run, round_, bought, following=0):
+    """For the page: what the coins it did not buy would have made with the bot's own line, by reason, beside the ones it bought."""
+    G = {"Bought": [r["lines"]["Live rule"][0] for r in bought]}; S = []
+    try:
+        with open(os.path.join(run, "lines", "shadows.jsonl")) as f: S = [r for r in (json.loads(l) for l in f if l.strip()) if r["round"] == round_]
+    except FileNotFoundError: pass
+    for r in S: G.setdefault({"blocked": "Refused by a check", "too dear": "Costs too high", "order failed": "Order failed"}.get(r["verdict"], r["verdict"]), []).append(r["lines"]["Live rule"][0])
+    return {"n": len(S), "following": following, "rows": [{"name": k, "n": len(v), "wins": sum(x > 0 for x in v), "avg": sum(v) / len(v)} for k, v in G.items() if v]}
+
+
+def summary(run, round_, now=(), ghosts=0):
     """For the page: how every line did on the same coins of this round, the real sales beside them, and the coins one by one. now: what Lines.now() gives."""
     R = []
     try:
@@ -137,4 +157,4 @@ def summary(run, round_, now=()):
     n = len(R); mean = lambda x: sum(x) / len(x) if x else None
     def row(name, x, t): s = sorted(x); return {"name": name, "avg": mean(x), "rest": mean(s[:-3]) if n > 3 else None, "wins": sum(v > 0 for v in x), "held": sorted(t)[len(t) // 2] if t else None}
     coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"]["Live rule"][0], "best": max(((v[0], k) for k, v in r["lines"].items()))} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
-    return {"n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in LINES]}
+    return {"missed": missed(run, round_, R, ghosts), "n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in LINES]}

@@ -2,16 +2,25 @@
 
 For each moment (log lines of the kind "turn"), in run/moments/<day>.jsonl:
 - "facts", right after it: Jupiter's and DexScreener's full numbers for the coin, and RugCheck's holders and risks.
+- "trades", at once and twice within 70 seconds: every single trade in the pool, 300 at most per question: who, how much, buy or sell.
+- "again", 105 seconds later: Jupiter, which often does not know a new coin at first, and RugCheck once more.
+- "size10", "size50", "size200": what is left when so many dollars go in and straight out again, at Jupiter's real quotes.
 - "before", 90 seconds later: 1-minute candles (400) with volume up to the moment, and the volume shelves worked out from them. "hours": the same with 1-hour candles (200).
 - "after2h" and "after24h": 1-minute and 15-minute candles with volume of what came next.
 Moments from before the recorder existed are fetched afterwards ("late": the facts then are of today, so they are left out).
+Every 5 minutes in run/market/<day>.jsonl: how the market is, see bot.mood.
+A trade is [seconds from the moment, dollars (minus: a sale), price, number of the wallet in "wallets"].
 A candle is [minutes from the moment, open, high, low, close, dollars].
 """
 import glob, json, math, os, threading, time
+from datetime import datetime
 import meme
 GT = "https://api.geckoterminal.com/api/v2/networks/solana/pools/{}/ohlcv/{}?aggregate={}&limit={}&before_timestamp={}&currency=usd&token={}"
+LIVE = {"facts", "trades", "trades2", "trades3", "again", "size10", "size50", "size200"}      # worth nothing long after the moment
+QUIET = {"again", "size10", "size50", "size200"}      # asked while no coin is held, at most 15 minutes later
 PACE = 8                  # seconds between two questions. The candle service allows 30 a minute, and the charts of held coins need some of them
-STEPS = {"facts": 5, "before": 90, "hours": 98, "after2h": 7200 + 90, "after24h": 86400 + 900}
+TRADES = "https://api.geckoterminal.com/api/v2/networks/solana/pools/{}/trades"
+STEPS = {"facts": 5, "trades": 6, "trades2": 35, "trades3": 70, "before": 90, "hours": 98, "again": 105, "size10": 120, "size50": 128, "size200": 136, "after2h": 7200 + 90, "after24h": 86400 + 900}
 
 
 def shelves(rows, price):
@@ -41,7 +50,8 @@ def shelves(rows, price):
 
 
 class Recorder:
-    def __init__(self, run, get, clock=time.time):
+    def __init__(self, run, get, clock=time.time, busy=lambda: False, mood=None):
+        self.busy, self.mood, self.felt = busy, mood, 0
         self.dir, self.get, self.clock, self.lock = os.path.join(run, "moments"), get, clock, threading.Lock(); self.file = os.path.join(self.dir, "todo.json"); self.run = run; os.makedirs(self.dir, exist_ok=True)
         try:
             with open(self.file) as f: self.todo = json.load(f)
@@ -56,7 +66,7 @@ class Recorder:
             t = self.clock()
             try:
                 if self.todo is None: self.history()
-                self.one()
+                self.one(); self.feel()
             except Exception as e: print("recorder:", str(e)[:80], flush=True)
             time.sleep(max(.5, PACE - (self.clock() - t)))
 
@@ -64,7 +74,7 @@ class Recorder:
         with open(self.file + ".tmp", "w") as f: json.dump(self.todo, f, separators=(",", ":"))
         os.replace(self.file + ".tmp", self.file)
 
-    def job(self, r, late=0): return {**{k: r.get(k) for k in ("ts", "mint", "name", "verdict", "turn", "failed")}, "pool": (r.get("market") or {}).get("pool"), "price": (r.get("market") or {}).get("price"), "left": [k for k in STEPS if not (late and k == "facts")], "tries": 0, "next": 0, "v": 1, **({"late": 1} if late else {})}
+    def job(self, r, late=0): return {**{k: r.get(k) for k in ("ts", "mint", "name", "verdict", "turn", "failed")}, "pool": (r.get("market") or {}).get("pool"), "price": (r.get("market") or {}).get("price"), "left": [k for k in STEPS if not (late and k in LIVE)], "tries": 0, "next": 0, "v": 1, **({"late": 1} if late else {})}
 
     def history(self):
         """Once: every moment on the record so far, the earlier rounds too."""
@@ -93,26 +103,54 @@ class Recorder:
 
     def one(self):
         """The most urgent question that is due. New moments go before old ones. After 12 refusals a step is given up, and the record says so."""
-        now = self.clock()
-        with self.lock: j = min((j for j in self.todo if j["left"] and now >= j["ts"] + STEPS[j["left"][0]] and now >= j["next"]), key=lambda j: (bool(j.get("late")), j["ts"] + STEPS[j["left"][0]] if not j.get("late") else -j["ts"]), default=None)
+        now = self.clock(); busy = self.busy()
+        with self.lock: j = min((j for j in self.todo if j["left"] and now >= j["ts"] + STEPS[j["left"][0]] and now >= j["next"] and not (busy and j["left"][0] in QUIET and now < j["ts"] + 900)), key=lambda j: (bool(j.get("late")), j["ts"] + STEPS[j["left"][0]] if not j.get("late") else -j["ts"]), default=None)
         if not j: return False
         k = j["left"][0]
         try: self.write(j, k, getattr(self, k)(j)); ok = True
         except Exception as e:
-            ok = False; j["tries"] += 1; j["next"] = now + 30 * min(10, j["tries"])
-            if j["tries"] >= 12: self.write(j, k, {"missing": str(e)[:80]}); ok = True
+            ok = False; j["tries"] += 1; hot = k in LIVE and k != "facts"; j["next"] = now + (10 if hot else 30 * min(10, j["tries"]))
+            if j["tries"] >= (4 if hot else 12): self.write(j, k, {"missing": str(e)[:80]}); ok = True
         with self.lock:
             if ok: j["left"].pop(0); j["tries"] = j["next"] = 0
             self.todo = [x for x in self.todo if x["left"]]; self.save()
         return True
 
-    def facts(self, j):
+    def feel(self):
+        """The market, every 5 minutes."""
+        now = self.clock()
+        if not self.mood or now - self.felt < 300: return
+        self.felt = now; d = os.path.join(self.run, "market"); os.makedirs(d, exist_ok=True); x = self.mood(self.get, now)
+        with open(os.path.join(d, time.strftime("%Y-%m-%d", time.gmtime(now)) + ".jsonl"), "a") as f: f.write(json.dumps({"ts": int(now), **x}, separators=(",", ":")) + "\n")
+
+    def trades(self, j):
+        """Only what the question before did not have yet. "hole": trades in between were missed, because more than 300 came in between."""
+        R = []
+        for r in self.get(TRADES.format(j["pool"]))["data"]:
+            a = r["attributes"]; t = datetime.fromisoformat(a["block_timestamp"].replace("Z", "+00:00")).timestamp(); buy = a["kind"] == "buy"; R.append([round(t - j["ts"]), float(f'{(1 if buy else -1) * float(a["volume_in_usd"]):.4g}'), float(f'{float(a["price_to_in_usd" if buy else "price_from_in_usd"]):.5g}'), a["tx_from_address"], t])
+        R.sort(key=lambda r: r[4]); last = j.get("upto"); new = [r for r in R if last is None or r[4] > last]; W = {}
+        if R: j["upto"] = max(R[-1][4], last or 0)
+        return {**({"hole": 1} if last is not None and R and R[0][4] > last else {}), "trades": [[*r[:3], W.setdefault(r[3], len(W))] for r in new], "wallets": list(W)}
+    trades2 = trades3 = trades
+
+    def size(self, j, usd):
+        coins = meme.quote(self.get, meme.USDC, j["mint"], usd * 1e6); back = coins and meme.quote(self.get, j["mint"], meme.USDC, coins)
+        if coins is None or back is None: raise RuntimeError("no answer")
+        return {"usd": usd, "cost": round(1 - back / 1e6 / usd, 4) if back else None}          # both ways together. None: nobody trades that much of it
+
+    def size10(self, j): return self.size(j, 10)
+    def size50(self, j): return self.size(j, 50)
+    def size200(self, j): return self.size(j, 200)
+
+    def again(self, j): return self.facts(j, True)
+
+    def facts(self, j, again=False):
         m = j["mint"]; out = {}
         def ask(n, u, pick):
             try: out[n] = pick(self.get(u))
             except Exception as e: out[n] = None; print("recorder:", n, str(e)[:60], flush=True)
-        ask("jupiter", "https://lite-api.jup.ag/tokens/v2/search?query=" + m, lambda x: next((y for y in x if y.get("id") == m), None)); ask("dexscreener", meme.quote_urls([m])[0], lambda x: x[:3])
-        ask("rugcheck", f"{meme.RUG}/{m}/report", lambda x: {**{k: x.get(k) for k in ("score", "score_normalised", "totalHolders", "totalMarketLiquidity", "graphInsidersDetected", "rugged", "launchpad", "creatorBalance")}, "risks": [y.get("name") for y in x.get("risks") or []], "top": [[y.get("owner"), y.get("pct"), y.get("insider")] for y in (x.get("topHolders") or [])[:20]]})
+        ask("jupiter", "https://lite-api.jup.ag/tokens/v2/search?query=" + m, lambda x: next((y for y in x if y.get("id") == m), None)); again or ask("dexscreener", meme.quote_urls([m])[0], lambda x: x[:3])
+        ask("rugcheck", f"{meme.RUG}/{m}/report", lambda x: {**{k: x.get(k) for k in ("score", "score_normalised", "totalHolders", "totalMarketLiquidity", "graphInsidersDetected", "rugged", "launchpad", "creatorBalance", "creator")}, "networks": [[n.get("size"), n.get("activeAccounts"), n.get("tokenAmount"), n.get("type")] for n in (x.get("insiderNetworks") or [])[:20]], "supply": (x.get("token") or {}).get("supply"), "risks": [y.get("name") for y in x.get("risks") or []], "top": [[y.get("owner"), y.get("pct"), y.get("insider")] for y in (x.get("topHolders") or [])[:20]]})
         if not any(out.values()): raise RuntimeError("no answers")
         return out
 

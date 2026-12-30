@@ -56,6 +56,18 @@ class L(unittest.TestCase):
         run, T, f, o = self.go(lambda t: 1.0, sale=None); self.assertIn(A, T.open); self.assertEqual(T.now(), [{"name": "x", "mint": A, "ts": 1000, "ends": 8200, "real": None, "price": 0.0}])            # still held after two hours: stays open
         run, T, f, o = self.go(lambda t: 1.0, sale=9, other=1.4); self.assertTrue(all(x[1] is None for x in [json.loads(l) for l in open(os.path.join(run, "lines", next(n for n in os.listdir(run + "/lines") if n.startswith("paths"))))][0]["path"]))      # a pool that never agrees with Jupiter is another pool
 
+    def test_shadow_trades(self):
+        """A coin that was refused is followed as if it had been bought, apart from the real ones."""
+        run = tempfile.mkdtemp(); f, o, now = Pools(), Pools(), [1000.]; T = lines.Lines(run, f, lambda: now[0], o, os.path.join(run, "scratch")); r = lambda m, **k: {"kind": "turn", "ts": 1000, "mint": m, "name": "s", "verdict": "too dear", "over": .05, "safety": {"Top 10": [False, "x"], "Pool": [True, "y"]}, "market": {"price": 2.0, "pool": "p"}, **k}
+        T.shadow(r(A), 8); T.shadow(r(A, ts=1100), 8); T.shadow(r(B, market={"price": None}), 8); self.assertEqual((list(T.open), T.now()), ([A + "~"], [])); T.buy(A, {"name": "x", "ts": 1090, "entry": 2.0, "pool": "p", "qty": 4.9, "spent": 10.}, 8); f.held = {A: "p"}
+        for t in range(7300):
+            now[0] = 1000. + t; f.pool[A] = o.pool[A] = f.jup[A] = (now[0], 2.0 if t < 100 else 1.7); T.tick()
+            if t == 50: self.assertEqual(f.also, [A]); self.assertEqual(len(T.now()), 1)
+        self.assertEqual(list(T.open), [A]); x = json.loads(open(run + "/lines/shadows.jsonl").read()); self.assertFalse(os.path.exists(run + "/lines/results.jsonl")); self.assertEqual((x["mint"], x["verdict"], x["failed"], x["then"], x["real"], x["part"]), (A, "too dear", ["Top 10"], 1090, None, .9524)); self.assertAlmostEqual(x["lines"]["Live rule"][0], 100 * (.9524 * .85 * lines.KEEP - 1), 1)
+        s = lines.summary(run, 8, T.now(), 0); self.assertEqual([(k["name"], k["n"], k["wins"]) for k in s["missed"]["rows"]], [("Costs too high", 1, 0)]); self.assertEqual((s["n"], lines.summary(run, 9)["missed"]["n"]), (0, 0)); json.dumps(s)
+        for i in range(30): T.shadow(r("C" * 40 + str(i)), 8)
+        self.assertEqual(sum(k.endswith("~") for k in T.open), lines.SHADOWS); T.tick(); self.assertEqual(f.also[0], A)
+
     def test_with_the_bot(self):
         """Buys and sales reach the test, a problem in it never stops the bot, and the feed asks for the followed coins too."""
         from tests import test_bot as tb
@@ -64,6 +76,7 @@ class L(unittest.TestCase):
             open = {}
             def now(s): return []
             def buy(s, m, p, r): got.append(("buy", m, r, p["qty"] > 0))
+            def shadow(s, r, n): got.append(("shadow", r["verdict"], n))
             def sold(s, r): got.append(("sold", r["mint"], r["got"] > 0)); raise RuntimeError("broken")
         bot.TEST = X(); F = dict(meme.DEFAULTS); f = tb.Feed([tb.pair(tb.A)], {tb.A: tb.report()}); bot.check(F, False, tb.T, f); f.p = [tb.pair(tb.A, .5)]; s, log, notes = bot.check(F, False, tb.T + 60, f)
         self.assertEqual(got, [("buy", tb.A, 1, True), ("sold", tb.A, True)]); self.assertEqual((notes, s["open"]), ([], {})); bot.account(F, now=tb.T + 61); self.assertEqual(json.load(open(bot.path("dashboard.json")))["lines"]["n"], 0)
