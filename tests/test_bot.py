@@ -365,6 +365,13 @@ class M(unittest.TestCase):
             for cost, ok in ((1.02, True), (1.035, want)):
                 s = meme.new_state(F); z = q(); seen = []; self.addCleanup(setattr, meme, "order", meme.order); meme.order = lambda get, c, a, b, n, slip, low=None: seen.append(low(9.98 / cost * 1e6)); spend, o = meme.plan(s, F, T, z, A, lambda u: 0); o(); self.assertAlmostEqual(spend, 10); self.assertEqual(9.98 / cost * 1e6 >= seen[0], ok, (cost, z["over"]))
 
+    def test_time_of_day(self):
+        """Blocks of 4 hours in Montreal, also over the change to summer time. A trade sold in two parts counts once."""
+        import dashboard; t = lambda *a: int(dashboard.datetime(*a, tzinfo=dashboard.timezone.utc).timestamp()); p = lambda ts, profit, mint="a", **k: {"mint": mint, "ts": ts, "profit": profit, "spent": 10., **k}
+        h = dashboard.by_hour([p(t(2026, 12, 30, 5), -1.), p(t(2026, 12, 31, 8, 59), 2.), p(t(2026, 12, 31, 9), -2.), p(t(2027, 7, 1, 4), 1.)], [p(t(2026, 12, 25, 4, 59), 3., "b", part=.7), p(t(2026, 12, 25, 4, 59), -1., "b", part=.3)])
+        self.assertEqual([b["round"]["n"] for b in h["blocks"]], [3, 1, 0, 0, 0, 0]); self.assertEqual([b["all"]["n"] for b in h["blocks"]], [3, 1, 0, 0, 0, 1]); self.assertEqual((h["blocks"][5]["all"]["avg"], h["blocks"][5]["all"]["wins"], h["blocks"][2]["all"]["avg"]), (10., 1, None))
+        self.assertEqual((h["night"]["n"], h["night"]["wins"], h["day"]["n"]), (2, 2, 1))        # the trade before the idea was written down does not count for it
+
     def test_launches_reach_the_real_look(self):
         """While coins are waiting, the background look prepares the search. The launch must still be known to the bot itself, also after a check without a search."""
         bot.RUN = tempfile.mkdtemp(); F = dict(LIVE, real_orders=False); self.addCleanup(setattr, meme, "BORN", None); meme.BORN = lambda: {A: T - 300}

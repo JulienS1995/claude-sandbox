@@ -1,6 +1,8 @@
 """Collects the saved paper results into run/dashboard.json, which docs/index.html displays."""
 import base64, csv, glob, hashlib, json, os, re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+try: from zoneinfo import ZoneInfo; MONTREAL = ZoneInfo("America/Toronto")
+except Exception: MONTREAL = timezone(timedelta(hours=-5))      # no list of time zones on this machine: winter time
 import meme
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -65,6 +67,16 @@ def scorecard(trades, gain, start, sol, need=100, goal=2.0):
     return {"n": n, "need": need, "goal": goal, "avg": avg, "rest": rest, "gain": me, "sol": hold, "ok": ok, "proved": all(ok)}
 
 
+NIGHT_FROM = 1798639200      # December 30, 2026, 9 am in Montreal. Until then 2 of 34 trades bought between midnight and 4 am had won. Whether that was luck can only show in trades bought after it
+
+
+def by_hour(now_, before):
+    """The trades by the time of day at which they were bought, in Montreal, in blocks of 4 hours. now_: this round, before: the earlier rounds, which partly had other rules."""
+    def count(T): x = once([{**p, "pnl": p["profit"]} for p in T]); return {"n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None}
+    at = lambda p: datetime.fromtimestamp(p["ts"], MONTREAL).hour // 4; both = now_ + before; new = [p for p in both if p["ts"] >= NIGHT_FROM]
+    return {"blocks": [{"from": 4 * b, "round": count([p for p in now_ if at(p) == b]), "all": count([p for p in both if at(p) == b])} for b in range(6)], "since": NIGHT_FROM, "night": count([p for p in new if at(p) == 0]), "day": count([p for p in new if at(p)])}
+
+
 def closed_line(p, c):
     """How the sell line moved until the sale. Left out for a trade made under another sell rule, because it would be drawn wrong."""
     if not p.get("line") or abs(meme.exit_price(p, c) / p["line"] - 1) > .002: return []
@@ -93,7 +105,7 @@ def build(run, now, main, c, notes=()):
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
         a, b = (140, 70) if i < 40 else (30, 15); d["closed"].append({**trade(p), "chart": thin(p["chart"], a), "line": thin(closed_line(p, c), a), "ticks": thin([r[:2] for r in p.get("ticks") or []], 150) if i < 12 else [], "after": thin(p["after"], b)})
-    d["past"] = past(run); g = [a for a, _ in once(all_)]; d["realized"] = {"n": len(g), "wins": sum(x > 0 for x in g), "profit": sum(g)}
+    d["past"] = past(run); d["hours"] = by_hour(d["closed"], d["past"]); g = [a for a, _ in once(all_)]; d["realized"] = {"n": len(g), "wins": sum(x > 0 for x in g), "profit": sum(g)}
     # the scorecard: only coins bought since the last change of the rules count, against the money and the SOL price of that moment
     begin, start, failed = d["round"].get("from", 0), d["round"].get("meme") or c["start_cash"], d["round"].get("failed", 0); mine = [p for p in all_ if p["ts"] >= begin]
     gain = sum(p["pnl"] for p in mine) + sum(meme.profit(p, c) for p in m["open"].values() if p["ts"] >= begin) - ((m.get("orders") or {}).get("failed", 0) - failed) * c["tx_cost"]
