@@ -6,7 +6,7 @@ python bot.py kill      sell everything and stay in cash
 python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
-The other bot, for Bitcoin, SOL and ZEC, is separate: see majors/desk.py. lines.py tests other sell lines beside this one, without money. bottom.py holds the rules of SnipperBot, which stopped on December 28, 2026, and is not used.
+The smart bot is the same code with config-smart.json and its own money, see cycle-smart.sh. The bot for Bitcoin, SOL and ZEC is separate: see majors/desk.py. lines.py tests other sell lines beside this one, without money. bottom.py holds the rules of SnipperBot, which stopped on December 28, 2026, and is not used.
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone
@@ -311,7 +311,7 @@ def append(name, row):
 
 
 def alert(msg):
-    msg = f"SnipperBot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
+    msg = f"{NAME.capitalize()} bot: {msg}" if NAME else msg; print(msg, flush=True); topic = os.environ.get("NTFY_TOPIC")
     if topic:
         try: urllib.request.urlopen(urllib.request.Request("https://ntfy.sh/" + topic, msg.encode()), timeout=10)
         except Exception as e: print("alert not sent:", e)
@@ -359,9 +359,9 @@ def new_count(number, now=None):
     print("started count", number); return True
 
 
-def new_round(c, number, now=None):
+def new_round(c, number, now=None, same=False):
     """Starts again from the start money when `round` in config.json goes up. The old round moves to run/archive and is never deleted.
-    Kept: which coins were just looked at or sold, and the creators flagged for rug pulls. Waits while a coin is held."""
+    Kept: which coins were just looked at or sold, and the creators flagged for rug pulls. Waits while a coin is held. `same`: the rules did not change, so the sell line test goes on counting."""
     r, m, old = read("round.json") or {"round": 1, "since": 0}, meme_state(), load()
     if number <= r["round"]: return False
     if m and m["open"]:                            # everything left is sold at the next check, and nothing is bought in between
@@ -370,7 +370,7 @@ def new_round(c, number, now=None):
     box = path(f"archive/round-{r['round']}"); os.makedirs(box, exist_ok=True)
     for n in PORTFOLIO:
         if os.path.exists(path(n)): shutil.move(path(n), os.path.join(box, n))
-    save({**load(), "kill": old["kill"], "px": old["px"]}); save_meme({**meme.new_state(c), **{k: m[k] for k in KEPT if m and k in m}}); write("round.json", {"round": number, "since": int(now or time.time())})
+    save({**load(), "kill": old["kill"], "px": old["px"]}); save_meme({**meme.new_state(c), **{k: m[k] for k in KEPT if m and k in m}}); write("round.json", {"round": number, "since": int(now or time.time()), **({"lines": r.get("lines", r["round"])} if same else {})})
     print("started round", number); return True
 
 
@@ -391,13 +391,14 @@ def check(c, stop=False, now=None, get=None, find=True, buy=None):
     except OSError as e: print("record not written:", e)
     try: RECORD and RECORD.add(out)
     except Exception as e: print("recorder:", e)
+    own = lambda p: (meme.width(p, c),) if "wide" in p else ()      # the smart bot: which of its two lines this coin has
     try:
         for r in log if TEST else ():
-            if r["side"] == "BUY" and r["mint"] in s["open"]: TEST.buy(r["mint"], s["open"][r["mint"]], (read("round.json") or {}).get("round", 1))
-        for r in out if TEST else (): r.get("kind") == "trade" and TEST.sold(r)
+            if r["side"] == "BUY" and r["mint"] in s["open"]: TEST.buy(r["mint"], s["open"][r["mint"]], (read("round.json") or {}).get("round", 1), *own(s["open"][r["mint"]]))
+        for r in out if TEST else (): r.get("kind") == "trade" and TEST.sold(r, *own(r))
     except Exception as e: print("sell line test:", e)
     try:
-        for r in out if TEST else (): r.get("kind") == "turn" and r["verdict"] != "bought" and TEST.shadow(r, (read("round.json") or {}).get("round", 1))
+        for r in out if TEST else (): r.get("kind") == "turn" and r["verdict"] != "bought" and TEST.shadow(r, (read("round.json") or {}).get("round", 1), *own(r))
     except Exception as e: print("shadow trades:", e)
     for r in log:
         append("meme_trades.csv", {"time": when(r["ts"]), "side": r["side"], "coin": r["coin"], "mint": r["mint"], "price": r["price"], "value": round(r["value"], 4), "pnl": round(r["pnl"], 4), "why": r["why"]})
@@ -415,7 +416,7 @@ def account(c, notes=(), now=None, prices=None):
     a = c["start_cash"]; L = ["# Paper bot status", "", f"**${v:.2f}** ({v / a - 1:+.1%}) vs holding half BTC, half SOL: **${hold:.2f}** ({hold / a - 1:+.1%})", "", f"- State: {s['view']['state']}", f"- Started: {when(s['started'])}", f"- Last check: {when(now)}", f"- Cash: ${m['cash']:.2f}",
         f"- Closed trades: {m['closed']}, {m['wins']} won", f"- Coins looked at: {m['funnel']['looked at']}, bought: {m['funnel']['bought']}"] + [f"- Holding {p['name']}: {p['last'] / p['entry'] - 1:+.1%}" for p in m["open"].values()] + [f"- Note: {n}" for n in list(notes)[:3]] + ["", "Simulated money. No real orders are placed.", ""]
     with open(path("STATUS.md"), "w") as f: f.write("\n".join(L))
-    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), TEST.now() if TEST else (), sum(k.endswith("~") for k in list(TEST.open)) if TEST else 0)})
+    try: dashboard.write(RUN, {**dashboard.build(RUN, now, s["view"], c, notes), "lines": sell_lines.summary(RUN, (read("round.json") or {}).get("round", 1), TEST.now() if TEST else (), sum(k.endswith("~") for k in list(TEST.open)) if TEST else 0, (read("round.json") or {}).get("lines"))})
     except Exception as e: print("dashboard not written:", e)
     return s
 
@@ -457,6 +458,31 @@ class Scout:
 
     def ready(self): return not self.t.is_alive()
     def __call__(self, url): return self.saved.pop(url) if url in self.saved else self.quick(url)
+
+
+class Growth:
+    """How much the number of holders of a coin grew in the last hour, in percent, from Jupiter. Asked beside the price checks for the coins that wait for their buy moment, so the number is there when one is bought."""
+    def __init__(self, get=None, clock=time.time): self.get, self.clock, self.got, self.want = get or quick_get, clock, {}, []
+
+    def look(self):
+        """True: every coin it was asked about is known."""
+        m = list(dict.fromkeys(self.want))[:50]; now = self.clock(); self.got = {k: x for k, x in self.got.items() if now - x[0] < 600}
+        for r in self.get("https://lite-api.jup.ag/tokens/v2/search?query=" + ",".join(m)) if m else ():
+            v = meme.num((r.get("stats1h") or {}).get("holderChange"))
+            if r.get("id") in m and v is not None: self.got[r["id"]] = (now, v)
+        return all(self(k) is not None for k in m)
+
+    def loop(self):
+        while True:
+            try: nap = 20 if self.look() else 10
+            except Exception as e: print("holder growth:", str(e)[:80], flush=True); nap = 10
+            for _ in range(nap * 2):                       # a coin that was just bought and is not known yet goes first
+                time.sleep(.5)
+                if self.want and nap > 10 and self(self.want[0]) is None: break
+
+    def start(self): threading.Thread(target=self.loop, daemon=True).start(); return self
+
+    def __call__(self, m): x = self.got.get(m); return x[1] if x and self.clock() - x[0] < 180 else None
 
 
 def newer(conf):
@@ -563,7 +589,7 @@ def main():
             return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1), same=conf.get("same_rules", False)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.GROW = meme.GROW or (Growth().start() if c["grow_from"] else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0

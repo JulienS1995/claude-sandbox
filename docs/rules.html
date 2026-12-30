@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot rules</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-l7TqMsR6mCaKKDmlwJEJNkpAvGXINUdoH0chqUg3qUA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9qkuOW9m2UwDeZtp/rqkmtpE0QFFbr1oYul4qZlTwho='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@ h1,h2,h3,p,dl,dd{margin:0}h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-ser
 a{color:var(--cy)}:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .w{max-width:760px;margin:auto;padding:14px 14px 40px}
 .back{display:inline-flex;align-items:center;min-height:44px;color:var(--gold);text-decoration:none}
-.two{display:grid;grid-template-columns:1fr 1fr;margin:4px 0 14px;border-bottom:1px solid var(--rule)}.two a{min-height:48px;display:flex;align-items:center;padding:0 12px;text-decoration:none;color:var(--dim);font:700 16px "Chakra Petch",sans-serif;border-bottom:3px solid transparent}.two a[aria-current]{color:var(--gold);border-color:var(--gold)}
+.two{display:grid;grid-template-columns:repeat(3,auto);margin:4px 0 14px;border-bottom:1px solid var(--rule)}.two a{min-height:48px;display:flex;align-items:center;padding:0 8px;text-decoration:none;color:var(--dim);font:700 16px "Chakra Petch",sans-serif;border-bottom:3px solid transparent}.two a[aria-current]{color:var(--gold);border-color:var(--gold)}
 #when{color:var(--dim);font-size:13px;margin-top:6px}
 #off{background:var(--gold);color:#1c1300;font-weight:700;padding:10px 14px;margin-top:12px;border-radius:4px}
 section{margin-top:26px;border-top:1px solid var(--rule);padding-top:18px}section>p{margin-top:8px;color:var(--dim)}section>p b{color:var(--ink)}
@@ -24,7 +24,7 @@ svg{display:block;width:100%;height:auto;margin-top:14px}
 #open div{border-left:3px solid var(--gold);padding:2px 0 2px 12px;margin-top:12px;font-size:14px}#open b{font-family:"Chakra Petch",sans-serif;font-size:17px}
 </style></head><body><div class="w">
 <a class="back" id="back" href="./">Back to the dashboard</a>
-<nav class="two" aria-label="Bots"><a href="rules.html" id="t-breakout">Breakout bot</a><a href="majors.html#rules" id="t-bottom">BTC, SOL, ZEC</a></nav>
+<nav class="two" aria-label="Bots"><a href="#breakout" id="t-breakout">Breakout bot</a><a href="#smart" id="t-smart">Smart bot</a><a href="majors.html#rules">BTC, SOL, ZEC</a></nav>
 <h1 id="h">What this bot does</h1><p id="when">Loading the rules from the bot</p><p id="off" role="status" hidden></p>
 <main id="r"></main>
 </div>
@@ -78,7 +78,7 @@ ${openNow(on,keep)}
 ${rows([["Per coin",`${pc(c.size)} of the account, now ${usd(c.size)}, and never more than ${pc(c.pool_part)} of the pool`],["Open at once",`${c.max_open} coins`],["Same coin again",`After ${T(c.rebuy_hours)}, at most ${c.tries} times in 24 hours`],["Losing streak",`${c.streak} losses in a row: nothing is bought for ${T(c.streak_hours)}`],["Bad day",`Down ${pc(c.daily_loss)} in one day (UTC): no more buys until the next day`],["Full stop",`Down ${pc(c.full_stop)} from its best: it pauses itself until you tap Resume`],["Price limit",`Never pays more than ${pc(c.buy_over)} above the price on screen, costs included`]])}</section>
 ${orders(c)}
 ${proof(d)}`}
-const PICK=()=>"breakout";
+const PICK=()=>location.hash=="#smart"?"smart":"breakout";
 function show(d){
   const c=d.rules,y=c.young,R=d.round||{},on=(d.positions||[]);if(!c)throw 0;
   $("when").textContent=`Read from the running bot ${new Date(d.updated*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}. Same rules since ${new Date((R.from||R.since)*1e3).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}. Simulated money.`;
@@ -86,13 +86,14 @@ function show(d){
   if(c.bottom)return bottom(d);
   const usd=k=>"$"+((d.main?.value||0)*k).toFixed(2),all=c.run_from+c.trail,keep=pc(c.run_keep),sold=pc(1-c.run_keep),ev=c.look_every;
   $("r").innerHTML=`
-<section><h2>Selling</h2><p>The price of every coin it holds is checked about once a second. The <b>sell line</b> stays ${N(c.trail)} points under the best gain so far, from the moment of the buy. It only moves up.</p>
-${drawing(c)}
+<section><h2>Selling</h2><p>The price of every coin it holds is checked about once a second. ${c.grow_from?`The <b>sell line</b> depends on how fast the coin gains holders.</p>
+${rows([["Fast growers",`Holders up ${c.grow_from.toLocaleString("en-US")}% or more in the last hour, from Jupiter. The line starts ${pc(c.grow_stop)} under the buy price and follows ${N(c.grow_trail)} points under the best gain`],["All other coins",`The line starts ${pc(c.stop)} under the buy price and follows ${N(c.trail)} points under the best gain`],["Not known at the buy","Treated like the other coins. When Jupiter answers within 2 minutes, that counts"]])}<p>Example of a fast grower:`:`The <b>sell line</b> stays ${N(c.trail)} points under the best gain so far, from the moment of the buy. It only moves up.`}</p>
+${drawing(c.grow_from?{...c,stop:c.grow_stop,trail:c.grow_trail}:c)}
 ${c.run_keep?`<h3>Big winners keep running</h3><p style="margin-top:6px;color:var(--dim)">When the line is hit ${pc(c.run_from)} or more in profit, ${sold} is sold. The last ${keep} stays until the price is <b style="color:var(--ink)">${pc(c.run_gives)} under its best</b>, but never below ${sg(c.run_floor)}. It has no top and no time limit.</p>`:`<p>When the price touches the line, everything is sold.</p>`}
-${table(c,all,keep)}
+${c.grow_from?`<table><thead><tr><th>Best gain</th><th>Fast growers</th><th>Other coins</th></tr></thead><tbody>${[0,.1,.25,.5,1,3,10].map(b=>`<tr><td>${b?sg(b):"0%"}</td><td>${sg(line({stop:c.grow_stop,trail:c.grow_trail},b))}</td><td>${sg(line(c,b))}</td></tr>`).join("")}</tbody></table>`:table(c,all,keep)}
 ${openNow(on,keep)}
 <h3>Also sold</h3>${rows([["Too slow",`After ${T(c.max_hours)}, when the sell line is still under the buy price`],["Pool drained",`When ${pc(1-c.liquidity_exit)} of the money has left the pool since the buy`],["Crash","When the price falls straight through the line, all of it is sold at once"],["Coin gone","No price for 30 minutes counts as a total loss"],["By you","With Sell now on the dashboard"]])}
-<p>In a crash a loss can be bigger than ${pc(c.stop)}.</p></section>
+<p>In a crash a loss can be bigger than ${pc(c.grow_from?c.grow_stop:c.stop)}.</p></section>
 
 <section><h2>Buying memes</h2><p>The bot looks at each waiting coin every ${ev} seconds. All three have to happen:</p>
 <ol><li>The price breaks ${pc(c.brk_by)} above its recent high.</li><li>It then dips at least ${pc(c.dip)} from its new high.</li><li>It was already falling a minute earlier, so a crash is not bought in its first minute.</li></ol>
@@ -105,14 +106,14 @@ ${rows([["Fell",`${c.alt_fall_6h}% in 6 hours, or ${c.alt_fall_24h}% in 24 hours
 ${safe(c)}
 
 <section><h2>Money limits</h2>
-${rows([["Per coin",`${pc(c.size)} of the whole account at the moment of the buy, open coins included. ${c.only_new?"":`New coins ${pc(c.size*y.part)}. `}It grows and shrinks with the account`],["Open at once",`${c.max_open} coins${c.alt_max_open?`, at most ${c.alt_max_open} of them alts`:""}${c.run_keep?`. A running last ${keep} takes no place`:""}`],["Bad day",`Down ${pc(c.daily_loss)} in one day (UTC): no more buys until the next day`],["Price limit",`Never pays more than ${pc(c.buy_over)} above the price on screen, costs included`],["Same coin again",`After ${T(c.rebuy_hours)}${c.only_new?"":`, alts after ${T(c.alt_rebuy_hours)}`}`]])}</section>
+${rows([["Per coin",`${pc(c.size)} of the whole account at the moment of the buy, open coins included. ${c.only_new?"":`New coins ${pc(c.size*y.part)}. `}It grows and shrinks with the account`],["Open at once",`${c.max_open} coins${c.alt_max_open?`, at most ${c.alt_max_open} of them alts`:""}${c.run_keep?`. A running last ${keep} takes no place`:""}`],...(c.shut_from==null?[]:[["Closed hours",`Nothing is bought between ${c.shut_from?c.shut_from+":00":"midnight"} and ${c.shut_until}:00, Montreal time. Open trades are sold as always`]]),["Bad day",`Down ${pc(c.daily_loss)} in one day (UTC): no more buys until the next day`],["Price limit",`Never pays more than ${pc(c.buy_over)} above the price on screen, costs included`],["Same coin again",`After ${T(c.rebuy_hours)}${c.only_new?"":`, alts after ${T(c.alt_rebuy_hours)}`}`]])}</section>
 
 ${orders(c)}
 ${proof(d)}`}
 let shown=0,which="";
 async function load(){const u=location.hostname.match(/^([^.]+)\.github\.io$/),r=location.pathname.split("/")[1],k=PICK();
-  if(k!=which){which=k;shown=0;for(const x of["breakout","bottom"])x==k?$("t-"+x).setAttribute("aria-current","page"):$("t-"+x).removeAttribute("aria-current");$("h").textContent="What the breakout bot does";$("r").innerHTML="";$("off").hidden=true;$("when").textContent="Loading the rules from the bot"}
-  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${k=="bottom"?"bottom-data":"HEAD/run"}/dashboard.json`:k=="bottom"?"../run-bottom/dashboard.json":"../run/dashboard.json")+"?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();if(k==PICK()&&d.updated>shown){shown=d.updated;show(d)}}
+  if(k!=which){which=k;shown=0;for(const x of["breakout","smart"])x==k?$("t-"+x).setAttribute("aria-current","page"):$("t-"+x).removeAttribute("aria-current");$("h").textContent=k=="smart"?"What the smart bot does":"What the breakout bot does";$("r").innerHTML="";$("off").hidden=true;$("when").textContent="Loading the rules from the bot"}
+  try{const x=await fetch((u?`https://raw.githubusercontent.com/${u[1]}/${r}/${k=="smart"?"smart-data":"HEAD/run"}/dashboard.json`:k=="smart"?"../run-smart/dashboard.json":"../run/dashboard.json")+"?t="+Math.floor(Date.now()/1e4),{cache:"no-store"});if(!x.ok)throw 0;const d=await x.json();if(k==PICK()&&d.updated>shown){shown=d.updated;show(d)}}
   catch{if(!shown&&k==PICK())$("when").textContent="The rules could not be loaded. Trying again."}}
 addEventListener("hashchange",()=>{load();scrollTo(0,0)});
 load();setInterval(()=>{if(!document.hidden)load()},2e4);document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});addEventListener("pageshow",e=>{if(e.persisted)load()});      // a page left open follows the bot

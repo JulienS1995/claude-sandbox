@@ -1,10 +1,10 @@
 # AstroBot Trading Desk
 
-Two paper-trading bots: one for new pump.fun coins on Solana, one for Bitcoin, SOL and ZEC. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
+Three paper-trading bots: two for new pump.fun coins on Solana, one for Bitcoin, SOL and ZEC. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
 
 Dashboard: https://juliens1995.github.io/claude-sandbox/
 
-Two bots run side by side, each with its own $100. The dashboard has a tab for each. Most of this guide is about the **breakout bot**, which trades the new coins. The other one has its own chapter below.
+Three bots run side by side, each with its own $100. The dashboard has a tab for each. Most of this guide is about the **breakout bot**. The **smart bot** buys the same way but sells differently, and the bot for the main coins has its own chapter below.
 
 Everything runs on GitHub's servers. Nothing is installed or stored on your computer.
 
@@ -17,6 +17,15 @@ Everything runs on GitHub's servers. Nothing is installed or stored on your comp
 5. **Holds** and checks the price every second. The sell line only moves up.
 
 It starts with $100. After losing 40% in one day (UTC) it buys nothing until the next day.
+
+## The smart bot
+
+Since December 30, 2026. The same code and the same buying rules as the breakout bot, with two changes, so the two can be compared:
+
+1. **Sell line by holder growth.** Holders up 1,500% or more in the last hour (Jupiter): the line starts 15% under the buy price and follows 25 points under the best gain. All other coins, and coins Jupiter does not know: 7% and 7 points.
+2. **Closed hours.** Nothing is bought between midnight and 4 am, Montreal time. Held coins are sold as always, and buy moments in those hours are followed without money.
+
+Its settings are in `config-smart.json`, its results on the branch `smart-data`, its program in `cycle-smart.sh` and `.github/workflows/smart-bot.yml`. The breakout bot was reset to $100 at the same time (round 9, same rules as round 8).
 
 ## The rules
 

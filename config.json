@@ -1,7 +1,8 @@
 {
   "mode": "paper",
-  "version": 21,
-  "round": 8,
+  "version": 22,
+  "round": 9,
+  "same_rules": true,
   "count": 11,
   "rules": {
     "only_new": true,

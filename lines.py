@@ -42,10 +42,13 @@ def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=Non
     return (last[1], last[0], best) if last else (1.0, 0, 1.0)
 
 
+OWN = "Smart rule"                      # the line of the smart bot, which differs per coin. The other bot's own line is "Live rule"
+
+
 def result(j):
     """What every line would have made on this coin, in percent of the money spent, after costs."""
     k = j["keep"] if j.get("keep") else KEEP; out = {}
-    for n, r in LINES.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
+    for n, r in {**({OWN: dict(zip(("stop", "trail"), j["own"]))} if j.get("own") else {}), **LINES}.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
     return out
 
 
@@ -77,25 +80,26 @@ class Lines:
             except Exception as e: print("sell line test:", str(e)[:80], flush=True)
             time.sleep(max(.1, 1 - (self.clock() - t)))
 
-    def buy(self, m, p, round_):
-        """p: the coin as the bot holds it."""
+    def buy(self, m, p, round_, own=None):
+        """p: the coin as the bot holds it. own: (stop, distance) when the bot has more than one sell line."""
         with self.lock:
             old = self.open.pop(m, None); old and self.done(m, old)
             if m + "~" in self.open: self.open[m + "~"]["then"] = p["ts"]          # refused first, bought a little later
-            self.open[m] = {"name": p["name"], "ts": p["ts"], "entry": p["entry"], "pool": p["pool"], "part": p["qty"] * p["entry"] / p["spent"], "round": round_, "real": None, "keep": None, "path": []}
+            self.open[m] = {"name": p["name"], "ts": p["ts"], "entry": p["entry"], "pool": p["pool"], "part": p["qty"] * p["entry"] / p["spent"], "round": round_, "real": None, "keep": None, "own": own, "path": []}
 
-    def shadow(self, r, round_):
+    def shadow(self, r, round_, own=None):
         """r: the record of a buy moment at which nothing was bought. From here on the coin is followed as if it had been. One per coin at a time."""
         with self.lock:
             q = r["market"]; k = r["mint"] + "~"
             if k in self.open or not q.get("price") or not q.get("pool") or sum(x.endswith("~") for x in self.open) >= SHADOWS: return
-            self.open[k] = {"name": r["name"], "ts": r["ts"], "entry": q["price"], "pool": q["pool"], "part": round(1 / (1 + r["over"]), 4) if r.get("over") is not None else PART, "round": round_, "real": None, "keep": None, "verdict": r["verdict"], "over": r.get("over"), "failed": [n for n, v in r.get("safety", {}).items() if not v[0]], "path": []}
+            self.open[k] = {"name": r["name"], "ts": r["ts"], "entry": q["price"], "pool": q["pool"], "part": round(1 / (1 + r["over"]), 4) if r.get("over") is not None else PART, "round": round_, "real": None, "keep": None, "verdict": r["verdict"], "over": r.get("over"), "failed": [n for n, v in r.get("safety", {}).items() if not v[0]], "own": own, "path": []}
 
-    def sold(self, r):
+    def sold(self, r, own=None):
         """r: the bot's own record of a sale."""
         with self.lock:
             j = self.open.get(r["mint"])
             if not j or abs(j["ts"] - r["ts"]) > 2 or r.get("part"): return
+            if own: j["own"] = own                         # known late
             j["real"] = [round(100 * r["pnl"] / r["spent"], 2), r["closed"] - r["ts"], r["why"]]; v = r["qty"] * r["exit"]
             if v > 0 and .9 < r["got"] / v <= 1: j["keep"] = round(r["got"] / v, 4)
 
@@ -124,7 +128,7 @@ class Lines:
 
     def done(self, m, j):
         if len(j["path"]) < 30: return             # next to nothing seen
-        P = j["path"]; ghost = m.endswith("~"); head = {"mint": m.rstrip("~"), **{k: j[k] for k in ("name", "ts", "round", "entry", "part", "keep", "real")}, **{k: j[k] for k in ("verdict", "over", "failed", "then") if j.get(k) is not None}, "seen": len(P), "gap": round(max((b[0] - a[0] for a, b in zip(P, P[1:])), default=0)), "first": P[0][0], "end": round(P[-1][0])}
+        P = j["path"]; ghost = m.endswith("~"); head = {"mint": m.rstrip("~"), **{k: j[k] for k in ("name", "ts", "round", "entry", "part", "keep", "real")}, **{k: j[k] for k in ("verdict", "over", "failed", "then", "own") if j.get(k) is not None}, "seen": len(P), "gap": round(max((b[0] - a[0] for a, b in zip(P, P[1:])), default=0)), "first": P[0][0], "end": round(P[-1][0])}
         with open(os.path.join(self.dir, "shadows.jsonl" if ghost else "results.jsonl"), "a") as f: f.write(json.dumps({**head, "lines": result(j)}, separators=(",", ":")) + "\n")
         with open(os.path.join(self.dir, ("shadow-" if ghost else "") + "paths-" + time.strftime("%Y-%m-%d", time.gmtime(j["ts"])) + ".jsonl"), "a") as f: f.write(json.dumps({**head, "path": P}, separators=(",", ":")) + "\n")
         self.save()
@@ -138,23 +142,23 @@ class Lines:
                 os.replace(n + ".tmp", n)
 
 
-def missed(run, round_, bought, following=0):
+def missed(run, round_, bought, following=0, first=None):
     """For the page: what the coins it did not buy would have made with the bot's own line, by reason, beside the ones it bought."""
-    G = {"Bought": [r["lines"]["Live rule"][0] for r in bought]}; S = []
+    mine = lambda r: r["lines"].get(OWN, r["lines"]["Live rule"])[0]; G = {"Bought": [mine(r) for r in bought]}; S = []
     try:
-        with open(os.path.join(run, "lines", "shadows.jsonl")) as f: S = [r for r in (json.loads(l) for l in f if l.strip()) if r["round"] == round_]
+        with open(os.path.join(run, "lines", "shadows.jsonl")) as f: S = [r for r in (json.loads(l) for l in f if l.strip()) if (first or round_) <= r["round"] <= round_]
     except FileNotFoundError: pass
-    for r in S: G.setdefault({"blocked": "Refused by a check", "too dear": "Costs too high", "order failed": "Order failed"}.get(r["verdict"], r["verdict"]), []).append(r["lines"]["Live rule"][0])
+    for r in S: G.setdefault({"blocked": "Refused by a check", "too dear": "Costs too high", "order failed": "Order failed", "closed hours": "Closed hours"}.get(r["verdict"], r["verdict"]), []).append(mine(r))
     return {"n": len(S), "following": following, "rows": [{"name": k, "n": len(v), "wins": sum(x > 0 for x in v), "avg": sum(v) / len(v)} for k, v in G.items() if v]}
 
 
-def summary(run, round_, now=(), ghosts=0):
-    """For the page: how every line did on the same coins of this round, the real sales beside them, and the coins one by one. now: what Lines.now() gives."""
+def summary(run, round_, now=(), ghosts=0, first=None):
+    """For the page: how every line did on the same coins of this round, the real sales beside them, and the coins one by one. now: what Lines.now() gives. first: the round since which the rules are the same."""
     R = []
     try:
-        with open(os.path.join(run, "lines", "results.jsonl")) as f: R = [r for r in (json.loads(l) for l in f if l.strip()) if r["real"] and r["round"] == round_]
+        with open(os.path.join(run, "lines", "results.jsonl")) as f: R = [r for r in (json.loads(l) for l in f if l.strip()) if r["real"] and (first or round_) <= r["round"] <= round_]
     except FileNotFoundError: pass
     n = len(R); mean = lambda x: sum(x) / len(x) if x else None
     def row(name, x, t): s = sorted(x); return {"name": name, "avg": mean(x), "rest": mean(s[:-3]) if n > 3 else None, "wins": sum(v > 0 for v in x), "held": sorted(t)[len(t) // 2] if t else None}
-    coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"]["Live rule"][0], "best": max(((v[0], k) for k, v in r["lines"].items()))} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
-    return {"missed": missed(run, round_, R, ghosts), "n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in LINES]}
+    coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"].get(OWN, r["lines"]["Live rule"])[0], "best": max(((v[0], k) for k, v in r["lines"].items()))} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
+    return {"missed": missed(run, round_, R, ghosts, first), "n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in ([OWN] if any(OWN in r["lines"] for r in R) else []) + list(LINES)]}

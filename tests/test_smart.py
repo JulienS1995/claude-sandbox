@@ -1,0 +1,71 @@
+"""The smart bot: the breakout bot's rules with a sell line that depends on holder growth, and closed hours."""
+import json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+import bot, dashboard, lines, meme
+from datetime import datetime
+from tests import test_bot as tb
+A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until"}
+at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
+
+
+class S(unittest.TestCase):
+    def setUp(self): bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, meme, "GROW", None)
+
+    def test_only_these_rules_differ(self):
+        a, b = C["rules"], C0["rules"]; self.assertEqual({k for k in {*a, *b} if a.get(k) != b.get(k)}, NEW); self.assertEqual([a[k] for k in ("stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until")], [.07, .07, 1500, .15, .25, 0, 4])
+        full = {**meme.DEFAULTS, **b}; self.assertEqual((full["stop"], full["trail"], full["grow_from"], full["shut_from"]), (.1, .1, None, None)); self.assertEqual((meme.grown("x", full), meme.shut(T, full)), ({}, 0))      # the breakout bot stays as it was
+
+    def test_two_sell_lines(self):
+        c = {**meme.DEFAULTS, **C["rules"]}; L = lambda top, **k: round(meme.exit_price({"entry": 1., "peak": 1 + top, **k}, c), 4)
+        self.assertEqual([L(x) for x in (0, .05, .5, 2)], [.93, .98, 1.43, 2.93]); self.assertEqual([L(x, wide=True) for x in (0, .05, .1, .5, 2)], [.85, .85, .85, 1.25, 2.75]); self.assertEqual(L(.5, wide=False, grow=20), 1.43)
+
+    def go(self, growth, prices, c=None):
+        """Buys at 1.0 and follows the prices, one a minute."""
+        bot.RUN = tempfile.mkdtemp(); c = {**F, "stop": .07, "trail": .07, "grow_from": 1500, "real_orders": False, "run_keep": 0, **(c or {})}; meme.GROW = G = type("G", (), {"want": [], "v": growth, "__call__": lambda s, m: s.v})(); f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.check(c, False, T, f); out = []
+        for x in prices:
+            if callable(x): x(G); continue
+            f.p = [tb.pair(A, x)]; s, log, notes = bot.check(c, False, T + 60 * (len(out) + 1), f); out.append(A in s["open"])
+        return s, out, G, c
+
+    def test_growing_coin_gets_room(self):
+        self.assertEqual(self.go(2000., [.9, .87, 1.5, 1.3, 1.24])[1], [True, True, True, True, False]); s, out, *_ = self.go(1499.9, [.95, .92]); self.assertEqual(out, [True, False]); t = s["done"][0]; self.assertEqual((t["wide"], t["grow"], t["why"]), (False, 1499.9, "stop"))
+        s, out, *_ = self.go(None, [.92]); self.assertEqual((out, s["done"][0]["wide"], s["done"][0]["grow"]), ([False], False, None)); r = [json.loads(l) for n in os.listdir(bot.path("log")) if n.startswith("meme") for l in open(bot.path("log/" + n))]; self.assertEqual([x["grow"] for x in r if x["kind"] == "trade"], [None])
+
+    def test_answer_after_the_buy(self):
+        s, out, G, c = self.go(None, [.95, lambda g: setattr(g, "v", 3000.), .92]); self.assertEqual(out, [True, False])          # more than 2 minutes after the buy it is too late
+        s, out, G, c = self.go(None, [lambda g: setattr(g, "v", 3000.), .92]); self.assertEqual((out, s["open"][A]["wide"], G.want), ([True], True, [A]))
+
+    def test_closed_hours(self):
+        c = {"shut_from": 0, "shut_until": 4}; self.assertEqual([bool(meme.shut(at(2026, 12, 31, h, m), c)) for h, m in ((23, 59), (0, 0), (3, 59), (4, 0), (12, 0))], [False, True, True, False, False]); self.assertEqual(meme.shut(at(2027, 7, 1, 2), c), at(2027, 7, 1, 4)); self.assertEqual(meme.shut(at(2026, 12, 31, 2), c), at(2026, 12, 31, 4))
+        k = {**F, **c, "real_orders": False}; n = at(2026, 12, 31, 1); P = lambda x=1.: tb.pair(A, x, pairCreatedAt=(n - 5 * 3600) * 1000); f = tb.Feed([P()], {A: tb.report()}); s, log, _ = bot.check(k, False, n, f); self.assertEqual((s["open"], log), ({}, []))
+        s = meme.new_state(k); bot.save_meme(s); f = tb.Feed([P()], {A: tb.report()}); s, log, _ = bot.check(k, False, n - 3700, f); self.assertIn(A, s["open"]); f.p = [P(.8)]; s, log, _ = bot.check(k, False, n, f); self.assertEqual((s["open"], log[0]["side"]), ({}, "SELL"))      # held coins are sold in the night too
+        bot.account(k, now=n); self.assertEqual(json.load(open(bot.path("dashboard.json")))["meme"]["shut"], at(2026, 12, 31, 4))
+
+    def test_every_moment_is_tracked(self):
+        """The smart bot's own line stands in the sell line test, and a buy moment in the closed hours becomes a shadow trade."""
+        run = tempfile.mkdtemp(); P = type("P", (), {"held": {}, "also": [], "pool": {}, "jup": {}, "acc": {}, "sol": 1., "path": {}, "look": lambda s: 0}); f, o = P(), P(); now = [1000.]; t = lines.Lines(run, f, lambda: now[0], o, run + "/x"); f.held = {A: "p"}
+        t.buy(A, {"name": "x", "ts": 1000, "entry": 1., "pool": "p", "qty": 10., "spent": 10.}, 1, (.07, .07))
+        for i in range(7300): now[0] = 1000. + i; f.pool[A] = o.pool[A] = f.jup[A] = (now[0], 1. if i < 50 else .88 if i < 100 else 2. if i < 200 else 1.7); t.tick(); i == 300 and t.sold({"mint": A, "ts": 1000, "closed": 1300, "pnl": 6., "spent": 10., "why": "sell line", "qty": 10., "exit": 1.7, "got": 16.6}, (.15, .25))
+        r = json.loads(open(run + "/lines/results.jsonl").read()); self.assertEqual(r["own"], [.15, .25]); self.assertGreater(r["lines"]["Smart rule"][0], 60); self.assertLess(r["lines"]["Live rule"][0], -10); s = lines.summary(run, 1); self.assertEqual((s["lines"][0]["name"], s["coins"][0]["live"], s["missed"]["rows"][0]["avg"]), ("Smart rule", r["lines"]["Smart rule"][0], r["lines"]["Smart rule"][0]))
+        c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 1700})()
+        meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: self.fail("bought"), [], True); x = s["out"][-1]; x["market"]["pool"] = "p"; self.assertEqual((x["kind"], x["verdict"], x["wide"], x["market"]["price"], s["open"]), ("turn", "closed hours", True, 1., {})); self.assertIn(A, s["cand"]); t.shadow(x, 1, (.15, .25)); self.assertEqual(t.open[A + "~"]["own"], (.15, .25))
+
+    def test_growth_feed(self):
+        asked = []; now = [100.]; rows = [{"id": "a", "stats1h": {"holderChange": 1600}}, {"id": "b", "stats1h": {}}, {"id": "zz", "stats1h": {"holderChange": 9}}]; g = bot.Growth(lambda u: asked.append(u) or rows, lambda: now[0])
+        self.assertTrue(g.look()); self.assertEqual(asked, []); g.want = ["a", "b", "a"]; self.assertFalse(g.look()); self.assertTrue(asked[0].endswith("query=a,b")); self.assertEqual((g("a"), g("b"), g("zz")), (1600, None, None)); now[0] += 181; self.assertIsNone(g("a"))
+
+    def test_page(self):
+        s, out, G, c = self.go(2000., [1.5]); bot.account(c, now=T + 90); d = json.load(open(bot.path("dashboard.json"))); p = d["positions"][0]; self.assertEqual((p["kind"], p["trail"], round(p["sell"] / p["entry"], 2)), ("Fast grower", .25, 1.25)); self.assertEqual([k["name"] for k in d["setups"]], ["Fast growers", "Slower coins", "Growth unknown"])
+        for n in ("index.html", "rules.html", "majors.html"):
+            h = open(os.path.join(bot.HERE, "docs", n), encoding="utf-8").read(); self.assertIn("Smart bot", h); self.assertEqual(h, dashboard.seal(h))
+
+    def test_line_test_goes_on_after_a_reset(self):
+        """A new round with the same rules keeps the count of the sell line test."""
+        bot.save_meme(meme.new_state(F)); bot.write("round.json", {"round": 8, "since": 1}); self.assertTrue(bot.new_round(dict(F), 9, now=5, same=True)); self.assertEqual(bot.read("round.json"), {"round": 9, "since": 5, "lines": 8}); os.makedirs(bot.path("lines"), exist_ok=True)
+        L = {k: [1., 5] for k in lines.LINES}
+        with open(bot.path("lines/results.jsonl"), "w") as f: f.writelines(json.dumps({"name": "x", "mint": "m", "ts": r, "round": r, "real": [1., 5, "stop"], "lines": L}) + "\n" for r in (7, 8, 9))
+        self.assertEqual((lines.summary(bot.RUN, 9, first=8)["n"], lines.summary(bot.RUN, 9)["n"]), (2, 1)); bot.save_meme(meme.new_state(F)); bot.new_round(dict(F), 10, now=6, same=True); self.assertEqual(bot.read("round.json")["lines"], 8)
+
+
+if __name__ == "__main__": unittest.main()

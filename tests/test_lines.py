@@ -76,7 +76,7 @@ class L(unittest.TestCase):
             open = {}
             def now(s): return []
             def buy(s, m, p, r): got.append(("buy", m, r, p["qty"] > 0))
-            def shadow(s, r, n): got.append(("shadow", r["verdict"], n))
+            def shadow(s, r, n, own=None): got.append(("shadow", r["verdict"], n))
             def sold(s, r): got.append(("sold", r["mint"], r["got"] > 0)); raise RuntimeError("broken")
         bot.TEST = X(); F = dict(meme.DEFAULTS); f = tb.Feed([tb.pair(tb.A)], {tb.A: tb.report()}); bot.check(F, False, tb.T, f); f.p = [tb.pair(tb.A, .5)]; s, log, notes = bot.check(F, False, tb.T + 60, f)
         self.assertEqual(got, [("buy", tb.A, 1, True), ("sold", tb.A, True)]); self.assertEqual((notes, s["open"]), ([], {})); bot.account(F, now=tb.T + 61); self.assertEqual(json.load(open(bot.path("dashboard.json")))["lines"]["n"], 0)
