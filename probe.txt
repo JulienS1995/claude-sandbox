@@ -1,51 +1,40 @@
-100 pumpswap pools, ages [69, 90, 97, 133, 231, 309, 324, 325, 370, 384, 395, 481, 481, 555, 572]
+100 pumpswap pools, ages [73, 94, 101, 137, 235, 313, 327, 329, 374, 387, 399, 485, 485, 559, 576]
 
-48 / SOL age 69 min pool $12147
-   trades HTTP 429
+48 / SOL age 73 min pool $13421
+   trades 300 newest 61 s old, cover 3.0 min, wallets 101 busiest 54 sells 159 biggest sell $ 122
+   fields ['block_number', 'block_timestamp', 'from_token_address', 'from_token_amount', 'is_anomalous', 'kind', 'price_from_in_currency_token', 'price_from_in_usd', 'price_to_in_currency_token', 'price_to_in_usd', 'to_token_address', 'to_token_amount', 'tx_from_address', 'tx_hash', 'volume_in_usd']
    rug keys ['creator', 'creatorBalance', 'creatorTokens', 'deployPlatform', 'detectedAt', 'events', 'fileMeta', 'freezeAuthority', 'graphInsidersDetected', 'insiderNetworks', 'knownAccounts', 'launchpad', 'lockerOwners', 'lockerScanStatus', 'lockers', 'markets', 'mint', 'mintAuthority', 'price', 'risks', 'rugged', 'score', 'score_normalised', 'token', 'tokenMeta', 'tokenProgram', 'tokenType', 'token_extensions', 'topHolders', 'totalHolders', 'totalLPProviders', 'totalMarketLiquidity', 'totalStableLiquidity', 'transferFee', 'validation', 'verification'] creator 4erjUDvVLwEiG7qHRfMKz2tGPQwW3sJpjSgottdbjVNL creatorTokens 0 insiders 23 networks [('transfer', 11, 54958118855400), ('transfer', 4, 4163459753097), ('transfer', 4, 1358501995978)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 21.474007443580465, 'devMigrations': 1, 'devMints': 3}, 'holders': 847, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 22.548616521840522, 'devMigrations': 1, 'devMints': 3}, 'holders': 819, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [2.21, 1.67, -0.28]
    pump.fun HTTP 404
    pump.fun None
 
-Grolar / SOL age 90 min pool $27338
+Grolar / SOL age 94 min pool $30056
    trades HTTP 429
    rug  creator ATUFfn8xQdR9GgTEfhsynuHaDzgs15KqKesSqyVJGSsf creatorTokens 0 insiders 66 networks [('transfer', 28, 489446989074371), ('transfer', 4, 70373521433832), ('transfer', 4, 61204305305606)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 5.710221548633495, 'devMigrations': 1, 'devMints': 1}, 'holders': 1025, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 7.1042378284429875, 'devMigrations': 1, 'devMints': 1}, 'holders': 1068, 's5': ['buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numSells', 'numTraders', 'priceChange', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [4.11, 4.19, 2.37]
    pump.fun HTTP 404
    pump.fun None
 
-ALTANNAR / SOL age 97 min pool $24587
-   trades HTTP 429
+ALTANNAR / SOL age 101 min pool $22415
+   trades 300 newest 36 s old, cover 0.7 min, wallets 116 busiest 56 sells 109 biggest sell $ 175
    rug  creator BWsRU69T5o2m1xTAYB2UPC7oPqFaSm5EW4Gn1YDDsDF8 creatorTokens 0 insiders 75 networks [('transfer', 35, 801099257350985), ('transfer', 5, 23604099853013), ('transfer', 5, 23104534300976)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 7.740864789339043, 'devMigrations': 1, 'devMints': 1}, 'holders': 1155, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 7.549691240830861, 'devMigrations': 1, 'devMints': 1}, 'holders': 1150, 's5': ['buyOrganicVolume', 'buyVolume', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numSells', 'numTraders', 'priceChange', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [2.64, 2.28, 2.81]
    pump.fun HTTP 404
    pump.fun None
 
-Zoie / SOL age 133 min pool $13453
-   trades 300 newest 23 s old, cover 16.5 min, wallets 128 busiest 15 sells 150 biggest sell $ 509
+Zoie / SOL age 137 min pool $13659
+   trades 300 newest 15 s old, cover 16.9 min, wallets 139 busiest 15 sells 145 biggest sell $ 509
    rug  creator 6ZZHaK7AowB9tMyrFVswVjJi8gu9nGv4dHSqbPsmFPEB creatorTokens 0 insiders 23 networks [('transfer', 7, 48007753193106), ('transfer', 4, 7645381726595), ('transfer', 4, 7116499346615)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 28.478942117386058, 'devMigrations': 1, 'devMints': 2}, 'holders': 564, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 28.02633515174393, 'devMigrations': 1, 'devMints': 2}, 'holders': 578, 's5': ['buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [-6.19, -6.89, -8.7]
    pump.fun HTTP 404
    pump.fun None
 
-US.CUBA / SOL age 231 min pool $0
-   trades HTTP 429
+US.CUBA / SOL age 235 min pool $0
+   trades 300 newest 1815 s old, cover 1.4 min, wallets 107 busiest 25 sells 97 biggest sell $ 694
    rug  creator 86Fy2VebdFVUGxK7TaPsfLJFCG1EdMviLLDhv3BBtmLB creatorTokens 0 insiders 0 networks []
    jupiter {'audit': {'isSus': True, 'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 23.961324797772594, 'devBalancePercentage': 87.23958646709791, 'devMints': 2}, 'holders': 29, 's5': []}
    quote 10 HTTP 400
@@ -55,19 +44,16 @@ US.CUBA / SOL age 231 min pool $0
    pump.fun HTTP 404
    pump.fun None
 
-VERITY / SOL age 309 min pool $12206
-   trades 300 newest 33 s old, cover 19.2 min, wallets 150 busiest 38 sells 156 biggest sell $ 169
+VERITY / SOL age 313 min pool $12742
+   trades 300 newest 27 s old, cover 22.1 min, wallets 147 busiest 39 sells 169 biggest sell $ 96
    rug  creator 4zfRxhzR9eBTFiW4y5HJWy3tk8RMFqfg2ocZ3GdDnug3 creatorTokens 0 insiders 50 networks [('transfer', 8, 16913641904710), ('transfer', 17, 14954547191210), ('transfer', 9, 5788127520011)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 24.21841528557107, 'devMigrations': 41, 'devMints': 643}, 'holders': 729, 's5': ['buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 24.21841528557107, 'devMigrations': 41, 'devMints': 643}, 'holders': 729, 's5': ['buyOrganicVolume', 'buyVolume', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellOrganicVolume', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [4.12, 3.49, 1.22]
    pump.fun HTTP 404
    pump.fun None
 
-XIAOMEI / SOL age 324 min pool $0
-   trades 300 newest 7411 s old, cover 19.7 min, wallets 17 busiest 22 sells 49 biggest sell $ 583
+XIAOMEI / SOL age 327 min pool $0
+   trades 300 newest 7687 s old, cover 19.7 min, wallets 17 busiest 22 sells 49 biggest sell $ 583
    rug  creator Hu5vip24dHDseM3mnhicjMXUozHzZoJDbD8jfXJqGBb4 creatorTokens 0 insiders 1846 networks [('transfer', 4, 25721628851279), ('transfer', 1804, 19944072324843), ('transfer', 4, 16586154500155)]
    jupiter {'audit': {'isSus': True, 'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 6.791934749785308, 'devBalancePercentage': 93.10270184155381, 'devMints': 2}, 'holders': 26, 's5': []}
    quote 10 HTTP 400
@@ -77,58 +63,45 @@ XIAOMEI / SOL age 324 min pool $0
    pump.fun HTTP 404
    pump.fun None
 
-WORTHLESS / SOL age 325 min pool $7781
-   trades 300 newest 44 s old, cover 36.4 min, wallets 161 busiest 15 sells 122 biggest sell $ 327
+WORTHLESS / SOL age 329 min pool $8282
+   trades 300 newest 47 s old, cover 36.0 min, wallets 158 busiest 15 sells 131 biggest sell $ 327
    rug  creator 97K6nsFhBWDKwQf6heDDhDtsCRC4779LPHSFZkc2zqK4 creatorTokens 0 insiders 32 networks [('transfer', 7, 80490309581103), ('transfer', 4, 20286898034319), ('transfer', 5, 3970642339197)]
-   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 20.057616264242917, 'devMigrations': 126, 'devMints': 6646}, 'holders': 637, 's5': ['buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellVolume', 'volumeChange']}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 21.32288182516001, 'devMigrations': 126, 'devMints': 6646}, 'holders': 630, 's5': ['buyOrganicVolume', 'buyVolume', 'holderChange', 'liquidityChange', 'numBuys', 'numNetBuyers', 'numOrganicBuyers', 'numSells', 'numTraders', 'priceChange', 'sellVolume', 'volumeChange']}
+   sale of $10, $50, $200 against the screen price, % [-1.9, -2.71, -5.6]
    pump.fun HTTP 404
    pump.fun None
 
-P27 / SOL age 370 min pool $0
-   trades HTTP 429
+P27 / SOL age 374 min pool $0
+   trades 300 newest 6733 s old, cover 207.1 min, wallets 14 busiest 32 sells 160 biggest sell $ 1207
    rug  creator 6MHTyt5NhgmmvvmZeWBtm58B2PdTx6YwurSJunFCqqSw creatorTokens 0 insiders 6086 networks [('transfer', 4999, 604953603537276), ('transfer', 1083, 503505679153312), ('transfer', 4, 91090540197101)]
    jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 8.00028833523489, 'devMigrations': 1, 'devMints': 2}, 'holders': 343, 's5': []}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   sale of $10, $50, $200 against the screen price, % [-1.98, -4.85, -14.25]
    pump.fun HTTP 404
    pump.fun None
 
-UGR / SOL age 384 min pool $0
-   trades 300 newest 11604 s old, cover 42.5 min, wallets 113 busiest 23 sells 94 biggest sell $ 693
+UGR / SOL age 387 min pool $0
+   trades 300 newest 11899 s old, cover 42.5 min, wallets 113 busiest 23 sells 94 biggest sell $ 693
    rug  creator DygwbKUgPqyKEBLhWaUWjZRt3MKiAqu4QWnd2FCTzCg1 creatorTokens 0 insiders 2012 networks [('transfer', 1989, 32873547317432), ('transfer', 23, 12789724933709)]
    jupiter {'audit': {'isSus': True, 'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 95.4005423742579, 'devBalancePercentage': 89.21635416854676, 'devMints': 2}, 'holders': 30, 's5': []}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
-   quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   sale of $10, $50, $200 against the screen price, % [-96.6, -99.31, -99.83]
    pump.fun HTTP 404
    pump.fun None
 
-USEDGTR / SOL age 395 min pool $1353
-   trades 300 newest 9311 s old, cover 141.6 min, wallets 294 busiest 3 sells 293 biggest sell $ 226
+USEDGTR / SOL age 399 min pool $1353
+   trades 300 newest 9611 s old, cover 141.6 min, wallets 294 busiest 3 sells 293 biggest sell $ 226
    rug  creator 4WZXK8f9W9e1jvJptAkqXcNX2TDjretKqmBmDyDWkPxt creatorTokens 0 insiders 581 networks [('transfer', 19, 441083635470094), ('transfer', 526, 148827730228943), ('transfer', 4, 79061854748255)]
    jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 0.868849238214066, 'devMigrations': 1, 'devMints': 1}, 'holders': 59, 's5': []}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
    quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   sale of $10, $50, $200 against the screen price, % [-0.63, -3.81, None]
    pump.fun HTTP 404
    pump.fun None
 
-XPAY / SOL age 481 min pool $0
-   trades 300 newest 11522 s old, cover 3.9 min, wallets 62 busiest 19 sells 170 biggest sell $ 477
+XPAY / SOL age 485 min pool $0
+   trades 300 newest 11827 s old, cover 3.9 min, wallets 62 busiest 19 sells 170 biggest sell $ 477
    rug  creator Dpme2XhGdEXhHNuEwPGYya1rGVVNeW312uDN2enUQrWp creatorTokens 0 insiders 12 networks [('transfer', 4, 185509688245351), ('transfer', 4, 114640010000000), ('transfer', 4, 19184534054341)]
    jupiter {'audit': {'mintAuthorityDisabled': True, 'freezeAuthorityDisabled': True, 'topHoldersPercentage': 0.7538278134698945, 'devBalancePercentage': 82.3987468333369, 'devMigrations': 1, 'devMints': 2}, 'holders': 53, 's5': []}
-   quote 10 HTTP 400
-   quote 50 HTTP 400
    quote 200 HTTP 400
-   sale of $10, $50, $200 against the screen price, % [None, None, None]
+   sale of $10, $50, $200 against the screen price, % [-0.41, -3.84, None]
    pump.fun HTTP 404
    pump.fun None
    speed HTTP 429
@@ -136,17 +109,6 @@ XPAY / SOL age 481 min pool $0
    speed HTTP 429
    speed HTTP 429
    speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
-   speed HTTP 429
 
-speed 4 of 20 in 46 s
+speed 15 of 20 in 171 s
 SOL True
