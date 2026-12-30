@@ -466,6 +466,8 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if GROW and not c.get("background"): GROW.want = [m for m, p in s["open"].items() if "wide" in p and p["grow"] is None and now - p["ts"] < 120] + list(cand)
     for m, p in s["open"].items():                         # Jupiter did not know it at the buy: still welcome in the first 2 minutes
         if "wide" in p and p["grow"] is None and now - p["ts"] < 120: p.update(grown(m, c))
+    if GROW and c.get("grow_from") and not c.get("background"):
+        for m, k in cand.items(): k["grow"] = GROW(m)      # for the page
     low = bottom if c.get("bottom") and not c.get("background") else None                      # the second bot, see bottom.py
     fast = FEED.prices({m: p["pool"] for m, p in s["open"].items()}, list(cand), get, now, {m: exit_price(p, c) for m, p in s["open"].items()}) if FEED and not c.get("background") else fresh(get, list(s["open"]) + list(cand)); held = prices(s, get, now, find, fast); sell = {}
     for m, p in s["open"].items():

@@ -84,7 +84,7 @@ def closed_line(p, c):
 def kind(p): return ("Fast grower" if p["wide"] else "Growth unknown" if p.get("grow") is None else "Slower coin") if "wide" in p else p["turn"] if p.get("turn") else "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
 
 
-def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p.get("cost") or p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {})}
+def trade(p): return {"coin": p["name"], "kind": kind(p), "mint": p["mint"], "entry": p.get("cost") or p["entry"], "exit": p["exit"], "spent": p["spent"], "profit": p["pnl"], "why": reason(p), "ts": p["ts"], "closed": p["closed"], **({"part": p["part"], "run": bool(p.get("run"))} if p.get("part") else {}), **{k: p[k] for k in ("grow", "wide") if k in p}}
 
 
 def past(run):
@@ -99,7 +99,7 @@ def build(run, now, main, c, notes=()):
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
     d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "rules": {k: v for k, v in c.items() if k in meme.DEFAULTS or c.get("bottom")}, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
     d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "trail": meme.width(p, c)[1], "line": meme.sell_line(p, c),
-                       "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", [])} for k, p in m["open"].items()]
+                       "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", []), **{k: p[k] for k in ("grow", "wide") if k in p}} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
         a, b = (140, 70) if i < 40 else (30, 15); d["closed"].append({**trade(p), "chart": thin(p["chart"], a), "line": thin(closed_line(p, c), a), "ticks": thin([r[:2] for r in p.get("ticks") or []], 150) if i < 12 else [], "after": thin(p["after"], b)})
@@ -118,7 +118,7 @@ def build(run, now, main, c, notes=()):
     w = m.get("cand") or {}
     d["meme"] = {"value": meme.worth(m, c), "cash": m["cash"], "funnel": m["funnel"], "slots": c["max_open"], "trail": c["trail"], "gives": c["run_gives"], "floor": c["run_floor"], "paused": m.get("paused") or 0, "full": bool(m.get("full")), "rest": m["rest"] if m.get("rest", 0) > now else 0, "shut": meme.shut(now, c),
                  "pause": {"until": (m["day"] + 1) * 86400, "lost": round(1 - meme.equity(m) / m["day_start"], 3)} if m.get("halted") and m["day"] == now // 86400 and m["day_start"] else None,
-                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"], **({"now": k.get("now"), "strike": k.get("strike")} if c.get("bottom") else {})} for i, k in (sorted(w.items(), key=lambda x: -x[1].get("fall", 0)) if c.get("bottom") else w.items())], "falling": m.get("falling", []),
+                 "waiting_coins": [{"name": k["name"], "mint": i, "say": k["say"], "since": k["ts"], **({"grow": k["grow"]} if "grow" in k else {}), **({"now": k.get("now"), "strike": k.get("strike")} if c.get("bottom") else {})} for i, k in (sorted(w.items(), key=lambda x: -x[1].get("fall", 0)) if c.get("bottom") else w.items())], "falling": m.get("falling", []),
                  "recent": [{**x, "checks": x["checks"][:-1] + [["Buy moment", False, w[x["mint"]]["say"]]]} if x["verdict"] == "waiting" and x["mint"] in w else x for x in m["recent"][:30]]}
     return d
 
