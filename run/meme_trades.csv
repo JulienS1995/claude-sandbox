@@ -74,3 +74,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 10:21 UTC,BUY,BURGER,BDBF69xerFSnpnYqBmZcdsbpBXFv48JYfBB8BSrspump,1.3000039981843448e-05,8.7315,0.0,"new coin, broke out, then fell 29% from its high"
 2026-12-30 10:21 UTC,SELL,BURGER,BDBF69xerFSnpnYqBmZcdsbpBXFv48JYfBB8BSrspump,9.61132011124581e-06,6.4554,-2.276,stop
 2026-12-30 11:11 UTC,BUY,TNN,8oYkyaGfWJA9fLf7Qp4Yhceq6PZgCgauAzzSEHuTpump,2.369197103642127e-05,8.5019,0.0,"new coin, broke out, then fell 39% from its high"
+2026-12-30 11:12 UTC,SELL,TNN,8oYkyaGfWJA9fLf7Qp4Yhceq6PZgCgauAzzSEHuTpump,2.0151637648298584e-05,7.2314,-1.2705,stop
