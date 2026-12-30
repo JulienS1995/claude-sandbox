@@ -68,3 +68,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 08:07 UTC,BUY,RUSH,HzJ7t8a6JRqsQGm4MGAFi1uMVZ7UsiqQ5gYsTriXpump,4.6837703453026954e-05,9.2387,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-30 08:10 UTC,SELL,RUSH,HzJ7t8a6JRqsQGm4MGAFi1uMVZ7UsiqQ5gYsTriXpump,3.266892973911565e-05,6.4439,-2.7948,crashed past the sell line between checks
 2026-12-30 08:40 UTC,BUY,Riftbreaker,9EbFkSd1nXVoQ2iFxk6Jr1WXGGkAVXhZpZH4NYAgpump,3.522343335818921e-05,8.9593,0.0,"new coin, broke out, then fell 28% from its high"
+2026-12-30 08:41 UTC,SELL,Riftbreaker,9EbFkSd1nXVoQ2iFxk6Jr1WXGGkAVXhZpZH4NYAgpump,3.0209946175365954e-05,7.684,-1.2752,stop
