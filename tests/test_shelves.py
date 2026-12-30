@@ -60,11 +60,11 @@ class S(unittest.TestCase):
         for i in range(4): t[0] += 10; r.one()
         self.assertEqual((self.lines(r)[0]["missing"], r.todo[0]["left"][0]), ("429", "again")); site.down = False; t[0] = T + 400; self.assertFalse(r.one()); held[0] = False; self.assertTrue(r.one()); held[0] = True; self.assertFalse(r.one()); t[0] = T + 901; self.assertTrue(r.one()); self.assertEqual([x["kind"] for x in self.lines(r)], ["trades", "again", "size50"])
         site.many = 300; j = {"ts": T, "pool": "P", "upto": T - 9e3}; self.assertEqual(r.trades(j)["hole"], 1); site.many = 0; self.assertEqual(r.trades(j), {"trades": [], "wallets": []})
-        t[0] = T; r.mood = lambda get, now: {"sol": 1}; r.feel(); r.feel(); t[0] += 301; r.feel(); d = os.path.join(r.run, "market"); self.assertEqual(len(open(os.path.join(d, os.listdir(d)[0])).readlines()), 2)
+        t[0] = T; r.mood = lambda get, now: {"sol": 1}; r.feel(); r.feel(); t[0] += 301; r.feel(); d = os.path.join(r.run, "market"); self.assertEqual(len(open(os.path.join(d, os.listdir(d)[0])).readlines()), 2); r.felt = 0; r.feel(); self.assertEqual(len(open(os.path.join(d, os.listdir(d)[0])).readlines()), 2)
 
     def test_mood(self):
-        m = bot.meme; bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, m, "BORN", m.BORN); m.BORN = type("B", (), {"new": {"a": T - 10, "b": T - 1000, "c": T - 9000}, "__call__": lambda s: {}})(); s = m.new_state(m.DEFAULTS); s["cand"] = {"x": {"px": [[T - 400, 1.0], [T - 5, 1.1]]}, "y": {"px": [[T - 5, 1.0]]}}; bot.save_meme(s)
-        x = bot.mood(lambda u: {m.SOL: {"usdPrice": 70}}, T); self.assertEqual((x["sol"], x["launched_5m"], x["launched_1h"], x["watched"], x["up_5m"], x["middle_5m"]), (70, 1, 2, 1, 1, .1)); self.assertFalse(bot.busy())
+        m = bot.meme; bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, m, "BORN", m.BORN); m.BORN = type("B", (), {"new": {"a": T - 10, "c": T - 9000}, "__call__": lambda s: {}})(); s = m.new_state(m.DEFAULTS); s["born"] = {"a": T - 10, "b": T - 1000}; s["cand"] = {"x": {"px": [[T - 400, 1.0], [T - 5, 1.1]]}, "y": {"px": [[T - 5, 1.0]]}}; bot.save_meme(s)
+        x = bot.mood(lambda u: {m.SOL: {"usdPrice": 70}}, T); self.assertEqual((x["sol"], x["launched_5m"], x["launched_25m"], x["watched"], x["up_5m"], x["middle_5m"]), (70, 1, 2, 1, 1, .1)); self.assertFalse(bot.busy())
 
     def test_the_bot_hands_over_its_moments(self):
         bot.RUN = tempfile.mkdtemp(); got = []; self.addCleanup(setattr, bot, "RECORD", None); bot.RECORD = type("R", (), {"add": lambda s, o: got.append(o) or 1 / 0})(); bot.check(dict(bot.meme.DEFAULTS), False, T, lambda u: [], find=False); self.assertEqual(got, [[]])       # its failure never reaches the bot

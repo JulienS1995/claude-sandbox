@@ -521,14 +521,11 @@ def busy():
 
 def mood(get, now):
     """How the market is, for the reviews: SOL, how many coins reached the exchange, and how the coins on the waiting list move."""
-    j = get(meme.JUP + meme.SOL); T = list((meme.BORN.new if hasattr(meme.BORN, "new") else {}).values()); ch = []
-    for k in ((meme_state() or {}).get("cand") or {}).values():
+    j = get(meme.JUP + meme.SOL); m = meme_state() or {}; T = list({**m.get("born", {}), **(meme.BORN.new if hasattr(meme.BORN, "new") else {})}.values()); ch = []      # the bot starts again every few minutes, its memory keeps the coins of the last half hour
+    for k in (m.get("cand") or {}).values():
         P = k["px"]; old = [x for x in P if x[0] <= now - 300]
         if P and old and now - P[-1][0] < 90: ch.append(P[-1][1] / old[-1][1] - 1)
-    return {"sol": meme.num((j.get(meme.SOL) or {}).get("usdPrice")), "launched_5m": sum(now - t < 300 for t in T), "launched_1h": sum(now - t < 3600 for t in T), "listening": int(now - BEGUN), "watched": len(ch), "up_5m": sum(x > 0 for x in ch), "middle_5m": round(sorted(ch)[len(ch) // 2], 4) if ch else None}
-
-
-BEGUN = time.time()
+    return {"sol": meme.num((j.get(meme.SOL) or {}).get("usdPrice")), "launched_5m": sum(now - t < 300 for t in T), "launched_25m": sum(now - t < 1500 for t in T), "watched": len(ch), "up_5m": sum(x > 0 for x in ch), "middle_5m": round(sorted(ch)[len(ch) // 2], 4) if ch else None}
 
 
 def main():

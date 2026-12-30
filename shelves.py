@@ -120,8 +120,13 @@ class Recorder:
         """The market, every 5 minutes."""
         now = self.clock()
         if not self.mood or now - self.felt < 300: return
-        self.felt = now; d = os.path.join(self.run, "market"); os.makedirs(d, exist_ok=True); x = self.mood(self.get, now)
-        with open(os.path.join(d, time.strftime("%Y-%m-%d", time.gmtime(now)) + ".jsonl"), "a") as f: f.write(json.dumps({"ts": int(now), **x}, separators=(",", ":")) + "\n")
+        self.felt = now; d = os.path.join(self.run, "market"); os.makedirs(d, exist_ok=True); n = os.path.join(d, time.strftime("%Y-%m-%d", time.gmtime(now)) + ".jsonl")
+        try:                                       # the bot may just have started again: not twice within 5 minutes
+            with open(n) as f: self.felt = json.loads(f.readlines()[-1])["ts"]
+            if now - self.felt < 295: return
+        except (OSError, ValueError, IndexError): pass
+        self.felt = now; x = self.mood(self.get, now)
+        with open(n, "a") as f: f.write(json.dumps({"ts": int(now), **x}, separators=(",", ":")) + "\n")
 
     def trades(self, j):
         """Only what the question before did not have yet. "hole": trades in between were missed, because more than 300 came in between."""
