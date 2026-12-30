@@ -6,3 +6,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-30 20:47 UTC,BUY,MogOffs,HAASnSYBt72BzUqty9eJi3Uy7uPFkHm16hjPkFUipump,1.68943287676117e-05,9.6794,0.0,"new coin, broke out, then fell 25% from its high"
 2026-12-30 20:48 UTC,SELL,MogOffs,HAASnSYBt72BzUqty9eJi3Uy7uPFkHm16hjPkFUipump,1.6919485311895904e-05,9.6938,0.0144,sell line
 2026-12-30 21:08 UTC,BUY,GOO,GWpLXKfUEjT9xZb9qKtcSwfvopvZVB66iGeVspHMpump,4.4943466894209966e-05,9.6808,0.0,"new coin, broke out, then fell 25% from its high"
+2026-12-30 21:09 UTC,SELL,GOO,GWpLXKfUEjT9xZb9qKtcSwfvopvZVB66iGeVspHMpump,3.9625560268622e-05,8.5354,-1.1455,stop
