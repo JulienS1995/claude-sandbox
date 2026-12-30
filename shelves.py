@@ -2,7 +2,7 @@
 
 For each moment (log lines of the kind "turn"), in run/moments/<day>.jsonl:
 - "facts", right after it: Jupiter's and DexScreener's full numbers for the coin, and RugCheck's holders and risks.
-- "trades", at once and twice within 70 seconds: every single trade in the pool, 300 at most per question: who, how much, buy or sell.
+- "trades", at once and after 48 and 82 seconds (an answer is repeated for about half a minute, and the newest trade in it is 15 to 30 seconds old): every single trade in the pool, 300 at most per question: who, how much, buy or sell.
 - "again", 105 seconds later: Jupiter, which often does not know a new coin at first, and RugCheck once more.
 - "size10", "size50", "size200": what is left when so many dollars go in and straight out again, at Jupiter's real quotes.
 - "before", 90 seconds later: 1-minute candles (400) with volume up to the moment, and the volume shelves worked out from them. "hours": the same with 1-hour candles (200).
@@ -20,7 +20,7 @@ LIVE = {"facts", "trades", "trades2", "trades3", "again", "size10", "size50", "s
 QUIET = {"again", "size10", "size50", "size200"}      # asked while no coin is held, at most 15 minutes later
 PACE = 8                  # seconds between two questions. The candle service allows 30 a minute, and the charts of held coins need some of them
 TRADES = "https://api.geckoterminal.com/api/v2/networks/solana/pools/{}/trades"
-STEPS = {"facts": 5, "trades": 6, "trades2": 35, "trades3": 70, "before": 90, "hours": 98, "again": 105, "size10": 120, "size50": 128, "size200": 136, "after2h": 7200 + 90, "after24h": 86400 + 900}
+STEPS = {"facts": 5, "trades": 6, "trades2": 48, "trades3": 82, "before": 90, "hours": 98, "again": 105, "size10": 120, "size50": 128, "size200": 136, "after2h": 7200 + 90, "after24h": 86400 + 900}
 
 
 def shelves(rows, price):
