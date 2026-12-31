@@ -460,9 +460,12 @@ class Scout:
     def __call__(self, url): return self.saved.pop(url) if url in self.saved else self.quick(url)
 
 
+def seconds(t): return datetime.fromisoformat(t.replace("Z", "+00:00")).timestamp()
+
+
 class Growth:
-    """How much the number of holders of a coin grew in the last hour, in percent, from Jupiter. Asked beside the price checks for the coins that wait for their buy moment, so the number is there when one is bought."""
-    def __init__(self, get=None, clock=time.time): self.get, self.clock, self.got, self.want = get or quick_get, clock, {}, []
+    """How much the number of holders of a coin grew in the last hour, in percent, from Jupiter. Asked beside the price checks for the coins that wait for their buy moment, so the number is there when one is bought. The same answer holds how long the coin took from its launch to the exchange."""
+    def __init__(self, get=None, clock=time.time): self.get, self.clock, self.got, self.want, self.took = get or quick_get, clock, {}, [], {}
 
     def look(self):
         """True: every coin it was asked about is known."""
@@ -470,6 +473,9 @@ class Growth:
         for r in self.get("https://lite-api.jup.ag/tokens/v2/search?query=" + ",".join(m)) if m else ():
             v = meme.num((r.get("stats1h") or {}).get("holderChange"))
             if r.get("id") in m and v is not None: self.got[r["id"]] = (now, v)
+            try:
+                if r.get("id") in m: self.took[r["id"]] = max(0, seconds(r["graduatedAt"]) - seconds(r["firstPool"]["createdAt"]))
+            except (KeyError, TypeError, ValueError, AttributeError): pass
         return all(self(k) is not None for k in m)
 
     def loop(self):
@@ -483,6 +489,8 @@ class Growth:
     def start(self): threading.Thread(target=self.loop, daemon=True).start(); return self
 
     def __call__(self, m): x = self.got.get(m); return x[1] if x and self.clock() - x[0] < 180 else None
+
+    def launch(self, m): return self.took.get(m)          # never changes once it is known
 
 
 def newer(conf):

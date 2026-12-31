@@ -5,7 +5,7 @@ import bot, dashboard, lines, meme
 from datetime import datetime
 from tests import test_bot as tb
 A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
-C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until"}
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch"}
 at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
 
 
@@ -22,7 +22,7 @@ class S(unittest.TestCase):
 
     def go(self, growth, prices, c=None):
         """Buys at 1.0 and follows the prices, one a minute."""
-        bot.RUN = tempfile.mkdtemp(); c = {**F, "stop": .07, "trail": .07, "grow_from": 1500, "real_orders": False, "run_keep": 0, **(c or {})}; meme.GROW = G = type("G", (), {"want": [], "v": growth, "__call__": lambda s, m: s.v})(); f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.check(c, False, T, f); out = []
+        bot.RUN = tempfile.mkdtemp(); c = {**F, "stop": .07, "trail": .07, "grow_from": 1500, "real_orders": False, "run_keep": 0, **(c or {})}; meme.GROW = G = type("G", (), {"want": [], "v": growth, "launch": lambda s, m: 900, "__call__": lambda s, m: s.v})(); f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.check(c, False, T, f); out = []
         for x in prices:
             if callable(x): x(G); continue
             f.p = [tb.pair(A, x)]; s, log, notes = bot.check(c, False, T + 60 * (len(out) + 1), f); out.append(A in s["open"])
@@ -48,8 +48,19 @@ class S(unittest.TestCase):
         t.buy(A, {"name": "x", "ts": 1000, "entry": 1., "pool": "p", "qty": 10., "spent": 10.}, 1, (.07, .07))
         for i in range(7300): now[0] = 1000. + i; f.pool[A] = o.pool[A] = f.jup[A] = (now[0], 1. if i < 50 else .88 if i < 100 else 2. if i < 200 else 1.7); t.tick(); i == 300 and t.sold({"mint": A, "ts": 1000, "closed": 1300, "pnl": 6., "spent": 10., "why": "sell line", "qty": 10., "exit": 1.7, "got": 16.6}, (.15, .25))
         r = json.loads(open(run + "/lines/results.jsonl").read()); self.assertEqual(r["own"], [.15, .25]); self.assertGreater(r["lines"]["Smart rule"][0], 60); self.assertLess(r["lines"]["Live rule"][0], -10); s = lines.summary(run, 1); self.assertEqual((s["lines"][0]["name"], s["coins"][0]["live"], s["missed"]["rows"][0]["avg"]), ("Smart rule", r["lines"]["Smart rule"][0], r["lines"]["Smart rule"][0]))
-        c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 1700})()
+        c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "launch": lambda s, m: 900, "__call__": lambda s, m: 1700})()
         meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: self.fail("bought"), [], True); x = s["out"][-1]; x["market"]["pool"] = "p"; self.assertEqual((x["kind"], x["verdict"], x["wide"], x["market"]["price"], s["open"]), ("turn", "closed hours", True, 1., {})); self.assertIn(A, s["cand"]); t.shadow(x, 1, (.15, .25)); self.assertEqual(t.open[A + "~"]["own"], (.15, .25))
+
+    def test_launch_time(self):
+        """Coins that rushed to the exchange are refused right before the buy and followed as shadow trades. Not known yet: no buy, but the coin stays on the list."""
+        c = {**F, "grow_from": 1500, "min_launch": 300}; self.assertEqual(C["rules"]["min_launch"], 300); self.assertEqual(meme.launch({}, A, F), [])
+        def moment(took, keep=None, buys=True):
+            meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 10., "launch": lambda s, m: took})(); s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now", **({"launch": keep} if keep is not None else {})}
+            notes = []; meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: None, notes); return s, s["out"][-1]
+        for took, ok in ((299, 0), (0, 0), (300, 1), (86400, 1)):
+            s, r = moment(took); self.assertEqual((A in s["open"], r["verdict"], r["safety"]["Launch time"][0]), (bool(ok), "bought" if ok else "blocked", bool(ok))); self.assertNotIn(A, s["cand"])
+        s, r = moment(None); self.assertEqual((s["open"], r["verdict"], A in s["cand"]), ({}, "blocked", True)); s, r = moment(None, 900); self.assertIn(A, s["open"]); self.assertEqual(r["launch"], 900)      # remembered over a restart
+        g = bot.Growth(lambda u: [{"id": "a", "graduatedAt": "2026-12-30T10:06:00Z", "firstPool": {"createdAt": "2026-12-30T10:00:30Z"}}, {"id": "b", "firstPool": {}}], lambda: 5.); g.want = ["a", "b"]; g.look(); self.assertEqual((g.launch("a"), g.launch("b")), (330, None))
 
     def test_growth_beside_older_trades(self):
         """The breakout bot does not use the growth, but its page shows what the recorder saw at the buy. Its sell line stays the same."""

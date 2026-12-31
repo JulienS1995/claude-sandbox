@@ -31,6 +31,7 @@ DEFAULTS = {
     "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.25, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 25% under the best price, never below +4% (the buy price and all costs). It was 40% until December 26, 2026: on 12,399 recorded moments 25% made 0.2 points more per trade, and as much on coins that doubled
     # the smart bot: a coin whose number of holders grew by `grow_from` percent or more in the last hour (Jupiter) gets more room. None: every coin the same line
     "grow_from": None, "grow_stop": 0.15, "grow_trail": 0.25,
+    "min_launch": None,                      # seconds a coin must have taken from its launch to the exchange (Jupiter). Coins that rush there are often dumped by one group with many wallets, like AIAI: 90 seconds, -96%. None: no such rule
     "shut_from": None, "shut_until": 4,      # nothing is bought between these hours in Montreal, held coins are sold as always. None: always open
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
@@ -266,6 +267,13 @@ def grown(m, c):
     v = GROW(m) if GROW else None; return {"grow": v, "wide": v is not None and v >= c["grow_from"]}
 
 
+def launch(s, m, c):
+    """The check of the time from launch to the exchange, as a list with one row. Empty for a bot without that rule. Not known counts as failed, but the coin stays on the waiting list."""
+    if not c.get("min_launch"): return []
+    v = GROW.launch(m) if GROW else None; v = v if v is not None else (s.get("cand", {}).get(m) or {}).get("launch")
+    return [("Launch time", v is not None and v >= c["min_launch"], "not known yet" if v is None else f"{v:.0f} seconds to the exchange" if v < 120 else f"{v / 60:.0f} minutes to the exchange" if v < 7200 else f"{v / 3600:.0f} hours to the exchange")]
+
+
 def shut(now, c):
     """Until when nothing is bought, 0 when it may buy."""
     if c.get("shut_from") is None: return 0
@@ -412,7 +420,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if did: s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:] if k else []
         elif verdict == "too dear" and k: k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
         elif verdict == "order failed" and k: k["no"] = now - 55                          # try again in a few seconds if it is still a good moment
-        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "over": q.get("over"), "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else [], **grown(m, c)})
+        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "over": q.get("over"), "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else [], **({"launch": (k or {}).get("launch")} if c.get("min_launch") else {}), **grown(m, c)})
         remember(s, now, q["name"], m, verdict, mk + sf + [("Buy moment", True, say)])
         if not all(x[1] for x in mk) or not all_ok and not err: s["seen"][m] = now; C_.pop(m, None)
         elif did: C_.pop(m, None)
@@ -436,7 +444,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if not q: continue
         if k.get("pad"): q["pad"] = k["pad"]
         q["feed"] = k.get("feed")
-        old = q["price"]; q["price"] = fast[m]; q["say"] = k["say"]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now); a = None if closed else plan(s, c, now, q, m, get)      # in the closed hours the moment is only written down
+        old = q["price"]; q["price"] = fast[m]; q["say"] = k["say"]; mk = market_checks(q, now, c); sf, err = judge(get, m, c); err and notes.append(err); k["no"] = now; sf = rugger(s, m, sf, now) + launch(s, m, c); err = err or ("launch time not known yet" if sf[-1][2] == "not known yet" and all(x[1] for x in mk + sf[:-1]) else None); a = None if closed else plan(s, c, now, q, m, get)      # in the closed hours the moment is only written down
         if a and a[1] and all(x[1] for x in mk + sf):
             SENT["buy"] = Sent(a[1], (m, a[0], q, old, mk, sf, err))
             if not live(get): x = landed("buy", True); done(m, q, old, mk, sf, err, book(s, c, now, m, q, ev, k["say"], a[0], x.answer)); break
@@ -467,7 +475,12 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     for m, p in s["open"].items():                         # Jupiter did not know it at the buy: still welcome in the first 2 minutes
         if "wide" in p and p["grow"] is None and now - p["ts"] < 120: p.update(grown(m, c))
     if GROW and c.get("grow_from") and not c.get("background"):
-        for m, k in cand.items(): k["grow"] = GROW(m)      # for the page
+        for m, k in cand.items():                          # for the page
+            k["grow"] = GROW(m); v = GROW.launch(m) if c.get("min_launch") else None
+            if v is not None and k.get("launch") is None:
+                k["launch"] = v
+                for r in s.get("recent", []):
+                    if r["mint"] == m and not any(x[0] == "Launch time" for x in r["checks"]): r["checks"] += [list(x) for x in launch(s, m, c)]
         for r in s.get("recent", [])[:24]:                 # the coins on the radar: the first answer stays
             if r.get("grow") is None and now - r["ts"] < 900: r["grow"] = GROW(r["mint"])
     low = bottom if c.get("bottom") and not c.get("background") else None                      # the second bot, see bottom.py

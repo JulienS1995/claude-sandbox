@@ -1,8 +1,8 @@
 {
   "mode": "paper",
-  "version": 3,
-  "round": 1,
-  "count": 1,
+  "version": 4,
+  "round": 2,
+  "count": 2,
   "rules": {
     "only_new": true,
     "alt_max_open": 0,
@@ -27,7 +27,8 @@
     "grow_stop": 0.15,
     "grow_trail": 0.25,
     "shut_from": 0,
-    "shut_until": 4
+    "shut_until": 4,
+    "min_launch": 300
   },
   "watch_seconds": 235,
   "look_seconds": 60

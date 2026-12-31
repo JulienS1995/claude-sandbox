@@ -20,10 +20,11 @@ It starts with $100. After losing 40% in one day (UTC) it buys nothing until the
 
 ## The smart bot
 
-Since December 30, 2026. The same code and the same buying rules as the breakout bot, with two changes, so the two can be compared:
+Since December 30, 2026. The same code and the same buying rules as the breakout bot, with three changes, so the two can be compared:
 
 1. **Sell line by holder growth.** Holders up 1,500% or more in the last hour (Jupiter): the line starts 15% under the buy price and follows 25 points under the best gain. All other coins, and coins Jupiter does not know: 7% and 7 points.
 2. **Closed hours.** Nothing is bought between midnight and 4 am, Montreal time. Held coins are sold as always, and buy moments in those hours are followed without money.
+3. **Launch time** (since December 31, round 2). Only coins that took 5 minutes or more from their launch to the exchange. In 192 coins, 35% of the faster ones crashed within an hour, 6% of the others.
 
 Its settings are in `config-smart.json`, its results on the branch `smart-data`, its program in `cycle-smart.sh` and `.github/workflows/smart-bot.yml`. The breakout bot was reset to $100 at the same time (round 9, same rules as round 8).
 

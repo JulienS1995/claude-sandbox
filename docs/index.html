@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-qiS7uZ+tBpC6SxIVaN5CCXEYJUW3wXItZGMhSefmchY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-R6NOx+Ic9sS7WQgHyxI/6LxhojRKZAI5xDzQCNaPgg8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -343,7 +343,7 @@ function scanned(){
 }
 
 /* ---- scanner: how far each coin got ---- */
-const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],GATEB=[...GATES,"Exhausted","Order flow","Pool kept","Creator","Stop distance"],gates=r=>r.alt?ALTG:snip()?GATEB:GATES,
+const GATES=["Liquidity","Age","Volume","Buyers","Trade size","Mint locked","No freeze","Pool locked","Top 10","Biggest wallet","Risk score","Buy moment"],ALTG=["Liquidity","Age","Volume","Fell","Turned up","Size","Verified","Mint locked","No freeze","Not rugged","Bought"],GATEB=[...GATES,"Exhausted","Order flow","Pool kept","Creator","Stop distance"],GATEL=[...GATES.slice(0,-1),"Launch time","Buy moment"],gates=r=>r.alt?ALTG:snip()?GATEB:d?.rules?.min_launch?GATEL:GATES,
   got=r=>{const f=new Map(r.checks.map(c=>[c[0],c[1]])),i=gates(r).findIndex(g=>f.get(g)!==true);return i<0?gates(r).length:i},gate=r=>gates(r)[got(r)];
 const step=r=>got(r)==gates(r).length?12:Math.min(11,Math.round(got(r)*12/gates(r).length)),uniq=()=>{const h=new Set;return(d.meme?.recent||[]).slice().sort((a,b)=>(b.o||b.ts)-(a.o||a.ts)).filter(r=>!h.has(r.mint)&&h.add(r.mint))};
 const txt=(r,g)=>(r.checks.find(c=>c[0]==g)||[])[2];
