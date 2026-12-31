@@ -4,3 +4,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 14:47 UTC,BUY,Afterglow,6YcKP3NMjUpGKZRDhCsf78YYYiMqM9qjXrcwrcQcSBQj,9.600946635777829e-05,9.9617,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-31 14:48 UTC,SELL,Afterglow,6YcKP3NMjUpGKZRDhCsf78YYYiMqM9qjXrcwrcQcSBQj,7.906256738151752e-05,8.2033,-1.7584,sell line
 2026-12-31 14:56 UTC,BUY,FUN,CBSU8LCi1NQnaKUHG5ZjVPrxan1UGeNp19kgm1spump,6.061515626611124e-05,9.7858,0.0,"new coin, broke out, then fell 29% from its high"
+2026-12-31 14:57 UTC,SELL,FUN,CBSU8LCi1NQnaKUHG5ZjVPrxan1UGeNp19kgm1spump,6.903049316464982e-05,11.1444,1.3586,sell line
