@@ -20,3 +20,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 00:54 UTC,BUY,AIAI,6eG2DsPHjbsrQB1YTeXnaD6wUcXwkVD6bmtnEGmapump,7.06999175276e-05,9.1243,0.0,"new coin, broke out, then fell 31% from its high"
 2026-12-31 00:55 UTC,SELL,AIAI,6eG2DsPHjbsrQB1YTeXnaD6wUcXwkVD6bmtnEGmapump,2.6265653819957055e-06,0.339,-8.7853,crashed past the sell line between checks
 2026-12-31 02:07 UTC,BUY,Serengueti,fvfBHRjkoxF9EAEbyzGA3qhHv8XRV9s8ZbSUmcNpump,4.727138728458207e-05,8.2437,0.0,"new coin, broke out, then fell 28% from its high"
+2026-12-31 02:08 UTC,SELL,Serengueti,fvfBHRjkoxF9EAEbyzGA3qhHv8XRV9s8ZbSUmcNpump,4.1392548309393426e-05,7.2185,-1.0252,sell line
