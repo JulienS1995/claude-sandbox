@@ -1,27 +1,5 @@
-asked 26 answers 26
-P27 True age min 14 holders 2560 growth 42566.66666666667
-WBTC True age min None holders 261289 growth 0.013014104993205872
-LUNA True age min 31 holders 142 growth 1083.3333333333335
-MAX True age min 29 holders 16 growth 128.57142857142858
-PUNCH True age min 28 holders 73 growth 217.39130434782606
-$EYB True age min 28 holders 19 growth 216.66666666666666
-ORIGAMI True age min 27 holders 89 growth 140.54054054054055
-TREMP True age min 25 holders 953 growth 6707.142857142857
-GIBBS True age min 23 holders 16 growth 433.3333333333333
-mimbo True age min 19 holders 36 growth 125
-TRONCOIN True age min 17 holders 2411 growth 12589.473684210527
-MAXINE True age min 15 holders 223 growth 1492.857142857143
-Greats True age min 14 holders 68 growth 466.6666666666667
-zec True age min 13 holders 3 growth None
-SOL True age min 12 holders 7 growth 16.666666666666664
-GTFS True age min 8000 holders 482 growth 1.6877637130801686
-SOL True age min 11 holders 3 growth None
-SOL True age min 11 holders 6 growth 100
-SOL True age min 11 holders 4 growth 33.33333333333333
-P27 True age min 10 holders 7 growth -12.5
-USFF True age min 15432 holders 49 growth 8.88888888888889
-$SLZRN True age min 7 holders 23 growth 360
-test True age min 6 holders 4 growth 33.33333333333333
-Quota True age min 4 holders 34 growth 466.6666666666667
-dap True age min 41 holders 158 growth 17.037037037037038
-Max True age min 37 holders 35 growth 337.5
+2026-12-29 676
+2026-12-30 745
+2026-12-31 46
+fields ['age_s', 'bundle_at_creation', 'compare_to', 'create_slot', 'created', 'curve_bought_at_launch', 'curve_progress', 'deployer', 'early_blocks', 'early_buyers_hold', 'freshness', 'graduated_after_s', 'holders', 'holders_as_of', 'insider_supply_share', 'insider_supply_share_as_of', 'liquidity_share_of_cap', 'market_cap_as_of', 'market_cap_usd_at_age', 'market_cap_usd_now', 'matches', 'migrated_at', 'mint', 'next_steps', 'note', 'same_name_before', 'same_name_ci_before', 'same_name_dep_before', 'sol_reserve_now', 'sold_together', 'stream', 'summary']
+answers 290
