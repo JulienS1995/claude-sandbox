@@ -33,3 +33,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 06:39 UTC,SELL,faucet,6Hk8DBCo4XBVBVQSCcLEDZfTqU6bRdP6GxL5pVtVpump,0.0001103996540751694,8.7403,0.9356,sell line
 2026-12-31 08:53 UTC,BUY,ZOLO,HcweHzJq8AHmTSqPbBNNcNPq2C1EzcTpSKdcwvPpdzjC,6.767085440143226e-05,7.8983,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-31 08:54 UTC,SELL,ZOLO,HcweHzJq8AHmTSqPbBNNcNPq2C1EzcTpSKdcwvPpdzjC,5.58039517182762e-05,6.5133,-1.3851,stop
+2026-12-31 09:35 UTC,BUY,Candy,2cs3EsLqmePyM2MjLrJzDJM2uXdyWtaUQ3zdUNxVpump,4.547780230109849e-05,7.7598,0.0,"new coin, broke out, then fell 27% from its high"
