@@ -51,6 +51,16 @@ class S(unittest.TestCase):
         c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "launch": lambda s, m: 900, "__call__": lambda s, m: 1700})()
         meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: self.fail("bought"), [], True); x = s["out"][-1]; x["market"]["pool"] = "p"; self.assertEqual((x["kind"], x["verdict"], x["wide"], x["market"]["price"], s["open"]), ("turn", "closed hours", True, 1., {})); self.assertIn(A, s["cand"]); t.shadow(x, 1, (.15, .25)); self.assertEqual(t.open[A + "~"]["own"], (.15, .25))
 
+    def test_lines_further_away(self):
+        """30 and 35 points under the best gain are only tracked. They differ on fast growers alone, and are worked out for older coins too."""
+        P = [[i, x, x] for i, x in enumerate([1, 1, 1, 1, 1, 1, 1.5, 2., 2., 1.8, 1.72, 1.72, 1.72, 1.68, 1.68, 1.68, 1.62, 1.62, 1.62, 1.62])]; j = {"path": P, "part": 1., "keep": 1.}
+        r = lines.result({**j, "own": [.15, .25]}); self.assertEqual([r[k][0] for k in ("Smart rule", *lines.FURTHER)], [72., 68., 62.])
+        r = lines.result({**j, "own": [.07, .07]}); self.assertEqual(len({tuple(r[k]) for k in ("Smart rule", *lines.FURTHER)}), 1); self.assertFalse(set(lines.FURTHER) & set(lines.result(j)))
+        run = tempfile.mkdtemp(); h = {"mint": A, "ts": 5, "name": "x", "round": 2, "part": 1., "keep": 1., "own": [.15, .25], "real": [60., 9, "x"]}; old = {k: v for k, v in lines.result({**j, **h}).items() if k not in lines.FURTHER}; old["Smart rule"] = [61.5, 12]; o2 = {**h, "ts": 6, "own": None, "lines": {"Live rule": [1., 1]}}
+        W = lambda n, *x: open(os.path.join(run, n), "w").write("".join(json.dumps(v) + "\n" for v in x)); G = lambda n: [json.loads(l) for l in open(os.path.join(run, n))]; os.makedirs(run + "/lines"); W("lines/results.jsonl", {**h, "lines": old}, o2); W("lines/paths-2026-12-31.jsonl", {**h, "path": P}); lines.fill(run + "/lines")
+        a, b = G("lines/results.jsonl"); self.assertEqual({k: v for k, v in a["lines"].items() if k not in lines.FURTHER}, old); self.assertEqual(a["lines"]["Smart rule, 30 points"][0], 68.); self.assertEqual(b, o2); m = os.stat(run + "/lines/results.jsonl").st_mtime_ns; lines.fill(run + "/lines"); self.assertEqual(os.stat(run + "/lines/results.jsonl").st_mtime_ns, m)
+        W("lines/results.jsonl", a); s = lines.summary(run, 2); self.assertEqual(([k["name"] for k in s["lines"]][:4], s["fast"], s["n"]), (["Smart rule", *lines.FURTHER, "Live rule"], 1, 1))
+
     def test_launch_time(self):
         """Coins that rushed to the exchange are refused right before the buy and followed as shadow trades. Not known yet: no buy, but the coin stays on the list."""
         c = {**F, "grow_from": 1500, "min_launch": 300}; self.assertEqual(C["rules"]["min_launch"], 300); self.assertEqual(meme.launch({}, A, F), [])

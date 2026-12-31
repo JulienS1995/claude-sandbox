@@ -131,7 +131,7 @@ The purple bars against the price axis of the big chart show how many dollars we
 
 ## Sell line test
 
-Since December 29, 2026 every coin the breakout bot buys is followed for two hours, second by second, also after the bot has sold it. Eleven sell lines are worked out on those prices, without money (`lines.py`). The dashboard shows them next to the real sales.
+Since December 29, 2026 every coin the breakout bot buys is followed for two hours, second by second, also after the bot has sold it. Eleven sell lines are worked out on those prices, without money (`lines.py`). On the smart bot three more: its own line, which is the one in use (fast growers 25 points under the best gain), and the same line at 30 and 35 points, which are only tracked. The dashboard shows them next to the real sales.
 
 - **"Live rule"** is the bot's own line, simulated. On 219 earlier sales it was typically within 0.6 points of the real result, and 0.6 points too good on average.
 - **Nothing trades on it.** A line is chosen after 100 coins at the earliest.

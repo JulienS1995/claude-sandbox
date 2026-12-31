@@ -43,13 +43,34 @@ def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=Non
 
 
 OWN = "Smart rule"                      # the line of the smart bot, which differs per coin. The other bot's own line is "Live rule"
+FURTHER = {"Smart rule, 30 points": .30, "Smart rule, 35 points": .35}      # the smart bot's line, but further under the best gain for fast growers. Only tracked, never used. Other coins: the same as its own line
+fast = lambda own: bool(own) and own[1] > own[0]                          # only the line of a fast grower follows further away than it starts
 
 
 def result(j):
     """What every line would have made on this coin, in percent of the money spent, after costs."""
     k = j["keep"] if j.get("keep") else KEEP; out = {}
-    for n, r in {**({OWN: dict(zip(("stop", "trail"), j["own"]))} if j.get("own") else {}), **LINES}.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
+    for n, r in {**({OWN: dict(zip(("stop", "trail"), j["own"])), **{n: dict(stop=j["own"][0], trail=w if fast(j["own"]) else j["own"][1]) for n, w in FURTHER.items()}} if j.get("own") else {}), **LINES}.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
     return out
+
+
+def fill(folder):
+    """Works out lines that were added later for the coins that are already done, from their saved prices, so that every line is compared on the same coins. What was there stays as it is."""
+    for f, start in (("results.jsonl", "paths-"), ("shadows.jsonl", "shadow-paths-")):
+        try:
+            with open(os.path.join(folder, f)) as h: R = [json.loads(l) for l in h if l.strip()]
+            todo = {(r["mint"], r["ts"]): r for r in R if r.get("own") and not set(FURTHER) <= set(r["lines"])}; n = 0
+            for p in sorted(os.listdir(folder)) if todo else ():
+                if not p.startswith(start): continue
+                with open(os.path.join(folder, p)) as h:
+                    for l in h:
+                        j = json.loads(l) if l.strip() else {}; r = todo.get((j.get("mint"), j.get("ts")))
+                        if r: r["lines"] = {**{k: r["lines"].get(k, v) for k, v in result({**j, "own": r["own"]}).items()}, **r["lines"]}; n += 1
+            if n:
+                with open(os.path.join(folder, f + ".tmp"), "w") as h: h.writelines(json.dumps(r, separators=(",", ":")) + "\n" for r in R)
+                os.replace(os.path.join(folder, f + ".tmp"), os.path.join(folder, f)); print("sell line test: added lines to", n, "coins in", f, flush=True)
+        except FileNotFoundError: pass
+        except Exception as e: print("sell line test:", str(e)[:80], flush=True)
 
 
 def trust(j, x, y, now):
@@ -63,7 +84,7 @@ def trust(j, x, y, now):
 
 class Lines:
     def __init__(self, run, feed, clock=time.time, pools=None, scratch=None):
-        self.dir, self.feed, self.clock, self.lock = os.path.join(run, "lines"), feed, clock, threading.RLock(); self.file = os.path.join(self.dir, "open.json"); self.saved = 0; os.makedirs(self.dir, exist_ok=True)
+        self.dir, self.feed, self.clock, self.lock = os.path.join(run, "lines"), feed, clock, threading.RLock(); self.file = os.path.join(self.dir, "open.json"); self.saved = 0; os.makedirs(self.dir, exist_ok=True); fill(self.dir)
         self.scratch = scratch or os.path.join(tempfile.gettempdir(), "sell-lines" + os.path.abspath(run).replace(os.sep, "-") + ".json"); self.open = {}
         for n in (self.scratch, self.file):        # the first one is newer, but only exists when the bot started again on the same machine
             try:
@@ -160,5 +181,5 @@ def summary(run, round_, now=(), ghosts=0, first=None):
     except FileNotFoundError: pass
     n = len(R); mean = lambda x: sum(x) / len(x) if x else None
     def row(name, x, t): s = sorted(x); return {"name": name, "avg": mean(x), "rest": mean(s[:-3]) if n > 3 else None, "wins": sum(v > 0 for v in x), "held": sorted(t)[len(t) // 2] if t else None}
-    coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"].get(OWN, r["lines"]["Live rule"])[0], "best": max(((v[0], k) for k, v in r["lines"].items()))} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
-    return {"missed": missed(run, round_, R, ghosts, first), "n": n, "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in ([OWN] if any(OWN in r["lines"] for r in R) else []) + list(LINES)]}
+    coins = [{"name": r["name"], "mint": r["mint"], "ts": r["ts"], "real": r["real"][0], "live": r["lines"].get(OWN, r["lines"]["Live rule"])[0], "best": max(((v[0], k) for k, v in r["lines"].items()), key=lambda x: x[0])} for r in sorted(R, key=lambda r: -r["ts"])[:150]]
+    return {"missed": missed(run, round_, R, ghosts, first), "n": n, "fast": sum(fast(r.get("own")) for r in R), "following": len(now), "now": list(now), "coins": coins, "real": row("Real sales", [r["real"][0] for r in R], [r["real"][1] for r in R]), "lines": [row(k, *([r["lines"][k][i] for r in R if k in r["lines"]] for i in (0, 1))) for k in ([OWN, *FURTHER] if any(OWN in r["lines"] for r in R) else []) + list(LINES)]}
