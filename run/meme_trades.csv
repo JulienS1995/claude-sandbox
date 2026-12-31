@@ -40,3 +40,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 10:24 UTC,BUY,2027,J33b5uCL98eKCkyQnXkbEtkDfViPsE1e5UHcRdtGtN9Y,1.4317338379724025e-05,7.4382,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-31 10:25 UTC,SELL,2027,J33b5uCL98eKCkyQnXkbEtkDfViPsE1e5UHcRdtGtN9Y,1.5939485547048573e-05,8.2809,0.8427,sell line
 2026-12-31 13:58 UTC,BUY,SOLTUBE,54fi1369ADjygAFZ8isizfSqYGNQxts4mEh6Tm3wpump,3.56149097081006e-05,7.5205,0.0,"new coin, broke out, then fell 27% from its high"
+2026-12-31 13:59 UTC,SELL,SOLTUBE,54fi1369ADjygAFZ8isizfSqYGNQxts4mEh6Tm3wpump,3.0952190732464054e-05,6.5359,-0.9846,sell line
