@@ -10,3 +10,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 14:56 UTC,BUY,FUN,CBSU8LCi1NQnaKUHG5ZjVPrxan1UGeNp19kgm1spump,6.045673935905762e-05,9.7625,0.0,"new coin, broke out, then fell 28% from its high"
 2026-12-31 14:56 UTC,SELL,FUN,CBSU8LCi1NQnaKUHG5ZjVPrxan1UGeNp19kgm1spump,6.192119680129612e-05,9.9989,0.2365,stop
 2026-12-31 15:05 UTC,BUY,FOG,sumsxd65ExxJQLGoha2QrmPqEh4nhr8hg3SuDpPpump,1.5360071608298252e-05,9.7861,0.0,"new coin, broke out, then fell 41% from its high"
+2026-12-31 15:05 UTC,SELL,FOG,sumsxd65ExxJQLGoha2QrmPqEh4nhr8hg3SuDpPpump,1.7745079769292128e-05,11.3056,1.5195,sell line
