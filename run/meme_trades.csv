@@ -26,3 +26,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 02:25 UTC,BUY,POOTIN,Ht6YUSsVQdd3vfMXBPXETAPJB57JhhgYStXhg4YTpump,1.831217217158846e-05,8.0604,0.0,"new coin, broke out, then fell 27% from its high"
 2026-12-31 02:25 UTC,SELL,POOTIN,Ht6YUSsVQdd3vfMXBPXETAPJB57JhhgYStXhg4YTpump,1.5737671984315078e-05,6.9272,-1.1332,stop
 2026-12-31 02:41 UTC,BUY,land,HCqB46RYLeCtpVMU94NzFhuRrMaghsR3VCzUEXMtpump,2.26425822655325e-05,7.9471,0.0,"new coin, broke out, then fell 26% from its high"
+2026-12-31 02:43 UTC,SELL,land,HCqB46RYLeCtpVMU94NzFhuRrMaghsR3VCzUEXMtpump,2.1084674441690745e-05,7.4003,-0.5468,crashed past the sell line between checks
