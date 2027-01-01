@@ -44,3 +44,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 22:41 UTC,BUY,FABRICE,5QJseXYqGsUQ15if9LSTsWsgtJKujXUuo16qZmJspump,2.0895131129072494e-05,10.1389,0.0,"new coin, broke out, then fell 29% from its high"
 2027-01-01 22:42 UTC,BUY,CLAUDETERM,2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump,3.5376035482860365e-05,10.0766,0.0,"new coin, broke out, then fell 26% from its high"
 2027-01-01 22:45 UTC,SELL,CLAUDETERM,2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump,3.2889921652859896e-05,9.3685,-0.7082,sell line
+2027-01-01 22:48 UTC,SELL,FABRICE,5QJseXYqGsUQ15if9LSTsWsgtJKujXUuo16qZmJspump,2.1576404847159053e-05,10.4695,0.3306,sell line
