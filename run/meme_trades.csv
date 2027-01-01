@@ -38,3 +38,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 19:43 UTC,BUY,SRO,Fk4TqrPYkcGbdChK5HWFY8X5xEd7UZbz5j6REkadpump,4.129237726918309e-05,9.8921,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-01 19:44 UTC,SELL,SRO,Fk4TqrPYkcGbdChK5HWFY8X5xEd7UZbz5j6REkadpump,4.4139609608114326e-05,10.5742,0.6821,sell line
 2027-01-01 20:11 UTC,BUY,BUTTCOIN,3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump,6.207113470496684e-05,9.9603,0.0,"new coin, broke out, then fell 27% from its high"
+2027-01-01 20:12 UTC,SELL,BUTTCOIN,3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump,5.98182886800125e-05,9.5988,-0.3615,sell line
