@@ -5,7 +5,7 @@ def get(u):
     with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"paper-bot research","Accept-Encoding":"gzip","Accept":"application/json"}),timeout=25) as r:
         b=r.read();return json.loads(gzip.decompress(b) if b[:2]==b"\x1f\x8b" else b)
 for i,(m,pool,born,ok) in enumerate(A):
-    if time.time()-t0>78*60:break
+    if time.time()-t0>70*60:break
     for k in range(4):
         try:
             j=get(f"https://api.geckoterminal.com/api/v2/networks/solana/pools/{pool}/ohlcv/minute?aggregate=5&limit=1000&before_timestamp={born+300*1000}");out[m]=[born,ok,j["data"]["attributes"]["ohlcv_list"]];break
