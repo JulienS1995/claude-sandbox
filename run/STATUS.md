@@ -1,13 +1,12 @@
 # Paper bot status
 
-**$99.24** (-0.8%) vs holding half BTC, half SOL: **$96.69** (-3.3%)
+**$99.20** (-0.8%) vs holding half BTC, half SOL: **$96.85** (-3.1%)
 
 - State: running
 - Started: 2026-12-31 14:09 UTC
-- Last check: 2027-01-01 16:26 UTC
-- Cash: $83.34
-- Closed trades: 15, 5 won
-- Coins looked at: 593, bought: 16
-- Holding goatbrain: +78.3%
+- Last check: 2027-01-01 16:29 UTC
+- Cash: $99.20
+- Closed trades: 16, 6 won
+- Coins looked at: 595, bought: 16
 
 Simulated money. No real orders are placed.
