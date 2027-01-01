@@ -36,3 +36,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 19:30 UTC,BUY,yang,4yMeyarBkne8wN3CNbb4GWGXQx1gk3yGKNDb5D3pump,1.5129448948033318e-05,9.8583,0.0,"new coin, broke out, then fell 26% from its high"
 2027-01-01 19:30 UTC,SELL,yang,4yMeyarBkne8wN3CNbb4GWGXQx1gk3yGKNDb5D3pump,1.5782852410070723e-05,10.284,0.4258,sell line
 2027-01-01 20:11 UTC,BUY,BUTTCOIN,3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump,6.430623935635438e-05,9.9009,0.0,"new coin, broke out, then fell 28% from its high"
+2027-01-01 20:11 UTC,SELL,BUTTCOIN,3FKKtAfaMnzbdkXF2JKUzD8tmtwX9UAbMCisb8Hopump,5.9590165173894084e-05,9.1748,-0.7261,sell line
