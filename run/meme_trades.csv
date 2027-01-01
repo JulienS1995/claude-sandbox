@@ -17,3 +17,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 02:04 UTC,SELL,KEN,4XmA9SrxsG9T5qSau5siTUhdYSHKesvtMxudazNHpump,1.9990117033766264e-05,7.4056,-2.2951,stop
 2027-01-01 06:42 UTC,BUY,MARGARET,2QdssqtHorHBGmAwa65TjJ6k8K5ub6omZAYNnfdWpump,9.03466804196472e-05,9.4711,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-01 06:42 UTC,SELL,MARGARET,2QdssqtHorHBGmAwa65TjJ6k8K5ub6omZAYNnfdWpump,8.236920055309516e-05,8.6349,-0.8363,sell line
+2027-01-01 07:08 UTC,BUY,Dex,7vot5ePUwwmYK3oQme84nmAPB1S7ggcMkbC2gF2fpump,5.775148318610974e-05,9.3875,0.0,"new coin, broke out, then fell 34% from its high"
