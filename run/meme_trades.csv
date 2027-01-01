@@ -23,3 +23,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 08:31 UTC,SELL,Ekko,BDNTHystfZsb28irpUcwmyumcqgmsaLZYYUWFBZhpump,3.179492173485586e-05,8.5836,-0.8579,sell line
 2027-01-01 12:35 UTC,BUY,Cosmo,9PxHHNVWsk3L6KWF6jV58trHrQ9GSvQk2vk6e5M8mv2F,2.6423432351955992e-05,9.3557,0.0,"new coin, broke out, then fell 25% from its high"
 2027-01-01 12:36 UTC,SELL,Cosmo,9PxHHNVWsk3L6KWF6jV58trHrQ9GSvQk2vk6e5M8mv2F,2.3574422758433476e-05,8.3469,-1.0087,stop
+2027-01-01 14:49 UTC,BUY,Grandpa,4az1CQzkA3sW9TgE8Pw6Her9SZppzCDG8vMgD61Epump,4.256272028675587e-05,9.2548,0.0,"new coin, broke out, then fell 37% from its high"
