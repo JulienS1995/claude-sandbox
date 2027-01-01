@@ -19,3 +19,4 @@ time,side,coin,mint,price,value,pnl,why
 2026-12-31 21:48 UTC,SELL,PROOF,rr6MxPMh1qrb6JhuB2hXLwwqqxZiRMUfkHgLtaPpump,1.1920573926594093e-05,8.8349,-0.8685,stop
 2027-01-01 00:12 UTC,BUY,neko,8Wa5FLfybAhcQjvQkzxKEu9QQ62w2beANtDkR9Mxpump,3.504859429555194e-05,9.6165,0.0,"new coin, broke out, then fell 26% from its high"
 2027-01-01 00:12 UTC,SELL,neko,8Wa5FLfybAhcQjvQkzxKEu9QQ62w2beANtDkR9Mxpump,3.591341936765537e-05,9.8538,0.2373,sell line
+2027-01-01 02:31 UTC,BUY,free,no8XwMvnRRmRs9HSDPNPXWvqghp9cn49QpKyLT7pump,8.569177245729778e-05,9.6402,0.0,"new coin, broke out, then fell 29% from its high"
