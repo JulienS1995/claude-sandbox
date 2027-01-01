@@ -70,6 +70,18 @@ class S(unittest.TestCase):
             f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.RUN = tempfile.mkdtemp(); s = meme.new_state(conf); meme.step(s, conf, T, f)
             self.assertIn(A, s["open"]); f2 = tb.Feed([tb.pair(A, .8)], {A: tb.report()}); meme.step(s, conf, T + 30, f2, find=False); self.assertEqual((s["open"], naps), ({}, want)); self.assertEqual([r["land"] for r in s["out"] if r["kind"] == "trade"], want[1:])
 
+    def test_coin_against_another_token(self):
+        """Coins that trade against another token instead of SOL: the launch feed can name the wrong one of the two. Seen on January 1, 2027."""
+        Z = lambda m, *v: [{"mint": m, "uiTokenAmount": {"uiAmount": x}} for x in v]; X = lambda *z: {"meta": {"postTokenBalances": sum(z, [])}}; Q, N_ = "Q" * 40, "N" * 40
+        odd = X(Z(Q, 2753325.2, 700428.9, 11232.9), Z(N_, None, 202802195.5)); sol = X(Z(A, None, 205738528.), Z(meme.SOL, 17.5, 67.8)); self.assertEqual([bot.launched(x) for x in (odd, sol, X(Z(Q, 5.)), None, {})], [N_, A, None, None, None])
+        for first, tx, want in ((Q, odd, {N_}), (N_, odd, {N_}), (A, sol, {A}), (Q, None, {Q})):
+            L = bot.Launches(lambda: iter([]), None); L.chain = lambda s: tx; L.new[first] = 5; old, bot.time.sleep = bot.time.sleep, lambda s: None
+            try: L.right(first, "sig", 5)
+            finally: bot.time.sleep = old
+            self.assertEqual(set(L()), want)
+        p = tb.pair(N_); p["quoteToken"] = {"address": Q}; p.update(dexId="pumpswap", pairAddress="P"); w = {**p, "dexId": "orca", "liquidity": {"usd": 9e9}}; u = tb.pair(N_, 3.); q = lambda *r, ask=(N_,): meme.quotes(lambda url: list(r), list(ask))
+        self.assertEqual(q(p, w)[N_]["pool"], p["pairAddress"]); self.assertEqual(q(w), {}); self.assertEqual(q(p, u)[N_]["price"], 3.); self.assertEqual(q(p, ask=(Q,)), {})      # a pool against SOL comes first, and asking for the other token does not bring the coin
+
     def test_goal_line_and_eight_hours(self):
         """The tracked line that sells everything at +8%, and the closed hours of the smart bot until 8 am."""
         P = lambda *v: [[i, x, x] for i, x in enumerate(v)]; L = lines.LINES["Stop 10%, all sold at +8%"]

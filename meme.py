@@ -112,18 +112,20 @@ def discover(get, page=None, pads=None):
 
 
 def quotes(get, mints):
-    """Deepest SOL or USDC pool for each coin. Coins with no pool are simply absent."""
-    out = {}; mints = list(dict.fromkeys(mints))
+    """Deepest SOL or USDC pool for each coin. A coin that only trades against another token, like DIABLO against SPCX, gets its deepest pool on pump.fun's exchange. Coins with no pool are simply absent."""
+    best = {}, {}; mints = list(dict.fromkeys(mints))
     for i in range(0, len(mints), 30):
         for p in get(f"{DEX}/tokens/v1/solana/" + ",".join(mints[i:i + 30])) or []:
             m = (p.get("baseToken") or {}).get("address"); price = num(p.get("priceUsd")); liq = num((p.get("liquidity") or {}).get("usd"))
-            if (p.get("quoteToken") or {}).get("address") not in (SOL, USDC) or not price or liq is None: continue
+            if (p.get("quoteToken") or {}).get("address") is None or m not in mints or not price or liq is None: continue
+            pair = p["quoteToken"]["address"] not in (SOL, USDC); out = best[pair]
+            if pair and p.get("dexId") != "pumpswap": continue
             if m not in out or liq > out[m]["liq"]:
                 t = (p.get("txns") or {}).get("h1") or {}
                 out[m] = {"pool": p.get("pairAddress"), "name": clean(p["baseToken"].get("symbol")), "price": price, "liq": liq, "cap": num(p.get("marketCap")) or num(p.get("fdv")), "born": num(p.get("pairCreatedAt")),
                           "vol": num((p.get("volume") or {}).get("h1")) or 0, "buys": num(t.get("buys")) or 0, "sells": num(t.get("sells")) or 0,
                           "h1": num((p.get("priceChange") or {}).get("h1")), "m5": num((p.get("priceChange") or {}).get("m5")) or 0}
-    return out
+    return {**best[1], **best[0]}
 
 
 JUP = "https://lite-api.jup.ag/price/v3?ids="

@@ -93,19 +93,44 @@ def messages(host="pumpportal.fun", path="/api/data", ask="subscribeMigration"):
 
 class Launches:
     """The coins that reached the exchange while the bot was running. A dropped line is opened again; without it the bot still finds coins in the lists, only later."""
-    def __init__(self, source=messages, pause=10): self.new, self.source, self.pause = {}, source, pause; threading.Thread(target=self.listen, daemon=True).start()
+    def __init__(self, source=messages, pause=10, chain=None): self.new, self.source, self.pause, self.chain = {}, source, pause, chain; threading.Thread(target=self.listen, daemon=True).start()
 
     def listen(self):
         while True:
             try:
                 for t in self.source():
                     j = json.loads(t)
-                    if j.get("txType") == "migrate" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(j.get("mint"))): self.new[j["mint"]] = int(time.time())
+                    if j.get("txType") == "migrate" and re.fullmatch(r"[1-9A-HJ-NP-Za-km-z]{32,44}", str(j.get("mint"))):
+                        now = int(time.time()); self.new[j["mint"]] = now
+                        if self.chain and j.get("signature"): threading.Thread(target=self.right, args=(j["mint"], str(j["signature"]), now), daemon=True).start()
             except Exception as e: print("launch feed:", str(e)[:80], flush=True)
             if self.pause is None: return
             time.sleep(self.pause)
 
+    def right(self, m, sign, at, wait=4):
+        """A coin that trades against another token instead of SOL can come with the address of that other token: DIABLO on January 1, 2027, came as SPCX. The launch itself tells: the new coin is the one whose starting account was just emptied."""
+        for k in range(4):
+            time.sleep(wait * (k + 1))
+            try: x = launched(self.chain(sign))
+            except Exception as e: print("launch:", str(e)[:80], flush=True); continue
+            if x and x != m:
+                self.new[x] = at; print("launch feed said", m[:8], "but the new coin is", x[:8], flush=True)
+                if self.new.get(m) == at: del self.new[m]
+            if x: return
+
     def __call__(self): return dict(self.new)
+
+
+def transaction(sign):
+    b = {"jsonrpc": "2.0", "id": 1, "method": "getTransaction", "params": [sign, {"encoding": "jsonParsed", "maxSupportedTransactionVersion": 1, "commitment": "confirmed"}]}
+    with urllib.request.urlopen(urllib.request.Request(Feed.RPC, json.dumps(b).encode(), {"Content-Type": "application/json", "User-Agent": "paper-bot"}), timeout=10) as r: return json.load(r).get("result")
+
+
+def launched(x):
+    """The new coin in the transaction that moved it to the exchange: one of its accounts is empty now, another holds over 100 million of them. None when that does not fit exactly one coin."""
+    B = {}
+    for z in ((x or {}).get("meta") or {}).get("postTokenBalances") or []: B.setdefault(z["mint"], []).append(z["uiTokenAmount"].get("uiAmount") or 0)
+    f = [m for m, v in B.items() if m not in (meme.SOL, meme.USDC) and min(v) == 0 and max(v) >= 1e8]; return f[0] if len(f) == 1 else None
 
 
 class Orders:
@@ -597,7 +622,7 @@ def main():
             return
         if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
         m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
-    new_round(c, conf.get("round", 1), same=conf.get("same_rules", False)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.GROW = meme.GROW or (Growth().start() if c["grow_from"] else None); meme.BORN = meme.BORN or Launches(); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
+    new_round(c, conf.get("round", 1), same=conf.get("same_rules", False)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); meme.GROW = meme.GROW or (Growth().start() if c["grow_from"] else None); meme.BORN = meme.BORN or Launches(chain=transaction); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
         s = cycle(); looks = 0
