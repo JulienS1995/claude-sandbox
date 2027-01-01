@@ -1,10 +1,10 @@
 # Paper bot status
 
-**$97.04** (-3.0%) vs holding half BTC, half SOL: **$96.96** (-3.0%)
+**$97.04** (-3.0%) vs holding half BTC, half SOL: **$96.92** (-3.1%)
 
 - State: running
 - Started: 2026-12-31 05:35 UTC
-- Last check: 2027-01-01 05:20 UTC
+- Last check: 2027-01-01 05:24 UTC
 - Cash: $97.04
 - Closed trades: 12, 6 won
 - Coins looked at: 526, bought: 12
