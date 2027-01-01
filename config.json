@@ -1,0 +1,29 @@
+{
+  "mode": "paper",
+  "version": 27,
+  "round": 10,
+  "same_rules": true,
+  "count": 12,
+  "rules": {
+    "only_new": true,
+    "alt_max_open": 0,
+    "run_keep": 0,
+    "young": {
+      "from": 0.2,
+      "until": 0.5,
+      "part": 1.0,
+      "min_age_hours": 0.05,
+      "min_liquidity": 6000,
+      "min_trades": 20,
+      "min_buy_share": 0.0,
+      "brk_minutes": 5,
+      "dip_floor": 0.25,
+      "dip_minutes": 15
+    },
+    "max_one_wallet": 4,
+    "sell_land": 0.5,
+    "buy_over": 0.03
+  },
+  "watch_seconds": 235,
+  "look_seconds": 60
+}
