@@ -7,7 +7,7 @@ Alts:  verified, established coins worth $1 million to $10 billion. Bought when 
 Prices and trading: Jupiter and DexScreener. Contract and holder safety: RugCheck. All public, no key.
 Missing safety data counts as a failed check. There is no wallet and no order code here.
 """
-import math, re, threading, time
+import math, random, re, threading, time
 from datetime import datetime, timedelta, timezone
 try: from zoneinfo import ZoneInfo; MONTREAL = ZoneInfo("America/Toronto")
 except Exception: MONTREAL = timezone(timedelta(hours=-5))      # no list of time zones on this machine: winter time
@@ -35,7 +35,7 @@ DEFAULTS = {
     "shut_from": None, "shut_until": 4,      # nothing is bought between these hours in Montreal, held coins are sold as always. None: always open
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
-    "real_orders": True, "land_seconds": 2.0, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
+    "real_orders": True, "land_seconds": 2.0, "sell_land": None, "sell_slow": 0.1, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # sell_land: seconds a sale takes instead, on the smart bot 0.5 since January 1, 2027 (Jupiter: 0.05 to 0.4 seconds to land, 95% of swaps done within 2). `sell_slow`: this part of the sales still takes land_seconds. Worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
     "cost_per_side": 0.015,       # only without an answer from Jupiter: fees and slippage, before price impact
     # how often to look again
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300, "rebuy_hours": 0.5, "alt_rebuy_hours": 2.0,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -342,21 +342,26 @@ def quote(get, a, b, n):
             nap(1)
 
 
-def order(get, c, a, b, n, slip, low=None):
+def sale_time(c):
+    """Seconds a sale needs to land, drawn for each sale."""
+    return c["land_seconds"] if c.get("sell_land") is None or random.random() < c["sell_slow"] else c["sell_land"]
+
+
+def order(get, c, a, b, n, slip, low=None, land=None):
     """One swap as it would go on chain: quoted now, filled at the quote a moment later. Returns (units received, price move while landing), or a word when it fails, or None without Jupiter.
     `low(units)`: the fewest units to accept. A quote already under it is never sent, so it costs nothing."""
     x = quote(get, a, b, n)
     if x is None: return None
     if not x: return "no route"
     if low and x < low(x): return "too dear"
-    nap(c["land_seconds"]); y = quote(get, a, b, n)
+    nap(c["land_seconds"] if land is None else land); y = quote(get, a, b, n)
     if y is None: return None
     if y < x * (1 - slip) or low and y < low(x): return "slipped"
     return y, y / x
 
 
 class Sent:
-    """An order on its way. It takes 2 to 3 seconds to land, and the price checks on the other coins go on meanwhile."""
+    """An order on its way. It takes 2 to 3 seconds to land (most sales of the smart bot under 1), and the price checks on the other coins go on meanwhile."""
     def __init__(self, job, keep): self.job, self.keep, self.answer, self.at = job, keep, None, time.time(); self.t = threading.Thread(target=self.run, daemon=True); self.t.start()
 
     def run(self):
@@ -503,7 +508,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
             elif low and p["miss"] >= 3 and now - p["gone"] >= c["gone_after"]: q = {"price": p["last"], "liq": p["liq"], "pool": p["pool"]}; why, px = "no price for a minute", fill(p["last"], p["qty"] * p["last"], p["liq"], c, False)
         if why: sell[m] = why, px, q, part
     for m, x in sell.items():
-        if x[2] and s["open"][m].get("raw") and c.get("real_orders") and m not in SENT: SENT[m] = Sent(lambda a=(get, c, m, USDC, s["open"][m]["raw"] * x[3], 1 if kill else c["sell_slip"]): order(*a), x)
+        if x[2] and s["open"][m].get("raw") and c.get("real_orders") and m not in SENT: SENT[m] = Sent(lambda a=(get, c, m, USDC, s["open"][m]["raw"] * x[3], 1 if kill else c["sell_slip"], None, s["open"][m].update(land=sale_time(c)) or s["open"][m]["land"]): order(*a), x)
     sent = {}
     for m in [m for m in s["open"] if m in SENT]:           # all sales go out at the same time, and count once they have landed
         x = landed(m, kill or not live(get)); sell.pop(m, None)
@@ -531,7 +536,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {"young": 1} if p.get("young") else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
                        "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), **{k: p[k] for k in ("floor", "turn", "grow", "wide") if k in p}, **({"part": part} if part < 1 else {"run": p["run"], "part": c["run_keep"]} if p.get("run") else {}), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
         ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
-        s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "ticks": FEED.ticks(m) if FEED else []})
+        s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "land": p.get("land"), "ticks": FEED.ticks(m) if FEED else []})
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
     s["seen"] = {m: t for m, t in s["seen"].items() if now - t < c["retry_hours"] * 3600}; s["met"] = {m: t for m, t in s.get("met", {}).items() if now - t < 86400}
     s["sold"] = {m: t for m, t in s.get("sold", {}).items() if now < t}

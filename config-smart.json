@@ -1,6 +1,6 @@
 {
   "mode": "paper",
-  "version": 6,
+  "version": 7,
   "round": 2,
   "count": 2,
   "rules": {
@@ -29,7 +29,8 @@
     "shut_from": 0,
     "shut_until": 4,
     "min_launch": 300,
-    "look_every": 5
+    "look_every": 5,
+    "sell_land": 0.5
   },
   "watch_seconds": 235,
   "look_seconds": 60

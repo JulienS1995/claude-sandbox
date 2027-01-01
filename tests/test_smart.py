@@ -5,7 +5,7 @@ import bot, dashboard, lines, meme
 from datetime import datetime
 from tests import test_bot as tb
 A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
-C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch", "look_every"}
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch", "look_every", "sell_land"}
 at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
 
 
@@ -60,6 +60,15 @@ class S(unittest.TestCase):
         W = lambda n, *x: open(os.path.join(run, n), "w").write("".join(json.dumps(v) + "\n" for v in x)); G = lambda n: [json.loads(l) for l in open(os.path.join(run, n))]; os.makedirs(run + "/lines"); W("lines/results.jsonl", {**h, "lines": old}, o2); W("lines/paths-2026-12-31.jsonl", {**h, "path": P}); lines.fill(run + "/lines")
         a, b = G("lines/results.jsonl"); self.assertEqual({k: v for k, v in a["lines"].items() if k not in lines.FURTHER}, old); self.assertEqual(a["lines"]["Smart rule, 30 points"][0], 68.); self.assertEqual(b, o2); m = os.stat(run + "/lines/results.jsonl").st_mtime_ns; lines.fill(run + "/lines"); self.assertEqual(os.stat(run + "/lines/results.jsonl").st_mtime_ns, m)
         W("lines/results.jsonl", a); s = lines.summary(run, 2); self.assertEqual(([k["name"] for k in s["lines"]][:4], s["fast"], s["n"]), (["Smart rule", *lines.FURTHER, "Live rule"], 1, 1))
+
+    def test_faster_sales(self):
+        """The smart bot's sales land after half a second, 1 in 10 after 2 seconds. Its buys, and both orders of the breakout bot, take 2 seconds as before."""
+        b, c = {**meme.DEFAULTS, **C0["rules"]}, {**meme.DEFAULTS, **C["rules"]}; self.assertEqual({meme.sale_time(b) for _ in range(200)}, {2.}); n = [meme.sale_time(c) for _ in range(4000)]; self.assertEqual(set(n), {.5, 2.}); self.assertTrue(.07 < n.count(2.) / 4000 < .13)
+        old, q0, Q0 = meme.nap, meme.quote, meme.random.random; self.addCleanup(lambda: (setattr(meme, "nap", old), setattr(meme, "quote", q0), setattr(meme.random, "random", Q0))); naps = []; meme.nap = naps.append; meme.quote = lambda get, a, b, n: n * 1000 if a == meme.USDC else n / 1000
+        for conf, draw, want in ((b, .5, [2., 2.]), (c, .5, [2., .5]), (c, .05, [2., 2.])):
+            naps.clear(); meme.random.random = lambda: draw; meme.GROW = type("G", (), {"want": [], "launch": lambda s, m: 900, "__call__": lambda s, m: 10.})(); conf = {**conf, "wait": False, "only_new": False, "shut_from": None, "real_orders": True}; px = {A: 1.}
+            f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.RUN = tempfile.mkdtemp(); s = meme.new_state(conf); meme.step(s, conf, T, f)
+            self.assertIn(A, s["open"]); f2 = tb.Feed([tb.pair(A, .8)], {A: tb.report()}); meme.step(s, conf, T + 30, f2, find=False); self.assertEqual((s["open"], naps), ({}, want)); self.assertEqual([r["land"] for r in s["out"] if r["kind"] == "trade"], want[1:])
 
     def test_short_dip(self):
         """A dip of 15 seconds between two looks of 30 seconds, like goatbrain: only the bot that looks every 5 seconds buys it."""

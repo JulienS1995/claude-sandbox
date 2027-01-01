@@ -20,12 +20,13 @@ It starts with $100. After losing 40% in one day (UTC) it buys nothing until the
 
 ## The smart bot
 
-Since December 30, 2026. The same code and the same buying rules as the breakout bot, with four changes, so the two can be compared:
+Since December 30, 2026. The same code and the same buying rules as the breakout bot, with five changes, so the two can be compared:
 
 1. **Sell line by holder growth.** Holders up 1,500% or more in the last hour (Jupiter): the line starts 15% under the buy price and follows 25 points under the best gain. All other coins, and coins Jupiter does not know: 7% and 7 points.
 2. **Closed hours.** Nothing is bought between midnight and 4 am, Montreal time. Held coins are sold as always, and buy moments in those hours are followed without money.
 3. **Launch time** (since December 31, round 2). Only coins that took 5 minutes or more from their launch to the exchange. In 192 coins, 35% of the faster ones crashed within an hour, 6% of the others.
 4. **Faster looks** (since January 1, 2027, in the middle of round 2, money and count went on). Each waiting coin is looked at every 5 seconds instead of every 30, so short dips are not missed. On 542 recorded coins the average trade lost 2.9% instead of 4.7% with a 10% line, 3.0% instead of 4.1% with a 7% line.
+5. **Faster sales** (since January 1, 2027, also in the middle of round 2). A sale is filled at Jupiter's quote 0.5 seconds after the decision instead of 2, and still after 2 seconds for 1 in 10. Jupiter says its swaps land in 0.05 to 0.4 seconds and 95% are done within 2. The $0.02 per try covers the tip for speed (99 of 100 tips on Solana were under $0.01 on January 1, 2027). Buys still take 2 seconds. This changes the simulation, not the strategy.
 
 Its settings are in `config-smart.json`, its results on the branch `smart-data`, its program in `cycle-smart.sh` and `.github/workflows/smart-bot.yml`. The breakout bot was reset to $100 at the same time (round 9, same rules as round 8). It was reset to $100 again on December 31, 2026 (round 10), still with the same rules.
 
