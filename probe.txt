@@ -1,5 +1,84 @@
-19 messages
-{"message": "Subscribed to 'migration' events."}
-{"signature": "34wuUzrNnqKnTGh8DzQ6ivyX1Z8ghcFjkznTZhXbLc14BX97GRtd6NX6wJ8SX28KvVYVgb2UikrboQtxBiXvpMGp", "mint": "mdYyBkhhYUdghMYsK5Q2AvqwjLoCFwoCngJDWAppump", "txType": "migrate", "pool": "pump-amm"}
-{"signature": "fA6TDWD67oLMczJcyYN5PSEHEQLnWR7Wuh12nFN9HSxVjBep12VaUAXZmncUo5dp7376dLADrF65U21bQxqx1B8", "mint": "7wUQimVaHhfk25cqb5aokj4V2H9S9YY49QiZqDZ15YM1", "txType": "migrate", "pool": "pump-amm"}
-ODD NOVALUE pad pump.fun reached exchange s ago 75927 {"signature": "5YptQoEnBq8EqsjDUvBC9Zp3p9RUVttWywM2JoPuVFqHe5Jpmhu4kLFdE1EsRtL9JudqLQQe2Xgzb4NkvsTQheXS", "mint": "5vgBtxiHrh8MSJjDXL7wbT1Yzx7nR1o1CERUXiVWeCsq", "txType": "migrate", "pool": "pump-amm"}
+pages 40
+
+feed says mdYyBkhhYUdghMYsK5Q2AvqwjLoCFwoCngJDWAppump | 0.13 s, block time 1798842035
+    mdYyBkhhYUdghMYsK5Q2AvqwjLoCFwoCngJDWAppump [(6, None, '5vgpCJ'), (6, 205738528.04323, 'GXzKPJ')]
+    So11111111111111111111111111111111111111112 [(9, 17.584505306, '5tJPKT'), (9, 67.88565662, 'GXzKPJ')]
+
+feed says 7wUQimVaHhfk25cqb5aokj4V2H9S9YY49QiZqDZ15YM1 | 0.12 s, block time 1798842162
+    7wUQimVaHhfk25cqb5aokj4V2H9S9YY49QiZqDZ15YM1 [(6, None, 'HMJZs1'), (6, 206899759.96662, 'EkDhmq')]
+    So11111111111111111111111111111111111111112 [(9, 17.584505322, '46q3Rs'), (9, 67.405952498, 'EkDhmq')]
+
+feed says 2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump | 0.14 s, block time 1798842188
+    So11111111111111111111111111111111111111112 [(9, 69.654539216, '6MWv7k'), (9, 17.584506051, '56VREA')]
+    2a3h56nrvmazsszXV94mooazRw8kkcDpAuxwMFzSpump [(6, None, 'SnbC74'), (6, 201566924.513179, '6MWv7k')]
+
+feed says 5h743fxZqruLtC2BHHDQM25u5tKkhrVsX2kPVwVfpump | 0.14 s, block time 1798842354
+    5h743fxZqruLtC2BHHDQM25u5tKkhrVsX2kPVwVfpump [(6, None, '9DneQf'), (6, 205533191.153849, 'GsYdoo')]
+    So11111111111111111111111111111111111111112 [(9, 67.971047001, 'GsYdoo'), (9, 17.584505785, '4HBBmB')]
+
+feed says 7n9yUPaKTX25yxW1USaE4ZKqm9UEYqzFbmcE5Zcspump | 0.12 s, block time 1798842438
+    7n9yUPaKTX25yxW1USaE4ZKqm9UEYqzFbmcE5Zcspump [(6, 206900000.0, '5gduUF'), (6, None, 'ZkAKjV')]
+    So11111111111111111111111111111111111111112 [(9, 0.419227298, '5gduUF')]
+
+feed says BPwvopkNpKbEYk5JowLhPmpLLYvfyVvUrnBUYLDAgwtX | 0.13 s, block time 1798842495
+    BPwvopkNpKbEYk5JowLhPmpLLYvfyVvUrnBUYLDAgwtX [(6, None, 'Ej6V99'), (6, 206900000.0, '64jkFA')]
+    So11111111111111111111111111111111111111112 [(9, 0.108566045, '64jkFA')]
+
+feed says GuCvYdhRQK2cQXursA2BDW2XfCFpiJpfwdQuNzFJpump | 0.12 s, block time 1798842601
+    So11111111111111111111111111111111111111112 [(9, 17.584505397, '3UqBQk'), (9, 69.098997177, 'HFWF69'), (9, 0.42172131, 'GXPFM2'), (9, 0.081085828, 'CWNYbh')]
+    GuCvYdhRQK2cQXursA2BDW2XfCFpiJpfwdQuNzFJpump [(6, 202889598.703085, 'HFWF69'), (6, None, 'DcAWkD'), (6, 3962325.686246, 'CWNYbh')]
+
+feed says 8mvrCspmTJKkxLy6aoZx3ZpDL4vzEzd8tAjzk8J9pump | 0.12 s, block time 1798842851
+    So11111111111111111111111111111111111111112 [(9, 17.584505314, '3Yutst'), (9, 69.795574721, '4YeMSX')]
+    8mvrCspmTJKkxLy6aoZx3ZpDL4vzEzd8tAjzk8J9pump [(6, None, '5MVt2C'), (6, 201241579.404674, '4YeMSX')]
+
+feed says 7Lo9V5cm3ENVdQQSULpuZGytJ4bUPN8J8cDbArwz7pFj | 0.12 s, block time 1798843078
+    So11111111111111111111111111111111111111112 [(9, 0.28595347, '6bEhdq')]
+    7Lo9V5cm3ENVdQQSULpuZGytJ4bUPN8J8cDbArwz7pFj [(6, 206900000.0, '6bEhdq'), (6, None, '4gxgva')]
+
+feed says 7EJv6p6aKZmw4zWUTRZQ8ypLw51qszjkKzjtwKUmpump | 0.12 s, block time 1798843120
+    7EJv6p6aKZmw4zWUTRZQ8ypLw51qszjkKzjtwKUmpump [(6, 206862447.339589, 'BfXKvS'), (6, None, '7xYSE3')]
+    BGxDSEmB7QoovueNH6Fm2awsNw5JXoUaEx5mL7VcaECh [(6, 42126.035378, '7xYSE3'), (6, 2904764.924355, 'KgfEXp'), (6, 11137246.865184, 'BfXKvS')]
+
+feed says Ea61HTcc71AXXb6WRbTdm4kieYrLuGPjGZ4HCvNcLgd1 | 0.12 s, block time 1798843155
+    Ea61HTcc71AXXb6WRbTdm4kieYrLuGPjGZ4HCvNcLgd1 [(6, None, 'BWchQC'), (6, 206900000.0, '1UXnzd')]
+    So11111111111111111111111111111111111111112 [(9, 17.584505662, '6j5nwj'), (9, 67.405855203, '1UXnzd')]
+
+feed says 6hBmTUkwCbpoayayByNKZz4PHP3rsMPTVnfGKtA6pump | 0.13 s, block time 1798843205
+    6hBmTUkwCbpoayayByNKZz4PHP3rsMPTVnfGKtA6pump [(6, None, '7Q5ktY'), (6, 3969385.78241, 'CWNYbh'), (6, 202930614.21759, '65SCb7')]
+    So11111111111111111111111111111111111111112 [(9, 0.35948522, '5eHhjP'), (9, 69.08134348, '65SCb7'), (9, 17.584505741, '6rw7s3'), (9, 0.085649611, 'CWNYbh')]
+
+feed says EbyZ9z7GnSoEN8jwFfBQ3LqWakVqc9H8mHmg1t8Mpump | 0.12 s, block time 1798843221
+    EbyZ9z7GnSoEN8jwFfBQ3LqWakVqc9H8mHmg1t8Mpump [(6, 206900000.0, '6jRg4T'), (6, None, 'Evedfq')]
+    So11111111111111111111111111111111111111112 [(9, 4.171784856, '6jRg4T')]
+
+feed says Ejcgf6Ee1Hw1c7oLzkEn43Dhcqn7k1GGJEk3PdBXpump | 0.13 s, block time 1798843282
+    84BX7X5NWY56Sgt7FqLDeDwtJ3km2Edv7P5HU7Be5qvY [(6, 5230231.510728, '7bfYGh'), (6, 91195.665316, '2SZyoG'), (6, 25168323.593961, 'AoyGeu')]
+    Ejcgf6Ee1Hw1c7oLzkEn43Dhcqn7k1GGJEk3PdBXpump [(6, None, '2SZyoG'), (6, 172055266.861077, 'AoyGeu')]
+
+feed says EuLucJSbBMgXQxAnHcveFK2wzT25ND4uW9mQRVZYpump | 0.12 s, block time 1798843343
+    So11111111111111111111111111111111111111112 [(9, 69.085016399, '86iwkR'), (9, 1.068437805, '3BpXnf'), (9, 17.584505376, 'H34yQg'), (9, 0.081958343, 'CWNYbh')]
+    EuLucJSbBMgXQxAnHcveFK2wzT25ND4uW9mQRVZYpump [(6, 3977923.295603, 'CWNYbh'), (6, None, '8bVfwa'), (6, 202922076.704397, '86iwkR')]
+
+feed says 4mbL9b6i6A9VwDyTccgxZ8byYxbUS5QodbTY1RoEpump | 0.12 s, block time 1798843465
+    So11111111111111111111111111111111111111112 [(9, 68.319719859, 'F6QFnp'), (9, 17.584505538, 'Y1ugdK')]
+    4mbL9b6i6A9VwDyTccgxZ8byYxbUS5QodbTY1RoEpump [(6, None, '9PKkVy'), (6, 204698959.299617, 'F6QFnp')]
+
+feed says HHP9mms6U1hUJfP2ibWSeW3MKyNveDnDxXn9FywfnsNZ | 0.12 s, block time 1798843465
+    HHP9mms6U1hUJfP2ibWSeW3MKyNveDnDxXn9FywfnsNZ [(6, None, 'J59Ymy'), (6, 206900000.0, '54bza1')]
+    So11111111111111111111111111111111111111112 [(9, 0.012645038, '54bza1')]
+
+feed says 5vgBtxiHrh8MSJjDXL7wbT1Yzx7nR1o1CERUXiVWeCsq | 0.12 s, block time 1798843486
+    5vgBtxiHrh8MSJjDXL7wbT1Yzx7nR1o1CERUXiVWeCsq [(6, 2753325.240965, '5VkAwL'), (6, 700428.928555, '9uHiYK'), (6, 11232.906821, 'C6vCm4')]
+    Dm8aAeqUCgvTzoATEKiB87QWmqAkBD6pG8XMfU8ppump [(6, None, 'C6vCm4'), (6, 202802195.575144, '5VkAwL')]
+
+feed says DIABLO pool | 0.11 s, block time 1798841039
+    SPCXxcqXj6e5dJDVNovHN8744zkbhM2bYudU45BimGb [(6, 2.523879, 'J3K8HL'), (6, 0.026779, '9M4giF'), (6, 278.448988, 'VXN1VQ'), (6, 76.086182, '4Gcrke'), (6, 153.830774, '6J5kch'), (6, 116.970308, '2LP6Gh')]
+    6xsghHvAe5a6NAcCriVsyeWbDYoHn9xNsx4sGfVwpump [(6, 47116028.398243, 'VXN1VQ'), (6, 2.892685, 'HzJqv1')]
+    7fSfNW5LVLWJtjs7prSS4RB8t7uavyTwPy7hZfuAZatc [(6, 999999282.774016, 'HzJqv1'), (6, 717.225984, 'J3K8HL')]
+    Dw6jWCK37paFMkwtN6A3sw8vLHRB3aL6ZCmXMXUg8eSS [(6, 166619230.976649, '4Gcrke'), (6, 11.328821, 'Da5thj')]
+    2r4a1s6whWT8k8MrWjbrnXTfZPuJ5P1wEtWiVs1UsYdU [(6, 999999073.058816, 'Da5thj'), (6, 926.941184, 'J3K8HL')]
+    A6oPdSiPfooesLHUaf6q5dc6Zssri7nFoGhNrYL2pump [(6, 94506362.265193, '6J5kch'), (6, 19.245454, '37b637')]
+    5nK6sfYwvkGwJj4KCR6t6FxkEhM8mGtzGAGWJgjiTT9f [(6, 999999450.546176, '37b637'), (6, 549.453824, 'J3K8HL')]
+    FBZSpc9wtRWS1G9AuKGqXnQYUTwb61n78gBKchHRpump [(6, 113281637.721604, '2LP6Gh'), (6, 9.779007, 'EH6BMo')]
+    2cEF3Mz75RStrcKeEhDfZDahs2EfhAMMq7D2rcUoJEvc [(6, 999999779.79904, 'EH6BMo'), (6, 220.20096, 'J3K8HL')]
