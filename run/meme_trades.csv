@@ -26,3 +26,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 14:49 UTC,BUY,Grandpa,4az1CQzkA3sW9TgE8Pw6Her9SZppzCDG8vMgD61Epump,4.256272028675587e-05,9.2548,0.0,"new coin, broke out, then fell 37% from its high"
 2027-01-01 14:50 UTC,SELL,Grandpa,4az1CQzkA3sW9TgE8Pw6Her9SZppzCDG8vMgD61Epump,3.698287501767781e-05,8.0415,-1.2133,stop
 2027-01-01 15:28 UTC,BUY,CASINO,7DDECbHmN3qeQaZymgzNXXtDjqRqLmANZPhkkUo5pump,1.736837356822549e-05,9.1335,0.0,"new coin, broke out, then fell 28% from its high"
+2027-01-01 15:28 UTC,SELL,CASINO,7DDECbHmN3qeQaZymgzNXXtDjqRqLmANZPhkkUo5pump,1.4777991562239401e-05,7.7713,-1.3622,stop
