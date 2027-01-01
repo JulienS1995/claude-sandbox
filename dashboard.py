@@ -66,13 +66,14 @@ def scorecard(trades, gain, start, sol, need=100, goal=2.0):
 
 
 NIGHT_FROM = 1798639200      # December 30, 2026, 9 am in Montreal. Until then 2 of 34 trades bought between midnight and 4 am had won. Whether that was luck can only show in trades bought after it
+NIGHT8_FROM = 1798839000     # January 1, 2027, 4:30 pm: the same question for midnight to 8 am
 
 
 def by_hour(now_, before):
     """The trades by the time of day at which they were bought, in Montreal, in blocks of 4 hours. now_: this round, before: the earlier rounds, which partly had other rules."""
     def count(T): x = once([{**p, "pnl": p["profit"]} for p in T]); return {"n": len(x), "wins": sum(a > 0 for a, _ in x), "avg": sum(100 * a / b for a, b in x) / len(x) if x else None}
     at = lambda p: datetime.fromtimestamp(p["ts"], meme.MONTREAL).hour // 4; both = now_ + before; new = [p for p in both if p["ts"] >= NIGHT_FROM]
-    return {"blocks": [{"from": 4 * b, "round": count([p for p in now_ if at(p) == b]), "all": count([p for p in both if at(p) == b])} for b in range(6)], "since": NIGHT_FROM, "night": count([p for p in new if at(p) == 0]), "day": count([p for p in new if at(p)])}
+    return {"blocks": [{"from": 4 * b, "round": count([p for p in now_ if at(p) == b]), "all": count([p for p in both if at(p) == b])} for b in range(6)], "since": NIGHT_FROM, "night": count([p for p in new if at(p) == 0]), "day": count([p for p in new if at(p)]), "night8": count([p for p in new if p["ts"] >= NIGHT8_FROM and at(p) < 2]), "day8": count([p for p in new if p["ts"] >= NIGHT8_FROM and at(p) >= 2])}
 
 
 def closed_line(p, c):

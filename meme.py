@@ -31,7 +31,7 @@ DEFAULTS = {
     "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.25, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 25% under the best price, never below +4% (the buy price and all costs). It was 40% until December 26, 2026: on 12,399 recorded moments 25% made 0.2 points more per trade, and as much on coins that doubled
     # the smart bot: a coin whose number of holders grew by `grow_from` percent or more in the last hour (Jupiter) gets more room. None: every coin the same line
     "grow_from": None, "grow_stop": 0.15, "grow_trail": 0.25,
-    "min_launch": None,                      # seconds a coin must have taken from its launch to the exchange (Jupiter). Coins that rush there are often dumped by one group with many wallets, like AIAI: 90 seconds, -96%. None: no such rule
+    "min_launch": None,                      # seconds a coin must have taken from its launch to the exchange (Jupiter). Coins that rush there are often dumped by one group with many wallets, like AIAI: 90 seconds, -96%. None: no such rule. Off on the smart bot since January 1, 2027: of 198 coins the faster ones did not do worse, because the bot is out within minutes. The time is still written down
     "shut_from": None, "shut_until": 4,      # nothing is bought between these hours in Montreal, held coins are sold as always. None: always open
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
@@ -425,7 +425,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if did: s["open"][m]["candles"] = [r for r in k["px"] if r[0] < now][-60:] if k else []
         elif verdict == "too dear" and k: k["say"] = f"the real price was more than {c['buy_over']:.0%} above the shown one"     # it is jumping: look again in a minute
         elif verdict == "order failed" and k: k["no"] = now - 55                          # try again in a few seconds if it is still a good moment
-        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "over": q.get("over"), "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else [], **({"launch": (k or {}).get("launch")} if c.get("min_launch") else {}), **grown(m, c)})
+        s.setdefault("out", []).append({"kind": "turn", "ts": now, "name": q["name"], "mint": m, "verdict": verdict, "waited": now - k["ts"] if k else 0, "slow_price": old, "over": q.get("over"), "market": facts(q), "safety": {n: [bool(v), t] for n, v, t in sf}, "px": k["px"] if k else [], **({"launch": (k or {}).get("launch")} if GROW else {}), **grown(m, c)})
         remember(s, now, q["name"], m, verdict, mk + sf + [("Buy moment", True, say)])
         if not all(x[1] for x in mk) or not all_ok and not err: s["seen"][m] = now; C_.pop(m, None)
         elif did: C_.pop(m, None)
@@ -481,7 +481,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if "wide" in p and p["grow"] is None and now - p["ts"] < 120: p.update(grown(m, c))
     if GROW and c.get("grow_from") and not c.get("background"):
         for m, k in cand.items():                          # for the page
-            k["grow"] = GROW(m); v = GROW.launch(m) if c.get("min_launch") else None
+            k["grow"] = GROW(m); v = GROW.launch(m)
             if v is not None and k.get("launch") is None:
                 k["launch"] = v
                 for r in s.get("recent", []):

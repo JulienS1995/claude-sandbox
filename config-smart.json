@@ -1,6 +1,6 @@
 {
   "mode": "paper",
-  "version": 7,
+  "version": 8,
   "round": 2,
   "count": 2,
   "rules": {
@@ -27,8 +27,7 @@
     "grow_stop": 0.15,
     "grow_trail": 0.25,
     "shut_from": 0,
-    "shut_until": 4,
-    "min_launch": 300,
+    "shut_until": 8,
     "look_every": 5,
     "sell_land": 0.5
   },

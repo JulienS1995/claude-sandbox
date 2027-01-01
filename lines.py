@@ -12,7 +12,7 @@ import json, os, tempfile, threading, time
 HOURS, LONGEST, LAND = 2, 6, 2          # followed for 2 hours, at most 6 while the bot holds it; an order lands 2 seconds after the decision
 SHADOWS = 12; PART = .988               # so many coins that were not bought are followed at once; what a buy leaves of the money when no order was quoted (the middle of the real buys)
 KEEP = .982                             # what is left of the price on screen after a sale's costs, when the real sale does not tell
-# stop: how far under the buy price it starts. trail: how many points under the best gain it follows. share: percent under the best price instead of points. wide/until: another width for the first seconds. wait: seconds in a row under the line. out: sold after so many seconds
+# stop: how far under the buy price it starts. trail: how many points under the best gain it follows. share: percent under the best price instead of points. wide/until: another width for the first seconds. wait: seconds in a row under the line. out: sold after so many seconds. goal: everything is sold at this gain
 LINES = {
     "Live rule": dict(stop=.10, trail=.10),
     "Tighter, 7%": dict(stop=.07, trail=.07),
@@ -25,10 +25,11 @@ LINES = {
     "Stop 10%, follows 20 points under the best": dict(stop=.10, trail=.20),
     "Stop 15%, follows 25% under the best": dict(stop=.15, share=.25),
     "No line, sold after 10 minutes": dict(stop=.50, trail=9, out=600),
+    "Stop 10%, all sold at +8%": dict(stop=.10, trail=.10, goal=.08),      # the best of 579 lines on January 1, 2027, but luck explains that. Only new coins can tell
 }
 
 
-def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=None):
+def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=None, goal=None):
     """Follows one line over the prices of one coin. The same way as the bot: Jupiter's price moves the line up, the pool decides when it is at or under the line. (price at the sale against the buy, seconds held, best price). Not sold: the last price."""
     best = 1.0; since = None; last = None
     for i, (t, a, b) in enumerate(path):
@@ -36,7 +37,7 @@ def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=Non
         line = max(1 - (w or stop), (best * (1 - share) if share else best - (w or trail))); v = a if a and a <= line else b or a
         if not v: continue
         last = t, v; under = v <= line; since = (since if since is not None else t) if under else None
-        if under and t - since >= wait or out and t >= out:
+        if under and t - since >= wait or out and t >= out or goal and v >= 1 + goal:
             s = next(((u, x or y) for u, x, y in path[i:] if u >= t + LAND and (x or y)), (t, v)); return s[1], s[0], best
         if t >= 5 or a: best = max(best, v if t >= 5 else min(v, a))      # right after a buy Jupiter can still show an older price
     return (last[1], last[0], best) if last else (1.0, 0, 1.0)
@@ -59,13 +60,13 @@ def fill(folder):
     for f, start in (("results.jsonl", "paths-"), ("shadows.jsonl", "shadow-paths-")):
         try:
             with open(os.path.join(folder, f)) as h: R = [json.loads(l) for l in h if l.strip()]
-            todo = {(r["mint"], r["ts"]): r for r in R if r.get("own") and not set(FURTHER) <= set(r["lines"])}; n = 0
+            todo = {(r["mint"], r["ts"]): r for r in R if not {*LINES, *(FURTHER if r.get("own") else ())} <= set(r["lines"])}; n = 0
             for p in sorted(os.listdir(folder)) if todo else ():
                 if not p.startswith(start): continue
                 with open(os.path.join(folder, p)) as h:
                     for l in h:
                         j = json.loads(l) if l.strip() else {}; r = todo.get((j.get("mint"), j.get("ts")))
-                        if r: r["lines"] = {**{k: r["lines"].get(k, v) for k, v in result({**j, "own": r["own"]}).items()}, **r["lines"]}; n += 1
+                        if r: r["lines"] = {**{k: r["lines"].get(k, v) for k, v in result({**j, "own": r.get("own")}).items()}, **r["lines"]}; n += 1
             if n:
                 with open(os.path.join(folder, f + ".tmp"), "w") as h: h.writelines(json.dumps(r, separators=(",", ":")) + "\n" for r in R)
                 os.replace(os.path.join(folder, f + ".tmp"), os.path.join(folder, f)); print("sell line test: added lines to", n, "coins in", f, flush=True)

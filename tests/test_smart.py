@@ -5,7 +5,7 @@ import bot, dashboard, lines, meme
 from datetime import datetime
 from tests import test_bot as tb
 A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
-C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch", "look_every"}
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "look_every"}
 at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
 
 
@@ -13,7 +13,7 @@ class S(unittest.TestCase):
     def setUp(self): bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, meme, "GROW", None)
 
     def test_only_these_rules_differ(self):
-        a, b = C["rules"], C0["rules"]; self.assertEqual({k for k in {*a, *b} if a.get(k) != b.get(k)}, NEW); self.assertEqual([a[k] for k in ("stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until")], [.07, .07, 1500, .15, .25, 0, 4])
+        a, b = C["rules"], C0["rules"]; self.assertEqual({k for k in {*a, *b} if a.get(k) != b.get(k)}, NEW); self.assertEqual([a[k] for k in ("stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until")], [.07, .07, 1500, .15, .25, 0, 8])
         full = {**meme.DEFAULTS, **b}; self.assertEqual((full["stop"], full["trail"], full["grow_from"], full["shut_from"]), (.1, .1, None, None)); self.assertEqual((meme.grown("x", full), meme.shut(T, full)), ({}, 0))      # the breakout bot stays as it was
 
     def test_two_sell_lines(self):
@@ -70,6 +70,15 @@ class S(unittest.TestCase):
             f = tb.Feed([tb.pair(A)], {A: tb.report()}); bot.RUN = tempfile.mkdtemp(); s = meme.new_state(conf); meme.step(s, conf, T, f)
             self.assertIn(A, s["open"]); f2 = tb.Feed([tb.pair(A, .8)], {A: tb.report()}); meme.step(s, conf, T + 30, f2, find=False); self.assertEqual((s["open"], naps), ({}, want)); self.assertEqual([r["land"] for r in s["out"] if r["kind"] == "trade"], want[1:])
 
+    def test_goal_line_and_eight_hours(self):
+        """The tracked line that sells everything at +8%, and the closed hours of the smart bot until 8 am."""
+        P = lambda *v: [[i, x, x] for i, x in enumerate(v)]; L = lines.LINES["Stop 10%, all sold at +8%"]
+        self.assertEqual(lines.play(P(1, 1, 1, 1, 1, 1, 1.05, 1.09, 1.12, 1.2, 1.5), **L)[:2], (1.2, 9)); self.assertEqual(lines.play(P(1, 1, 1, 1.07, .97, .96, .95, .9), **L)[:2], (.95, 6)); self.assertEqual(lines.play(P(1, 1, 1, 1, 1, 1, 1.05, 1.02, 1.04), **L)[:2], (1.04, 8))
+        d = tempfile.mkdtemp(); W = lambda n, r: open(os.path.join(d, n), "w").write(json.dumps(r) + "\n"); h = {"mint": "m", "ts": 5, "part": 1., "keep": 1.}; W("results.jsonl", {**h, "lines": {"Live rule": [-9., 3]}}); W("paths-2027-01-01.jsonl", {**h, "path": P(1, 1, 1, 1, 1, 1, 1.09, 1.1, 1.1)}); lines.fill(d)      # a coin of the breakout bot, which has no line of its own
+        r = json.loads(open(os.path.join(d, "results.jsonl")).read())["lines"]; self.assertEqual((set(r), r["Live rule"], r["Stop 10%, all sold at +8%"][0]), (set(lines.LINES), [-9., 3], 10.))
+        c = {**meme.DEFAULTS, **C["rules"]}; self.assertEqual([bool(meme.shut(at(2027, 1, 2, h, m), c)) for h, m in ((0, 0), (4, 0), (7, 59), (8, 0), (23, 59))], [True, True, True, False, False]); self.assertEqual(meme.shut(at(2027, 1, 2, 5), c), at(2027, 1, 2, 8))
+        p = lambda *a, **k: {"name": "x", "mint": str(a), "ts": at(*a), "profit": 1., "spent": 10., **k}; r = dashboard.by_hour([p(2027, 1, 2, 5), p(2027, 1, 2, 8), p(2027, 1, 1, 5)], []); self.assertEqual((r["night8"]["n"], r["day8"]["n"]), (1, 1))
+
     def test_short_dip(self):
         """A dip of 15 seconds between two looks of 30 seconds, like goatbrain: only the bot that looks every 5 seconds buys it."""
         self.assertEqual((C["rules"]["look_every"], {**meme.DEFAULTS, **C0["rules"]}["look_every"]), (5, 30)); born = T - 1000
@@ -82,7 +91,7 @@ class S(unittest.TestCase):
 
     def test_launch_time(self):
         """Coins that rushed to the exchange are refused right before the buy and followed as shadow trades. Not known yet: no buy, but the coin stays on the list."""
-        c = {**F, "grow_from": 1500, "min_launch": 300}; self.assertEqual(C["rules"]["min_launch"], 300); self.assertEqual(meme.launch({}, A, F), [])
+        c = {**F, "grow_from": 1500, "min_launch": 300}; self.assertNotIn("min_launch", C["rules"]); self.assertEqual(meme.launch({}, A, F), [])
         def moment(took, keep=None, buys=True):
             meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 10., "launch": lambda s, m: took})(); s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now", **({"launch": keep} if keep is not None else {})}
             notes = []; meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: None, notes); return s, s["out"][-1]
