@@ -431,7 +431,7 @@ def wait(s, c, now, get, fast, ev, notes, halted=False):
         if m in fast: k["at"] = now; k.setdefault("own", now); k["px"] = [x for x in k["px"] if now - x[0] < 3600] + ([[now, fast[m]]] if now - (k["px"][-1][0] if k["px"] else 0) >= 4 else [])
         if now - k["ts"] > c["wait_hours"] * 3600 or now - k["at"] > 600 or c["only_new"] and "is_young" not in rules(c, k, now): del C_[m]; s["seen"][m] = now; continue
         if m not in fast or m in s["open"] or m in s.get("sold", {}) or now - k.get("no", 0) < 60: continue
-        tick = now - (now - k["own"]) % c["look_every"]      # each coin has its own steady 30-second clock, as in the study. Looking all the time buys earlier in the fall, at a higher price; a clock that drifts steps over short dips
+        tick = now - (now - k["own"]) % c["look_every"]      # each coin has its own steady clock: a clock that drifts steps over short dips. 30 seconds, on the smart bot 5 since January 1, 2027: a dip of 15 seconds was missed (goatbrain). On 542 new coins 5 seconds lost 1 to 2 points less per trade
         if tick > k.get("looked", 0): 
             k["looked"] = tick; r = rules(c, k, now); good, k["say"] = bottomed(k["px"], tick, r)
             if "is_young" in r:

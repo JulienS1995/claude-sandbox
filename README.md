@@ -20,11 +20,12 @@ It starts with $100. After losing 40% in one day (UTC) it buys nothing until the
 
 ## The smart bot
 
-Since December 30, 2026. The same code and the same buying rules as the breakout bot, with three changes, so the two can be compared:
+Since December 30, 2026. The same code and the same buying rules as the breakout bot, with four changes, so the two can be compared:
 
 1. **Sell line by holder growth.** Holders up 1,500% or more in the last hour (Jupiter): the line starts 15% under the buy price and follows 25 points under the best gain. All other coins, and coins Jupiter does not know: 7% and 7 points.
 2. **Closed hours.** Nothing is bought between midnight and 4 am, Montreal time. Held coins are sold as always, and buy moments in those hours are followed without money.
 3. **Launch time** (since December 31, round 2). Only coins that took 5 minutes or more from their launch to the exchange. In 192 coins, 35% of the faster ones crashed within an hour, 6% of the others.
+4. **Faster looks** (since January 1, 2027, in the middle of round 2, money and count went on). Each waiting coin is looked at every 5 seconds instead of every 30, so short dips are not missed. On 542 recorded coins the average trade lost 2.9% instead of 4.7% with a 10% line, 3.0% instead of 4.1% with a 7% line.
 
 Its settings are in `config-smart.json`, its results on the branch `smart-data`, its program in `cycle-smart.sh` and `.github/workflows/smart-bot.yml`. The breakout bot was reset to $100 at the same time (round 9, same rules as round 8). It was reset to $100 again on December 31, 2026 (round 10), still with the same rules.
 
@@ -64,7 +65,7 @@ All three have to happen within 15 minutes:
 2. It then falls at least 25% from its new high, but not more than 25% under the level it broke.
 3. It was already falling a minute earlier, so a crash is not bought in its first minute.
 
-The bot looks at each waiting coin every 30 seconds. After 30 minutes on the exchange it stops following the coin.
+The bot looks at each waiting coin every 30 seconds (the smart bot every 5). After 30 minutes on the exchange it stops following the coin.
 
 ### Selling
 

@@ -5,7 +5,7 @@ import bot, dashboard, lines, meme
 from datetime import datetime
 from tests import test_bot as tb
 A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
-C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch"}
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch", "look_every"}
 at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
 
 
@@ -60,6 +60,16 @@ class S(unittest.TestCase):
         W = lambda n, *x: open(os.path.join(run, n), "w").write("".join(json.dumps(v) + "\n" for v in x)); G = lambda n: [json.loads(l) for l in open(os.path.join(run, n))]; os.makedirs(run + "/lines"); W("lines/results.jsonl", {**h, "lines": old}, o2); W("lines/paths-2026-12-31.jsonl", {**h, "path": P}); lines.fill(run + "/lines")
         a, b = G("lines/results.jsonl"); self.assertEqual({k: v for k, v in a["lines"].items() if k not in lines.FURTHER}, old); self.assertEqual(a["lines"]["Smart rule, 30 points"][0], 68.); self.assertEqual(b, o2); m = os.stat(run + "/lines/results.jsonl").st_mtime_ns; lines.fill(run + "/lines"); self.assertEqual(os.stat(run + "/lines/results.jsonl").st_mtime_ns, m)
         W("lines/results.jsonl", a); s = lines.summary(run, 2); self.assertEqual(([k["name"] for k in s["lines"]][:4], s["fast"], s["n"]), (["Smart rule", *lines.FURTHER, "Live rule"], 1, 1))
+
+    def test_short_dip(self):
+        """A dip of 15 seconds between two looks of 30 seconds, like goatbrain: only the bot that looks every 5 seconds buys it."""
+        self.assertEqual((C["rules"]["look_every"], {**meme.DEFAULTS, **C0["rules"]}["look_every"]), (5, 30)); born = T - 1000
+        price = lambda s: 1. if s < 420 else 1.3 if s < 540 else 1.15 if s < 600 else 1.02 if s < 609 or s >= 625 else .96
+        def bought(c):
+            meme.GROW = type("G", (), {"want": [], "__call__": lambda s, m: 10., "launch": lambda s, m: 900})(); s = meme.new_state(c); s["cand"] = {A: {"name": "x", "pad": "p", "born": born * 1000., "feed": True, "ts": T, "at": T, "own": T, "looked": 0, "go": 0, "px": [], "say": ""}}
+            for i in range(0, 720): meme.wait(s, c, T + i, tb.Feed([{**tb.pair(A, price(i)), "pairCreatedAt": born * 1000.}], {A: tb.report()}), {A: price(i)}, lambda **k: None, [])
+            return [r["ts"] - T for r in s.get("out", []) if r["kind"] == "turn" and r["verdict"] == "bought"]
+        c = {**meme.DEFAULTS, **C["rules"], "real_orders": False, "shut_from": None}; self.assertEqual(bought({**c, "look_every": 30}), []); b = bought(c); self.assertEqual(len(b), 1); self.assertTrue(609 <= b[0] < 620, b)
 
     def test_launch_time(self):
         """Coins that rushed to the exchange are refused right before the buy and followed as shadow trades. Not known yet: no buy, but the coin stays on the list."""
