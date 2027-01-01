@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>AstroBot Trading Desk</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-RNNe6IAIqs52FJTLGbvZcrNQsey9gm0vNQ7qBF2jzlg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-h+xJhdH2iqp2Q/jKNpBO9QGi/kP1k55IYBHHlzGW+kg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://raw.githubusercontent.com https://api.github.com https://api.dexscreener.com https://api.geckoterminal.com https://lite-api.jup.ag; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#06070e"><meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
@@ -105,7 +105,7 @@ footer{max-width:1440px;margin:auto;padding:0 14px 44px;color:var(--dim);font-si
 <main class="desk" id="desk" hidden>
 <section data-box="open" data-name="Open trades" class="p c12 open" id="openp"><div class="ph"><h2>Open trades</h2><span id="opn"></span></div><div class="pos" id="pos"></div></section>
 <section data-box="log" data-name="Trades by day" class="p c5"><div class="ph"><h2>Trades by day</h2><span id="tot"></span></div><div class="pick"><select id="day" aria-label="Day"></select></div><div class="sum" id="dsum"></div><div id="trs"></div><button id="moreb" class="more" hidden></button></section>
-<section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div id="grl"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><p class="note" id="shelf" hidden></p><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
+<section data-box="chart" data-name="Chart" class="p c7" id="stage"><div class="tabs" id="tabs" role="group" aria-label="Coin"></div><div id="grl"></div><div class="ch" id="chh"></div><div class="tf" id="tf" role="group" aria-label="Candle size"></div><div id="ohlc"></div><div id="tc"></div><p class="note" id="zero" style="border-top:0;padding-bottom:4px"></p><p class="note" id="shelf" hidden></p><div class="nums" id="nums"></div><p class="note" id="tnote" style="border-top:0"></p></section>
 <section data-box="scan" data-name="Coin scanner" class="p c5 radar"><div class="ph"><h2>Coin scanner</h2><span id="rn"></span></div><div class="pb" id="radar"></div><div class="fun" id="fun"></div><div id="sc" hidden><div id="sch"></div><div id="scc"></div></div><div id="why"></div></section>
 <section data-box="wait" data-name="Watch list" class="p c7" id="waitb"><div class="ph"><h2>Watch list</h2><span id="wn"></span></div><div id="wait"></div></section>
 <section data-box="fast" data-name="Fast growers" class="p c7" id="fast" hidden><div class="ph"><h2>Fast growers</h2><span id="fgn"></span></div><div id="fgl"></div></section>
@@ -227,9 +227,18 @@ function shelfwords(h,p){
   return`<b>Volume${p.closed?" at the buy":""}.</b> `+(In?`${cap(w)} is in a busy zone: ${say(In)}. `:"")+(lo?`Support ${off(lo.hi)} under ${w}: ${say(lo)}. `:In?"":`No big volume under ${w}. `)+(hi?`Resistance ${off(hi.lo)} above: ${say(hi)}. `:"")+"It shows where many traded, not that the price will hold there."
 }
 let big,vs,shown="",rows=[],busy=0;
+/* the left axis: the same prices in percent. 0% is the buy price of a coin the bot bought, else the start of the chart. It copies the right axis, also while that is moved or stretched */
+const pct_=v=>{const a=Math.abs(v);if(v<-100.05)return"";return(v<=-.05?"-":v>=.05?"+":"")+(a>=1e4?Math.round(a/1e3)+"k":a>=1e3?(a/1e3).toFixed(1)+"k":a>=10||a<.05?a.toFixed(0):a.toFixed(1))+"%"};
+let zero=0,due_=0;const soon=()=>{if(!due_)due_=requestAnimationFrame(()=>{due_=0;level()})};
+function level(again=3){
+  if(!big||!zero||$("tc").hidden)return;const h=$("tc").clientHeight-big.ch.timeScale().height(),a=big.s.coordinateToPrice(h-1),b=big.s.coordinateToPrice(0);if(a==null||b==null||!(b>a))return;const n=[(a/zero-1)*100,(b/zero-1)*100],o=big.pr;
+  if(o&&big.ch.priceScale("left").options().autoScale&&Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1])<(n[1]-n[0])*1e-4)return;big.pr=n;big.ch.priceScale("left").applyOptions({autoScale:true});big.p.applyOptions({lineWidth:1});if(again)requestAnimationFrame(()=>level(again-1))
+}
 function make(){
   if(big||!window.LightweightCharts)return;big=candles($("tc"),base(),()=>{const p=item();return p?[p.scan?goal(p.mint)||0:p.entry,p.sell]:[]});
   vs=big.ch.addHistogramSeries({priceScaleId:"v",priceFormat:{type:"volume"},lastValueVisible:false,priceLineVisible:false});big.ch.priceScale("v").applyOptions({scaleMargins:{top:.86,bottom:0}});big.ch.priceScale("right").applyOptions({scaleMargins:{top:.1,bottom:.18}});big.s.attachPrimitive(layer);
+  big.p=big.ch.addLineSeries({priceScaleId:"left",lineVisible:false,color:"#3a4468",priceLineVisible:false,crosshairMarkerVisible:false,priceFormat:{type:"custom",formatter:pct_,minMove:.1},autoscaleInfoProvider:()=>big.pr?{priceRange:{minValue:big.pr[0],maxValue:big.pr[1]}}:null});big.ch.priceScale("left").applyOptions({visible:true,borderColor:C.rule,scaleMargins:{top:0,bottom:0}});
+  big.ch.timeScale().subscribeVisibleLogicalRangeChange(()=>soon());big.ch.timeScale().subscribeSizeChange(()=>soon());for(const e of["pointermove","touchmove","wheel","pointerup","dblclick"])$("tc").addEventListener(e,()=>soon(),{passive:true});
   big.ch.subscribeCrosshairMove(x=>{const b=x.time&&rows.find(r=>r[0]+TZ==x.time);read(b||rows.at(-1))})
 }
 const read=b=>{if(b)html("ohlc",`${D(b[0])} &nbsp;Open <b>${fmt(b[1])}</b> High <b>${fmt(b[2])}</b> Low <b>${fmt(b[3])}</b> Close <b class="${b[4]<b[1]?"dn":"up"}">${fmt(b[4])}</b>`)};
@@ -240,7 +249,8 @@ async function plot(){
   let vr=rows;if(shelf&&m<1){try{vr=fill(p,await bars(p,1),1)}catch{vr=[]}if(my!=busy)return}const mm=Math.max(1,m);
   layer.sh=shelf?shelves(p.closed?vr.filter(b=>b[0]+mm*60<=p.ts):vr,p.closed?p.entry:live[p.mint]?.v||vr.at(-1)?.[4]):null;html("shelf",shelfwords(layer.sh,p));$("shelf").hidden=!shelf;
   $("tc").hidden=rows.length<2;if(rows.length<2){big.s.setData([]);big.s.setMarkers([]);big.g.setData([]);vs.setData([]);for(const z of big.lines)big.s.removePriceLine(z);big.lines=[];html("ohlc",p.closed?"No candles left for this trade.":"No candles for this coin right now. Trying again shortly.");shown="";return}
-  paint(big,p,rows,m);vs.setData(rows.map(b=>({time:b[0]+TZ,value:b[5],color:b[4]<b[1]?C.dn+"88":C.up+"77"})));
+  zero=!p.scan&&p.entry?p.entry:rows[0][1];big.p.setData(rows.map(b=>({time:b[0]+TZ,value:(b[4]/zero-1)*100})));if(big.z)big.p.removePriceLine(big.z);big.z=p.scan?big.p.createPriceLine({price:0,color:C.dim,lineStyle:1,lineWidth:1,axisLabelVisible:false,title:""}):null;html("zero",`Left axis: 0% is ${!p.scan&&p.entry?"the bot's buy price":"the price at the start of the chart"}.`);big.pr=null;
+  paint(big,p,rows,m);soon();vs.setData(rows.map(b=>({time:b[0]+TZ,value:b[5],color:b[4]<b[1]?C.dn+"88":C.up+"77"})));
   if(w!=shown){const i=t=>rows.findIndex(b=>b[0]+m*60>t),n=rows.length;let a=n-(innerWidth<700?70:130),b=n+3;
     if(!p.scan){const s=Math.max(0,i(p.ts)),z=p.closed?i(p.closed):n-1,e=z<0?n-1:z,pad=Math.max(18,(e-s)*.7);a=s-pad;b=Math.min(n+3,e+pad)}big.ch.timeScale().setVisibleLogicalRange({from:a,to:b});shown=w}
   read(rows.at(-1))
