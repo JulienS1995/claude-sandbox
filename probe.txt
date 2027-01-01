@@ -1,5 +1,28 @@
-2026-12-29 676
-2026-12-30 745
-2026-12-31 46
-fields ['age_s', 'bundle_at_creation', 'compare_to', 'create_slot', 'created', 'curve_bought_at_launch', 'curve_progress', 'deployer', 'early_blocks', 'early_buyers_hold', 'freshness', 'graduated_after_s', 'holders', 'holders_as_of', 'insider_supply_share', 'insider_supply_share_as_of', 'liquidity_share_of_cap', 'market_cap_as_of', 'market_cap_usd_at_age', 'market_cap_usd_now', 'matches', 'migrated_at', 'mint', 'next_steps', 'note', 'same_name_before', 'same_name_ci_before', 'same_name_dep_before', 'sol_reserve_now', 'sold_together', 'stream', 'summary']
-answers 290
+2026-12-19 924 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-20 881 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-21 669 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-22 749 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-23 1006 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-24 880 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-25 691 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+2026-12-26 760 ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+fields ['mint', 'created', 'graduated_at', 'graduated_after_s', 'same_second', 'creator', 'deployer_launches_before', 'deployer_graduations_before', 'buyers_first_10s', 'bundle_supply_share', 'top_buyer_share']
+coins with 5 minutes or more 2566
+inside 502 outside 2064
+fields ['mint', 'res', 'quote', 'sol_usd', 'price_usd_note', 'limit', 'oldest_hour', 'candles', 'data_as_of', 'more', 'older', 'note', 'stream', 'next_steps'] 12
+98 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+99 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+100 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+101 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+103 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+104 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+106 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+107 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+108 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+109 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+110 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+111 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+112 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+113 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+114 HTTP 429 b'{"error":"the keyless candles of a day are used (300 a day per caller); they come back in 9 h. A free key has no daily cap: https://pumpdata.fun/keys?utm_source=candles_day","code":"rate_limited","ret'
+answers 100
