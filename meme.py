@@ -35,7 +35,7 @@ DEFAULTS = {
     "shut_from": None, "shut_until": 4,      # nothing is bought between these hours in Montreal, held coins are sold as always. None: always open
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
     # orders: book what Jupiter really quotes, 2 seconds after the decision, like an order that has to land
-    "real_orders": True, "land_seconds": 2.0, "sell_land": None, "sell_slow": 0.1, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # sell_land: seconds a sale takes instead, on the smart bot 0.5 since January 1, 2027 (Jupiter: 0.05 to 0.4 seconds to land, 95% of swaps done within 2). `sell_slow`: this part of the sales still takes land_seconds. Worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
+    "real_orders": True, "land_seconds": 2.0, "sell_land": None, "sell_slow": 0.1, "buy_slip": 0.03, "buy_over": 0.08, "sell_slip": 0.10, "silence": 60, "tx_cost": 0.02, "jup_fee": 0.001, "jup_fee_new": 0.005,   # sell_land: seconds a sale takes instead, on both bots 0.5 since January 1, 2027 (Jupiter: 0.05 to 0.4 seconds to land, 95% of swaps done within 2). `sell_slow`: this part of the sales still takes land_seconds. Worse than the slip limit: the order fails; tx_cost is in dollars per try, also when it fails; no answer from Jupiter: no buy, and a sale is tried again for `silence` seconds before a worked-out price is used
     "cost_per_side": 0.015,       # only without an answer from Jupiter: fees and slippage, before price impact
     # how often to look again
     "safety_lookups": 20, "retry_hours": 0.5, "retry_market": 300, "rebuy_hours": 0.5, "alt_rebuy_hours": 2.0,        # a coin that was only too quiet or too small is looked at again after 5 minutes
@@ -361,7 +361,7 @@ def order(get, c, a, b, n, slip, low=None, land=None):
 
 
 class Sent:
-    """An order on its way. It takes 2 to 3 seconds to land (most sales of the smart bot under 1), and the price checks on the other coins go on meanwhile."""
+    """An order on its way. It takes 2 to 3 seconds to land (most sales under 1), and the price checks on the other coins go on meanwhile."""
     def __init__(self, job, keep): self.job, self.keep, self.answer, self.at = job, keep, None, time.time(); self.t = threading.Thread(target=self.run, daemon=True); self.t.start()
 
     def run(self):

@@ -1,6 +1,6 @@
 {
   "mode": "paper",
-  "version": 25,
+  "version": 26,
   "round": 10,
   "same_rules": true,
   "count": 12,
@@ -21,6 +21,7 @@
       "dip_minutes": 15
     },
     "max_one_wallet": 4,
+    "sell_land": 0.5,
     "buy_over": 0.03
   },
   "watch_seconds": 235,

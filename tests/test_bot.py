@@ -344,7 +344,7 @@ class M(unittest.TestCase):
     def test_round_8_rules(self):
         """The live config. Only new coins, 10% of the account each, everything sold at the line. A wallet over 4% is refused; with the usual 12% the same coin is bought."""
         load = lambda n: json.load(open(os.path.join(bot.HERE, n))); a = {**LIVE, **load("config.json")["rules"], "real_orders": False}; b = {**a, "max_one_wallet": 12, "buy_over": .08}; self.addCleanup(setattr, meme, "BORN", None)
-        self.assertEqual({k: (a[k], b[k]) for k in a if a[k] != b[k]}, {"max_one_wallet": (4, 12), "buy_over": (.03, .08)}); self.assertEqual({k for k in a if a[k] != LIVE[k]}, {"only_new", "alt_max_open", "run_keep", "young", "max_one_wallet", "buy_over", "real_orders"})
+        self.assertEqual({k: (a[k], b[k]) for k in a if a[k] != b[k]}, {"max_one_wallet": (4, 12), "buy_over": (.03, .08)}); self.assertEqual({k for k in a if a[k] != LIVE[k]}, {"only_new", "alt_max_open", "run_keep", "young", "max_one_wallet", "buy_over", "real_orders", "sell_land"})
         self.assertEqual({k for k in a["young"] if a["young"][k] != LIVE["young"][k]}, {"part"})
         P = pair(A, 1.0, 8000, pairCreatedAt=T * 1000, volume={"h1": 30000}, txns={"h1": {"buys": 200, "sells": 300}}); O = pair(B)
         whale = lambda p: report(topHolders=[{"address": "v", "owner": "poolowner", "pct": 30, "insider": False}, {"address": "w", "owner": "w", "pct": p, "insider": False}] + [{"address": f"h{i}", "owner": f"o{i}", "pct": 1.5, "insider": False} for i in range(9)])
