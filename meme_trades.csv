@@ -24,3 +24,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 04:01 UTC,BUY,BigAngel,29NdgFqy96VKBuVb73RMB6t5NmQ5ZioqTcCYQrK9pump,3.0160280417986634e-05,9.8146,0.0,"new coin, broke out, then fell 31% from its high"
 2027-01-01 04:01 UTC,SELL,BigAngel,29NdgFqy96VKBuVb73RMB6t5NmQ5ZioqTcCYQrK9pump,2.6754756251841377e-05,8.7064,-1.1082,stop
 2027-01-01 12:01 UTC,BUY,SSP,Avn8xi7uKaASfmeduDMCo9woZRXfNVqCMQ7iQ3n8pump,2.960547277490224e-05,9.7038,0.0,"new coin, broke out, then fell 32% from its high"
+2027-01-01 12:02 UTC,SELL,SSP,Avn8xi7uKaASfmeduDMCo9woZRXfNVqCMQ7iQ3n8pump,2.5664792259768132e-05,8.4122,-1.2916,sell line
