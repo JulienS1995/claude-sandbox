@@ -1,0 +1,5 @@
+19 messages
+{"message": "Subscribed to 'migration' events."}
+{"signature": "34wuUzrNnqKnTGh8DzQ6ivyX1Z8ghcFjkznTZhXbLc14BX97GRtd6NX6wJ8SX28KvVYVgb2UikrboQtxBiXvpMGp", "mint": "mdYyBkhhYUdghMYsK5Q2AvqwjLoCFwoCngJDWAppump", "txType": "migrate", "pool": "pump-amm"}
+{"signature": "fA6TDWD67oLMczJcyYN5PSEHEQLnWR7Wuh12nFN9HSxVjBep12VaUAXZmncUo5dp7376dLADrF65U21bQxqx1B8", "mint": "7wUQimVaHhfk25cqb5aokj4V2H9S9YY49QiZqDZ15YM1", "txType": "migrate", "pool": "pump-amm"}
+ODD NOVALUE pad pump.fun reached exchange s ago 75927 {"signature": "5YptQoEnBq8EqsjDUvBC9Zp3p9RUVttWywM2JoPuVFqHe5Jpmhu4kLFdE1EsRtL9JudqLQQe2Xgzb4NkvsTQheXS", "mint": "5vgBtxiHrh8MSJjDXL7wbT1Yzx7nR1o1CERUXiVWeCsq", "txType": "migrate", "pool": "pump-amm"}
