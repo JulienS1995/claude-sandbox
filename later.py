@@ -1,6 +1,6 @@
 """Tests one way to buy coins later, on coins it has never seen. It only writes down what would have happened: it never trades, and no rule of the bots reads it.
 
-The rule was the best of 345 on the coins of December 26 to January 1 (+12% per trade, 32 trades), but it lost 5% per trade on the coins of the week before. Only new coins can tell. It is fixed here and must not be changed while it is counted:
+The rule was the best of 345 on the coins of December 26 to January 1: +12% per trade on 32 trades, but only when every sale gets the price of the sell line. Sold at the end of the 5 minutes of the crash it lost 22%, and on the coins of the week before it lost 5%. Only new coins can tell. It is fixed here and must not be changed while it is counted:
 - a coin that passed every safety check of the bot, from 30 minutes to 3 days after its launch
 - a finished 5-minute candle closes at or above the highest price of the 6 candles before it, and not under the price of an hour before
 - worth $250,000 or more (price times a billion coins), and $5,000 or more traded in the last hour
