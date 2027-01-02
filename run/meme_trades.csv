@@ -84,3 +84,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 13:36 UTC,BUY,Darwin,DZpciMvLe8dtNMj5h2ymQGN1XyGXsXrfMyxta2n1pump,2.8256225985510268e-05,9.8327,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-02 13:37 UTC,SELL,Darwin,DZpciMvLe8dtNMj5h2ymQGN1XyGXsXrfMyxta2n1pump,2.4740184278334393e-05,8.6091,-1.2235,stop
 2027-01-02 13:48 UTC,BUY,XGames,2MorrwUZmQAm6Kdf9xoNuxQSWHtAQtHnAR3rEjCrpump,0.00015742015280374047,9.7083,0.0,"new coin, broke out, then fell 25% from its high"
+2027-01-02 13:50 UTC,SELL,XGames,2MorrwUZmQAm6Kdf9xoNuxQSWHtAQtHnAR3rEjCrpump,0.0001765296956606349,10.8868,1.1785,sell line
