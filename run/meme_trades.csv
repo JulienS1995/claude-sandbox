@@ -66,3 +66,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 03:31 UTC,BUY,WW3,85jVHF5L3GZjt7pQeQsgWh1XXryPUJZUQiiXttFSpump,0.00013298402650962102,9.9133,0.0,"new coin, broke out, then fell 26% from its high"
 2027-01-02 03:31 UTC,SELL,WW3,85jVHF5L3GZjt7pQeQsgWh1XXryPUJZUQiiXttFSpump,0.00013153753626861256,9.8054,-0.1078,sell line
 2027-01-02 04:14 UTC,BUY,Willow,8WnK5psDf7sXY1fCWB6LyLH5pkZfGfTqw2ChkpMbpump,9.07148559328295e-05,9.9025,0.0,"new coin, broke out, then fell 27% from its high"
+2027-01-02 04:14 UTC,SELL,Willow,8WnK5psDf7sXY1fCWB6LyLH5pkZfGfTqw2ChkpMbpump,8.137467967047558e-05,8.8829,-1.0196,stop
