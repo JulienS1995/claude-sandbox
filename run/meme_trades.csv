@@ -50,3 +50,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-01 23:54 UTC,BUY,FFD,Ezg5RYGFCTYryrwd4nmKngLjQcyvGFbgccSVLFUypump,2.0130617324459426e-05,10.0346,0.0,"new coin, broke out, then fell 30% from its high"
 2027-01-01 23:55 UTC,SELL,FFD,Ezg5RYGFCTYryrwd4nmKngLjQcyvGFbgccSVLFUypump,1.9813304653450984e-05,9.8764,-0.1582,sell line
 2027-01-02 00:42 UTC,BUY,Backed,CDmpN8iSYcq61VKB3M1mCmgc4EvYzQwwNiQcCjgXpump,3.2456888131426254e-05,10.0188,0.0,"new coin, broke out, then fell 32% from its high"
+2027-01-02 00:43 UTC,SELL,Backed,CDmpN8iSYcq61VKB3M1mCmgc4EvYzQwwNiQcCjgXpump,3.152685047046521e-05,9.7317,-0.2871,sell line
