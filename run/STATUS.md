@@ -1,13 +1,12 @@
 # Paper bot status
 
-**$98.16** (-1.8%) vs holding half BTC, half SOL: **$92.08** (-7.9%)
+**$97.10** (-2.9%) vs holding half BTC, half SOL: **$92.08** (-7.9%)
 
 - State: running
 - Started: 2026-12-31 14:09 UTC
-- Last check: 2027-01-02 13:36 UTC
-- Cash: $88.49
-- Closed trades: 41, 15 won
+- Last check: 2027-01-02 13:37 UTC
+- Cash: $97.10
+- Closed trades: 42, 15 won
 - Coins looked at: 1116, bought: 42
-- Holding Darwin: +0.0%
 
 Simulated money. No real orders are placed.

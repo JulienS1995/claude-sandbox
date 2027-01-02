@@ -82,3 +82,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 12:55 UTC,BUY,BASK,BpeeDo1k9eCTnp7kftrY1y1pLu3DTqv7dWGWkQ9BBwUc,1.6105701179357814e-05,9.953,0.0,"new coin, broke out, then fell 31% from its high"
 2027-01-02 12:55 UTC,SELL,BASK,BpeeDo1k9eCTnp7kftrY1y1pLu3DTqv7dWGWkQ9BBwUc,1.4158269881492722e-05,8.7495,-1.2035,stop
 2027-01-02 13:36 UTC,BUY,Darwin,DZpciMvLe8dtNMj5h2ymQGN1XyGXsXrfMyxta2n1pump,2.8256225985510268e-05,9.8327,0.0,"new coin, broke out, then fell 27% from its high"
+2027-01-02 13:37 UTC,SELL,Darwin,DZpciMvLe8dtNMj5h2ymQGN1XyGXsXrfMyxta2n1pump,2.4740184278334393e-05,8.6091,-1.2235,stop
