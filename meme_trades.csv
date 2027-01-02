@@ -72,3 +72,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 14:01 UTC,BUY,Grimly,BBBwsFfrw64uWrguZ5S8796fKWcfDTdWaP8sXQy1pump,2.09488022453266e-05,9.7988,0.0,"new coin, broke out, then fell 43% from its high"
 2027-01-02 14:02 UTC,SELL,Grimly,BBBwsFfrw64uWrguZ5S8796fKWcfDTdWaP8sXQy1pump,3.306980295717579e-05,15.4684,5.6696,sell line
 2027-01-02 14:35 UTC,BUY,GROKCADE,6tJh8FfGognvEbMKmgSPWguH3kFGxLnizSKdvKJApump,3.7038120429366024e-05,10.3657,0.0,"new coin, broke out, then fell 27% from its high"
+2027-01-02 14:36 UTC,SELL,GROKCADE,6tJh8FfGognvEbMKmgSPWguH3kFGxLnizSKdvKJApump,3.957015801885688e-05,11.0744,0.7086,sell line
