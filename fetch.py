@@ -1,12 +1,51 @@
-import json,urllib.request,base64,struct,time
-def req(u,body=None,h={}):
-    r=urllib.request.Request(u,data=json.dumps(body).encode() if body else None,headers={"User-Agent":"Mozilla/5.0","Content-Type":"application/json",**h})
-    with urllib.request.urlopen(r,timeout=25) as f:return f.status,f.read().decode()
-def t(n,u,body=None,cut=1800):
-    try:s,x=req(u,body);print('\n##',n,s,x[:cut])
-    except Exception as e:print('\n##',n,'ERR',str(e)[:200],getattr(e,'read',lambda:b'')()[:200])
-SOL='So11111111111111111111111111111111111111112'
-for p in('pool-info?mint='+SOL,'market-stats?mint='+SOL,'jlp-info'):t(p,'https://perps-api.jup.ag/v1/'+p)
-t('custody','https://api.mainnet-beta.solana.com',{"jsonrpc":"2.0","id":1,"method":"getMultipleAccounts","params":[["7xS2gz2bTp3fwCC7knJvUWTEU9Tycczu6VhJYKgi1wdz","G18jKKXQwBbrHeiK3C9MRXhkHsLHf7XgCSisykV46EZa","5BUwFW4nRbftYTDMbgxykoFWqWHPzahFSNAaaaJtVKsq"],{"encoding":"base64"}]},9000)
-t('jup price','https://lite-api.jup.ag/price/v3?ids='+SOL)
-for n,u in(('kraken','https://api.kraken.com/0/public/OHLC?pair=SOLUSD&interval=60'),('coinbase','https://api.exchange.coinbase.com/products/SOL-USD/candles?granularity=3600'),('binance vision','https://data-api.binance.vision/api/v3/klines?symbol=SOLUSDT&interval=1h&limit=5'),('pyth','https://hermes.pyth.network/v2/updates/price/latest?ids[]=ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d&parsed=true'),('pyth bars','https://benchmarks.pyth.network/v1/shims/tradingview/history?symbol=Crypto.SOL/USD&resolution=60&from=%d&to=%d'%(time.time()-36000,time.time()))):t(n,u,cut=500)
+import io,json,zipfile,gzip,urllib.request,concurrent.futures as cf,datetime as dt,time
+B='https://data.binance.vision/data/futures/um/'
+def g(u):
+    for k in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"research"}),timeout=40) as r:b=r.read()
+            z=zipfile.ZipFile(io.BytesIO(b));return z.read(z.namelist()[0]).decode()
+        except urllib.error.HTTPError as e:
+            if e.code==404:return None
+            time.sleep(2)
+        except Exception as e:time.sleep(2)
+    return None
+M=[(y,m) for y in range(2020,2027) for m in range(1,13) if (y,m)>=(2020,9)]
+out={}
+f={}
+for s in('SOLUSDT','BTCUSDT'):
+    R=[]
+    with cf.ThreadPoolExecutor(6) as ex:
+        for t in ex.map(lambda q:g(B+f'monthly/fundingRate/{s}/{s}-fundingRate-{q[0]}-{q[1]:02d}.zip'),M):
+            for l in (t or '').splitlines():
+                p=l.split(',')
+                if p[0].isdigit():R.append([int(p[0])//1000,float(p[2])])
+    out['funding',s]=sorted(R);print('funding',s,len(R),flush=True)
+K=[]
+with cf.ThreadPoolExecutor(6) as ex:
+    for t in ex.map(lambda q:g(B+f'monthly/klines/BTCUSDT/1h/BTCUSDT-1h-{q[0]}-{q[1]:02d}.zip'),M):
+        for l in (t or '').splitlines():
+            p=l.split(',')
+            if p[0].isdigit():K.append([int(p[0])//1000]+[float(x) for x in p[1:6]])
+out['btc1h']=sorted(K);print('btc',len(K),flush=True)
+D=[dt.date(2020,9,1)+dt.timedelta(i) for i in range((dt.date(2027,1,2)-dt.date(2020,9,1)).days)]
+H=[]
+def day(d):
+    t=g(B+f'daily/metrics/SOLUSDT/SOLUSDT-metrics-{d}.zip');r=[]
+    for l in (t or '').splitlines()[1:]:
+        p=l.split(',')
+        if p[0][14:16]=='00':
+            try:r.append([int(dt.datetime.fromisoformat(p[0]).replace(tzinfo=dt.timezone.utc).timestamp())]+[float(x) if x else None for x in p[2:8]])
+            except ValueError:pass
+    return r
+with cf.ThreadPoolExecutor(8) as ex:
+    for r in ex.map(day,D):H+=r
+out['metrics']=sorted(H);print('metrics',len(H),H[:1],H[-1:],flush=True)
+S=[]
+for d in D[-12:]:
+    t=g(f'https://data.binance.vision/data/spot/daily/klines/SOLUSDT/1m/SOLUSDT-1m-{d}.zip')
+    for l in (t or '').splitlines():
+        p=l.split(',')
+        if p[0].isdigit():S.append([int(p[0])//(1000000 if len(p[0])>13 else 1000)]+[float(x) for x in p[1:6]])
+out['sol1m']=S;print('sol1m',len(S),flush=True)
+gzip.open('deriv.json.gz','wt').write(json.dumps({'|'.join(k) if isinstance(k,tuple) else k:v for k,v in out.items()}))
