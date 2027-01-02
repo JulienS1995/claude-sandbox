@@ -618,14 +618,14 @@ def main():
         if os.environ.get("GITHUB_ACTIONS") and not (saving and saving[-1].poll() is None): saving.append(subprocess.Popen(["bash", "-c", PUBLISH.replace("git add -A", "git add dashboard.json") if page else PUBLISH], cwd=RUN if NAME else HERE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
     def lines(): return {k: meme.exit_price(p, c) / p["entry"] for k, p in meme_state()["open"].items()}
     def show(now): account(c, now=now); publish(); sent.update(at=now, lines=lines())
-    def pulse(now):                                # at most once a minute, when a sell line moved half a point, else every 2 minutes
-        if now - sent["at"] < 60 or saving and saving[-1].poll() is None: return
+    def pulse(now):                                # a held coin: every 20 seconds when a sell line moved half a point, else once a minute
+        if now - sent["at"] < (20 if meme_state()["open"] else 60) or saving and saving[-1].poll() is None: return
         if not meme_state()["open"]:               # the second bot, nothing held: the page keeps up with the exact buy prices
             x = any((k.get("strike") or {}).get("sure") for k in meme_state()["cand"].values())
             if x or sent.get("sure"): account(c, now=now); publish(True); sent.update(at=now, sure=x)
             return
-        if now - sent["at"] < 120 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
-        m = meme_state(); meme.redraw(m, int(now)); save_meme(m); show(now)
+        if now - sent["at"] < 60 and all(abs(v - sent["lines"].get(k, 0)) < .005 for k, v in lines().items()): return
+        m = meme_state(); meme.redraw(m, int(now)); save_meme(m); account(c, now=now); publish(True); sent.update(at=now, lines=lines())
     new_round(c, conf.get("round", 1), same=conf.get("same_rules", False)); new_count(conf.get("count", 1)); RECORD = RECORD or (shelves.Recorder(RUN, quick_get, busy=busy, mood=mood).start() if os.environ.get("GITHUB_ACTIONS") else None); meme.FEED = meme.FEED or Feed(); TEST = TEST or (sell_lines.Lines(RUN, meme.FEED, pools=Feed()).start() if os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES") else None); LATER = LATER or (later.Later(RUN, quick_get, meme.FEED, c).start() if conf.get("later") and (os.environ.get("GITHUB_ACTIONS") or os.environ.get("SELL_LINES")) else None); meme.GROW = meme.GROW or (Growth().start() if c["grow_from"] else None); meme.BORN = meme.BORN or Launches(chain=transaction); bottom.EYES = bottom.EYES or (bottom.Eyes(quick_get) if c.get("bottom") else None); ORDERS = ORDERS or (Orders() if os.environ.get("GITHUB_REPOSITORY") else None)
     if cmd != "once": s = load(); s["kill"] = cmd == "kill"; save(s); return cycle() and None
     while True:
