@@ -73,3 +73,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 07:37 UTC,SELL,QIXIA,93gGz14Jy3gJxaqVvP7483oDVvC3mvK39XEF93p9pump,3.8112406839956855e-05,9.1737,-0.5857,sell line
 2027-01-02 08:29 UTC,BUY,Greg,29n419Snr2pFg9s8wUqb9xAL4tnwF5Axr6qjjWLBpump,7.982409451445335e-05,9.7008,0.0,"new coin, broke out, then fell 33% from its high"
 2027-01-02 08:30 UTC,SELL,Greg,29n419Snr2pFg9s8wUqb9xAL4tnwF5Axr6qjjWLBpump,0.00010389802270089227,12.6265,2.9257,sell line
+2027-01-02 08:51 UTC,BUY,Greg,H6pRfWT57jpkKW8hmbWF4UF95ktYcmhbj11sr8r2pump,8.792495570238007e-06,9.9934,0.0,"new coin, broke out, then fell 26% from its high"
