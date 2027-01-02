@@ -90,3 +90,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 16:12 UTC,BUY,YELLOWGUY,GuunxWx37o4RnPDFtsymGzs14gBi1EgzWuAUp5vFpump,5.9525517191231665e-05,9.7382,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-02 16:13 UTC,SELL,YELLOWGUY,GuunxWx37o4RnPDFtsymGzs14gBi1EgzWuAUp5vFpump,4.3307858259827056e-05,7.085,-2.6532,stop
 2027-01-02 18:59 UTC,BUY,C2E,HMCrjkBPLK1u3iJC9LAbXcum6HC6zEAQM3CodU8Hpump,3.998791132925875e-05,9.4729,0.0,"new coin, broke out, then fell 30% from its high"
+2027-01-02 18:59 UTC,SELL,C2E,HMCrjkBPLK1u3iJC9LAbXcum6HC6zEAQM3CodU8Hpump,3.1424962779481894e-05,7.4444,-2.0285,sell line
