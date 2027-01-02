@@ -87,3 +87,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 13:50 UTC,SELL,XGames,2MorrwUZmQAm6Kdf9xoNuxQSWHtAQtHnAR3rEjCrpump,0.0001765296956606349,10.8868,1.1785,sell line
 2027-01-02 15:01 UTC,BUY,GROK5FUN,R38cmB19Cu8dTdWSZNWG5Accd8YhG2HQ3pm1YQ7pump,4.8598555492135286e-05,9.8262,0.0,"new coin, broke out, then fell 32% from its high"
 2027-01-02 15:01 UTC,SELL,GROK5FUN,R38cmB19Cu8dTdWSZNWG5Accd8YhG2HQ3pm1YQ7pump,4.424771711276128e-05,8.9465,-0.8797,crashed past the sell line between checks
+2027-01-02 16:12 UTC,BUY,YELLOWGUY,GuunxWx37o4RnPDFtsymGzs14gBi1EgzWuAUp5vFpump,5.9525517191231665e-05,9.7382,0.0,"new coin, broke out, then fell 27% from its high"
