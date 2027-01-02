@@ -79,3 +79,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 15:06 UTC,SELL,CLANKR,49GySFEHuS5UhmDnffpt2jjwsQdZs8DHAfosC3r8pump,8.802024383855562e-06,9.7293,-0.6047,sell line
 2027-01-02 15:37 UTC,BUY,FRAGS,8Jdb1YDutiN61vnqrRvuKt3LHEoRdoaRvPencj65pump,3.1497405407784796e-05,10.2735,0.0,"new coin, broke out, then fell 34% from its high"
 2027-01-02 15:37 UTC,SELL,FRAGS,8Jdb1YDutiN61vnqrRvuKt3LHEoRdoaRvPencj65pump,2.870718885681447e-05,9.3634,-0.9101,stop
+2027-01-02 16:13 UTC,BUY,YELLOWGUY,GuunxWx37o4RnPDFtsymGzs14gBi1EgzWuAUp5vFpump,4.578123820178942e-05,10.1785,0.0,"new coin, broke out, then fell 37% from its high"
