@@ -63,3 +63,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 01:58 UTC,SELL,CLUSTER,EqGYqn3i7xS1QhaTx5fXWf1cePMW8xu2ZnJgMfEDpump,1.1730492141536057e-05,7.3108,-1.919,stop
 2027-01-02 02:29 UTC,BUY,POP,G7ZjqeRmfGKzauwxdoLLtSFrAKinkpGgFcPCXB1Wpump,2.9298690577858366e-05,9.0379,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-02 02:29 UTC,SELL,POP,G7ZjqeRmfGKzauwxdoLLtSFrAKinkpGgFcPCXB1Wpump,3.5972647534084736e-05,11.0966,2.0587,crashed past the sell line between checks
+2027-01-02 02:33 UTC,BUY,blub,ASJKkHVURiRmYRHdtP1fTbMWUjUPdqX2TpVqgy8Epump,6.580683264510753e-05,9.2438,0.0,"new coin, broke out, then fell 35% from its high"
