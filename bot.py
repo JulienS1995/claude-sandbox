@@ -539,9 +539,9 @@ class Ear:
 
 
 # Saves and sends the results while the price checks go on. When someone else changed the code meanwhile, both are joined on the server's side of git: no file in use here is touched.
-PUBLISH = """git add run && git commit -qm check; git push -q origin HEAD:main && exit
-git fetch -q origin main && T=$(git merge-tree --write-tree HEAD FETCH_HEAD) && C=$(git commit-tree "$T" -p FETCH_HEAD -p HEAD -m check) && git push -q origin "$C":main"""
-if NAME: PUBLISH = f"git add -A && git commit -qm check; git push -q origin HEAD:{NAME}-data"      # the second bot's files are a branch of their own, which nobody else writes to
+PUBLISH = """git add run && git commit -qm check; timeout 60 git push -q origin HEAD:main && exit
+timeout 60 git fetch -q origin main && T=$(git merge-tree --write-tree HEAD FETCH_HEAD) && C=$(git commit-tree "$T" -p FETCH_HEAD -p HEAD -m check) && timeout 60 git push -q origin "$C":main"""
+if NAME: PUBLISH = f"git add -A && git commit -qm check; timeout 60 git push -q origin HEAD:{NAME}-data"      # the second bot's files are a branch of their own, which nobody else writes to
 
 
 def fast_held(): return any("alt" not in p and not p.get("run") for p in ((meme_state() or {}).get("open") or {}).values())
