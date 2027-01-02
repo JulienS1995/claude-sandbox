@@ -54,3 +54,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 01:07 UTC,BUY,WAR,2Qqh9vSHY3y8SRAhM2p7aDNthk78T4mR26kqfh3Mpump,1.1978925375874033e-05,9.788,0.0,"new coin, broke out, then fell 33% from its high"
 2027-01-02 01:09 UTC,SELL,WAR,2Qqh9vSHY3y8SRAhM2p7aDNthk78T4mR26kqfh3Mpump,1.0579415101713236e-05,8.6445,-1.1435,sell line
 2027-01-02 01:29 UTC,BUY,WWW,EbrZRbPwrYwnuHtYPEzTv79MffgUhbi1dtBHeNLipump,0.00010591215007430597,9.6737,0.0,"new coin, broke out, then fell 30% from its high"
+2027-01-02 01:30 UTC,SELL,WWW,EbrZRbPwrYwnuHtYPEzTv79MffgUhbi1dtBHeNLipump,8.224854463287762e-05,7.5123,-2.1614,stop
