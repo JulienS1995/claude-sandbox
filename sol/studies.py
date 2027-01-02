@@ -1,8 +1,9 @@
-"""Three chart methods that are only watched beside the Sol bot, without money. In the replay since 2020 they did not hold up; new prices can prove that wrong.
+"""Four chart methods that are only watched beside the Sol bot, without money. In the replay since 2020 they did not hold up; new prices can prove that wrong.
 
 - Fibonacci, 4 hours: after a close beyond the last swing point in the direction of the trend, a limit order at 78.6% of the way back. Stop behind the whole move, target 1.618 times the move beyond it.
 - Percoco, 4 hours and 15 minutes (after the YouTube channel of Craig Percoco): a close beyond the last swing point against the trend ("change of character") that leaves a fair value gap, a hole between the first and the third of three candles. Limit order in the middle of the gap, stop behind the candle that made it, target 4 times the risk.
   4 hours: only on the right side of the 200-candle average. 15 minutes: only from 9:30 to 16:00 in New York, and the stop moves to the buy price after a gain of 1 times the risk, as he does it.
+- Inside the bands, 4 hours (Julien's idea): a candle closes back inside the Bollinger bands (20 candles) after one outside them. Long at the lower band, short at the upper one, target the other band, stop 2 normal candles away.
 
 Everything is worked out again from the saved 15-minute candles each time, so there is nothing that can go out of step. When a candle touches stop and target, the stop counts.
 """
@@ -10,7 +11,7 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 import rules
 NY = ZoneInfo("America/New_York"); COST, BORROW = .0018, {1: .003, -1: .0013}
-NAMES = {"fib": "Fibonacci, 4 hours", "fvg4": "Percoco, 4 hours", "fvg15": "Percoco, 15 minutes"}
+NAMES = {"inside": "Inside the bands, 4 hours", "fib": "Fibonacci, 4 hours", "fvg4": "Percoco, 4 hours", "fvg15": "Percoco, 15 minutes"}
 
 
 def breaks(C, k):
@@ -32,6 +33,12 @@ def breaks(C, k):
 def orders(C, sec, kind):
     """The limit orders a method would have placed: (time, direction, price, stop, target, good until, latest end)."""
     A = rules.atr(C); out = []; slow = rules.ema([r[4] for r in C], 200)
+    if kind == "inside":
+        b = rules.bands(C, 20)
+        for i in range(21, len(C)):
+            s = 1 if C[i - 1][4] < b[i - 1][0] and C[i][4] > b[i][0] else -1 if C[i - 1][4] > b[i - 1][2] and C[i][4] < b[i][2] else 0
+            if s: out.append((C[i][0] + sec, s, s * 1e9, C[i][4] - s * 2 * A[i], b[i][2] if s > 0 else b[i][0], C[i][0] + 2 * sec, 40 * sec))      # at the market price
+        return out
     for i, d, lo, hi, mid, behind in breaks(C, 3 if kind == "fvg4" else 2):
         end = C[i][0] + sec; s = 1 if d > 0 else -1; pad = .1 * A[i]
         if kind == "fib":

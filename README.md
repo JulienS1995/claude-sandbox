@@ -1,6 +1,6 @@
 # AstroBot Trading Desk
 
-Three paper-trading bots: two for new pump.fun coins on Solana, one for Bitcoin, SOL and ZEC. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
+Three paper-trading bots: two for new pump.fun coins on Solana, one for Solana with leverage. **Simulated money only.** Prices and quotes are real, but there is no wallet, no key and no code that can place an order.
 
 Dashboard: https://juliens1995.github.io/claude-sandbox/
 
@@ -144,6 +144,8 @@ Since December 29, 2026 every coin the breakout bot buys is followed for two hou
 
 A separate $100 since January 2, 2027. Long and short on SOL with up to 5x leverage, with the fees, borrow rate and liquidation rule of Jupiter Perps. Only simulated. Its rules are on [its page](https://juliens1995.github.io/claude-sandbox/sol.html#rules).
 
+- **Version 2** (January 2, 2027, before the first trade): besides the Bollinger breaks on 4, 8 and 12 hours it now trades breaks out of the volume zone (70% of the trading of the last 10 to 20 days) on 1, 2 and 4 hours, at 1% risk a trade instead of 2%. The code itself, replayed on minute prices from April 2021 to December 2026: $100 became $16,289 with a worst drop of 53%, against $6,991 and 51% for version 1; about 4 trades a week instead of 1. With doubled costs $8,288 against $5,426. Nearly all of the advantage is from 2021 to 2023; since 2024 it did not beat version 1. These rules were chosen on the same years. When rules were picked only from earlier data, every half year since 2022, $100 became $650 to $1,070.
+- **Tested and left out:** trading inside the bands (1,741 versions, 0.6% made money in all three periods), a 30-minute chart (too sensitive to costs), support and resistance bounces, RSI divergences, candle patterns, and a model on 66 signs with futures data.
 - **Code:** `sol/`. `rules.py` holds what it buys and sells, `perps.py` the money, fees, liquidation and sell line, `studies.py` the methods that are only watched, `desk.py` runs it.
 - **Separate in everything:** its own machine (**Actions > sol-bot**), money and files, on the branch `sol-data`.
 - **Stop or resume:** Actions > sol-bot > Run workflow, then `kill` or `resume`.

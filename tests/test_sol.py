@@ -8,7 +8,7 @@ def walk(n, sec, end, f): return [[end - (n - i) * sec, *(lambda a, b: (a, max(a
 
 
 def trade(d=1, lev=5, px=100.0, room=.04, rate=None):
-    s = perps.new(100.0); s["rate"] = rate or {"1": 0, "-1": 0}; s["last"] = 0; conf = {**R, "leverage": lev}; r = perps.open_(s, "4h", d, px, px * (1 - d * room), .2 * lev * room * 1.02, conf, 0); return s, s["open"]["4h"], r
+    s = perps.new(100.0); s["rate"] = rate or {"1": 0, "-1": 0}; s["last"] = 0; conf = {**R, "leverage": lev, "deposit": .2}; r = perps.open_(s, "4h", d, px, px * (1 - d * room), .2 * lev * room * 1.02, conf, 0); return s, s["open"]["4h"], r
 
 
 class Money(unittest.TestCase):
@@ -45,13 +45,13 @@ class Money(unittest.TestCase):
     def test_never_more_than_allowed(self):
         s = perps.new(100.0)
         for n in rules.CHARTS: perps.open_(s, n, 1, 100, 99, .04, R, 0)
-        self.assertEqual(len(s["open"]), 3); self.assertLess(perps.leverage(s, 100), 3.05); self.assertGreater(s["cash"], 39); self.assertIsNone(perps.open_(s, "x", 1, 100, 99.9, .02, R, 0)); self.assertIsNone(perps.open_(perps.new(0.0), "x", 1, 100, 95, .02, R, 0))
+        self.assertEqual(len(s["open"]), 6); self.assertLess(perps.leverage(s, 100), 4.25); self.assertGreater(s["cash"], 15); self.assertIsNone(perps.open_(s, "x", 1, 100, 99.9, .02, R, 0)); self.assertIsNone(perps.open_(perps.new(0.0), "x", 1, 100, 95, .02, R, 0))
 
     def test_confidence_sets_leverage(self):
         x = {"end": 0, "close": 100, "atr": 2.0, "mid": 97, "high": 99, "low": 95, "avg50": 90, "avg200": 90, "volume": 2, "range": .99, "falling": False, "long": True, "short": False, "end_long": False, "end_short": True}; out = []
         for v, a, g in ((1, 110, .5), (2, 110, .5), (2, 90, .5), (2, 90, .99)): s = perps.new(100.0); perps.candle(s, "4h", {**x, "volume": v, "avg200": a, "range": g}, 100, 10, R); out.append(s["open"]["4h"]["size"] * .0302)
-        for a, b in zip(out, (1, 1.5, 2, 3)): self.assertAlmostEqual(a, b, delta=.03)
-        s = perps.new(100.0); perps.candle(s, "8h", x, 100, 10, R); perps.candle(s, "4h", x, 100, 10, R); p = s["open"]["4h"]; self.assertEqual(p["signs"], [True] * 4); self.assertGreater(p["lev"], 4.9)
+        for a, b in zip(out, (.5, .75, 1, 1.5)): self.assertAlmostEqual(a, b, delta=.02)
+        s = perps.new(100.0); perps.candle(s, "8h", x, 100, 10, R); perps.candle(s, "4h", x, 100, 10, R); p = s["open"]["4h"]; self.assertEqual(p["signs"], [True] * 4); self.assertGreater(p["lev"], 4.7)
 
 
 class Rules(unittest.TestCase):
@@ -65,13 +65,31 @@ class Rules(unittest.TestCase):
             for _ in range(2400): v.append(v[-1] * math.exp(r.gauss(drift, .012)))
             C4 = walk(2400, 14400, T0, lambda i: v[max(0, i)]); D = [[C4[i][0], C4[i][1], max(x[2] for x in C4[i:i + 6]), min(x[3] for x in C4[i:i + 6]), C4[i + 5][4], 600.0] for i in range(0, 2400, 6)]
             for cut in range(2200, 2400):
-                for n, (h, k) in rules.CHARTS.items():
+                for n, (h, k, kind) in rules.CHARTS.items():
+                    if h < 4: continue
                     if C4[cut - 1][0] % (h * 3600) != h * 3600 - 14400: continue
                     if n != "4h" and cut % 7: continue
-                    x = rules.read(C4[:cut], [q for q in D if q[0] + 86400 <= C4[cut - 1][0] + 14400], n); self.assertFalse(x["long"] and x["short"]); self.assertEqual(x["end"], C4[cut - 1][0] + 14400)
+                    x = rules.read(C4[:cut] if h == 4 else rules.join(C4[:cut], h), [q for q in D if q[0] + 86400 <= C4[cut - 1][0] + 14400], n); self.assertFalse(x["long"] and x["short"]); self.assertEqual(x["end"], C4[cut - 1][0] + 14400)
                     if x["long"]: seen["long"] += 1; self.assertTrue(x["close"] > x["high"] > x["mid"] and x["close"] > x["avg50"] and not x["end_long"] and rules.stop(x, 1) < x["close"])
                     if x["short"]: seen["short"] += 1; self.assertTrue(x["close"] < x["low"] and x["close"] < x["avg50"] and x["falling"] and rules.stop(x, -1) > x["close"])
         self.assertGreater(seen["long"], 20); self.assertGreater(seen["short"], 20)
+
+    def test_volume_zone_by_hand(self):
+        # 10 candles: 7 between 100 and 101 with a lot of volume, 2 up to 110 and 1 down to 90 with little; the last candle does not count
+        K = [[i * 3600, 100, 101, 100, 100.5, 100.0] for i in range(7)] + [[7 * 3600, 101, 110, 101, 109, 1.0], [8 * 3600, 109, 110, 104, 104, 1.0], [9 * 3600, 104, 104, 90, 100, 1.0], [36000, 100, 500, 100, 400, 1e9]]
+        a, m, b = rules.zone(K, 10); self.assertAlmostEqual(a, 100); self.assertTrue(100 < m < 101.2); self.assertLess(b, 101.7)
+        flat = [[0, 5, 5, 5, 5, 1.0]] * 12; self.assertEqual(rules.zone(flat, 10), (5, 5, 5))
+        r = random.Random(1)
+        for _ in range(60):
+            K = [[i, *(lambda o, c: (o, max(o, c) + r.random(), min(o, c) - r.random(), c))(50 + r.random() * 9, 50 + r.random() * 9), r.random()] for i in range(41)]; a, m, b = rules.zone(K, 40); w = K[:40]; self.assertTrue(min(x[3] for x in w) - 1e-9 <= a < m < b <= max(x[2] for x in w) + 1e-9)
+            held = sum(x[5] * max(0, min(b, x[2]) - max(a, x[3])) / (x[2] - x[3]) for x in w) / sum(x[5] for x in w); self.assertTrue(.6 < held < .85, held)
+
+    def test_volume_zone_breaks(self):
+        r = random.Random(4); D = [[T0 - (300 - i) * 86400, 0, 0, 0, 50 - i * .001, 1.0] for i in range(300)]; v = [50 + 2 * math.sin(i / 9) + r.gauss(0, .2) for i in range(700)] + [51, 51.5, 55]; K = walk(703, 3600, T0, lambda i: v[max(0, i)])
+        x = rules.read(K, D, "v1h"); self.assertTrue(x["long"] and not x["short"] and not x["end_long"]); self.assertLess(x["low"], x["mid"]); self.assertLess(x["mid"], x["high"]); self.assertEqual(x["end"], T0)
+        K2 = walk(704, 3600, T0, lambda i: (v + [56])[max(0, i)]); self.assertFalse(rules.read(K2, D, "v1h")["long"])      # outside already: no second signal
+        v[-1] = 45; x = rules.read(walk(703, 3600, T0, lambda i: v[max(0, i)]), D, "v1h"); self.assertTrue(x["short"] and not x["long"]); self.assertIsNone(rules.read(K[-300:], D, "v1h"))
+        self.assertEqual(rules.why("v1h", 1), "closed above the volume zone"); self.assertEqual(rules.why("8h", -1), "closed under the lower band"); self.assertEqual(rules.back("v4h"), "back across the volume peak")
 
     def test_join_drops_open_candles(self):
         K = [[T0 + i * 14400, 1, 2, .5, 1, 1.0] for i in range(5)]; self.assertEqual([x[0] for x in rules.join(K, 8)], [T0, T0 + 28800]); self.assertEqual(rules.join(K, 12)[0][5], 3.0); self.assertEqual(len(rules.join(K, 12)), 1)
@@ -91,7 +109,7 @@ class Desk(unittest.TestCase):
         def k(sec, n): a = int(now[0] // sec * sec); return [[(a - (n - 1 - i) * sec) * 1000, *(str(v) for v in (lambda o, c: (o, max(o, c) * 1.001, min(o, c) * .999, c))(f(a - (n - 1 - i) * sec), f(min(now[0], a - (n - 1 - i) * sec + sec)))), "1000"] for i in range(n)]
         def ask(u, *a):
             if any(x in u for x in dead): raise RuntimeError("no answer")
-            if "binance" in u: return k({"15m": 900, "4h": 14400, "1d": 86400}[u.split("interval=")[1].split("&")[0]], 1000)
+            if "binance" in u: return k({"15m": 900, "1h": 3600, "4h": 14400, "1d": 86400}[u.split("interval=")[1].split("&")[0]], 1000)
             if "lite-api" in u: return {desk.SOL: {"usdPrice": f(now[0]) * jump}}
             if "perps-api" in u: return {"longBorrowRatePercent": "0.0015", "shortBorrowRatePercent": "0.0005"}
             if "OHLC" in u: sec = int(u.split("interval=")[1]) * 60; return {"error": [], "result": {"SOLUSD": [[int(r[0]) // 1000, *r[1:5], "0", "1000", 5] for r in k(sec, 720)], "last": 1}}
@@ -111,6 +129,16 @@ class Desk(unittest.TestCase):
         s, log, now = self.live(f, 150); O = [r for r in log if r["side"] == "OPEN"]; Z = [r for r in log if r["side"] == "CLOSE"]; self.assertTrue(O); self.assertTrue(all(r["d"] == 1 for r in O)); self.assertEqual(len(O), len(Z) + len(s["open"])); self.assertGreater(sum(r["pnl"] for r in Z), 3); self.assertAlmostEqual(perps.equity(s, s["px"]), 100 + sum(r["pnl"] for r in Z) + sum(perps.gain(p, s["px"]) - p["fee"] for p in s["open"].values()))
         desk.record(s, log, s["px"], R); s["hour"] = 0; d = desk.page(s, R, now[0]); json.dumps(d); self.assertEqual(d["count"], len(Z)); self.assertEqual(set(d["studies"]), set(studies.NAMES)); self.assertEqual(len(d["bars"]["4h"]["c"]), len(d["bars"]["4h"]["b"])); self.assertEqual(s["rate"], {"1": .0015, "-1": .0005})
 
+    def test_state_of_version_1_goes_on(self):
+        now = [T0 + 100.0]; f = lambda t: 50 + math.sin(t / 9000); s = desk.load(R); desk.check(s, R, now[0], self.net(now, f)); self.assertEqual(set(s["charts"]), set(rules.CHARTS)); self.assertTrue(all(len(b["c"]) == len(b["b"]) == 120 for b in s["bars"].values()))
+        old = json.loads(json.dumps(s)); old["bars"] = {k: s["bars"][k]["c"] for k in ("4h", "8h", "12h")}; [old[q].pop(k) for q in ("charts", "seen") for k in ("v1h", "v2h", "v4h")]; old["cash"] = 97.5; desk.write("state.json", old)
+        s = desk.load(R); self.assertEqual(s["cash"], 97.5); self.assertFalse(desk.check(s, R, now[0] + 60, self.net(now, f))); self.assertEqual(set(s["bars"]), set(rules.CHARTS)); json.dumps(desk.page(s, R, now[0]))
+
+    def test_each_chart_read_once_per_candle(self):
+        asked = []; now = [T0 + 100.0]; f = lambda t: 50 + math.sin(t / 9000); net = self.net(now, f); s = desk.load(R)
+        def ask(u, *a): asked.append(u); return net(u, *a)
+        for h in (0, .5, 1, 2, 4): now[0] = T0 + 100 + h * 3600; asked.clear(); desk.check(s, R, now[0], ask); self.assertEqual([any("interval=" + k in u for u in asked) for k in ("1h", "4h", "1d")], {0: [1, 1, 1], .5: [0, 0, 0], 1: [1, 0, 1], 2: [1, 0, 1], 4: [1, 1, 1]}[h], h); [self.assertEqual(s["charts"][n]["end"], now[0] // (c[0] * 3600) * c[0] * 3600) for n, c in rules.CHARTS.items()]
+
     def test_second_source_and_bad_answers(self):
         f = lambda t: 50 + math.sin(t / 9000); s, log, _ = self.live(f, 9, dead=("binance", "lite-api", "perps-api")); self.assertTrue(s["charts"]); self.assertEqual(s["rate"], perps.RATE)
         with self.assertRaises(RuntimeError): self.live(f, 1, dead=("binance", "OHLC"))
@@ -127,6 +155,10 @@ class Desk(unittest.TestCase):
 
 
 class Studies(unittest.TestCase):
+    def test_inside_the_bands(self):
+        v = [50 + .5 * (i % 2) for i in range(40)] + [47, 49.9]; C4 = walk(42, 14400, 42 * 14400, lambda i: v[max(0, i)]); Q = studies.orders(C4, 14400, "inside"); self.assertEqual([q[1] for q in Q], [1]); t, d, x, st, tg, good, hold = Q[0]; self.assertEqual(t, 42 * 14400); self.assertLess(st, 49.9); self.assertGreater(tg, 50.3)
+        M = [[t, 49.9, 50, 49.8, 50, 1], [t + 900, 50, tg + .1, 49.9, tg, 1]]; r = studies.play(Q, M)[0]; self.assertAlmostEqual(r["entry"], 49.9); self.assertEqual(r["why"], "target"); self.assertGreater(r["r"], 0)
+
     def test_gap_order_by_hand(self):
         # a fall, a low, a jump that leaves a hole, back into the hole, then up to the target
         P = [(20, 20.1, 19, 19.2), (19.2, 19.3, 17.8, 18), (18, 18.1, 17.3, 17.4), (17.4, 17.5, 17, 17.2), (17.2, 18.45, 17.1, 18.3), (18.3, 18.35, 16.8, 17), (17, 17.1, 16, 16.2), (16.2, 16.6, 15.8, 16.5), (16.5, 18.5, 16.4, 18.4), (18.4, 20.2, 18.3, 20.1)]

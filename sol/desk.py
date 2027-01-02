@@ -10,7 +10,7 @@ import csv, hashlib, json, os, sys, time, urllib.request
 from datetime import datetime, timezone
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 import perps, rules, studies
-RUN = os.environ.get("BOT_DIR", os.path.join(os.path.dirname(HERE), "run-sol")); SOL = "So11111111111111111111111111111111111111112"; H4, DAY = 14400, 86400
+RUN = os.environ.get("BOT_DIR", os.path.join(os.path.dirname(HERE), "run-sol")); SOL = "So11111111111111111111111111111111111111112"; HOUR, DAY = 3600, 86400
 
 
 def get(url, tries=3, patience=15):
@@ -61,7 +61,7 @@ def binance(step, n, ask): return [[r[0] // 1000, *(float(x) for x in r[1:6])] f
 
 
 def kraken(step, n, ask):
-    j = ask(f"https://api.kraken.com/0/public/OHLC?pair=SOLUSD&interval={ {'15m': 15, '4h': 240, '1d': 1440}[step]}")
+    j = ask(f"https://api.kraken.com/0/public/OHLC?pair=SOLUSD&interval={ {'15m': 15, '1h': 60, '4h': 240, '1d': 1440}[step]}")
     if j["error"]: raise RuntimeError(str(j["error"]))
     return [[int(r[0]), *(float(x) for x in r[1:5]), float(r[6])] for r in next(v for k, v in j["result"].items() if k != "last")][-n:]
 
@@ -102,7 +102,8 @@ def rates(s, now, ask=get):
 
 def load(conf):
     s = read("state.json")
-    return {**perps.new(conf["start"]), "since": None, "first": None, "charts": {}, "day": 0, "hour": 0, "n": 0, "fails": 0, "px": None, "studies": {}, "studied": 0} if s is None else s
+    if s and any(isinstance(b, list) for b in s.get("bars", {}).values()): s["bars"] = {}      # saved by version 1
+    return {**perps.new(conf["start"]), "since": None, "first": None, "charts": {}, "bars": {}, "day": 0, "hour": 0, "n": 0, "fails": 0, "px": None, "studies": {}, "studied": 0} if s is None else {"bars": {}, **s}
 
 
 def record(s, log, px, conf):
@@ -133,16 +134,22 @@ def check(s, conf, now=None, ask=get):
     now = now or time.time(); log = []; px = price(ask); rates(s, now, ask)
     if s["since"] is None: s["since"], s["first"] = int(now), px
     log += glance(s, conf, px, now)
-    if not s["charts"] or now // H4 * H4 > max(c["end"] for c in s["charts"].values()) or not s.get("bars"):
-        C = candles("4h", H4, now, 700, ask=ask); D = candles("1d", DAY, now, 400, ask=ask)
-        if abs(px / C[-1][4] - 1) > .25: raise RuntimeError(f"Jupiter's price {px} is far from the last candle {C[-1][4]}")
-        for n, (h, _) in rules.CHARTS.items():
-            x = rules.read(C, D, n)
+    due = [n for n, (h, _, _) in rules.CHARTS.items() if n not in s["charts"] or n not in s["bars"] or now // (h * 3600) * (h * 3600) > s["charts"][n]["end"]]
+    if due:
+        K = {}
+        def src(step, sec, need, n=1000): K[step] = K.get(step) or candles(step, sec, now, need, n, ask); return K[step]
+        D = src("1d", DAY, 220, 400); new = {}
+        for n in due:
+            h = rules.CHARTS[n][0]; C = src("1h", 3600, 700) if h < 4 else src("4h", 14400, 700)
+            C = rules.join(C, h, 1) if h == 2 else rules.join(C, h) if h > 4 else C; x = rules.read(C, D, n)
             if x is None: raise RuntimeError("not enough history for " + n)
+            if abs(px / x["close"] - 1) > .25: raise RuntimeError(f"Jupiter's price {px} is far from the last candle {x['close']}")
+            new[n] = x, C
+        for n, (x, C) in new.items():
             if n not in s["seen"]: s["seen"][n] = x["end"]         # at the very start: wait for the next finished candle
             elif x["end"] > s["seen"][n]: log += perps.candle(s, n, x, px, now, conf)
-            s["charts"][n] = x
-        s["bars"] = {"4h": [[round(v, 3) for v in r[:5]] for r in C[-260:]], "8h": [[round(v, 3) for v in r[:5]] for r in rules.join(C, 8)[-220:]], "12h": [[round(v, 3) for v in r[:5]] for r in rules.join(C, 12)[-200:]]}; write("c4.json", C[-700:])
+            s["charts"][n] = x; s["bars"][n] = {"c": [[round(v, 3) for v in r[:5]] for r in C[-120:]], "b": [None if b is None else [round(v, 3) for v in b] for b in rules.levels(C, n, 120)]}
+        if "4h" in K: write("c4.json", K["4h"][-700:])
     try: study(s, now, ask)
     except Exception as e: print("watched methods:", str(e)[:120], flush=True)
     s["fails"] = 0; return log
@@ -153,7 +160,7 @@ def page(s, conf, now):
     O = [{"chart": n, **{q: p[q] for q in ("d", "size", "entry", "stop", "first", "deposit", "ts", "borrow", "lev", "signs", "best", "was")}, "fee": p["fee"], "liquid": perps.liquid(p), "gain": perps.gain(p, px) - p["fee"]} for n, p in s["open"].items()]
     hold = conf["start"] * px / s["first"]; eq = perps.equity(s, px); x = s["charts"]
     return {"kind": "sol", "updated": int(now), "main": {"value": eq, "start": conf["start"], "hold": hold, "cash": s["cash"], "state": "stopped by you" if s["kill"] else "running", "since": s["since"], "drop": s["drop"], "leverage": perps.leverage(s, px)},
-            "price": px, "rate": s["rate"], "rate_ts": s.get("rate_ts"), "open": O, "charts": x, "bars": {n: {"c": B, "b": [None if b is None else [round(v, 3) for v in b] for b in rules.bands(B, rules.CHARTS[n][1])]} for n, B in s["bars"].items()},
+            "price": px, "rate": s["rate"], "rate_ts": s.get("rate_ts"), "open": O, "charts": x, "bars": s["bars"], "kinds": {n: {"hours": h, "kind": k} for n, (h, _, k) in rules.CHARTS.items()},
             "trades": T[-80:][::-1], "count": len(done), "wins": sum(t["pnl"] > 0 for t in done), "avg": sum(R) / len(R) if R else None, "rest": sum(sorted(R)[:-3]) / (len(R) - 3) if len(R) > 3 else None, "long": sum(t["pnl"] for t in done if t["d"] > 0), "short": sum(t["pnl"] for t in done if t["d"] < 0),
             "realized": s["realized"], "fees": s["fees"], "borrow": s["borrow"], "curve": [e for i, e in enumerate(E) if i % k == 0 or i == len(E) - 1], "studies": s["studies"], "rules": conf, "signs": rules.SIGNS, "fails": s["fails"]}
 
@@ -179,7 +186,7 @@ def main():
     while time.time() < end:
         time.sleep(4 if s["open"] else 15); now = time.time()
         try:
-            turned = now // H4 * H4 > max((x["end"] for x in s["charts"].values()), default=0) and now % H4 > 3      # a candle has just finished
+            turned = now // HOUR * HOUR > max((x["end"] for x in s["charts"].values()), default=0) and now % HOUR > 3      # a candle has just finished
             log = check(s, conf) if turned or now // 900 != s["studied"] and now % 900 > 20 or not full else glance(s, conf, price(), now); full = full or now; bad = 0
             if log: save(log); break                            # a trade goes to the page at once
         except Exception as e:

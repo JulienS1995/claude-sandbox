@@ -72,10 +72,10 @@ def candle(s, name, x, px, now, conf):
     """A chart has a new finished candle x (rules.read): end its trade when the move is over, move its sell line, or open a trade. A candle that is read too late can end a trade but never open one."""
     wait(s, now); log = []; p = s["open"].get(name); s["seen"][name] = x["end"]
     if p and x["end"] > p["ts"]:
-        if x["end_long"] if p["d"] > 0 else x["end_short"]: log.append(close(s, name, px, "back across the middle band", now)); p = None
+        if x["end_long"] if p["d"] > 0 else x["end_short"]: log.append(close(s, name, px, rules.back(name), now)); p = None
         else: move(p, rules.follow(x, p["d"]))
     d = 1 if x["long"] else -1 if x["short"] else 0
-    if d and not p and not s["kill"] and now - x["end"] <= conf["late"] and abs(px / x["close"] - 1) < .5 * x["atr"] / x["close"]:
+    if d and not p and not s["kill"] and now - x["end"] <= min(conf["late"], rules.CHARTS[name][0] * 1800) and abs(px / x["close"] - 1) < .5 * x["atr"] / x["close"]:
         g = rules.signs(x, d, [q["d"] for q in s["open"].values()]); r = open_(s, name, d, px, rules.stop(x, d), (conf["risk"] if d > 0 else conf["risk_short"]) * conf["times"][sum(g)], conf, now, g)
-        if r: r["why"] = f"closed {'above the upper' if d > 0 else 'under the lower'} band"; log.append(r)
+        if r: r["why"] = rules.why(name, d); log.append(r)
     return log
