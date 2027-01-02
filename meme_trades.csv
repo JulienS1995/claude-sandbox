@@ -60,3 +60,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 01:41 UTC,BUY,LiveWar,4q8Vxw6gJvGbH7wuGsYVppEiCPfJ6KKvBhD2Vvd2pump,2.2694188135010246e-05,9.2292,0.0,"new coin, broke out, then fell 27% from its high"
 2027-01-02 01:44 UTC,SELL,LiveWar,4q8Vxw6gJvGbH7wuGsYVppEiCPfJ6KKvBhD2Vvd2pump,2.2709622668281647e-05,9.2354,0.0063,sell line
 2027-01-02 01:57 UTC,BUY,CLUSTER,EqGYqn3i7xS1QhaTx5fXWf1cePMW8xu2ZnJgMfEDpump,1.4809609303736417e-05,9.2298,0.0,"new coin, broke out, then fell 47% from its high"
+2027-01-02 01:58 UTC,SELL,CLUSTER,EqGYqn3i7xS1QhaTx5fXWf1cePMW8xu2ZnJgMfEDpump,1.1730492141536057e-05,7.3108,-1.919,stop
