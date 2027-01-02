@@ -1,5 +1,5 @@
 0 1 without an answer 0 wait 2.3 0 min
-100 101 without an answer 0 wait 7 21 min
+100 101 without an answer 0 wait 7 20 min
 200 201 without an answer 0 wait 7 42 min
 300 301 without an answer 0 wait 7 63 min
-answers 371 of 897
+answers 333 of 526
