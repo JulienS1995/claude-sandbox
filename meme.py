@@ -30,7 +30,7 @@ DEFAULTS = {
     "stop": 0.10, "trail": 0.10,  # sell line: always 10 points under the best gain so far. Bought at 0%: -10%. Best +5.6%: -4.4%. Best +50%: +40%
     "run_from": 0.15, "run_keep": 0.30, "run_gives": 0.25, "run_floor": 0.04,      # a mega pump runs all the way: when the sell line is hit 15% or more in profit, 30% of the coins stay. They are sold 25% under the best price, never below +4% (the buy price and all costs). It was 40% until December 26, 2026: on 12,399 recorded moments 25% made 0.2 points more per trade, and as much on coins that doubled
     # the smart bot: a coin whose number of holders grew by `grow_from` percent or more in the last hour (Jupiter) gets more room. None: every coin the same line
-    "grow_from": None, "grow_stop": 0.15, "grow_trail": 0.25,
+    "grow_from": None, "grow_stop": 0.15, "grow_trail": 0.25, "grow_wide": None, "grow_first": 60,      # grow_wide: another width, as stop and as distance, in the first `grow_first` seconds after the buy
     "min_launch": None,                      # seconds a coin must have taken from its launch to the exchange (Jupiter). Coins that rush there are often dumped by one group with many wallets, like AIAI: 90 seconds, -96%. None: no such rule. Off on the smart bot since January 1, 2027: of 198 coins the faster ones did not do worse, because the bot is out within minutes. The time is still written down
     "shut_from": None, "shut_until": 4,      # nothing is bought between these hours in Montreal, held coins are sold as always. None: always open
     "max_hours": 24, "liquidity_exit": 0.5, "daily_loss": 0.40,
@@ -260,7 +260,13 @@ def fill(price, value, liq, c, buy):
 GROW = None              # set by the smart bot: how much a coin's holders grew in the last hour, in percent, see bot.Growth
 
 
-def width(p, c): return (c["grow_stop"], c["grow_trail"]) if p.get("wide") else (c["stop"], c["trail"])
+def width(p, c, age=None):
+    """How far under the buy price the sell line starts, and how far under the best gain it follows. A fast grower can have a wider line right after the buy. age: seconds since the buy, at a look it stands in the coin itself."""
+    if not p.get("wide"): return c["stop"], c["trail"]
+    return (c["grow_wide"],) * 2 if c.get("grow_wide") and (p.get("age", 0) if age is None else age) < c["grow_first"] else (c["grow_stop"], c["grow_trail"])
+
+
+def whole(p, c): return (c["grow_stop"], c["grow_trail"], c["grow_wide"], c["grow_first"]) if p.get("wide") and c.get("grow_wide") else width(p, c)      # the complete line, for the sell line test
 
 
 def grown(m, c):
@@ -481,6 +487,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
     if GROW and not c.get("background"): GROW.want = [m for m, p in s["open"].items() if "wide" in p and p["grow"] is None and now - p["ts"] < 120] + list(cand) + [r["mint"] for r in s.get("recent", [])[:24] if r.get("grow") is None and now - r["ts"] < 900]
     for m, p in s["open"].items():                         # Jupiter did not know it at the buy: still welcome in the first 2 minutes
         if "wide" in p and p["grow"] is None and now - p["ts"] < 120: p.update(grown(m, c))
+        if c.get("grow_wide") and "wide" in p: p["age"] = now - p["ts"]      # its line is wider in the first minute
     if GROW and c.get("grow_from") and not c.get("background"):
         for m, k in cand.items():                          # for the page
             k["grow"] = GROW(m); v = GROW.launch(m)
@@ -536,7 +543,7 @@ def step(s, c, now, get, kill=False, find=True, buy=None):
         if low and m not in s["open"]: s["tries"] = {x: [t for t in v if now - t < 86400] for x, v in s.get("tries", {}).items() if any(now - t < 86400 for t in v)}
         end = q["price"] if q else 0.0
         s["done"] = ([{"name": p["name"], "mint": m, **({"alt": p["alt"]} if "alt" in p else {"young": 1} if p.get("young") else {}), "entry": p["entry"], "exit": end, "spent": p["spent"], "pnl": pnl, "why": why, "ts": p["ts"], "closed": now,
-                       "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), **{k: p[k] for k in ("floor", "turn", "grow", "wide") if k in p}, **({"part": part} if part < 1 else {"run": p["run"], "part": c["run_keep"]} if p.get("run") else {}), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
+                       "peak": p.get("peak", p["entry"]), "line": exit_price(p, c), **{k: p[k] for k in ("floor", "turn", "grow", "wide", "age") if k in p}, **({"part": part} if part < 1 else {"run": p["run"], "part": c["run_keep"]} if p.get("run") else {}), "chart": history(p, now) + [[now, end]]}] + s.get("done", []))[:20]
         ev(side="SELL", coin=p["name"], mint=m, price=px, value=got, pnl=pnl, why=why)
         s.setdefault("out", []).append({"kind": "trade", "liq0": p["liq0"], "liq": q["liq"] if q else 0, "qty": p["qty"], "got": got, **s["done"][0], "real": bool(p.get("raw")), "gap": p.get("gap"), "late": p.get("late"), "land": p.get("land"), "ticks": FEED.ticks(m) if FEED else []})
     if now // 86400 > s["day"]: s["day"] = now // 86400; s["day_start"] = equity(s)
@@ -632,10 +639,10 @@ def paid(price, px, c, born, now):
     return min(max(price, px), px / (1 - c["cost_per_side"] - jup_fee(c, born, now) - .004))
 
 
-def exit_price(p, c, peak=None, run=None):
+def exit_price(p, c, peak=None, run=None, age=None):
     """The moving sell line. It starts `stop` below the buy price and follows the best price up, `trail` below the best gain. It never goes down. The part of a pump that keeps running has a line of its own, far under the best price."""
     if p.get("run") if run is None else run: return max(p["entry"] * (1 + c["run_floor"]), (peak or p["peak"]) * (1 - c["run_gives"]))
-    best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1; stop, trail = width(p, c); return max(p.get("floor", 0), p["entry"] * (1 + max(-stop, best - trail)))
+    best = (peak or p.get("peak", p["entry"])) / p["entry"] - 1; stop, trail = width(p, c, age); return max(p.get("floor", 0), p["entry"] * (1 + max(-stop, best - trail)))
 
 
 def note(p, now, price):
@@ -653,9 +660,11 @@ def history(p, now, candles=None):
 
 def sell_line(p, c):
     """History of the sell line since the buy, for the chart."""
-    out = [[p["ts"], exit_price(p, c, p["entry"], False)]]; peak = p["entry"]
+    out = [[p["ts"], exit_price(p, c, p["entry"], False, 0)]]; peak = p["entry"]; end = c["grow_first"] if p.get("wide") and c.get("grow_wide") else None
     for t, v in p.get("chart", []):
-        if t >= p["ts"]: peak = max(peak, v); out.append([t, exit_price(p, c, peak, 0 < p.get("run", 0) <= t)])
+        if t < p["ts"]: continue
+        if end and t >= p["ts"] + end: out += [[p["ts"] + end - 1, exit_price(p, c, peak, False, 0)], [p["ts"] + end, exit_price(p, c, peak, False, end)]]; end = None      # the step at the end of the first minute
+        peak = max(peak, v); out.append([t, exit_price(p, c, peak, 0 < p.get("run", 0) <= t, t - p["ts"])])
     out[-1][1] = exit_price(p, c); return out
 
 

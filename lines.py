@@ -44,14 +44,16 @@ def play(path, stop, trail=None, share=None, wide=None, until=0, wait=0, out=Non
 
 
 OWN = "Smart rule"                      # the line of the smart bot, which differs per coin. The other bot's own line is "Live rule"
-FURTHER = {"Smart rule, 30 points": .30, "Smart rule, 35 points": .35}      # the smart bot's line, but further under the best gain for fast growers. Only tracked, never used. Other coins: the same as its own line
-fast = lambda own: bool(own) and own[1] > own[0]                          # only the line of a fast grower follows further away than it starts
+FURTHER = {"Smart rule, 25 points": .25, "Smart rule, 30 points": .30, "Smart rule, 35 points": .35}      # for fast growers: starts 15% under the buy price and follows further under the best gain. 25 points was the smart bot's own rule until January 1, 2027, 9:50 pm. Only tracked. Other coins: the same as its own line
+BEFORE, GROWN = [.15, .25], [.10, .10, .20, 60]                          # the smart bot's line for fast growers before and after that: stop, distance, and another width for the first seconds
+new = lambda own: GROWN if list(own) == BEFORE else list(own)            # the table compares today's rule on all coins, also on those that were sold with the old one
+fast = lambda own: bool(own) and (own[1] > own[0] or len(own) > 2)        # the line of a fast grower
 
 
 def result(j):
     """What every line would have made on this coin, in percent of the money spent, after costs."""
     k = j["keep"] if j.get("keep") else KEEP; out = {}
-    for n, r in {**({OWN: dict(zip(("stop", "trail"), j["own"])), **{n: dict(stop=j["own"][0], trail=w if fast(j["own"]) else j["own"][1]) for n, w in FURTHER.items()}} if j.get("own") else {}), **LINES}.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
+    for n, r in {**({OWN: dict(zip(("stop", "trail", "wide", "until"), new(j["own"]))), **{n: dict(stop=BEFORE[0], trail=w) if fast(j["own"]) else dict(stop=j["own"][0], trail=j["own"][1]) for n, w in FURTHER.items()}} if j.get("own") else {}), **LINES}.items(): x, t, best = play(j["path"], **r); out[n] = [round(100 * (j["part"] * x * k - 1), 2), round(t)]
     return out
 
 
@@ -60,12 +62,13 @@ def fill(folder):
     for f, start in (("results.jsonl", "paths-"), ("shadows.jsonl", "shadow-paths-")):
         try:
             with open(os.path.join(folder, f)) as h: R = [json.loads(l) for l in h if l.strip()]
-            todo = {(r["mint"], r["ts"]): r for r in R if not {*LINES, *(FURTHER if r.get("own") else ())} <= set(r["lines"])}; n = 0
+            todo = {(r["mint"], r["ts"]): r for r in R if not {*LINES, *(FURTHER if r.get("own") else ())} <= set(r["lines"]) or r.get("own") == BEFORE and not r.get("now")}; n = 0
             for p in sorted(os.listdir(folder)) if todo else ():
                 if not p.startswith(start): continue
                 with open(os.path.join(folder, p)) as h:
                     for l in h:
                         j = json.loads(l) if l.strip() else {}; r = todo.get((j.get("mint"), j.get("ts")))
+                        if r and r.get("own") == BEFORE and not r.get("now"): r["lines"].pop(OWN, None); r["now"] = 1      # worked out again with today's rule
                         if r: r["lines"] = {**{k: r["lines"].get(k, v) for k, v in result({**j, "own": r.get("own")}).items()}, **r["lines"]}; n += 1
             if n:
                 with open(os.path.join(folder, f + ".tmp"), "w") as h: h.writelines(json.dumps(r, separators=(",", ":")) + "\n" for r in R)

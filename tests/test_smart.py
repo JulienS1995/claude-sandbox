@@ -5,7 +5,7 @@ import bot, dashboard, lines, meme
 from datetime import datetime
 from tests import test_bot as tb
 A, T, F = tb.A, tb.T, dict(meme.DEFAULTS)
-C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "look_every"}
+C = json.load(open(os.path.join(bot.HERE, "config-smart.json"))); C0 = json.load(open(os.path.join(bot.HERE, "config.json"))); NEW = {"stop", "trail", "grow_from", "grow_stop", "grow_trail", "grow_wide", "grow_first", "shut_from", "shut_until", "look_every"}
 at = lambda *a: int(datetime(*a, tzinfo=meme.MONTREAL).timestamp())
 
 
@@ -13,12 +13,12 @@ class S(unittest.TestCase):
     def setUp(self): bot.RUN = tempfile.mkdtemp(); self.addCleanup(setattr, meme, "GROW", None)
 
     def test_only_these_rules_differ(self):
-        a, b = C["rules"], C0["rules"]; self.assertEqual({k for k in {*a, *b} if a.get(k) != b.get(k)}, NEW); self.assertEqual([a[k] for k in ("stop", "trail", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until")], [.07, .07, 1500, .15, .25, 0, 8])
+        a, b = C["rules"], C0["rules"]; self.assertEqual({k for k in {*a, *b} if a.get(k) != b.get(k)}, NEW); self.assertEqual([a[k] for k in ("stop", "trail", "grow_from", "grow_stop", "grow_trail", "grow_wide", "grow_first", "shut_from", "shut_until")], [.07, .07, 1500, .1, .1, .2, 60, 0, 8])
         full = {**meme.DEFAULTS, **b}; self.assertEqual((full["stop"], full["trail"], full["grow_from"], full["shut_from"]), (.1, .1, None, None)); self.assertEqual((meme.grown("x", full), meme.shut(T, full)), ({}, 0))      # the breakout bot stays as it was
 
     def test_two_sell_lines(self):
         c = {**meme.DEFAULTS, **C["rules"]}; L = lambda top, **k: round(meme.exit_price({"entry": 1., "peak": 1 + top, **k}, c), 4)
-        self.assertEqual([L(x) for x in (0, .05, .5, 2)], [.93, .98, 1.43, 2.93]); self.assertEqual([L(x, wide=True) for x in (0, .05, .1, .5, 2)], [.85, .85, .85, 1.25, 2.75]); self.assertEqual(L(.5, wide=False, grow=20), 1.43)
+        self.assertEqual([L(x) for x in (0, .05, .5, 2)], [.93, .98, 1.43, 2.93]); self.assertEqual([L(x, wide=True) for x in (0, .05, .1, .5, 2)], [.8, .85, .9, 1.3, 2.8]); self.assertEqual([L(x, wide=True, age=60) for x in (0, .05, .1, .5, 2)], [.9, .95, 1., 1.4, 2.9]); self.assertEqual(L(.5, wide=True, age=59), 1.3); self.assertEqual(L(.5, wide=False, grow=20), 1.43)
 
     def go(self, growth, prices, c=None):
         """Buys at 1.0 and follows the prices, one a minute."""
@@ -47,19 +47,36 @@ class S(unittest.TestCase):
         run = tempfile.mkdtemp(); P = type("P", (), {"held": {}, "also": [], "pool": {}, "jup": {}, "acc": {}, "sol": 1., "path": {}, "look": lambda s: 0}); f, o = P(), P(); now = [1000.]; t = lines.Lines(run, f, lambda: now[0], o, run + "/x"); f.held = {A: "p"}
         t.buy(A, {"name": "x", "ts": 1000, "entry": 1., "pool": "p", "qty": 10., "spent": 10.}, 1, (.07, .07))
         for i in range(7300): now[0] = 1000. + i; f.pool[A] = o.pool[A] = f.jup[A] = (now[0], 1. if i < 50 else .88 if i < 100 else 2. if i < 200 else 1.7); t.tick(); i == 300 and t.sold({"mint": A, "ts": 1000, "closed": 1300, "pnl": 6., "spent": 10., "why": "sell line", "qty": 10., "exit": 1.7, "got": 16.6}, (.15, .25))
-        r = json.loads(open(run + "/lines/results.jsonl").read()); self.assertEqual(r["own"], [.15, .25]); self.assertGreater(r["lines"]["Smart rule"][0], 60); self.assertLess(r["lines"]["Live rule"][0], -10); s = lines.summary(run, 1); self.assertEqual((s["lines"][0]["name"], s["coins"][0]["live"], s["missed"]["rows"][0]["avg"]), ("Smart rule", r["lines"]["Smart rule"][0], r["lines"]["Smart rule"][0]))
+        r = json.loads(open(run + "/lines/results.jsonl").read()); self.assertEqual(r["own"], [.15, .25]); self.assertGreater(r["lines"]["Smart rule, 25 points"][0], 60); self.assertLess(r["lines"]["Smart rule"][0], 0); self.assertLess(r["lines"]["Live rule"][0], -10); s = lines.summary(run, 1); self.assertEqual((s["lines"][0]["name"], s["coins"][0]["live"], s["missed"]["rows"][0]["avg"]), ("Smart rule", r["lines"]["Smart rule"][0], r["lines"]["Smart rule"][0]))
         c = {**F, "shut_from": 0, "shut_until": 23, "grow_from": 1500}; s = meme.new_state(c); s.setdefault("cand", {})[A] = {"name": "x", "pad": "p", "born": None, "feed": True, "ts": T - 600, "at": T, "own": T - 600, "looked": T + 60, "go": T, "px": [[T - 5, 1.]], "say": "now"}; meme.GROW = type("G", (), {"want": [], "launch": lambda s, m: 900, "__call__": lambda s, m: 1700})()
         meme.wait(s, c, T, tb.Feed([tb.pair(A)], {A: tb.report()}), {A: 1.}, lambda **k: self.fail("bought"), [], True); x = s["out"][-1]; x["market"]["pool"] = "p"; self.assertEqual((x["kind"], x["verdict"], x["wide"], x["market"]["price"], s["open"]), ("turn", "closed hours", True, 1., {})); self.assertIn(A, s["cand"]); t.shadow(x, 1, (.15, .25)); self.assertEqual(t.open[A + "~"]["own"], (.15, .25))
 
     def test_lines_further_away(self):
         """30 and 35 points under the best gain are only tracked. They differ on fast growers alone, and are worked out for older coins too."""
         P = [[i, x, x] for i, x in enumerate([1, 1, 1, 1, 1, 1, 1.5, 2., 2., 1.8, 1.72, 1.72, 1.72, 1.68, 1.68, 1.68, 1.62, 1.62, 1.62, 1.62])]; j = {"path": P, "part": 1., "keep": 1.}
-        r = lines.result({**j, "own": [.15, .25]}); self.assertEqual([r[k][0] for k in ("Smart rule", *lines.FURTHER)], [72., 68., 62.])
+        r = lines.result({**j, "own": [.15, .25]}); self.assertEqual([r[k][0] for k in ("Smart rule", *lines.FURTHER)], [72., 72., 68., 62.])
         r = lines.result({**j, "own": [.07, .07]}); self.assertEqual(len({tuple(r[k]) for k in ("Smart rule", *lines.FURTHER)}), 1); self.assertFalse(set(lines.FURTHER) & set(lines.result(j)))
-        run = tempfile.mkdtemp(); h = {"mint": A, "ts": 5, "name": "x", "round": 2, "part": 1., "keep": 1., "own": [.15, .25], "real": [60., 9, "x"]}; old = {k: v for k, v in lines.result({**j, **h}).items() if k not in lines.FURTHER}; old["Smart rule"] = [61.5, 12]; o2 = {**h, "ts": 6, "own": None, "lines": {"Live rule": [1., 1]}}
+        run = tempfile.mkdtemp(); h = {"mint": A, "ts": 5, "name": "x", "round": 2, "part": 1., "keep": 1., "own": [.15, .25], "real": [60., 9, "x"]}; old = {k: v for k, v in lines.result({**j, **h}).items() if k not in lines.FURTHER}; old["Smart rule"] = [61.5, 12]; want = {**old, "Smart rule": lines.result({**j, **h})["Smart rule"]}; o2 = {**h, "ts": 6, "own": None, "lines": {"Live rule": [1., 1]}}
         W = lambda n, *x: open(os.path.join(run, n), "w").write("".join(json.dumps(v) + "\n" for v in x)); G = lambda n: [json.loads(l) for l in open(os.path.join(run, n))]; os.makedirs(run + "/lines"); W("lines/results.jsonl", {**h, "lines": old}, o2); W("lines/paths-2026-12-31.jsonl", {**h, "path": P}); lines.fill(run + "/lines")
-        a, b = G("lines/results.jsonl"); self.assertEqual({k: v for k, v in a["lines"].items() if k not in lines.FURTHER}, old); self.assertEqual(a["lines"]["Smart rule, 30 points"][0], 68.); self.assertEqual(b, o2); m = os.stat(run + "/lines/results.jsonl").st_mtime_ns; lines.fill(run + "/lines"); self.assertEqual(os.stat(run + "/lines/results.jsonl").st_mtime_ns, m)
-        W("lines/results.jsonl", a); s = lines.summary(run, 2); self.assertEqual(([k["name"] for k in s["lines"]][:4], s["fast"], s["n"]), (["Smart rule", *lines.FURTHER, "Live rule"], 1, 1))
+        a, b = G("lines/results.jsonl"); self.assertEqual({k: v for k, v in a["lines"].items() if k not in lines.FURTHER}, want); self.assertEqual((a["own"], a["now"]), ([.15, .25], 1)); self.assertEqual(a["lines"]["Smart rule, 30 points"][0], 68.); self.assertEqual(b, o2); m = os.stat(run + "/lines/results.jsonl").st_mtime_ns; lines.fill(run + "/lines"); self.assertEqual(os.stat(run + "/lines/results.jsonl").st_mtime_ns, m)
+        W("lines/results.jsonl", a); s = lines.summary(run, 2); self.assertEqual(([k["name"] for k in s["lines"]][:5], s["fast"], s["n"]), (["Smart rule", *lines.FURTHER, "Live rule"], 1, 1))
+
+    def test_first_minute_of_a_fast_grower(self):
+        """20 points in the first minute, then 10: the bot, the sell line test and the page agree."""
+        c = {**meme.DEFAULTS, **C["rules"]}; self.assertEqual(lines.GROWN, list(meme.whole({"wide": True}, c))); self.assertEqual(meme.whole({"wide": False}, c), (.07, .07)); self.assertEqual(lines.LINES["20% for 1 minute, then 10%"], dict(zip(("stop", "trail", "wide", "until"), lines.GROWN)))
+        import random; R = random.Random(5)
+        for _ in range(300):
+            v = [1.]; [v.append(v[-1] * (1 + R.gauss(.001, .025))) for _ in range(300)]; top = 1.; at = None
+            for i, x in enumerate(v):
+                if x <= meme.exit_price({"entry": 1., "peak": top, "wide": True, "age": i}, c): at = i; break
+                if i >= 5: top = max(top, x)
+                else: top = max(top, x)
+            self.assertAlmostEqual(lines.play([[i, x, x] for i, x in enumerate(v)], .1, .1, wide=.2, until=60)[0], v[min(at + 2, 300)] if at is not None else v[-1])
+        k = {**C["rules"], "shut_from": None}; bot.RUN = tempfile.mkdtemp(); g = {**F, **k, "real_orders": False, "only_new": False, "wait": False, "young": {**k["young"]}}; meme.GROW = type("G", (), {"want": [], "launch": lambda s, m: 900, "__call__": lambda s, m: 2000.})()
+        f = tb.Feed([tb.pair(A)], {A: tb.report()}); s, *_ = bot.check(g, False, T, f); self.assertIn(A, s["open"]); f.p = [tb.pair(A, .85)]; s, log, _ = bot.check(g, False, T + 40, f, find=False); self.assertIn(A, s["open"]); bot.account(g, now=T + 41); q = json.load(open(bot.path("dashboard.json")))["positions"][0]; self.assertEqual((q["trail"], q["first"]), (.1, [.2, 60, .1])); self.assertAlmostEqual(q["sell"] / q["entry"], .8)
+        s, log, _ = bot.check(g, False, T + 61, f, find=False); self.assertEqual((s["open"], log[0]["side"]), ({}, "SELL")); d = s["done"][0]; self.assertEqual((d["age"], d["why"]), (61, "crashed past the sell line between checks" if d["why"] != "stop" else "stop")); L = dashboard.closed_line(d, g); self.assertTrue(L); self.assertAlmostEqual(L[0][1] / d["entry"], .8); self.assertAlmostEqual(L[-1][1] / d["entry"], .9)
+        o = {**d, "line": d["entry"] * .85}; o.pop("age"); self.assertAlmostEqual(dashboard.closed_line(o, g)[0][1] / d["entry"], .85)         # a trade from before the change keeps its own line
+        b = {**meme.DEFAULTS, **C0["rules"]}; self.assertEqual(meme.width({"wide": False}, b), (.1, .1))
 
     def test_faster_sales(self):
         """On both bots a sale lands after half a second, 1 in 10 after 2 seconds. Buys take 2 seconds as before, and so does everything without that setting."""

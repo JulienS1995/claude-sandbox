@@ -417,7 +417,7 @@ def check(c, stop=False, now=None, get=None, find=True, buy=None):
     except OSError as e: print("record not written:", e)
     try: RECORD and RECORD.add(out)
     except Exception as e: print("recorder:", e)
-    own = lambda p: (meme.width(p, c),) if "wide" in p else ()      # the smart bot: which of its two lines this coin has
+    own = lambda p: (meme.whole(p, c),) if "wide" in p else ()      # the smart bot: which of its two lines this coin has
     try:
         for r in log if TEST else ():
             if r["side"] == "BUY" and r["mint"] in s["open"]: TEST.buy(r["mint"], s["open"][r["mint"]], (read("round.json") or {}).get("round", 1), *own(s["open"][r["mint"]]))

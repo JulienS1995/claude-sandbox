@@ -138,7 +138,7 @@ class B2(unittest.TestCase):
         with open(os.path.join(dashboard.HERE, "docs", "rules.html"), encoding="utf-8") as f: h = f.read()
         a = h[h.index("/* the parts that are the same"):h.index("const PICK")] + h[h.index("const line="):h.index("function drawing")]
         for k in set(bottom.DEFAULTS) - {"bottom", "young", "alt_max_open", "seed", "born_window", "born_keep"}: self.assertIn("c." + k, a, k)
-        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young", "look_every", "only_new", "grow_from", "grow_stop", "grow_trail", "shut_from", "shut_until", "min_launch", "sell_land", "sell_slow"}: self.assertIn("c." + k, a, k)
+        for k in set(meme.DEFAULTS) - {k for k in LIVE if k.startswith(("alt_", "brk_", "dip", "retry_"))} - {"start_cash", "wait", "real_orders", "safety_lookups", "young", "look_every", "only_new", "grow_from", "grow_stop", "grow_trail", "grow_wide", "grow_first", "shut_from", "shut_until", "min_launch", "sell_land", "sell_slow"}: self.assertIn("c." + k, a, k)
 
     def test_strike(self):
         """The buy price on the page: exact once a bounce and a dip are there, an estimate before that, and the buy comes when the price reaches it."""

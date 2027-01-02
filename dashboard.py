@@ -78,8 +78,10 @@ def by_hour(now_, before):
 
 def closed_line(p, c):
     """How the sell line moved until the sale. Left out for a trade made under another sell rule, because it would be drawn wrong."""
-    if not p.get("line") or abs(meme.exit_price(p, c) / p["line"] - 1) > .002: return []
-    return meme.sell_line({**p, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, c)
+    for k in (c, {**c, "grow_wide": None, "grow_stop": .15, "grow_trail": .25}) if p.get("wide") else (c,):      # fast growers sold before the change of January 1, 2027, had another line
+        q = {**p, "age": p.get("age", p["closed"] - p["ts"])}
+        if p.get("line") and abs(meme.exit_price(q, k) / p["line"] - 1) <= .002: return meme.sell_line({**q, "chart": [r for r in p["chart"] if r[0] <= p["closed"]]}, k)
+    return []
 
 
 def kind(p): return ("Fast grower" if p["wide"] else "Growth unknown" if p.get("grow") is None else "Slower coin") if "wide" in p else p["turn"] if p.get("turn") else "Alt coin" if p.get("alt") else "New coin" if p.get("young") else "Meme coin"
@@ -111,7 +113,7 @@ def build(run, now, main, c, notes=()):
     """Everything the page shows. `main`: what bot.account worked out."""
     P = lambda n: os.path.join(run, n); m = js(P("meme.json")) or meme.new_state(c); curve = rows(P("equity.csv")); was_sol = next((float(r["SOL"]) for r in curve if r.get("SOL")), None)
     d = {"updated": now, "main": main, "notes": list(notes), "preview": None, "rules": {k: v for k, v in c.items() if k in meme.DEFAULTS or c.get("bottom")}, "main_curve": thin([[ts(r["time"]), float(r["equity"]), float(r["hold"])] for r in curve]), "round": {"round": 1, "since": 0, "need": 100, **(js(P("round.json")) or {})}}
-    d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "trail": meme.width(p, c)[1], "line": meme.sell_line(p, c),
+    d["positions"] = [{"coin": p["name"], "kind": kind(p), "mint": k, "pool": p.get("pool"), "entry": p["entry"], "now": p["last"], "peak": max(p.get("peak", 0), p["entry"], p["last"]), "sell": meme.exit_price(p, c), "trail": meme.width(p, c, 1e9)[1], **({"first": [c["grow_wide"], c["grow_first"], c["grow_stop"]]} if p.get("wide") and c.get("grow_wide") else {}), "line": meme.sell_line(p, c),
                        "spent": p["spent"], "profit": meme.profit(p, c), "ts": p["ts"], "run": bool(p.get("run")), "ask": bool(p.get("ask")), "chart": p.get("chart", []), **{k: p[k] for k in ("grow", "wide") if k in p}} for k, p in m["open"].items()]
     all_ = finished(run, m.get("done", [])); d["closed"] = []
     for i, p in enumerate(all_):                                  # older trades keep a rougher chart, so the page stays quick
