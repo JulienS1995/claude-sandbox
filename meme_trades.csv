@@ -83,3 +83,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 16:14 UTC,SELL,YELLOWGUY,GuunxWx37o4RnPDFtsymGzs14gBi1EgzWuAUp5vFpump,4.8233524253052e-05,10.7237,0.5452,sell line
 2027-01-02 17:12 UTC,BUY,XArcade,5PbGgDZcv9ym5haEc84XL94t2UwqsXtaqzfJXFtvpump,3.3180195199767785e-05,10.233,0.0,"new coin, broke out, then fell 28% from its high"
 2027-01-02 17:12 UTC,SELL,XArcade,5PbGgDZcv9ym5haEc84XL94t2UwqsXtaqzfJXFtvpump,3.41001592986934e-05,10.5167,0.2837,sell line
+2027-01-02 17:51 UTC,BUY,BP7,Ex8CpQaTaT6Uzrsgx1tfJVg3FSu8baxRbct3ErALmfun,6.778232648585157e-05,10.2614,0.0,"new coin, broke out, then fell 35% from its high"
