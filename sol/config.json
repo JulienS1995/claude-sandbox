@@ -1,0 +1,14 @@
+{
+  "mode": "paper",
+  "version": 1,
+  "watch_seconds": 280,
+  "rules": {
+    "start": 100.0,
+    "risk": 0.02,
+    "risk_short": 0.01,
+    "times": [0.5, 0.75, 1, 1.5, 2],
+    "deposit": 0.2,
+    "leverage": 5,
+    "late": 3600
+  }
+}

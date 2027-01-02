@@ -1,8 +1,8 @@
-name: majors-bot
-run-name: main coins ${{ github.event.inputs.command || 'once' }}
+name: sol-bot
+run-name: sol bot ${{ github.event.inputs.command || 'once' }}
 on:
   schedule:
-    - cron: "3-58/5 * * * *"
+    - cron: "2-57/5 * * * *"
   workflow_dispatch:
     inputs:
       command:
@@ -14,7 +14,7 @@ permissions:
   contents: write
   actions: write             # to start the next run when this one ends
 concurrency:
-  group: majors-bot
+  group: sol-bot
   cancel-in-progress: false
 jobs:
   run:
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: bash cycle-majors.sh "$CMD"
+      - run: bash cycle-sol.sh "$CMD"
         env:
           CMD: ${{ github.event.inputs.command || 'once' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}

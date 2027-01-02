@@ -140,16 +140,19 @@ Since December 29, 2026 every coin the breakout bot buys is followed for two hou
 - **Nothing trades on it.** A line is chosen after 100 coins at the earliest.
 - **The prices are kept** in `run/lines/`, so any other line can be tried later.
 
-## The bot for Bitcoin, SOL and ZEC
+## Sol bot: Solana with leverage
 
-A separate $100 since December 29, 2026, with the rules of December 24, 2026. They are explained on [its page](https://juliens1995.github.io/claude-sandbox/majors.html). It is slow: weeks can pass without a trade.
+A separate $100 since January 2, 2027. Long and short on SOL with up to 5x leverage, with the fees, borrow rate and liquidation rule of Jupiter Perps. Only simulated. Its rules are on [its page](https://juliens1995.github.io/claude-sandbox/sol.html#rules).
 
-- **Code:** `majors/`. `coins.py` holds the rules, `engine.py` the money and the brake, `desk.py` runs it.
-- **Separate in everything:** its own machine (**Actions > majors-bot**), money and files, on the branch `majors-data`.
-- **Stop or resume:** Actions > majors-bot > Run workflow, then `kill` or `resume`.
-- **Test on old prices:** $100 in March 2021 became $16,313 on December 23, 2026, with a worst drop of 33%. The rules were chosen on those years, and ZEC made much of the gain.
+- **Code:** `sol/`. `rules.py` holds what it buys and sells, `perps.py` the money, fees, liquidation and sell line, `studies.py` the methods that are only watched, `desk.py` runs it.
+- **Separate in everything:** its own machine (**Actions > sol-bot**), money and files, on the branch `sol-data`.
+- **Stop or resume:** Actions > sol-bot > Run workflow, then `kill` or `resume`.
+- **Test on old prices:** this code made $4,683 out of $100 from April 2021 to December 26, 2026, with a worst drop of 57%, 374 trades, 35% of them won and no liquidation. The rules were chosen on those years, so expect less.
+- **On 8 other coins** the same break rule on the 4-hour chart was positive on average in 2020-22, 2023-24 and 2025-26, and over all on 6 of the 8.
 
 ## Stopped bots
+
+- **BTC, SOL and ZEC** (December 29, 2026 to January 2, 2027): ended at $95.92 after two buys and no sale. Too slow for this test. Its code is in the history of this repository before January 2, 2027, its records are on the branch `majors-data`.
 
 Their trades stay on the branch `bottom-data`.
 
@@ -168,11 +171,11 @@ Their trades stay on the branch `bottom-data`.
 |---|---|
 | `meme.py` | The rules: finding, checking, buying, selling |
 | `lines.py` | The sell line test |
-| `majors/`, `cycle-majors.sh` | The bot for Bitcoin, SOL and ZEC |
+| `sol/`, `cycle-sol.sh` | The Sol bot |
 | `bottom.py` | The rules of SnipperBot, not used |
 | `bot.py` | Runs the rules, reads prices, saves the results |
 | `dashboard.py` | Collects the results for the page |
-| `docs/index.html`, `docs/rules.html`, `docs/majors.html` | The dashboard, the page with the live rules, and the page of the other bot |
+| `docs/index.html`, `docs/rules.html`, `docs/sol.html` | The dashboard, the page with the live rules, and the page of the Sol bot |
 | `cycle.sh`, `.github/workflows/paper-bot.yml` | Keep the bot running on GitHub |
 | `config.json` | Settings |
 | `tests/test_bot.py` | Tests of every rule |

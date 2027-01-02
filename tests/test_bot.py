@@ -480,7 +480,7 @@ class M(unittest.TestCase):
         bot.watch(F, 50, fetch=f, clock=lambda: t[0], sleep=nap, wanted=lambda: False, show=lambda n: shown.append(n)); self.assertTrue(bot.meme_state()["paused"]); self.assertEqual(shown, [T + 7])
 
     def test_page_is_sealed(self):
-        for n in ("index.html", "rules.html", "majors.html"):
+        for n in ("index.html", "rules.html", "sol.html"):
             with open(os.path.join(dashboard.HERE, "docs", n), encoding="utf-8") as f: h = f.read()
             self.assertEqual(dashboard.seal(h), h, "the script changed: run python dashboard.py"); self.assertNotIn("'unsafe-inline'", h.split("script-src")[1].split(";")[0]); self.assertNotRegex(h.split("<script>")[0], r" on[a-z]+=")
 

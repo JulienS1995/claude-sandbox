@@ -6,7 +6,7 @@ python bot.py kill      sell everything and stay in cash
 python bot.py resume    trade again after a kill
 
 bot.py runs the checks and keeps the files, meme.py decides what to buy and sell, dashboard.py prepares the page.
-The smart bot is the same code with config-smart.json and its own money, see cycle-smart.sh. The bot for Bitcoin, SOL and ZEC is separate: see majors/desk.py. lines.py tests other sell lines beside this one, without money. bottom.py holds the rules of SnipperBot, which stopped on December 28, 2026, and is not used.
+The smart bot is the same code with config-smart.json and its own money, see cycle-smart.sh. The Sol bot (Solana with leverage) is separate: see sol/desk.py. lines.py tests other sell lines beside this one, without money. bottom.py holds the rules of SnipperBot, which stopped on December 28, 2026, and is not used.
 """
 import base64, copy, csv, gzip, hashlib, json, os, re, shutil, socket, ssl, struct, subprocess, sys, threading, time, urllib.request
 from datetime import datetime, timezone

@@ -145,7 +145,7 @@ class S(unittest.TestCase):
         s, out, G, c = self.go(2000., [1.5]); bot.account(c, now=T + 90); d = json.load(open(bot.path("dashboard.json"))); p = d["positions"][0]; self.assertEqual((p["kind"], p["trail"], round(p["sell"] / p["entry"], 2)), ("Fast grower", .25, 1.25)); self.assertEqual([k["name"] for k in d["setups"]], ["Fast growers", "Slower coins", "Growth unknown"])
         self.assertEqual((p["wide"], p["grow"]), (True, 2000.)); self.assertNotIn("wide", dashboard.trade({"name": "x", "mint": "m", "entry": 1, "exit": 1, "spent": 1, "pnl": 0, "why": "x", "ts": 1, "closed": 2}))
         m = bot.meme_state(); m.setdefault("cand", {})["W" * 40] = {"name": "w", "say": "waits", "ts": T, "at": T + 100, "px": [], "born": None, "feed": True, "pad": "p"}; bot.save_meme(m); bot.check(c, False, T + 100, tb.Feed([tb.pair(A, 1.5)], {A: tb.report()}), find=False); bot.account(c, now=T + 101); self.assertEqual(json.load(open(bot.path("dashboard.json")))["meme"]["waiting_coins"][0]["grow"], 2000.)      # the label on the watch list
-        for n in ("index.html", "rules.html", "majors.html"):
+        for n in ("index.html", "rules.html", "sol.html"):
             h = open(os.path.join(bot.HERE, "docs", n), encoding="utf-8").read(); self.assertIn("Smart bot", h); self.assertEqual(h, dashboard.seal(h))
 
     def test_line_test_goes_on_after_a_reset(self):
