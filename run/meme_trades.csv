@@ -57,3 +57,4 @@ time,side,coin,mint,price,value,pnl,why
 2027-01-02 01:16 UTC,SELL,MOAB,hjr4CujHULckmqXWVmmZXDKyJtBS565Bz17N6K49FA6,2.547081777001217e-05,8.3972,-1.4546,sell line
 2027-01-02 01:29 UTC,BUY,WWW,EbrZRbPwrYwnuHtYPEzTv79MffgUhbi1dtBHeNLipump,9.621959508885108e-05,9.7064,0.0,"new coin, broke out, then fell 33% from its high"
 2027-01-02 01:30 UTC,SELL,WWW,EbrZRbPwrYwnuHtYPEzTv79MffgUhbi1dtBHeNLipump,8.773547606493498e-05,8.8505,-0.8559,sell line
+2027-01-02 01:35 UTC,BUY,WARTV,87xpq85DhzwwJ6Hg4NDAUxKnYERsg9uJQvCfmmjopump,1.2961592209814079e-05,9.6168,0.0,"new coin, broke out, then fell 34% from its high"
